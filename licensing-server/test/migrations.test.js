@@ -307,7 +307,7 @@ test('the affiliate program migration only creates its eight tables and one NULL
   // Unique index keys stay under InnoDB's 3072 bytes (utf8mb4 = 4 bytes a character): tenantId(191) + sourceKey(120).
   assert.ok((191 + 120) * 4 <= 3072);
   const dirs = migrationDirs();
-  assert.equal(dirs[dirs.length - 1], name, 'the newest migration');
+  assert.ok(dirs.indexOf(name) >= 0 && dirs.indexOf(name) < dirs.length, 'present, and later migrations may follow');
   // The schema says the same thing as the SQL.
   const schema = fs.readFileSync(path.join(__dirname, '..', 'prisma', 'schema.prisma'), 'utf8').replace(/\r\n/g, '\n');
   for (const m of ['AffiliateAccount', 'AffiliateClick', 'AffiliateDownload', 'Referral', 'Commission', 'Payout', 'PayoutItem', 'AffiliateFlag']) assert.match(schema, new RegExp(`model ${m} \{`), m);

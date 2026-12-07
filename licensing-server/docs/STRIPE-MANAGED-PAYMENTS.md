@@ -105,3 +105,27 @@ term back. Then save the live keys.
 - Coupons and promotion codes are not documented for Managed Payments: sell offers as their own Prices.
 - When an offer ends (the lifetime prices end 1 December 2026), archive its Prices in Stripe and end
   the plan's sale window here.
+
+## Abandoned checkout recovery and the exit survey (8 Dec 2026)
+
+Every Checkout Session asks Stripe for `consent_collection.promotions = auto` (the "Keep me updated with news and
+personalized offers" box) and `after_expiration.recovery` (`enabled`, `allow_promotion_codes`). If Stripe refuses one
+of the two for the account or the session (the message names the field), that field is left out from then on in this
+process and the checkout is created without it: the sale never fails because of recovery. Restart the server after
+fixing the Stripe setting. `CHECKOUT_RECOVERY=off` turns both off.
+
+When `checkout.session.expired` arrives, a recovery email is scheduled (table `CheckoutRecovery`) if the buyer ticked
+the box (`consent.promotions = opt_in`, the only time Stripe sends the email) or the checkout was an account checkout
+(signed-in customer). The cron sends it about an hour later (template `checkout_recovery`, 18 languages, from the
+SMTP_FROM mailbox, Reply-To support@softglaze.com), unless the customer or address opted out (Customer.unsubscribedAt,
+or `RecoverySuppression` for a guest who used the link), paid meanwhile, or got a recovery email in the last 30 days.
+The resume link is Stripe's `after_expiration.recovery.url` (valid 30 days), else https://browser.softglaze.com/pricing.
+To give a better price, create a promotion code in Stripe; the recovered session shows the code box.
+
+Owner settings in the Stripe Dashboard: Settings, Public business information (name, support email, website) and
+the terms of service / privacy URLs, so the promotions box can be shown; the privacy policy must say that we email
+people who abandon checkout and ticked the box. Stripe's Managed Payments pages say promotion codes are not
+documented for it: if Stripe refuses `allow_promotion_codes`, recovery still works without the code box.
+
+The website's "What stopped you?" card posts to `POST /v1/checkout/feedback` (CORS: the site origin only; 10 a
+minute per IP, 10 an hour per hashed IP). The owner reads the answers at `GET /v1/admin/checkout-feedback`.

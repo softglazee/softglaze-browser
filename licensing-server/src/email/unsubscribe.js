@@ -20,8 +20,15 @@ function verifyToken(token) {
   return safeEqual(tokenFor(id), s) ? id : null;
 }
 
+// A recovery email to someone with no customer record is unsubscribed through its CheckoutRecovery row: the token
+// carries the id "r-<recoveryId>" (src/routes/emailPublic.js).
+const RECOVERY_PREFIX = 'r-';
+const recoveryIdOf = (tokenId) => (String(tokenId).startsWith(RECOVERY_PREFIX) ? String(tokenId).slice(RECOVERY_PREFIX.length) : null);
+
 function unsubscribeUrl(customerId) {
   return `${publicBaseUrl}/v1/email/unsubscribe?t=${encodeURIComponent(tokenFor(customerId))}`;
 }
 
-module.exports = { tokenFor, verifyToken, unsubscribeUrl };
+const recoveryUnsubscribeUrl = (recoveryId) => unsubscribeUrl(`${RECOVERY_PREFIX}${recoveryId}`);
+
+module.exports = { tokenFor, verifyToken, unsubscribeUrl, recoveryUnsubscribeUrl, recoveryIdOf };

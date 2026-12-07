@@ -17,6 +17,7 @@ const { recheckTenant } = require('./store/entitlements');
 const { reconcileSafepay } = require('./safepayVerify');
 const affiliateCommissions = require('./affiliate/commissions');
 const { sweepPendingPayments } = require('./pendingSweep');
+const { processRecovery } = require('./checkoutRecovery');
 
 const LOCK = 'cron';
 const LOCK_MS = 20 * 60000;
@@ -68,6 +69,8 @@ async function runCron(db, { now = Date.now() } = {}) {
         reconcile: await affiliateCommissions.reconcile(db, tenant, { now }),
         approve: await affiliateCommissions.approveDue(db, tenant, { now })
       }));
+      // Recovery emails for checkouts that expired an hour or more ago (queued here, sent by the outbox step below).
+      t.recovery = await step(errors, 'recovery', () => processRecovery(db, tenant, { now, settings }));
       t.automations = await step(errors, 'automations', () => scheduleAutomations(db, tenant, { now, settings }));
       t.outbox = await step(errors, 'outbox', () => processOutbox(db, tenant, { now, settings }));
       t.retention = await step(errors, 'retention', () => applyRetention(db, tenant, { now, settings }));

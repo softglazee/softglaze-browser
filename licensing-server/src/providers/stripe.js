@@ -164,8 +164,50 @@ async function createCheckout({ secretKey, tenantId, plan, installId, account, w
   else params.payment_intent_data = { metadata };
   if ((web || customerId) && account) params.customer_email = account;
 
-  const session = await stripe.checkout.sessions.create(params);
+  const session = await createWithRecovery(stripe, params);
   return { url: session.url, ref: session.id };
+}
+
+// Abandoned checkout recovery (src/checkoutRecovery.js). Stripe docs: payments/checkout/abandoned-carts.
+//   consent_collection.promotions = 'auto'   Checkout shows "Keep me updated with news and personalized offers"; without
+//                                            a ticked box Stripe hides the buyer's email in checkout.session.expired.
+//   after_expiration.recovery.enabled        the expired event carries after_expiration.recovery.url (usable 30 days).
+//   after_expiration.recovery.allow_promotion_codes  the recovered session shows the promotion code box, so a better
+//                                            price can be given as a code.
+// Stripe may refuse one of them on an account or session (promotions consent needs the account's public business
+// details and a terms URL; Managed Payments or a region may not take a field). Then that one field is dropped for this
+// process and the checkout is created without it: a buyer is never blocked by a recovery feature. CHECKOUT_RECOVERY=off
+// turns all three off.
+const RECOVERY_FIELDS = {
+  consent: { name: 'consent_collection', apply: (p) => { p.consent_collection = { promotions: 'auto' }; } },
+  recovery: { name: 'after_expiration', apply: (p) => { p.after_expiration = { recovery: { enabled: true, allow_promotion_codes: true } }; } }
+};
+const refused = new Set();
+const recoveryOff = () => String(process.env.CHECKOUT_RECOVERY || '').toLowerCase() === 'off';
+
+// Which optional field a Stripe error is about: its param, else its message. null = not about one of ours.
+function refusedField(err) {
+  if (!err || err.type !== 'StripeInvalidRequestError') return null;
+  const text = `${err.param || ''} ${err.message || ''}`;
+  if (/consent_collection|promotions/i.test(text)) return 'consent';
+  if (/after_expiration|recovery|allow_promotion_codes/i.test(text)) return 'recovery';
+  return null;
+}
+
+async function createWithRecovery(stripe, params) {
+  for (let i = 0; i < 3; i++) {
+    const p = { ...params };
+    if (!recoveryOff()) for (const [k, f] of Object.entries(RECOVERY_FIELDS)) if (!refused.has(k)) f.apply(p);
+    try {
+      return await stripe.checkout.sessions.create(p);
+    } catch (e) {
+      const k = refusedField(e);
+      if (!k || refused.has(k) || recoveryOff()) throw e;
+      refused.add(k);
+      console.warn(`[checkout:stripe] Stripe refused ${RECOVERY_FIELDS[k].name} (${e.message}); creating the checkout without it.`);
+    }
+  }
+  throw new Error('Stripe checkout could not be created.');
 }
 
 // A Checkout Session id as Stripe makes them (cs_test_... / cs_live_...), for the website's status check.
@@ -245,6 +287,6 @@ async function cancelSubscription({ secretKey, subscriptionId }) {
 }
 
 module.exports = {
-  API_VERSION, cancelSubscription, DEFAULT_LOOKUP_KEYS, DEFAULT_WEB_LOOKUP_KEYS, StripeCheckoutError, webLookupKeyFor,
+  createWithRecovery, refusedField, API_VERSION, cancelSubscription, DEFAULT_LOOKUP_KEYS, DEFAULT_WEB_LOOKUP_KEYS, StripeCheckoutError, webLookupKeyFor,
   createCheckout, retrieveSession, isSessionId, verifyEvent, stripeInterval, invoiceSubscriptionId, resolveChargeRefs, lookupKeyFor
 };

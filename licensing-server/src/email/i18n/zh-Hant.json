@@ -39,5 +39,9 @@
   "free_plan_launch": {
     "subject": "好消息：SoftGlaze 現在有免費方案了",
     "html": "<p>{{greeting}}</p>\n<p>你的 {{appName}} 試用結束時，應用程式無法再開啟設定檔。現在情況不同了：SoftGlaze 推出了 Free 方案，只要更新應用程式就能使用。</p>\n<p>在 Free 方案中，你可以：</p>\n<ul>\n<li>保留 25 個瀏覽器設定檔，一次執行 1 個</li>\n<li>使用所有指紋設定和你自己的代理</li>\n<li>透過手機和網頁應用程式查看設定檔並核准 AI 請求</li>\n</ul>\n<p>你的設定檔、代理和設定仍保存在你的電腦上。在這裡取得最新版本：<a href=\"{{downloadUrl}}\">{{downloadUrl}}</a></p>\n<p>如果你需要更多，Pro 提供無限設定檔、同時執行 3 個、團隊席位、雲同步和無限 AI 操作，每月 US$5 起。</p>\n<p>SoftGlaze 團隊</p>"
+  },
+  "checkout_recovery": {
+    "subject": "您在 SoftGlaze 的購買遇到問題了嗎？",
+    "html": "<p>您好，</p>\n<p>我注意到您開始購買 SoftGlaze Browser 的 {{plan}}，但付款沒有完成。我想問問是否有什麼地方卡住了。</p>\n<p>如果方便，回覆一行字就可以：</p>\n<ul>\n<li>沒有我想用的付款方式</li>\n<li>價格或方案不夠清楚</li>\n<li>我對某個功能有疑問</li>\n<li>有些地方沒有正常運作</li>\n<li>我只是還沒準備好</li>\n</ul>\n<p><strong>其他付款方式。</strong> 如果信用卡付款不合適，我們可以改為提供以下任一種：</p>\n<ul>\n<li>加密貨幣付款連結（USDT 及其他幣種）</li>\n<li>一份 Payoneer 付款請求</li>\n<li>開給貴公司的發票</li>\n</ul>\n<p><strong>更優惠的價格。</strong> 如果問題出在價格上，請告訴我，我會看看我們能做些什麼。</p>\n<p>無論您用哪種方式付款，都會立即收到授權金鑰和一份簡短的設定指南，開始使用時如需協助，我隨時在。</p>\n<p>您也可以隨時從中斷的地方繼續： <a href=\"{{resumeUrl}}\">{{resumeUrl}}</a></p>\n<p>如果您不想再收到這類郵件，直接告訴我，我就不再寫信了。</p>\n<p>Muhammad Azhar<br>創辦人，Softglaze LLC<br><a href=\"https://browser.softglaze.com\">https://browser.softglaze.com</a></p>"
   }
 }
