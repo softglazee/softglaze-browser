@@ -12,7 +12,7 @@ const NOW = Date.parse('2026-12-07T00:00:00Z');
 const ROW = { _id: '671fd8a2e1b2c3d4e5f67890', user: 'u1', serverGroup: 'g1', premiumAccess: false, auth: 'bv6user1', pass: 'pw1', isRotate: false, autoRenew: false, expiresAt: '2099-01-01T00:00:00.000Z', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z' };
 const pageOf = (rows, page = 1, totalPages = 1) => ({ total: rows.length, page, pageSize: 100, totalPages, rows });
 
-const pool = (route) => load({ from: '// ---- BuyV6 (IPv6 proxies', to: '// ---- Zokol (French mobile', names: ['fetchBuyV6Pool'], route });
+const pool = (route) => load({ from: '// ---- BuyV6 (IPv6 proxies', to: '// ---- HighProxies (list pull)', names: ['fetchBuyV6Pool'], route });
 
 test('buyV6Rows: gateway proxy.buyv6.com, HTTP 8080 or SOCKS5 1080, auth is the username', () => {
   const r = U.buyV6Rows(pageOf([ROW, { ...ROW, _id: 'b', auth: 'bv6user2', pass: 'pw2', isRotate: true }]), { now: NOW });
@@ -63,7 +63,7 @@ test('the pull says why nothing was added; errors never echo the key', async () 
 
 test('account dashboard link, wiring, read-only and strings', () => {
   assert.equal(pa.DASHBOARD_URLS.buyv6, 'https://client.buyv6.com/');
-  const sec = between('// ---- BuyV6 (IPv6 proxies', '// ---- Zokol (French mobile');
+  const sec = between('// ---- BuyV6 (IPv6 proxies', '// ---- HighProxies (list pull)');
   const code = sec.split(/\r?\n/).filter((l) => !/^\s*\/\//.test(l)).join('\n');
   assert.doesNotMatch(code, /method:\s*'(POST|PATCH|PUT|DELETE)'/);
   assert.doesNotMatch(code, /rotate|\/orders|\/wallet|refund|purchase/);

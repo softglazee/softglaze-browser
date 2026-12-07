@@ -145,7 +145,7 @@ const {
   vendorErrorText, collectVendorStrings,
   PROXYBRAZIL_KEY, proxyBrazilRows, proxyBrazilErrorMessage, proxyBrazilRotateRefusal,
   proxyUdpSubscriptions, proxyUdpRows, proxyUdpFindSubscription, proxyUdpRotateOutcome, retryAfterWait,
-  zokolRows, zokolRotateRefusal, buyV6Rows,
+  zokolRows, zokolRotateRefusal, buyV6Rows, highProxiesRows,
   RESIPROX_POOLS, resiProxPool, resiProxCountries, resiProxRow,
   SIMPLYNODE_POOLS, simplyNodeTrafficValue, simplyNodeSubaccountPick, simplyNodeCountries, simplyNodeProxyBody, simplyNodeRow,
   retryAfterSeconds,
@@ -2057,6 +2057,7 @@ const PROXY_VENDORS = Object.freeze({
   proxiessx: 'Proxies.sx', mobileproxyspace: 'MobileProxy.Space', proxysolutions: 'Proxy-Solutions',
   proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', scraperapi: 'ScraperAPI',
   proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', buyv6: 'BuyV6',
+  proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', buyv6: 'BuyV6', highproxies: 'HighProxies',
   twoextract: '2extract',
   gonzoproxy: 'GonzoProxy',
   simplyproxies: 'Simply Proxies',
@@ -5387,6 +5388,34 @@ async function fetchBuyV6Pool({ token, count, proxyType }) {
   return limitListRows(rows, count, Infinity);
 }
 
+// ---- HighProxies (list pull) ----
+// An API key (X-API-KEY) lists the proxies assigned to the account with their login. Read only: never
+// called are update-ips, switch-auth, white-list and history. The docs publish no rate limit and no
+// protocol field, so the rows are HTTP and 429 is handled generically. Not tested with a live key.
+const HIGHPROXIES_API = 'https://api.highproxies.com';
+
+async function fetchHighProxiesPool({ token, count }) {
+  const key = String(token || '').trim();
+  if (!key || /\s/.test(key)) throw new Error('HighProxies: paste the API key from your HighProxies account.');
+  let text;
+  try {
+    text = await httpRequestText(`${HIGHPROXIES_API}/client/v1/proxies/list`, { headers: { 'X-API-KEY': key, Accept: 'application/json' }, maxBytes: 8_000_000 });
+  } catch (error) {
+    const status = error && error.status;
+    if (status === 401 || status === 403) throw new Error('HighProxies rejected the API key. Check it in your HighProxies account.');
+    if (status === 429) throw new Error(`HighProxies: too many requests. Wait ${retryAfterWait(error.retryAfter)} and pull again.`);
+    throw new Error('HighProxies: could not read the proxy list. Check your connection and try again.');
+  }
+  const res = highProxiesRows(text);
+  if (res.error) throw new Error(res.error);
+  if (!res.rows.length) {
+    if (!res.total) throw new Error('HighProxies: no proxies are assigned to this account yet.');
+    if (res.noLogin) throw new Error('HighProxies: your proxies have no username and password (the account is set to IP authorization). Switch it to username and password in your HighProxies account and pull again.');
+    throw new Error('HighProxies: none of your proxies has usable details.');
+  }
+  return limitListRows(res.rows, count, Infinity);
+}
+
 // ---- Zokol (French mobile, list pull) ----
 // A Bearer API key lists the account's mobile lines, 100 a page (zero-based). Dedicated lines keep
 // rotation.manual.url as their Rotate IP link (the dashboard opens it with a plain GET; whether it
@@ -5690,6 +5719,7 @@ const REAL_VENDOR_ADAPTERS = Object.freeze({
   proxyhat: fetchProxyHatPool,
   scraperapi: fetchScraperApiPool,
   buyv6: fetchBuyV6Pool,
+  highproxies: fetchHighProxiesPool,
   proxy302: fetchProxy302Pool,
   ipburger: fetchIpBurgerPool,
   ipfoxy: fetchIpfoxyPool,

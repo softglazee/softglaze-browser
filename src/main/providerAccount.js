@@ -1088,6 +1088,7 @@ const DASHBOARD_URLS = Object.freeze({
   proxyhat: 'https://dashboard.proxyhat.com/',
   scraperapi: 'https://dashboard.scraperapi.com/',
   buyv6: 'https://client.buyv6.com/',
+  highproxies: 'https://highproxies.com/',
   weproxy: 'https://my.weproxy.io/'
 });
 
