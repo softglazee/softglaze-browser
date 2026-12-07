@@ -5,7 +5,6 @@
       "running": "免費方案同時只能執行 {{limit}} 個設定檔",
       "openable": "此設定檔不在免費方案可開啟的 {{limit}} 個之列",
       "seats": "團隊成員屬於 Pro 功能",
-      "ai": "今天的 {{limit}} 次 AI 操作已用完",
       "sync": "雲同步屬於 Pro 功能",
       "phone": "從手機開啟設定檔屬於 Pro 功能",
       "generic": "這是 Pro 功能"
@@ -15,7 +14,6 @@
       "running": "關閉已開啟的設定檔後再啟動另一個，或升級到 Pro 以同時執行 3 個。",
       "openable": "所有設定檔都會保留。免費方案下由你選擇哪 {{limit}} 個可以開啟；Pro 可開啟全部。",
       "seats": "免費方案僅供一人使用。Pro 包含 3 位團隊成員，Enterprise 包含 25 位。",
-      "ai": "免費方案每天包含 {{limit}} 次 AI 操作，明天重設。Pro 的 AI 操作不限次數。",
       "sync": "Pro 會在你的電腦和手機之間同步設定檔。",
       "phone": "免費方案下，手機和網頁版應用程式可以檢視設定檔並核准 AI 請求。Pro 還可以開啟和停止設定檔。",
       "generic": "升級到 Pro 即可使用。"
@@ -39,7 +37,6 @@
     "freeBadge": "免費方案",
     "profiles": "{{used}}/{{limit}} 個設定檔",
     "running": "{{used}}/{{limit}} 個執行中",
-    "ai": "今日 AI 操作 {{used}}/{{limit}} 次",
     "upgrade": "升級"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "無限 + 審計匯出",
       "yes": "是",
       "no": "否",
-      "aiPerDay": "每天 {{count}} 次操作",
       "viewApprove": "檢視並核准 AI 請求",
       "openStop": "+ 開啟和停止設定檔",
       "teamApprovals": "+ 團隊核准",

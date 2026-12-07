@@ -15148,8 +15148,8 @@ async function planAllows(feature) {
   try { await assertPlanAllows(feature); return true; } catch (e) { if (e && e.code === freePlan.PLAN_LIMIT_CODE) return false; throw e; }
 }
 
-// One SoftGlaze AI / Developer API tool call. Counted on every plan (the server sees real use), refused on Free
-// once the day's actions are used. Serialised, so parallel calls cannot both read the same count.
+// One SoftGlaze AI / Developer API tool call. Counted on every plan (the server sees real use); no plan has a daily
+// AI limit (limit null = unlimited, so this never refuses). Serialised, so parallel calls cannot both read the same count.
 let aiQuotaChain = Promise.resolve();
 function takeAiActionQuota() {
   const run = aiQuotaChain.then(async () => {

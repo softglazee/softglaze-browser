@@ -5,7 +5,6 @@
       "running": "Free menjalankan {{limit}} profil sekaligus",
       "openable": "Profil ini tidak termasuk {{limit}} profil Free Anda",
       "seats": "Anggota tim adalah bagian dari Pro",
-      "ai": "{{limit}} aksi AI hari ini sudah habis",
       "sync": "Sinkronisasi cloud adalah bagian dari Pro",
       "phone": "Membuka profil dari ponsel adalah bagian dari Pro",
       "generic": "Ini bagian dari Pro"
@@ -15,7 +14,6 @@
       "running": "Tutup profil yang terbuka untuk memulai yang lain, atau tingkatkan ke Pro untuk menjalankan 3 sekaligus.",
       "openable": "Semua profil tetap disimpan. Di Free Anda memilih {{limit}} yang bisa dibuka; Pro membuka semuanya.",
       "seats": "Paket Free untuk satu orang. Pro termasuk 3 anggota tim, Enterprise 25.",
-      "ai": "Free termasuk {{limit}} aksi AI per hari; direset besok. Pro punya aksi AI tanpa batas.",
       "sync": "Pro menjaga profil Anda tetap sinkron antara komputer dan ponsel Anda.",
       "phone": "Di Free, ponsel dan aplikasi web bisa melihat profil dan menyetujui permintaan AI. Pro juga bisa membuka dan menghentikannya.",
       "generic": "Tingkatkan ke Pro untuk memakainya."
@@ -39,7 +37,6 @@
     "freeBadge": "Paket Free",
     "profiles": "{{used}} dari {{limit}} profil",
     "running": "{{used}} dari {{limit}} berjalan",
-    "ai": "{{used}} dari {{limit}} aksi AI hari ini",
     "upgrade": "Tingkatkan"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Tanpa batas + ekspor audit",
       "yes": "Ya",
       "no": "Tidak",
-      "aiPerDay": "{{count}} aksi per hari",
       "viewApprove": "Lihat + setujui permintaan AI",
       "openStop": "+ buka dan hentikan profil",
       "teamApprovals": "+ persetujuan tim",

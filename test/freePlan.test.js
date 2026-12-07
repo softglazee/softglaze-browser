@@ -37,16 +37,16 @@ function onFree(over = {}) {
 
 // ---- pure rules --------------------------------------------------------------------------------
 
-test('Free limits: 25 profiles, 1 running, 1 seat, 1 PC, 25 AI actions a day, no sync or phone control, deals shown', () => {
+test('Free limits: 25 profiles, 1 running, 1 seat, 1 PC, unlimited AI actions, no sync or phone control, deals shown', () => {
   assert.deepEqual(plain(freePlan.FREE_LIMITS), {
-    tier: 'free', seats: 1, maxParallel: 1, auditExport: false, profiles: 25, devices: 1, aiActionsPerDay: 25, sync: false, phoneControl: false, partnerDeals: true
+    tier: 'free', seats: 1, maxParallel: 1, auditExport: false, profiles: 25, devices: 1, aiActionsPerDay: null, sync: false, phoneControl: false, partnerDeals: true
   });
   const l = tierPolicy.limitsForLicense({ type: 'free' });
   assert.equal(l.tier, 'free');
   assert.equal(l.seats, 1);
   assert.equal(l.profiles, 25);
   assert.equal(l.runningCap, 1);
-  assert.equal(l.aiActionsPerDay, 25);
+  assert.equal(l.aiActionsPerDay, null, 'no daily AI quota on Free');
   assert.equal(l.sync, false);
   assert.equal(l.phoneControl, false);
   assert.equal(l.partnerDeals, true);
@@ -64,6 +64,7 @@ test('Free limits: 25 profiles, 1 running, 1 seat, 1 PC, 25 AI actions a day, no
 
 test('server limits override the built-in Free limits, but junk never loosens them', () => {
   assert.equal(freePlan.normalizeFreeLimits({ profiles: 30, aiActionsPerDay: 40 }).profiles, 30);
+  assert.equal(freePlan.normalizeFreeLimits({ aiActionsPerDay: 40 }).aiActionsPerDay, null, 'a server value never brings an AI quota back');
   const junk = freePlan.normalizeFreeLimits({ profiles: -1, maxParallel: 'lots', sync: 'yes', seats: 0, extra: 9 });
   assert.equal(junk.profiles, 25);
   assert.equal(junk.maxParallel, 1);
@@ -90,7 +91,17 @@ test('profile capacity: the 26th profile is refused, unlimited plans always pass
   assert.equal(freePlan.profileCapacity({ limit: null, used: 9999 }).allowed, true);
 });
 
-test('AI actions: 25 a day on Free, a new day starts at 0, unlimited plans still count', () => {
+test('Free has no AI action quota: the counter counts but never refuses', () => {
+  const l = freePlan.normalizeFreeLimits(null);
+  assert.equal(l.aiActionsPerDay, null);
+  const now = new Date(2026, 10, 20, 10).getTime();
+  const r = freePlan.takeAiAction({ day: freePlan.dayKey(now), count: 5000 }, { limit: l.aiActionsPerDay, nowMs: now });
+  assert.equal(r.allowed, true);
+  assert.equal(r.limit, null);
+  assert.equal(require('../src/main/tierPolicy').limitsForLicense({ type: 'free', tier: 'free', state: 'free' }).aiActionsPerDay, null);
+});
+
+test('AI actions counter: a limit, when one is given, still stops at it; a new day starts at 0', () => {
   let state = null;
   const now = new Date(2026, 10, 20, 10).getTime();
   for (let i = 1; i <= 25; i += 1) {
@@ -120,7 +131,7 @@ test('coming down from Pro: every profile is kept, only the chosen 25 open', () 
 });
 
 test('plan limit errors carry PLAN_LIMIT and what the upgrade prompt needs, with no blocked words', () => {
-  for (const kind of ['profiles', 'running', 'openable', 'seats', 'ai', 'sync', 'phone']) {
+  for (const kind of ['profiles', 'running', 'openable', 'seats', 'sync', 'phone']) {
     const e = freePlan.planLimitError(kind, { limit: 25, used: 25 });
     assert.equal(e.code, 'PLAN_LIMIT');
     assert.equal(e.planLimit.kind, kind);
@@ -213,7 +224,7 @@ test('the licence refresh stores the server\'s Free answer and sends usage', asy
   assert.equal(st.limits.profiles, 30);
   const lic = await m.fns.getLicense();
   assert.equal(lic.limits.profiles, 30, 'the server limits drive the app');
-  assert.equal(lic.limits.aiActionsPerDay, 40);
+  assert.equal(lic.limits.aiActionsPerDay, null, 'the server cannot add an AI quota');
   const locked = onFree({ api: { license: async () => ({ lease: null, status: 'canceled', free: false, lockReason: 'refunded' }) } });
   await locked.fns.refreshBackendLease();
   assert.equal((await locked.fns.getLicense()).isBanned, true);

@@ -5,7 +5,6 @@
       "running": "Gói Miễn phí chạy {{limit}} hồ sơ mỗi lần",
       "openable": "Hồ sơ này không nằm trong {{limit}} hồ sơ của bạn ở gói Miễn phí",
       "seats": "Thành viên nhóm có trong gói Pro",
-      "ai": "Đã dùng hết {{limit}} thao tác AI hôm nay",
       "sync": "Đồng bộ đám mây có trong gói Pro",
       "phone": "Mở hồ sơ từ điện thoại có trong gói Pro",
       "generic": "Tính năng này có trong gói Pro"
@@ -15,7 +14,6 @@
       "running": "Hãy đóng hồ sơ đang mở để mở hồ sơ khác, hoặc nâng cấp lên Pro để chạy 3 hồ sơ cùng lúc.",
       "openable": "Mọi hồ sơ đều được giữ. Ở gói Miễn phí bạn chọn {{limit}} hồ sơ được mở; Pro mở được tất cả.",
       "seats": "Gói Miễn phí dành cho một người. Pro có 3 thành viên nhóm, Enterprise có 25.",
-      "ai": "Gói Miễn phí có {{limit}} thao tác AI mỗi ngày; số lượt được đặt lại vào ngày mai. Pro có thao tác AI không giới hạn.",
       "sync": "Pro đồng bộ hồ sơ giữa các máy tính và điện thoại của bạn.",
       "phone": "Ở gói Miễn phí, điện thoại và ứng dụng web xem được hồ sơ và phê duyệt yêu cầu AI. Pro còn mở và dừng được hồ sơ.",
       "generic": "Nâng cấp lên Pro để dùng tính năng này."
@@ -39,7 +37,6 @@
     "freeBadge": "Gói Miễn phí",
     "profiles": "{{used}} / {{limit}} hồ sơ",
     "running": "{{used}} / {{limit}} đang chạy",
-    "ai": "{{used}} / {{limit}} thao tác AI hôm nay",
     "upgrade": "Nâng cấp"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Không giới hạn + xuất nhật ký kiểm tra",
       "yes": "Có",
       "no": "Không",
-      "aiPerDay": "{{count}} thao tác mỗi ngày",
       "viewApprove": "Xem + phê duyệt yêu cầu AI",
       "openStop": "+ mở và dừng hồ sơ",
       "teamApprovals": "+ phê duyệt của nhóm",

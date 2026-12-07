@@ -21,7 +21,7 @@ export function counterOf(part) {
   return { used, limit, full: used >= limit, near: limit > 0 && used >= Math.max(1, limit - 2) };
 }
 
-const KINDS = new Set(['profiles', 'running', 'openable', 'seats', 'ai', 'sync', 'phone']);
+const KINDS = new Set(['profiles', 'running', 'openable', 'seats', 'sync', 'phone']);
 
 // A plan:limit-hit push -> what the prompt shows; unknown kinds fall back to a generic Pro prompt.
 export function promptFor(info) {
@@ -45,7 +45,7 @@ export function comparisonRows(freeLimits) {
     { key: 'seats', free: n(f.seats, 1), pro: 3, enterprise: 25 },
     { key: 'pcs', free: n(f.devices, 1), pro: 3, enterprise: 10 },
     { key: 'fingerprints', free: 'yes', pro: 'yes', enterprise: 'yes' },
-    { key: 'ai', free: { count: n(f.aiActionsPerDay, 25) }, pro: 'unlimited', enterprise: 'unlimitedAudit' },
+    { key: 'ai', free: 'unlimited', pro: 'unlimited', enterprise: 'unlimitedAudit' },
     { key: 'phone', free: 'viewApprove', pro: 'openStop', enterprise: 'teamApprovals' },
     { key: 'sync', free: f.sync ? 'yes' : 'no', pro: 'yes', enterprise: 'yes' },
     { key: 'support', free: 'helpCentre', pro: 'email', enterprise: 'priorityEmail' }

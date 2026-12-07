@@ -5,7 +5,6 @@
       "running": "Free lance {{limit}} profil à la fois",
       "openable": "Ce profil ne fait pas partie de vos {{limit}} profils sur Free",
       "seats": "Les membres d'équipe sont inclus dans Pro",
-      "ai": "Les {{limit}} actions IA du jour sont épuisées",
       "sync": "La synchronisation cloud est incluse dans Pro",
       "phone": "Ouvrir des profils depuis votre téléphone est inclus dans Pro",
       "generic": "Cette fonction est incluse dans Pro"
@@ -15,7 +14,6 @@
       "running": "Fermez le profil ouvert pour en lancer un autre, ou passez à Pro pour en exécuter 3 à la fois.",
       "openable": "Tous les profils sont conservés. Sur Free, vous choisissez lesquels ({{limit}}) peuvent être ouverts ; Pro les ouvre tous.",
       "seats": "Le forfait Free est pour une seule personne. Pro inclut 3 membres d'équipe, Enterprise 25.",
-      "ai": "Free inclut {{limit}} actions IA par jour ; elles se réinitialisent demain. Pro offre des actions IA illimitées.",
       "sync": "Pro synchronise vos profils entre vos ordinateurs et votre téléphone.",
       "phone": "Sur Free, votre téléphone et l'application web peuvent afficher les profils et approuver les demandes de l'IA. Pro permet aussi de les ouvrir et de les arrêter.",
       "generic": "Passez à Pro pour l'utiliser."
@@ -39,7 +37,6 @@
     "freeBadge": "Forfait Free",
     "profiles": "{{used}} sur {{limit}} profils",
     "running": "{{used}} sur {{limit}} en cours",
-    "ai": "{{used}} sur {{limit}} actions IA aujourd'hui",
     "upgrade": "Mettre à niveau"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Illimité + export d'audit",
       "yes": "Oui",
       "no": "Non",
-      "aiPerDay": "{{count}} actions par jour",
       "viewApprove": "Voir + approuver les demandes IA",
       "openStop": "+ ouvrir et arrêter les profils",
       "teamApprovals": "+ approbations d'équipe",

@@ -87,7 +87,7 @@ function configure({ toolDeps, host: h, inlineWaitMs, approvalTimeoutMs, quota =
       tracker: state.tracker,
       jobs: state.jobs,
       limiter: state.limiter,
-      // The plan's AI actions a day (Free: 25), counted in main: { take() -> { ok, error? } }. None = unlimited.
+      // Counts AI actions in main: { take() -> { ok, error? } }. Every plan is unlimited (it only counts). None = no counting.
       quota
     }
   });

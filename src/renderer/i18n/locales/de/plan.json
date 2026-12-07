@@ -5,7 +5,6 @@
       "running": "Free startet {{limit}} Profil gleichzeitig",
       "openable": "Dieses Profil gehört nicht zu Ihren {{limit}} im Free-Tarif",
       "seats": "Teammitglieder gehören zu Pro",
-      "ai": "Die {{limit}} KI-Aktionen für heute sind verbraucht",
       "sync": "Cloud-Sync gehört zu Pro",
       "phone": "Profile vom Handy aus öffnen gehört zu Pro",
       "generic": "Das gehört zu Pro"
@@ -15,7 +14,6 @@
       "running": "Schließen Sie das geöffnete Profil, um ein anderes zu starten, oder wechseln Sie zu Pro, um 3 gleichzeitig zu nutzen.",
       "openable": "Jedes Profil bleibt erhalten. Im Free-Tarif wählen Sie, welche {{limit}} sich öffnen lassen; Pro öffnet alle.",
       "seats": "Der Free-Tarif ist für eine Person. Pro enthält 3 Teammitglieder, Enterprise 25.",
-      "ai": "Free enthält {{limit}} KI-Aktionen pro Tag; sie werden morgen zurückgesetzt. Pro hat unbegrenzte KI-Aktionen.",
       "sync": "Pro hält Ihre Profile zwischen Ihren Computern und Ihrem Handy synchron.",
       "phone": "Im Free-Tarif können Handy und Web-App Profile ansehen und KI-Anfragen freigeben. Pro kann sie außerdem öffnen und stoppen.",
       "generic": "Wechseln Sie zu Pro, um das zu nutzen."
@@ -39,7 +37,6 @@
     "freeBadge": "Free-Tarif",
     "profiles": "{{used}} von {{limit}} Profilen",
     "running": "{{used}} von {{limit}} aktiv",
-    "ai": "{{used}} von {{limit}} KI-Aktionen heute",
     "upgrade": "Upgraden"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Unbegrenzt + Audit-Export",
       "yes": "Ja",
       "no": "Nein",
-      "aiPerDay": "{{count}} Aktionen pro Tag",
       "viewApprove": "Ansehen + KI-Anfragen freigeben",
       "openStop": "+ Profile öffnen und stoppen",
       "teamApprovals": "+ Team-Freigaben",

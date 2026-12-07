@@ -22,7 +22,7 @@ const FREE_LIMITS = Object.freeze({
   auditExport: false,
   profiles: 25,
   devices: 1,
-  aiActionsPerDay: 25,
+  aiActionsPerDay: null, // unlimited: every plan gets all SoftGlaze AI tools (owner decision 8 Dec 2026)
   sync: false,
   phoneControl: false,
   partnerDeals: true
@@ -40,7 +40,7 @@ function normalizeFreeLimits(raw) {
   const maxParallel = int(raw.maxParallel, 1, 100); if (maxParallel != null) out.maxParallel = maxParallel;
   const profiles = int(raw.profiles, 0, 1000000); if (profiles != null) out.profiles = profiles;
   const devices = int(raw.devices, 1, 1000); if (devices != null) out.devices = devices;
-  const ai = int(raw.aiActionsPerDay, 0, 1000000); if (ai != null) out.aiActionsPerDay = ai;
+  // aiActionsPerDay is never read from the server: SoftGlaze AI has no daily quota on any plan.
   for (const k of ['sync', 'phoneControl', 'partnerDeals', 'auditExport']) if (typeof raw[k] === 'boolean') out[k] = raw[k];
   return out;
 }
@@ -125,7 +125,7 @@ function stateFromServer(res, nowMs = Date.now()) {
   };
 }
 
-// The refusal for a limit, with what the upgrade prompt needs. kind: profiles | running | seats | ai | sync | phone
+// The refusal for a limit, with what the upgrade prompt needs. kind: profiles | running | seats | sync | phone
 // | import.
 function planLimitError(kind, { limit = null, used = null } = {}) {
   const TEXT = {
@@ -133,7 +133,6 @@ function planLimitError(kind, { limit = null, used = null } = {}) {
     running: `The Free plan runs ${limit} profile at a time. Close the open profile or upgrade to Pro to run more at once.`,
     openable: `On the Free plan you can open ${limit} of your profiles. Choose which ones, or upgrade to Pro to open them all.`,
     seats: 'The Free plan is for one person. Upgrade to Pro to add team members.',
-    ai: `The Free plan includes ${limit} AI actions a day, and today's are used. They reset tomorrow, or upgrade to Pro for unlimited AI actions.`,
     sync: 'Cloud sync is part of Pro. Upgrade to sync your profiles between computers.',
     phone: 'Opening and stopping profiles from your phone or the web app is part of Pro. On Free you can view profiles and approve AI requests.'
   };

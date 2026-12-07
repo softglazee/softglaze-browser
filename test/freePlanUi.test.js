@@ -57,7 +57,7 @@ test('the Billing comparison table: Free values from the limits, Pro and Enterpr
   assert.equal(rows.running.enterprise, 10);
   assert.equal(rows.seats.enterprise, 25);
   assert.equal(rows.pcs.free, 1);
-  assert.deepEqual(rows.ai.free, { count: 25 });
+  assert.equal(rows.ai.free, 'unlimited');
   assert.equal(rows.sync.free, 'no');
   assert.equal(rows.phone.free, 'viewApprove');
   const en = json('en', 'plan');
@@ -114,4 +114,16 @@ test('every Free plan screen is mounted where it belongs', () => {
   assert.match(card, /t\('deals\.disclosure'\)/, 'the commission disclosure is always shown');
   assert.match(card, /softglazeApi\.plan\.openPartnerDeal\(d\.id\)/, 'opened by main in the system browser');
   assert.doesNotMatch(card, /<a [^>]*href=\{d\.url\}/, 'never a direct link in the app window');
+});
+
+test('no locale or UI text promises a daily AI limit on Free', () => {
+  const fs = require('node:fs'); const path = require('node:path');
+  const dir = path.join(__dirname, '..', 'src', 'renderer', 'i18n', 'locales');
+  for (const lang of fs.readdirSync(dir)) {
+    const plan = JSON.parse(fs.readFileSync(path.join(dir, lang, 'plan.json'), 'utf8'));
+    assert.equal(plan.upgrade.title.ai, undefined, lang);
+    assert.equal(plan.upgrade.body.ai, undefined, lang);
+    assert.equal(plan.counter.ai, undefined, lang);
+    assert.equal(plan.billing.values.aiPerDay, undefined, lang);
+  }
 });

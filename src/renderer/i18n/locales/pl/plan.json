@@ -5,7 +5,6 @@
       "running": "Plan Free uruchamia naraz profile: {{limit}}",
       "openable": "Ten profil nie należy do Twoich {{limit}} w planie Free",
       "seats": "Członkowie zespołu są częścią planu Pro",
-      "ai": "Dzisiejszy limit {{limit}} akcji AI został wykorzystany",
       "sync": "Synchronizacja w chmurze jest częścią planu Pro",
       "phone": "Otwieranie profili z telefonu jest częścią planu Pro",
       "generic": "To jest część planu Pro"
@@ -15,7 +14,6 @@
       "running": "Zamknij otwarty profil, aby uruchomić inny, lub przejdź na Pro, aby uruchamiać 3 naraz.",
       "openable": "Każdy profil jest zachowany. W planie Free wybierasz, które {{limit}} można otwierać; Pro otwiera wszystkie.",
       "seats": "Plan Free jest dla jednej osoby. Pro obejmuje 3 członków zespołu, Enterprise 25.",
-      "ai": "Plan Free obejmuje {{limit}} akcji AI dziennie; licznik zeruje się jutro. Pro ma nielimitowane akcje AI.",
       "sync": "Pro synchronizuje profile między Twoimi komputerami i telefonem.",
       "phone": "W planie Free telefon i aplikacja webowa mogą przeglądać profile i zatwierdzać prośby AI. Pro pozwala też je otwierać i zatrzymywać.",
       "generic": "Przejdź na Pro, aby z tego korzystać."
@@ -39,7 +37,6 @@
     "freeBadge": "Plan Free",
     "profiles": "{{used}} z {{limit}} profili",
     "running": "Uruchomione: {{used}} z {{limit}}",
-    "ai": "Akcje AI dzisiaj: {{used}} z {{limit}}",
     "upgrade": "Ulepsz"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Bez limitu + eksport audytu",
       "yes": "Tak",
       "no": "Nie",
-      "aiPerDay": "{{count}} akcji dziennie",
       "viewApprove": "Podgląd + zatwierdzanie próśb AI",
       "openStop": "+ otwieranie i zatrzymywanie profili",
       "teamApprovals": "+ zatwierdzenia zespołu",

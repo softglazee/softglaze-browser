@@ -5,7 +5,6 @@
       "running": "Free runs {{limit}} profile at a time",
       "openable": "This profile is not one of your {{limit}} on Free",
       "seats": "Team members are part of Pro",
-      "ai": "Today's {{limit}} AI actions are used",
       "sync": "Cloud sync is part of Pro",
       "phone": "Opening profiles from your phone is part of Pro",
       "generic": "This is part of Pro"
@@ -15,7 +14,6 @@
       "running": "Close the open profile to start another, or upgrade to Pro to run 3 at once.",
       "openable": "Every profile is kept. On Free you choose which {{limit}} can be opened; Pro opens them all.",
       "seats": "The Free plan is for one person. Pro includes 3 team members, Enterprise 25.",
-      "ai": "Free includes {{limit}} AI actions a day; they reset tomorrow. Pro has unlimited AI actions.",
       "sync": "Pro keeps your profiles in sync between your computers and your phone.",
       "phone": "On Free your phone and the web app can view profiles and approve AI requests. Pro also opens and stops them.",
       "generic": "Upgrade to Pro to use it."
@@ -39,7 +37,6 @@
     "freeBadge": "Free plan",
     "profiles": "{{used}} of {{limit}} profiles",
     "running": "{{used}} of {{limit}} running",
-    "ai": "{{used}} of {{limit}} AI actions today",
     "upgrade": "Upgrade"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Unlimited + audit export",
       "yes": "Yes",
       "no": "No",
-      "aiPerDay": "{{count}} actions a day",
       "viewApprove": "View + approve AI requests",
       "openStop": "+ open and stop profiles",
       "teamApprovals": "+ team approvals",
