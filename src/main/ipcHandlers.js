@@ -146,6 +146,7 @@ const {
   PROXYBRAZIL_KEY, proxyBrazilRows, proxyBrazilErrorMessage, proxyBrazilRotateRefusal,
   proxyUdpSubscriptions, proxyUdpRows, proxyUdpFindSubscription, proxyUdpRotateOutcome, retryAfterWait,
   zokolRows, zokolRotateRefusal, buyV6Rows, highProxiesRows,
+  mobileProxiesRows, mobileProxiesFindSlot, mobileProxiesSwitchOutcome,
   RESIPROX_POOLS, resiProxPool, resiProxCountries, resiProxRow,
   SIMPLYNODE_POOLS, simplyNodeTrafficValue, simplyNodeSubaccountPick, simplyNodeCountries, simplyNodeProxyBody, simplyNodeRow,
   retryAfterSeconds,
@@ -2077,6 +2078,7 @@ const PROXY_VENDORS = Object.freeze({
   proxybrazil: 'ProxyBrazil',
   proxyudp: 'ProxyUDP',
   zokol: 'Zokol',
+  mobileproxies: 'MobileProxies',
   resiprox: 'ResiProx',
   simplynode: 'SimplyNode',
   node4: 'Node4',
@@ -2705,12 +2707,15 @@ function apiRotationProvider(proxy) {
   if (String(proxy.provider || '').toLowerCase() === 'mountproxies' && proxy.host && proxy.port && proxy.username) return 'mountproxies';
   // A custom provider with a rotate address: the row's link is the address without the key.
   if (/^custom-[a-z0-9]{6,16}$/.test(String(proxy.provider || '').toLowerCase()) && proxy.rotationUrl) return 'custom';
+  // A pulled MobileProxies.org port: the saved key finds its slot_id, then POST /api/v1/proxies/{slot}/switch.
+  if (String(proxy.provider || '').toLowerCase() === 'mobileproxies' && String(proxy.host || '').trim() && Number(proxy.port) > 0) return 'mobileproxies';
   return '';
 }
 const PROVIDER_ROTATORS = Object.freeze({
   dataimpulse: rotateDataImpulseSticky,
   // Late-bound: these rotators live in their vendors' sections further down.
   proxyudp: (proxy) => rotateProxyUdp(proxy),
+  mobileproxies: (proxy) => rotateMobileProxies(proxy),
   simplynode: (proxy) => rotateSimplyNodeSession(proxy),
   // Resolved when called: the rotator sits with its connector further down.
   mountproxies: (proxy) => rotateMountProxies(proxy),
@@ -5775,6 +5780,7 @@ const REAL_VENDOR_ADAPTERS = Object.freeze({
   proxybrazil: fetchProxyBrazilPool,
   proxyudp: fetchProxyUdpPool,
   zokol: fetchZokolPool,
+  mobileproxies: fetchMobileProxiesPool,
   resiprox: fetchResiProxPool,
   simplynode: fetchSimplyNodePool,
   node4: fetchNode4Pool,
@@ -6300,6 +6306,77 @@ async function checkProxy(payload) {
   }
 
   return result;
+}
+
+// ---- MobileProxies.org (4G modem ports, list pull + Rotate IP by API) ----
+// A Client API key (Bearer, from the account at buy.mobileproxies.org) lists the active ports in one call
+// (GET /api/v1/proxies; 204 = none) with host, HTTP and SOCKS5 ports and login. Rotate IP asks the API
+// with the saved key (rotateMobileProxies, PROVIDER_ROTATORS): POST /api/v1/proxies/{slotId}/switch,
+// the documented default (a different modem; limit one switch per port every 5 minutes). Never called:
+// orders (the API has none). Docs: mobileproxies.org/openapi.json. Not tested with a live key.
+const MOBILEPROXIES_API = 'https://buy.mobileproxies.org';
+// UNVERIFIED which switch type suits a browser profile best: 'modem' (documented default, a different
+// modem, almost always a new IP) or 'ip' (same modem, a new IP is not guaranteed).
+const MOBILEPROXIES_SWITCH_TYPE = 'modem';
+
+function mobileProxiesKey(token) {
+  const key = String(token || '').trim();
+  if (!key || /\s/.test(key)) return '';
+  return key;
+}
+
+async function mobileProxiesList(key, { forRotation = false } = {}) {
+  try {
+    return await httpRequestText(`${MOBILEPROXIES_API}/api/v1/proxies`, { headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }, maxBytes: 8_000_000 });
+  } catch (error) {
+    const status = error && error.status;
+    if (status === 401) throw new Error(forRotation ? 'MobileProxies rejected the saved API key. Save it again on the Proxy providers page.' : 'MobileProxies rejected the API key. Create a new one in your account at buy.mobileproxies.org (API tokens; the email must be confirmed).');
+    if (status === 403) throw new Error('MobileProxies refused access for this key.');
+    if (status === 429) throw new Error(`MobileProxies: too many requests. Wait ${retryAfterWait(error.retryAfter)} and try again.`);
+    throw new Error('MobileProxies: could not read the port list. Check your connection and try again.');
+  }
+}
+
+async function fetchMobileProxiesPool({ token, count, proxyType }) {
+  const key = mobileProxiesKey(token);
+  if (!key) throw new Error('MobileProxies: paste the API key (Bearer token) from your account at buy.mobileproxies.org.');
+  const socks = String(proxyType || '').toLowerCase() === 'socks5';
+  const res = mobileProxiesRows(await mobileProxiesList(key), { socks });
+  if (res.error) throw new Error(res.error);
+  if (!res.rows.length) {
+    if (!res.total) throw new Error('MobileProxies: no active ports on this account. Rent one at buy.mobileproxies.org/order.');
+    if (res.expired && res.expired === res.total) throw new Error('MobileProxies: every port on this account has expired. Renew one and pull again.');
+    if (res.noLogin) throw new Error(`MobileProxies: ${res.noLogin} active port${res.noLogin === 1 ? ' has' : 's have'} no username and password, so ${res.noLogin === 1 ? 'it was' : 'they were'} left out.`);
+    if (res.inactive && res.inactive === res.total) throw new Error('MobileProxies: none of your ports is active right now. Check them in the MobileProxies dashboard.');
+    throw new Error(`MobileProxies: none of your active ports has usable ${socks ? 'SOCKS5' : 'HTTP'} details. Try the other protocol.`);
+  }
+  return limitListRows(res.rows, count, Infinity);
+}
+
+// Rotate IP for a pulled MobileProxies row: the saved key lists the ports, the row is matched by host,
+// port and login to its slot_id, then POST .../switch. The key stays in main and never reaches a message.
+async function rotateMobileProxies(proxy) {
+  const saved = await readSavedProviderCreds('mobileproxies');
+  const key = mobileProxiesKey(saved && saved.token);
+  if (!key) throw new Error('MobileProxies: Rotate IP needs the API key saved on the Proxy providers page (MobileProxies, Save credentials).');
+  const started = Date.now();
+  const slotId = mobileProxiesFindSlot(await mobileProxiesList(key, { forRotation: true }), proxy);
+  if (!slotId) throw new Error('MobileProxies: this proxy is not one of the active ports of the saved key\'s account, so its IP cannot be changed from here.');
+  let outcome;
+  try {
+    const type = MOBILEPROXIES_SWITCH_TYPE === 'ip' ? '?type=ip' : '';
+    // A modem swap can take a while.
+    const text = await httpRequestText(`${MOBILEPROXIES_API}/api/v1/proxies/${encodeURIComponent(slotId)}/switch${type}`, {
+      method: 'POST', headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }, timeoutMs: 60000
+    });
+    outcome = mobileProxiesSwitchOutcome(200, text, { slotId });
+  } catch (error) {
+    const status = error && error.status;
+    if (!status) throw new Error('MobileProxies: could not reach the API to change the IP. Try again in a moment.');
+    outcome = mobileProxiesSwitchOutcome(status, String(error.message || '').replace(/^HTTP \d+\s*/, ''), { slotId, retryAfter: error.retryAfter });
+  }
+  if (!outcome.ok) throw new Error(String(outcome.message).split(key).join('***'));
+  return { ok: true, status: 200, latencyMs: Date.now() - started, response: outcome.response, provider: 'mobileproxies' };
 }
 
 // ---- Deep proxy check ----
