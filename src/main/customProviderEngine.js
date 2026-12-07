@@ -514,6 +514,7 @@ async function requestText(req, secrets, deps, label) {
   } catch (e) {
     const status = e && Number(e.status) > 0 ? Number(e.status) : 0;
     const raw = maskSecret(e && e.message ? e.message : String(e), secrets);
+    if (status >= 300 && status < 400) throw fail('REDIRECT', `${label}: the provider redirected the request. Redirects are not followed; use the final address.`, 'api.url', { status });
     if (status) {
       const hint = status === 401 || status === 403 ? ' Check the API key and how it is sent (auth mode).' : status === 404 ? ' Check the request URL.' : status === 429 ? ' Too many requests; wait and try again.' : '';
       throw fail('HTTP_STATUS', `${label}: the provider answered HTTP ${status}.${hint}`, status === 404 ? 'api.url' : 'token', { status, detail: raw.slice(0, 160) });
@@ -607,5 +608,5 @@ module.exports = {
   parsePath, pathIsValid, getPath,
   normProtocol, validHost, validPort, parseProxyLine, parseLines, mapApiBody, toEpochMs,
   isInternalHost, checkRequestUrl, maskSecret, maskPassword,
-  buildGatewayRows, buildApiRequest, rotationUrlFor, pullRows, previewRows
+  buildGatewayRows, buildApiRequest, requestText, rotationUrlFor, pullRows, previewRows
 };

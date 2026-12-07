@@ -51,6 +51,7 @@ const FEATURE_CHANNELS = Object.freeze({
     'proxy:create', 'proxy:update', 'proxy:delete', 'proxy:batch-add', 'proxy:bulk-delete',
     'proxy:free-harvest', 'proxy:free-cancel', 'proxy:sync-vendor-pool', 'proxy:vendor-lookup',
     'proxy-provider:creds-get', 'proxy-provider:creds-set', 'proxy:provider-account', 'proxy:rotate-ip',
+    'custom-provider:test', 'custom-provider:save', 'custom-provider:delete', 'custom-provider:export', 'custom-provider:import',
     'proxy:extension-copy-info', 'proxy:extension-copy', 'proxy:test-all', 'proxy:check-stream', 'proxy:check-stop',
     'proxy-group:create', 'proxy-group:update', 'proxy-group:delete', 'proxy-group:assign', 'proxy:auto-group'
   ]),

@@ -36,7 +36,8 @@ function load() {
     serializeProxy: (p) => p,
     parseProxyType: (v) => String(v || 'HTTP').toUpperCase(),
     parseColonProxyLine: (line, type) => { const [host, port, username = null, password = null] = line.split(':'); return { type, host, port: Number(port), username, password }; },
-    PROXY_VENDORS: Object.freeze({ proxy6: 'PROXY6', arnproxy: 'ARNPROXY' })
+    PROXY_VENDORS: Object.freeze({ proxy6: 'PROXY6', arnproxy: 'ARNPROXY' }),
+    isKnownVendor: async (key) => ['proxy6', 'arnproxy'].includes(key)
   };
   const src = ['requireObject', 'optionalString', 'requiredString', 'batchAddProxies'].map(fnSrc).join('\n');
   // eslint-disable-next-line no-new-func

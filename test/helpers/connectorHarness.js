@@ -40,8 +40,9 @@ function httpError(status, body = '', extra = {}) {
 // load({ from, to, names, route, saved }) lifts the section between the two markers and returns the
 // named functions plus `calls`, every request made ({ url, method, headers, body, timeoutMs }).
 // route(call) returns the reply body (a string or an object, sent as JSON) or throws httpError(...).
-// saved maps a provider key to what readSavedProviderCreds would return.
-function load({ from, to, names, route, saved = {} }) {
+// saved maps a provider key to what readSavedProviderCreds would return. extra adds more names to the
+// section's scope (a section that calls require, readSetting and the like).
+function load({ from, to, names, route, saved = {}, extra = {} }) {
   const calls = [];
   const httpRequestText = async (url, options = {}) => {
     const call = { url, method: options.method || 'GET', headers: options.headers || {}, body: options.body, timeoutMs: options.timeoutMs };
@@ -55,7 +56,8 @@ function load({ from, to, names, route, saved = {} }) {
     httpRequestText,
     crypto: nodeCrypto,
     readSavedProviderCreds: async (p) => saved[String(p || '').toLowerCase()] || null,
-    console: { warn: (...a) => logs.push(a.join(' ')), log: () => {}, error: (...a) => logs.push(a.join(' ')) }
+    console: { warn: (...a) => logs.push(a.join(' ')), log: () => {}, error: (...a) => logs.push(a.join(' ')) },
+    ...extra
   };
   const keys = Object.keys(scoped);
   // eslint-disable-next-line no-new-func

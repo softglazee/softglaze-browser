@@ -190,6 +190,12 @@ const CHANNELS = Object.freeze({
   PROXY_PROVIDER_CREDS_GET: 'proxy-provider:creds-get',
   PROXY_PROVIDER_CREDS_SET: 'proxy-provider:creds-set',
   PROXY_PROVIDER_ACCOUNT: 'proxy:provider-account',
+  CUSTOM_PROVIDER_LIST: 'custom-provider:list', // the custom providers' settings (never a secret)
+  CUSTOM_PROVIDER_TEST: 'custom-provider:test',
+  CUSTOM_PROVIDER_SAVE: 'custom-provider:save',
+  CUSTOM_PROVIDER_DELETE: 'custom-provider:delete',
+  CUSTOM_PROVIDER_EXPORT: 'custom-provider:export', // a recipe without secrets
+  CUSTOM_PROVIDER_IMPORT: 'custom-provider:import', // checks a recipe file; saves nothing
   PROXY_ROTATE_IP: 'proxy:rotate-ip',
   PROFILE_ROTATE_IP: 'profile:rotate-ip', // Rotate IP on a profile's own proxy (Profiles page)
   PROXY_EXTENSION_COPY_INFO: 'proxy:extension-copy-info', // counts for "Copy for SoftGlaze Proxy"; no secrets
@@ -838,7 +844,8 @@ async function rotateProxyIp(payload) {
   const showReply = inPool && await canRevealProxyCredentials();
   // A vendor that rotates through its own API needs no link (PROVIDER_ROTATORS: DataImpulse sticky
   // ports, ...). A stored or provided link still wins.
-  const apiVendor = rotationUrl ? '' : apiRotationProvider(proxy);
+  // A custom provider's stored link carries no key: its rotator adds the saved key itself.
+  const apiVendor = rotationUrl && !/^custom-[a-z0-9]{6,16}$/.test(String(proxy.provider || '').toLowerCase()) ? '' : apiRotationProvider(proxy);
   if (apiVendor) {
     const res = await PROVIDER_ROTATORS[apiVendor](proxy);
     return showReply ? res : { ...res, response: undefined };
@@ -1853,7 +1860,7 @@ async function batchAddProxies(payload) {
   // Batch Add's optional Provider: a key of PROXY_VENDORS (a connector, or ARNPROXY's manual list), so
   // the rows group and count under that provider like pulled ones. Anything else is refused.
   const provider = input.provider == null || String(input.provider).trim() === '' ? null : String(input.provider).trim().toLowerCase();
-  if (provider && !Object.prototype.hasOwnProperty.call(PROXY_VENDORS, provider)) throw new Error('Unknown proxy provider.');
+  if (provider && !(await isKnownVendor(provider))) throw new Error('Unknown proxy provider.');
   const lines = raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const result = { total: lines.length, created: [], skipped: [], errors: [] };
   const add = await proxyAddContext();
@@ -2111,7 +2118,9 @@ function httpRequestText(url, options = {}) {
 
     const req = lib.request(url, {
       method: options.method || 'GET',
-      headers: { 'User-Agent': 'Softglaze-ProviderCore/1.0', Accept: '*/*', ...(options.headers || {}) }
+      headers: { 'User-Agent': 'Softglaze-ProviderCore/1.0', Accept: '*/*', ...(options.headers || {}) },
+      // A caller that must not reach an internal address (custom providers) passes publicOnlyLookup.
+      ...(typeof options.lookup === 'function' ? { lookup: options.lookup } : {})
     }, (res) => {
       const status = res.statusCode || 0;
       // options.binary collects raw chunks and resolves a Buffer. Appending chunks to a
@@ -2694,6 +2703,8 @@ function apiRotationProvider(proxy) {
     && Number(proxy.port) >= 9000 && Number(proxy.port) <= 18999 && Boolean(proxy.username)) return 'simplynode';
   // A pulled MountProxies modem: the saved key finds its subscription_key (rotateMountProxies).
   if (String(proxy.provider || '').toLowerCase() === 'mountproxies' && proxy.host && proxy.port && proxy.username) return 'mountproxies';
+  // A custom provider with a rotate address: the row's link is the address without the key.
+  if (/^custom-[a-z0-9]{6,16}$/.test(String(proxy.provider || '').toLowerCase()) && proxy.rotationUrl) return 'custom';
   return '';
 }
 const PROVIDER_ROTATORS = Object.freeze({
@@ -2702,7 +2713,8 @@ const PROVIDER_ROTATORS = Object.freeze({
   proxyudp: (proxy) => rotateProxyUdp(proxy),
   simplynode: (proxy) => rotateSimplyNodeSession(proxy),
   // Resolved when called: the rotator sits with its connector further down.
-  mountproxies: (proxy) => rotateMountProxies(proxy)
+  mountproxies: (proxy) => rotateMountProxies(proxy),
+  custom: (proxy) => rotateCustomProvider(proxy)
 });
 function proxyCanRotate(proxy) {
   return Boolean(proxy) && (Boolean(proxy.rotationUrl) || Boolean(apiRotationProvider(proxy)));
@@ -4529,7 +4541,12 @@ async function getProviderAccount(payload) {
   await requirePermission('proxies.manage');
   const input = requireObject(payload);
   const provider = requiredString(input.provider, 'Provider').toLowerCase();
-  if (!PROXY_VENDORS[provider]) throw new Error('Unknown proxy provider.');
+  if (!(await isKnownVendor(provider))) throw new Error('Unknown proxy provider.');
+  // A custom provider has no account API: the page only needs its dashboard link.
+  if (customProviderRecipe.isCustomKey(provider)) {
+    const def = await findCustomProviderDef(provider);
+    return { provider, supported: false, dashboardUrl: (def && def.dashboardUrl) || '', account: null };
+  }
   const supported = Boolean(providerAccount.accountAdapterFor(provider));
   const dashboardUrl = providerAccount.dashboardUrlFor(provider);
   if (input.cachedOnly || !supported) {
@@ -4537,7 +4554,7 @@ async function getProviderAccount(payload) {
     return { provider, supported, dashboardUrl, account: cached && typeof cached === 'object' ? cached : null };
   }
   const creds = await readSavedProviderCreds(provider);
-  if (!creds) throw new Error(`${PROXY_VENDORS[provider]}: no saved credentials yet. Enter them on the Pull tab and save them first.`);
+  if (!creds) throw new Error(`${(await allVendorNames())[provider]}: no saved credentials yet. Enter them on the Pull tab and save them first.`);
   const res = await providerAccount.checkProviderAccount(provider, creds, (url, opts = {}) => httpRequestText(url, {
     method: 'GET', headers: opts.headers || {}, timeoutMs: 20000, maxBytes: 8_000_000
   }));
@@ -5772,7 +5789,8 @@ async function syncVendorPool(payload) {
   await requirePermission('proxies.manage'); // creates proxies and calls the vendor
   const input = requireObject(payload);
   const vendorKey = requiredString(input.provider, 'Provider').toLowerCase();
-  if (!PROXY_VENDORS[vendorKey]) throw new Error('Unknown proxy provider.');
+  if (!(await isKnownVendor(vendorKey))) throw new Error('Unknown proxy provider.');
+  const vendorName = (await allVendorNames())[vendorKey];
 
   const db = getPrisma();
   // Refuse before any vendor call when already at maxProxies; each row is re-checked below.
@@ -5780,7 +5798,11 @@ async function syncVendorPool(payload) {
   // The member's own pool decides what is already pulled; another member's copy of the same vendor
   // proxy is neither skipped over nor touched.
   const add = await proxyAddContext();
-  const adapter = REAL_VENDOR_ADAPTERS[vendorKey];
+  let adapter = REAL_VENDOR_ADAPTERS[vendorKey];
+  if (!adapter && customProviderRecipe.isCustomKey(vendorKey)) {
+    const def = await findCustomProviderDef(vendorKey);
+    if (def) adapter = (args) => fetchCustomProviderPool(def, args);
+  }
   let rows;
   let simulated = false;
 
@@ -5832,12 +5854,12 @@ async function syncVendorPool(payload) {
   } else {
     // No live adapter: refuse rather than invent rows that could never connect.
     throw new Error(
-      `${PROXY_VENDORS[vendorKey]} is not connected to a live API yet, so there is nothing to pull. `
+      `${vendorName} is not connected to a live API yet, so there is nothing to pull. `
       + 'Add its proxies manually under Proxies, or use a provider marked as connected.'
     );
   }
 
-  const result = { provider: PROXY_VENDORS[vendorKey], simulated, total: rows.length, created: [], skipped: [] };
+  const result = { provider: vendorName, simulated, total: rows.length, created: [], skipped: [] };
   // An adapter may hang one notice code on its rows for the pull result, which the form translates
   // (iProxy.online: phones without a change-IP link were added without Rotate IP).
   if (rows && rows.notice && typeof rows.notice === 'object' && /^[A-Za-z]{1,40}$/.test(String(rows.notice.code || ''))) {
@@ -5882,6 +5904,97 @@ async function syncVendorPool(payload) {
   }
   return result;
 }
+
+// ---- Custom providers (the user's own, no built-in connector) ----
+// A custom provider is a definition kept in the customProviders setting (never a secret) plus the usual
+// saved credentials under its key "custom-<id>" (sealed like every vendor key). Pulls run through
+// customProviderEngine in this process only: https by default, a size cap and a timeout from
+// httpRequestText, no redirects followed, and no private or loopback target unless the definition says
+// "local network provider". The recipe schema and validation live in customProviderRecipe.
+const customProviderEngine = require('./customProviderEngine');
+const customProviderRecipe = require('./customProviderRecipe');
+const CUSTOM_PROVIDERS_SETTING = 'customProviders';
+
+async function readCustomProviderDefs() {
+  const raw = await readSetting(CUSTOM_PROVIDERS_SETTING, []);
+  return (Array.isArray(raw) ? raw : []).filter((d) => d && typeof d === 'object' && customProviderRecipe.isCustomKey(customProviderRecipe.customKey(d.id)));
+}
+
+async function findCustomProviderDef(key) {
+  const id = customProviderRecipe.idFromKey(String(key || '').toLowerCase());
+  return id ? (await readCustomProviderDefs()).find((d) => d.id === id) || null : null;
+}
+
+// Every provider the app knows by key: the built-in connectors and the custom ones.
+async function allVendorNames() {
+  const names = { ...PROXY_VENDORS };
+  for (const d of await readCustomProviderDefs()) names[customProviderRecipe.customKey(d.id)] = d.name;
+  return names;
+}
+
+async function isKnownVendor(key) {
+  const k = String(key || '').toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(PROXY_VENDORS, k)) return true;
+  return customProviderRecipe.isCustomKey(k) && Boolean(await findCustomProviderDef(k));
+}
+
+// The one way a custom provider's requests leave the app. Unless the definition allows the local
+// network, the host is resolved and checked first, and the connection re-checks the address it
+// really opens (publicOnlyLookup), so a name that points inward is refused too.
+function customProviderTransport(def) {
+  return async (url, options = {}) => {
+    if (!def.allowLocal) {
+      try { await assertPublicHttpUrl(url, 'provider address'); } catch (e) { throw Object.assign(new Error(e.message), { code: 'ESSRF' }); }
+    }
+    return httpRequestText(url, { ...options, ...(def.allowLocal ? {} : { lookup: publicOnlyLookup }) });
+  };
+}
+
+// The pull form's fields, as syncVendorPool passes them, and the credentials typed there (or saved).
+function customPullOptions(input) {
+  return {
+    country: input.country, state: input.state, city: input.city, session: input.session,
+    life: input.life, count: input.count, proxyType: input.proxyType
+  };
+}
+
+async function fetchCustomProviderPool(def, input) {
+  const saved = (await readSavedProviderCreds(customProviderRecipe.customKey(def.id))) || {};
+  const pick = (k) => (input[k] != null && String(input[k]) !== '' ? input[k] : saved[k]);
+  const creds = { username: pick('username'), password: pick('password'), token: pick('token') };
+  try {
+    const out = await customProviderEngine.pullRows(def, creds, customPullOptions(input), { httpRequest: customProviderTransport(def), randSession });
+    return out.rows;
+  } catch (e) {
+    if (e && e.name === 'CustomProviderError') throw new Error(customProviderEngine.maskSecret(e.message, [creds.token, creds.password]));
+    throw e;
+  }
+}
+
+// Rotate IP for a custom provider's row: its stored link is the rotate address with the id filled in and
+// no key. The saved key is added here, and only to an address on the host the definition names.
+async function rotateCustomProvider(proxy) {
+  const key = String(proxy.provider || '').toLowerCase();
+  const def = await findCustomProviderDef(key);
+  const rot = def && def.api && def.api.rotate;
+  if (!rot) throw new Error('This custom provider has no rotate address.');
+  const url = String(proxy.rotationUrl || '').trim();
+  let sameHost = false;
+  try { sameHost = new URL(url).origin === new URL(rot.url.replace(/\{id\}/g, 'x')).origin; } catch (e) { /* not a URL */ }
+  if (!sameHost) throw new Error('This proxy\'s rotate address is not on the provider\'s host, so the key is not sent to it.');
+  const saved = (await readSavedProviderCreds(key)) || {};
+  const started = Date.now();
+  try {
+    const checked = customProviderEngine.checkRequestUrl(url, { allowHttp: def.allowHttp, allowLocal: def.allowLocal, field: 'rotate' });
+    const req = customProviderEngine.buildApiRequest({ ...def.api, url: checked.url, method: rot.method, body: '' }, saved.token);
+    const text = await customProviderEngine.requestText(req, [saved.token, req.url], { httpRequest: customProviderTransport(def) }, def.name);
+    return { ok: true, status: 200, latencyMs: Date.now() - started, response: customProviderEngine.maskSecret(String(text || '').slice(0, 200), [saved.token]), provider: key };
+  } catch (e) {
+    if (e && e.name === 'CustomProviderError') throw new Error(customProviderEngine.maskSecret(e.message, [saved.token]));
+    throw e;
+  }
+}
+// ---- end custom providers: pulls and rotation (the handlers follow with the credentials code) ----
 
 // Max bytes of a non-2xx body kept for an error message; gateways send a short plain-text reason.
 const PROXY_ERROR_BODY_LIMIT = 300;
@@ -10301,7 +10414,7 @@ async function getVendorScoreboard() {
       select: { detail: true, createdAt: true }
     }).catch(() => [])
   ]);
-  const board = vendorScoreboard.buildScoreboard({ proxies, events, blocks, now, vendors: PROXY_VENDORS });
+  const board = vendorScoreboard.buildScoreboard({ proxies, events, blocks, now, vendors: await allVendorNames() });
   return { ...board, truncated: events.length >= SCOREBOARD_MAX_EVENTS, maxEvents: SCOREBOARD_MAX_EVENTS };
 }
 
@@ -10854,8 +10967,9 @@ async function readProxyProviderCredMap() {
   const raw = await readSetting('proxyProviderCreds', {});
   const map = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return map;
+  const known = await allVendorNames();
   for (const [key, entry] of Object.entries(raw)) {
-    if (Object.prototype.hasOwnProperty.call(PROXY_VENDORS, key)) map[key] = entry;
+    if (Object.prototype.hasOwnProperty.call(known, key)) map[key] = entry;
   }
   return map;
 }
@@ -10880,7 +10994,13 @@ async function saveProxyProviderCreds(payload) {
   await requireOwnerOrSuper('change proxy provider credentials');
   const input = requireObject(payload);
   const provider = requiredString(input.provider, 'provider').toLowerCase();
-  if (!Object.prototype.hasOwnProperty.call(PROXY_VENDORS, provider)) throw new Error('Unknown proxy provider.');
+  if (!(await isKnownVendor(provider))) throw new Error('Unknown proxy provider.');
+  return { ok: true, saved: await storeProviderCreds(provider, input) };
+}
+
+// Seals and stores the credential fields present in `input` for a known provider key. Returns whether
+// anything is saved for it afterwards.
+async function storeProviderCreds(provider, input) {
   const map = await readProxyProviderCredMap();
   const entry = { ...(map[provider] && typeof map[provider] === 'object' ? map[provider] : {}) };
   for (const f of PROXY_CRED_PLAIN_FIELDS) {
@@ -10897,8 +11017,152 @@ async function saveProxyProviderCreds(payload) {
   const saved = hasProxyProviderKey(entry);
   if (saved) map[provider] = entry; else delete map[provider];
   await writeSetting('proxyProviderCreds', map);
-  return { ok: true, saved };
+  return saved;
 }
+
+// ---- Custom providers: the handlers (list, test, save, delete, export, import) ----
+// A failure is returned as { ok: false, error: { code, field, message, params } } so the form can put it
+// next to the field and translate it; the message is the English fallback and never holds a secret.
+function describeCustomProviderError(e, secrets = []) {
+  if (e && e.name === 'CustomProviderError') {
+    return { code: e.code, field: e.field || '', message: customProviderEngine.maskSecret(e.message, secrets), params: e.params || {} };
+  }
+  return { code: 'ERROR', field: '', message: customProviderEngine.maskSecret(e && e.message ? e.message : String(e), secrets), params: {} };
+}
+
+function customProviderCredsFrom(input, def) {
+  const given = input && typeof input === 'object' ? input : {};
+  const out = {};
+  for (const f of customProviderRecipe.credentialFields(def)) out[f] = given[f] == null ? '' : String(given[f]);
+  return out;
+}
+
+async function listCustomProviders() {
+  return { providers: (await readCustomProviderDefs()).map(customProviderRecipe.publicView) };
+}
+
+// Runs the template for up to five rows with the credentials typed in the form (nothing is saved) and
+// returns a preview with the passwords masked. A gateway is also tried once for real, so a wrong login
+// shows here instead of in a pool full of dead rows.
+async function testCustomProvider(payload) {
+  await requirePermission('proxies.manage');
+  const input = requireObject(payload);
+  const body = input.definition && typeof input.definition === 'object' ? input.definition : {};
+  let secrets = [];
+  try {
+    const existing = input.id ? (await readCustomProviderDefs()).find((d) => d.id === String(input.id)) : null;
+    const def = customProviderRecipe.normalizeDefinition({ ...body, logo: undefined }, { existingId: existing ? existing.id : '' });
+    const typed = customProviderCredsFrom(input.credentials, def);
+    // Editing without retyping a key: the saved one is used.
+    const saved = existing ? ((await readSavedProviderCreds(customProviderRecipe.customKey(existing.id))) || {}) : {};
+    const creds = {};
+    for (const f of Object.keys(typed)) creds[f] = typed[f] !== '' ? typed[f] : (saved[f] || '');
+    secrets = [creds.token, creds.password];
+    const opts = input.options && typeof input.options === 'object' ? customPullOptions(input.options) : {};
+    const sample = def.template === 'gateway' ? { ...opts, count: opts.count || 5, session: opts.session || '', life: opts.life } : opts;
+    const out = await customProviderEngine.pullRows(def, creds, sample, { httpRequest: customProviderTransport(def), randSession });
+    const result = {
+      ok: true, template: def.template, total: out.total, parsed: out.rows.length, skipped: out.skipped || 0, expired: out.expired || 0,
+      warnings: out.warnings || [], preview: customProviderEngine.previewRows(out.rows), rotate: out.rows.some((r) => r.rotationUrl)
+    };
+    if (def.template === 'gateway') {
+      const first = out.rows[0];
+      const probe = await testProxyConnectivity({ type: first.type, host: first.host, port: first.port, username: first.username, password: first.password });
+      result.probe = { success: Boolean(probe && probe.success), ip: probe && probe.ip ? probe.ip : '', country: probe && probe.country ? probe.country : '' };
+      if (!result.probe.success) {
+        return { ...result, ok: false, error: { code: 'PROBE_FAILED', field: 'password', message: `The gateway did not accept the login: ${customProviderEngine.maskSecret(scrubProxySecrets((probe && probe.error) || 'no answer', first), secrets)}`, params: {} } };
+      }
+    }
+    return result;
+  } catch (e) {
+    return { ok: false, error: describeCustomProviderError(e, secrets) };
+  }
+}
+
+function newCustomProviderId(existing) {
+  for (let i = 0; i < 20; i += 1) {
+    const id = crypto.randomBytes(4).toString('hex');
+    if (!existing.some((d) => d.id === id)) return id;
+  }
+  return crypto.randomBytes(6).toString('hex');
+}
+
+async function saveCustomProvider(payload) {
+  await requireOwnerOrSuper('manage custom providers');
+  const input = requireObject(payload);
+  const defs = await readCustomProviderDefs();
+  const existing = input.id ? defs.find((d) => d.id === String(input.id)) : null;
+  if (input.id && !existing) throw new Error('That custom provider no longer exists.');
+  if (!existing && defs.length >= customProviderRecipe.MAX_PROVIDERS) throw new Error(`You can keep up to ${customProviderRecipe.MAX_PROVIDERS} custom providers.`);
+  const body = input.definition && typeof input.definition === 'object' ? { ...input.definition } : {};
+  // A logo that is not sent again stays; an empty one removes it.
+  if (body.logo === undefined && existing) body.logo = existing.logo;
+  let def;
+  try {
+    def = customProviderRecipe.normalizeDefinition(body, { existingId: existing ? existing.id : '', makeId: () => newCustomProviderId(defs) });
+    const lower = def.name.toLowerCase();
+    const taken = defs.some((d) => d.id !== def.id && d.name.toLowerCase() === lower) || Object.values(PROXY_VENDORS).some((n) => n.toLowerCase() === lower);
+    if (taken) throw customProviderEngine.fail('NAME_TAKEN', 'A provider with that name already exists. Pick another name.', 'name');
+  } catch (e) {
+    if (e && e.name === 'CustomProviderError') return { ok: false, error: describeCustomProviderError(e) };
+    throw e;
+  }
+  const next = existing ? defs.map((d) => (d.id === def.id ? def : d)) : [...defs, def];
+  await writeSetting(CUSTOM_PROVIDERS_SETTING, next);
+  const key = customProviderRecipe.customKey(def.id);
+  // Credentials typed in the form are sealed like every vendor key; left out, the saved ones stay. A
+  // field the new template does not use is cleared.
+  if (input.credentials && typeof input.credentials === 'object') {
+    const wanted = customProviderRecipe.credentialFields(def);
+    const toStore = { username: '', password: '', token: '' };
+    for (const f of wanted) toStore[f] = input.credentials[f] == null ? '' : String(input.credentials[f]);
+    const stored = (await readProxyProviderCredMap())[key] || {};
+    for (const f of wanted) if (toStore[f] === '' && stored[f] != null) delete toStore[f]; // untouched: keep the saved one
+    await storeProviderCreds(key, toStore);
+  }
+  return { ok: true, provider: customProviderRecipe.publicView(def) };
+}
+
+async function deleteCustomProvider(payload) {
+  await requireOwnerOrSuper('manage custom providers');
+  const input = requireObject(payload);
+  const id = requiredString(input.id, 'id');
+  const defs = await readCustomProviderDefs();
+  const def = defs.find((d) => d.id === id);
+  if (!def) throw new Error('That custom provider no longer exists.');
+  const key = customProviderRecipe.customKey(def.id);
+  await writeSetting(CUSTOM_PROVIDERS_SETTING, defs.filter((d) => d.id !== id));
+  const raw = await readSetting('proxyProviderCreds', {});
+  if (raw && typeof raw === 'object' && raw[key]) { delete raw[key]; await writeSetting('proxyProviderCreds', raw); }
+  // The proxies already pulled stay in the pool; they just lose the provider tag.
+  const detached = await getPrisma().proxy.updateMany({ where: { provider: key }, data: { provider: null } });
+  return { ok: true, detached: detached ? detached.count : 0 };
+}
+
+async function exportCustomProviderRecipe(payload) {
+  await requireOwnerOrSuper('export a custom provider');
+  const input = requireObject(payload);
+  const def = (await readCustomProviderDefs()).find((d) => d.id === String(input.id));
+  if (!def) throw new Error('That custom provider no longer exists.');
+  const recipe = customProviderRecipe.exportRecipe(def);
+  const slug = def.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'provider';
+  return { fileName: `${slug}.softglaze-provider.json`, text: JSON.stringify(recipe, null, 2) };
+}
+
+// Reads a recipe file's text and says what it describes and which credentials it needs. Saves nothing: the
+// form shows it, asks for the credentials, runs Test and saves like any other provider.
+async function importCustomProviderRecipe(payload) {
+  await requireOwnerOrSuper('import a custom provider');
+  const input = requireObject(payload);
+  try {
+    const r = customProviderRecipe.parseRecipe(String(input.text == null ? '' : input.text));
+    return { ok: true, definition: { ...customProviderRecipe.publicView({ ...r.definition, id: 'import0000' }), id: '', key: '' }, needs: r.needs, warnings: r.warnings, schemaVersion: r.schemaVersion };
+  } catch (e) {
+    if (e && e.name === 'CustomProviderError') return { ok: false, error: describeCustomProviderError(e) };
+    throw e;
+  }
+}
+
 
 // ---- Affiliate links for the Proxy Providers tab ----
 // A { providerKey: url } override map under `affiliateLinks`. Reads are open (the URLs are public);
@@ -17436,6 +17700,12 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.PROXY_PROVIDER_CREDS_GET, getProxyProviderCreds);
   registerHandler(CHANNELS.PROXY_PROVIDER_CREDS_SET, saveProxyProviderCreds);
   registerHandler(CHANNELS.PROXY_PROVIDER_ACCOUNT, getProviderAccount);
+  registerHandler(CHANNELS.CUSTOM_PROVIDER_LIST, listCustomProviders);
+  registerHandler(CHANNELS.CUSTOM_PROVIDER_TEST, testCustomProvider);
+  registerHandler(CHANNELS.CUSTOM_PROVIDER_SAVE, saveCustomProvider);
+  registerHandler(CHANNELS.CUSTOM_PROVIDER_DELETE, deleteCustomProvider);
+  registerHandler(CHANNELS.CUSTOM_PROVIDER_EXPORT, exportCustomProviderRecipe);
+  registerHandler(CHANNELS.CUSTOM_PROVIDER_IMPORT, importCustomProviderRecipe);
   registerHandler(CHANNELS.PROXY_ROTATE_IP, rotateProxyIp);
   registerHandler(CHANNELS.PROFILE_ROTATE_IP, rotateProfileProxyIp);
   registerHandler(CHANNELS.PROXY_TEST_ALL, testAllProxies);

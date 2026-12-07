@@ -111,7 +111,7 @@ test('Rotate IP goes through the provider-API hook for every pulled ProxyUDP row
   assert.equal(typeof r.PROVIDER_ROTATORS.proxyudp, 'function');
   assert.equal(r.apiRotationProvider({ ...row, provider: 'coronium' }), '');
   assert.equal(r.apiRotationProvider({ ...row, host: '' }), '');
-  assert.match(fnSrc('rotateProxyIp'), /const apiVendor = rotationUrl \? '' : apiRotationProvider\(proxy\);/);
+  assert.match(fnSrc('rotateProxyIp'), /const apiVendor = rotationUrl && !\/\^custom-\[a-z0-9\]\{6,16\}\$\/\.test\(String\(proxy\.provider \|\| ''\)\.toLowerCase\(\)\) \? '' : apiRotationProvider\(proxy\);/);
 });
 
 test('rotateProxyUdp: the saved token finds the port and POSTs rotate-ip; replies become clear messages', async () => {
