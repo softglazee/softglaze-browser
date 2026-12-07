@@ -1085,6 +1085,7 @@ const DASHBOARD_URLS = Object.freeze({
   liveproxies: 'https://liveproxies.io/dashboard/overview',
   novada: 'https://dashboard.novada.com/',
   databay: 'https://app.databay.com/',
+  proxyhat: 'https://dashboard.proxyhat.com/',
   weproxy: 'https://my.weproxy.io/'
 });
 

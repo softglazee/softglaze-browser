@@ -27,6 +27,7 @@ export const LIFE_BLANK_DEFAULTS = Object.freeze({
   novada: 10, // novadaUsername sends sessTime 10
   proxmint: 30, // proxmintUsername sends sessttl 30
   databay: 30, // databayUsername sends sessionLength 30
+  proxyhat: 30, // the app sends -ttl-30m
   twoextract: 10, // 2extract's default
   gonzoproxy: 4320, // the app sends 72h, the dashboard generator's default
   simplyproxies: 120, // 2 hours, extended while in use
