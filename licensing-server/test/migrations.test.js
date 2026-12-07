@@ -269,7 +269,8 @@ test('the unlimited AI migration only updates the built-in Free plan row, re-run
   assert.ok(!/\bDROP\b|\bRENAME\b|\bALTER\b|\bDELETE\b|\bTRUNCATE\b|\bINSERT\b/i.test(stmts), 'data update only');
   assert.equal([...stmts.matchAll(/^UPDATE `Plan`/gm)].length, 2);
   assert.match(stmts, /`key` = 'free' AND `tier` = 'free' AND JSON_EXTRACT\(`limits`, '\$\.aiActionsPerDay'\) = 25/, 'only a row still at the built-in 25');
-  assert.match(stmts, /JSON_SET\(`limits`, '\$\.aiActionsPerDay', CAST\('null' AS JSON\)\)/);
+  assert.match(stmts, /JSON_SET\(`limits`, '\$\.aiActionsPerDay', JSON_EXTRACT\('null', '\$'\)\)/);
+  assert.ok(!/AS JSON/i.test(stmts), 'no CAST(.. AS JSON): MySQL only, fails on MariaDB (production)');
   assert.match(stmts, /'"25 AI actions per day"', '"Unlimited AI actions"'/);
   const dirs = migrationDirs();
   assert.equal(dirs[dirs.length - 1], name, 'the newest migration');
