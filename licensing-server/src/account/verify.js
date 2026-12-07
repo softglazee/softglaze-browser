@@ -150,6 +150,8 @@ async function checkVerification(db, tenant, install, input, { now = Date.now(),
   const at = new Date(now);
   let c = await db.customer.findUnique({ where: { tenantId_emailKey: { tenantId, emailKey: parsed.emailKey } } });
   const consent = row.consentMarketing === true;
+  // The first proof of this address makes the account: it is new when no customer existed or only an unverified lead did.
+  let createdHere = !c || !c.emailVerifiedAt;
   if (!c) {
     try {
       c = await createCustomer(db, tenantId, {
@@ -157,11 +159,15 @@ async function checkVerification(db, tenant, install, input, { now = Date.now(),
         firstSeenAt: install.createdAt || at, lastSeenAt: at,
         ...(consent ? { marketingConsent: true, consentAt: at, consentSource: 'app_signup' } : {})
       });
+      createdHere = true;
     } catch (e) {
       if (!e || e.code !== 'P2002') throw e;
       c = await db.customer.findUnique({ where: { tenantId_emailKey: { tenantId, emailKey: parsed.emailKey } } });
     }
   }
+  // Affiliate referral (src/affiliate/attribution.js): only for the account this very code created, and before the
+  // install is linked to it (its row still names the previous owner, which the self-referral check uses).
+  if (createdHere && input.ref) await require('../affiliate/attribution').attributeNewCustomer(db, tenant, c, { ref: input.ref, source: 'app_code', install, now, settings });
   const restored = Boolean(c.deletedAt);
   c = await db.customer.update({
     where: { id: c.id },

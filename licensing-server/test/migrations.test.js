@@ -273,5 +273,52 @@ test('the unlimited AI migration only updates the built-in Free plan row, re-run
   assert.ok(!/AS JSON/i.test(stmts), 'no CAST(.. AS JSON): MySQL only, fails on MariaDB (production)');
   assert.match(stmts, /'"25 AI actions per day"', '"Unlimited AI actions"'/);
   const dirs = migrationDirs();
+  assert.equal(dirs.filter((d) => d < '20261209').pop(), name, 'the newest migration of its batch (the affiliate program one, 9 December, comes after it)');
+});
+
+// 9 Dec 2026, affiliate program: eight new tables and one NULL column, plain SQL for MySQL 8 and MariaDB 12.
+test('the affiliate program migration only creates its eight tables and one NULL column, in SQL that MariaDB 12 runs as well as MySQL', () => {
+  const name = '20261209120000_affiliate_program';
+  const sql = read(name);
+  const stmts = sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
+  assert.ok(!/\bDROP\b|\bRENAME\b|\bMODIFY\b|\bCHANGE\s+COLUMN\b|^\s*(UPDATE|DELETE|TRUNCATE|INSERT)\b/im.test(stmts), 'additive only, no data written');
+  // MariaDB 12 (production) has no CAST(.. AS JSON) and MySQL has no ADD COLUMN IF NOT EXISTS: neither is used, nor any JSON function.
+  assert.ok(!/AS\s+JSON/i.test(stmts), 'no CAST(.. AS JSON): MySQL only, fails on MariaDB');
+  assert.ok(!/JSON_[A-Z_]+\s*\(|->>?|\bJSON_TABLE\b/i.test(stmts), 'no JSON functions or operators');
+  assert.ok(!/ADD\s+COLUMN\s+IF\s+NOT\s+EXISTS|ADD\s+(CONSTRAINT|INDEX)\s+IF\s+NOT\s+EXISTS|DROP\s+.*IF\s+EXISTS/i.test(stmts), 'no MariaDB-only IF [NOT] EXISTS on columns or indexes');
+  assert.ok(!/\bGENERATED\b|\bVIRTUAL\b|\bINVISIBLE\b|\bCHECK\s*\(|\bRETURNING\b|\bUUID\b|\bDEFAULT\s*\(/i.test(stmts), 'no generated columns, CHECK, UUID type or expression defaults (they differ between the two servers)');
+  assert.deepEqual([...sql.matchAll(/CREATE TABLE IF NOT EXISTS `(\w+)`/g)].map((m) => m[1]),
+    ['AffiliateAccount', 'AffiliateClick', 'AffiliateDownload', 'Referral', 'Commission', 'Payout', 'PayoutItem', 'AffiliateFlag']);
+  assert.ok(!/CREATE TABLE `/.test(sql), 'every CREATE TABLE can run twice');
+  assert.deepEqual([...stmts.matchAll(/ALTER TABLE `(\w+)` ADD COLUMN `(\w+)` ([^;]+);/g)].map((m) => [m[1], m[2], m[3]]), [['AuthState', 'refCode', 'VARCHAR(60) NULL']]);
+  // The other ALTER TABLEs only add the tenant foreign key of the new tables.
+  const fks = [...stmts.matchAll(/ALTER TABLE `(\w+)` ADD CONSTRAINT `\w+_tenantId_fkey` FOREIGN KEY \(`tenantId`\) REFERENCES `Tenant`\(`id`\) ON DELETE CASCADE ON UPDATE CASCADE;/g)].map((m) => m[1]);
+  assert.equal(fks.length, 8);
+  assert.equal([...stmts.matchAll(/ALTER TABLE/g)].length, 9);
+  // Money is integer cents, the idempotency key and one-referral-per-customer are unique indexes, and no secret is in the clear.
+  assert.match(sql, /`amountCents` INTEGER NOT NULL,/);
+  assert.match(sql, /UNIQUE INDEX `Commission_tenantId_sourceKey_key`\(`tenantId`, `sourceKey`\)/);
+  assert.match(sql, /UNIQUE INDEX `Referral_tenantId_customerId_key`\(`tenantId`, `customerId`\)/);
+  assert.match(sql, /UNIQUE INDEX `AffiliateAccount_tenantId_code_key`\(`tenantId`, `code`\)/);
+  assert.match(sql, /UNIQUE INDEX `PayoutItem_commissionId_key`\(`commissionId`\)/);
+  assert.match(sql, /`payoutSealed` TEXT NULL/);
+  assert.match(sql, /`destinationSealed` TEXT NOT NULL/);
+  assert.ok(!/`(address|wallet|uid|details|ip)` /.test(sql), 'no clear payout details or IP column (ipHash only)');
+  // Unique index keys stay under InnoDB's 3072 bytes (utf8mb4 = 4 bytes a character): tenantId(191) + sourceKey(120).
+  assert.ok((191 + 120) * 4 <= 3072);
+  const dirs = migrationDirs();
   assert.equal(dirs[dirs.length - 1], name, 'the newest migration');
+  // The schema says the same thing as the SQL.
+  const schema = fs.readFileSync(path.join(__dirname, '..', 'prisma', 'schema.prisma'), 'utf8').replace(/\r\n/g, '\n');
+  for (const m of ['AffiliateAccount', 'AffiliateClick', 'AffiliateDownload', 'Referral', 'Commission', 'Payout', 'PayoutItem', 'AffiliateFlag']) assert.match(schema, new RegExp(`model ${m} \{`), m);
+  assert.match(schema, /@@unique\(\[tenantId, sourceKey\]\)/);
+  assert.match(schema, /refCode\s+String\?\s+@db\.VarChar\(60\)/);
+});
+
+// Every migration file, old and new, must run on MariaDB 12: CAST(.. AS JSON) is the one MySQL-only spelling that bit production (see 154524b).
+test('no migration uses CAST(.. AS JSON) (MariaDB 12 production has no such cast)', () => {
+  for (const d of migrationDirs()) {
+    const stmts = read(d).split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
+    assert.ok(!/CAST\s*\([^)]*AS\s+JSON\s*\)/i.test(stmts), d);
+  }
 });

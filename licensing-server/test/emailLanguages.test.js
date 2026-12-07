@@ -8,13 +8,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { EMAIL_LANGS, TRANSLATED_LANGS, htmlToText, translations } = require('../src/email/translations');
-const { builtIn, allDefaultRows, defaultRows, BUILT_IN_KEYS, LANGS, SEED_LANGS } = require('../src/email/defaults');
+const { builtIn, allDefaultRows, defaultRows, BUILT_IN_KEYS, EN_ES_ONLY_KEYS, LANGS, SEED_LANGS } = require('../src/email/defaults');
 const { renderEmail, varsFor, unknownPlaceholders, unsafeHtml, greetingFor } = require('../src/email/render');
 const { getTemplate } = require('../src/email/templates');
 const { cleanLang } = require('../src/account/verify');
 
 const FORBIDDEN = /\b(antidetect|anti-detect|undetectable|bypass|evade|spoof\w*|stealth|ban|banned|fake|anonymous)\b/i;
-const ACTIVE = BUILT_IN_KEYS.filter((k) => k !== 'locks_tomorrow'); // retired, never sent
+const ACTIVE = BUILT_IN_KEYS.filter((k) => k !== 'locks_tomorrow' && !EN_ES_ONLY_KEYS.includes(k)); // retired, never sent; affiliate emails are English and Spanish only
 const placeholders = (s) => [...String(s).matchAll(/\{\{\s*([A-Za-z]+)\s*\}\}/g)].map((m) => m[1]).sort();
 const tags = (s) => [...String(s).matchAll(/<\/?([a-z0-9]+)\b[^>]*>/gi)].map((m) => m[0].replace(/>[\s\S]*$/, '>'));
 

@@ -35,6 +35,7 @@ router.use('/email', require('./routes/email'));
 router.use('/metrics', require('./routes/metrics'));
 router.use('/store', require('./routes/store'));
 router.use('/partner-deals', require('./routes/partnerDeals'));
+router.use('/affiliates', require('./routes/affiliates'));
 
 // ---- trials ------------------------------------------------------------------------------------
 router.get('/trials', asyncHandler(async (req, res) => {

@@ -13,6 +13,8 @@
 //                                                errors 400 unknown_plan, 409 lifetime_active | already_subscribed | sale_*, 503 card_unavailable
 //   GET  /v1/account/licence                 -> { tier, plan, free, lifetime, planEndsAt, status, paidUntil, trialEndsAt, complimentaryUntil, seats,
 //                                                phonesAllowed, phonesUsed, licences: [...] }
+//   GET  /v1/account/affiliate               -> the affiliate dashboard summary; PUT .../affiliate/payout-method, POST .../affiliate/apply |
+//        payout-request, GET .../affiliate/referrals | commissions | payouts | statement.csv (src/affiliate/account.js, docs/AFFILIATE-API.md)
 // 401 session_invalid when the token is unknown, ended or (web) past its 15 minutes: refresh, then retry.
 const express = require('express');
 const prisma = require('../db');
@@ -23,11 +25,14 @@ const { bearerSession, bearerOf } = require('../auth/sessions');
 const api = require('../auth/accountApi');
 const { webCors } = require('./authHttp');
 const { startAccountCheckout } = require('../accountCheckout');
+const affiliate = require('../affiliate/account');
 
 const router = express.Router();
-const PATHS = ['/me', '/sessions', '/sessions/:id/revoke', '/sign-out-all', '/delete-request', '/licence', '/checkout'];
+const PATHS = ['/me', '/sessions', '/sessions/:id/revoke', '/sign-out-all', '/delete-request', '/licence', '/checkout', '/affiliate', '/affiliate/*'];
 const limiter = rateLimit({ windowMs: 60000, max: Number(process.env.ACCOUNT_API_RATE_PER_MIN) || 120 });
-router.use(PATHS, webCors('GET, POST, OPTIONS'), limiter);
+router.use(PATHS, webCors('GET, POST, PUT, OPTIONS'), limiter);
+// An application is a rare event: a tighter per-address limit than the general account one.
+const applyLimiter = rateLimit({ windowMs: 3600000, max: Number(process.env.AFF_APPLY_RATE_PER_HOUR) || 10 });
 
 function handler(fn) {
   return asyncHandler(async (req, res) => {
@@ -49,5 +54,22 @@ router.get('/licence', handler((found) => api.licenceSummary(prisma, found)));
 router.post('/checkout', handler((found, req) => (found.session && found.session.kind === 'web'
   ? startAccountCheckout(prisma, found, req.body || {})
   : { status: 403, body: { error: 'web_only', message: 'Buy on app.softglaze.com.' } })));
+
+// ---- affiliate program (any signed-in customer, web or phone session) ----
+router.get('/affiliate', handler((found) => affiliate.summary(prisma, found)));
+router.post('/affiliate/apply', applyLimiter, handler((found, req) => affiliate.apply(prisma, found, req.body || {})));
+router.get('/affiliate/referrals', handler((found, req) => affiliate.referrals(prisma, found, req.query)));
+router.get('/affiliate/commissions', handler((found, req) => affiliate.commissions(prisma, found, req.query)));
+router.get('/affiliate/payouts', handler((found) => affiliate.listPayouts(prisma, found)));
+router.put('/affiliate/payout-method', handler((found, req) => affiliate.putPayoutMethod(prisma, found, req.body || {})));
+router.post('/affiliate/payout-request', handler((found, req) => affiliate.payoutRequest(prisma, found, req.body || {})));
+router.get('/affiliate/statement.csv', asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const found = await bearerSession(prisma, bearerOf(req), { kinds: ['web', 'mobile'] });
+  if (!found) return res.status(401).json({ error: 'session_invalid', message: 'Sign in again.' });
+  const r = await affiliate.statementCsv(prisma, found, req.query);
+  if (!r.csv) return res.status(r.status).json(r.body);
+  res.set('Content-Type', 'text/csv; charset=utf-8').set('Content-Disposition', `attachment; filename="${r.filename}"`).status(200).send(r.csv);
+}));
 
 module.exports = router;

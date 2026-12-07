@@ -227,8 +227,9 @@ test('custom sends: consent rules, preview counts, test send to yourself, campai
 test('templates: built-ins seeded in en + es, editable, category locked, reset, custom create/delete, preview', async () => {
   const l = await admin('GET', '/email/templates');
   // 7 seeded templates + activation_code and free_plan_launch (added after the seed), each in en + es (18),
-  // plus the 16 translated languages for every template still sent (all but locks_tomorrow): 8 x 16.
-  assert.equal(l.json.items.filter((t) => t.builtIn).length, 18 + 8 * 16);
+  // + the 6 affiliate emails (en + es only, 12), plus the 16 translated languages for every other template
+  // still sent (all but locks_tomorrow): 8 x 16.
+  assert.equal(l.json.items.filter((t) => t.builtIn).length, 18 + 6 * 2 + 8 * 16);
   assert.equal(l.json.languages.length, 18);
   assert.ok(l.json.placeholders.includes('unsubscribeUrl'));
   const put = await admin('PUT', '/email/templates/welcome', { body: { lang: 'en', subject: 'Hello {{name}}', html: '<p>{{greeting}}</p><p>Custom.</p>', text: '{{greeting}} Custom.' } });

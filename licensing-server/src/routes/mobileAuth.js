@@ -95,7 +95,7 @@ router.post('/auth/token', asyncHandler(async (req, res) => {
   const got = await flow.takeClientCode(prisma, tenant, b, MOBILE_CLIENT_ID);
   if (!got.ok) return send(res, flow.INVALID_GRANT);
   send(res, await mobile.clientSignIn(prisma, tenant, got.provider, got.profile, {
-    client: MOBILE_CLIENT_ID, device, ipHash: ipHashOf(req), userAgent: req.get('user-agent')
+    client: MOBILE_CLIENT_ID, device, ipHash: ipHashOf(req), userAgent: req.get('user-agent'), ref: typeof b.ref === 'string' && b.ref ? b.ref : got.ref
   }));
 }));
 

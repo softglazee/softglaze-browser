@@ -230,7 +230,8 @@ async function resolveChargeRefs({ secretKey, paymentIntent, invoice, charge }) 
       subscriptionId = invoiceSubscriptionId(invObj);
     }
   }
-  return { sessionRef, subscriptionId };
+  // invoiceId (only when one was found): the affiliate commission of a renewal is keyed by it.
+  return { sessionRef, subscriptionId, ...(inv ? { invoiceId: idOf(inv) } : {}) };
 }
 
 // End a subscription at Stripe now (after a full refund or a dispute), so it never charges again.

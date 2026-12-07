@@ -50,6 +50,14 @@ model Tenant {
   authSessions      AuthSession[]
   mobileDevices     MobileDevice[]
   partnerDeals      PartnerDeal[]
+  affiliates        AffiliateAccount[]
+  affiliateClicks   AffiliateClick[]
+  affiliateDownloads AffiliateDownload[]
+  referrals         Referral[]
+  commissions       Commission[]
+  payouts           Payout[]
+  payoutItems       PayoutItem[]
+  affiliateFlags    AffiliateFlag[]
 }
 
 model TenantPaymentConfig {
@@ -621,6 +629,8 @@ model AuthState {
   // NULL = the desktop app; "softglaze-mobile" or "softglaze-web" for the phone and web clients, whose
   // redirect is checked against that client's own allow-list (src/auth/tokens.js checkClientRedirect).
   clientId      String?   @db.VarChar(40)
+  // Affiliate referral code the sign-in started with (src/affiliate/attribution.js); NULL = none.
+  refCode       String?   @db.VarChar(60)
   ipHash        String?   @db.VarChar(64)
   expiresAt     DateTime
   usedAt        DateTime?
@@ -804,4 +814,191 @@ model SyncEnrolment {
   expiresAt    DateTime
 
   @@index([workspaceId])
+}
+
+// ---- Affiliate program (8 Dec 2026, migration 20261209120000_affiliate_program; src/affiliate/) -------------------------
+// One AffiliateAccount per customer (status pending | approved | rejected | suspended). Money is always integer cents.
+// A Referral ties a NEW customer to the affiliate whose link they used last (within cookieDays) and is never changed
+// afterwards. A Commission is created from every recorded paid Payment of a referred customer (sourceKey = the
+// idempotency key, unique per tenant), holds for holdDays, then is approved by the cron and paid in a Payout
+// (PayoutItem rows). Payout details are sealed with the master key (src/crypto/secrets.js) and only ever returned masked.
+model AffiliateAccount {
+  id             String    @id @default(cuid())
+  tenantId       String
+  customerId     String    @db.VarChar(40)
+  code           String    @db.VarChar(24) // lowercase [a-z0-9-]{3,24}
+  codeEdits      Int       @default(0) // admin edits of the code (one is allowed without force)
+  status         String    @default("pending") @db.VarChar(12) // pending | approved | rejected | suspended
+  displayName    String?   @db.VarChar(120)
+  website        String?   @db.VarChar(300)
+  channels       Json?
+  audience       String?   @db.VarChar(1000)
+  howPromote     String?   @db.Text
+  termsAcceptedAt DateTime?
+  rateBps        Int? // custom commission rate in basis points (2000 = 20%); NULL = the program default
+  payoutMethod   String?   @db.VarChar(20) // usdt_trc20 | usdt_bep20 | bybit_uid | binance_pay | payoneer
+  payoutSealed   String?   @db.Text // AES-256-GCM sealed { details }
+  payoutMask     String?   @db.VarChar(80)
+  payoutChangedAt DateTime?
+  appliedAt      DateTime  @default(now())
+  decidedAt      DateTime?
+  decidedBy      String?   @db.VarChar(160)
+  decisionNote   String?   @db.VarChar(500)
+  suspendedAt    DateTime?
+  adminNote      String?   @db.Text
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @default(now()) @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, customerId])
+  @@unique([tenantId, code])
+  @@index([tenantId, status])
+}
+
+model AffiliateClick {
+  id          String   @id @default(cuid())
+  tenantId    String
+  affiliateId String   @db.VarChar(40)
+  page        String?  @db.VarChar(300)
+  referrer    String?  @db.VarChar(300)
+  ipHash      String?  @db.VarChar(64)
+  uaHash      String?  @db.VarChar(64)
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, affiliateId, createdAt])
+}
+
+model AffiliateDownload {
+  id          String   @id @default(cuid())
+  tenantId    String
+  affiliateId String   @db.VarChar(40)
+  clickId     String?  @db.VarChar(40)
+  ipHash      String?  @db.VarChar(64)
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, affiliateId, createdAt])
+}
+
+model Referral {
+  id          String   @id @default(cuid())
+  tenantId    String
+  affiliateId String   @db.VarChar(40)
+  customerId  String   @db.VarChar(40)
+  clickId     String?  @db.VarChar(40)
+  source      String   @default("web") @db.VarChar(20) // web | app_link | app_code
+  status      String   @default("active") @db.VarChar(12) // active | blocked
+  blockReason String?  @db.VarChar(40) // self_customer | self_email | self_machine
+  installId   String?  @db.VarChar(40)
+  attributedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, customerId])
+  @@index([tenantId, affiliateId])
+}
+
+model Commission {
+  id          String    @id @default(cuid())
+  tenantId    String
+  affiliateId String    @db.VarChar(40)
+  referralId  String?   @db.VarChar(40)
+  customerId  String?   @db.VarChar(40)
+  kind        String    @default("percent") @db.VarChar(16) // percent | source_licence | adjustment
+  sourceKey   String    @db.VarChar(120) // idempotency key: payment:<id>, stripe-invoice:<id>, reversal:<id>, manual:<id>
+  paymentId   String?   @db.VarChar(40)
+  baseCents   Int       @default(0) // the paid amount the percentage was taken from
+  rateBps     Int?
+  amountCents Int // negative for a reversal of an already paid commission
+  currency    String    @default("USD") @db.VarChar(3)
+  state       String    @default("pending") @db.VarChar(12) // pending | approved | paid | reversed
+  paidAt      DateTime? // when the customer's payment was received
+  approveAt   DateTime? // paidAt + holdDays
+  approvedAt  DateTime?
+  approvedBy  String?   @db.VarChar(160)
+  reversedAt  DateTime?
+  reversedBy  String?   @db.VarChar(160)
+  reverseReason String? @db.VarChar(300)
+  adjustsId   String?   @db.VarChar(40) // the paid commission this negative adjustment takes back
+  payoutId    String?   @db.VarChar(40)
+  note        String?   @db.Text
+  createdBy   String?   @db.VarChar(160)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now()) @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, sourceKey])
+  @@index([tenantId, affiliateId, state])
+  @@index([tenantId, state, approveAt])
+  @@index([tenantId, paymentId])
+}
+
+model Payout {
+  id            String    @id @default(cuid())
+  tenantId      String
+  affiliateId   String    @db.VarChar(40)
+  batchKey      String?   @db.VarChar(40) // the batch it was created in (YYYY-MM-DD of the run), NULL for a request
+  status        String    @default("queued") @db.VarChar(12) // requested | queued | paid | cancelled
+  method        String    @db.VarChar(20)
+  destinationSealed String @db.Text // the payout details as they were when the payout was made
+  destinationMask String  @db.VarChar(80)
+  amountCents   Int
+  feeCents      Int       @default(0)
+  currency      String    @default("USD") @db.VarChar(3)
+  urgent        Boolean   @default(false)
+  requestedAt   DateTime?
+  paidAt        DateTime?
+  reference     String?   @db.VarChar(200) // transaction hash or payment reference
+  approvedBy    String?   @db.VarChar(160)
+  note          String?   @db.Text
+  createdBy     String?   @db.VarChar(160)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now()) @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, affiliateId])
+  @@index([tenantId, status])
+  @@index([tenantId, batchKey])
+}
+
+model PayoutItem {
+  id           String   @id @default(cuid())
+  tenantId     String
+  payoutId     String   @db.VarChar(40)
+  commissionId String   @db.VarChar(40)
+  amountCents  Int
+  createdAt    DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([commissionId])
+  @@index([tenantId, payoutId])
+}
+
+model AffiliateFlag {
+  id          String    @id @default(cuid())
+  tenantId    String
+  affiliateId String?   @db.VarChar(40)
+  referralId  String?   @db.VarChar(40)
+  customerId  String?   @db.VarChar(40)
+  type        String    @db.VarChar(30) // self_referral | same_email_domain | non_usd_payment | refund_pattern | manual
+  severity    String    @default("medium") @db.VarChar(10) // low | medium | high
+  status      String    @default("open") @db.VarChar(12) // open | dismissed | actioned
+  detail      Json?
+  note        String?   @db.VarChar(500)
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+  resolvedBy  String?   @db.VarChar(160)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([tenantId, affiliateId, status])
 }

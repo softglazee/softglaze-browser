@@ -39,7 +39,15 @@ const UNIQUE = {
   syncWorkspace: [['customerId']],
   syncDevice: [['workspaceId', 'tag']],
   syncRecord: [['workspaceId', 'rid']],
-  syncEnrolment: []
+  syncEnrolment: [],
+  affiliateAccount: [['tenantId', 'customerId'], ['tenantId', 'code']],
+  affiliateClick: [],
+  affiliateDownload: [],
+  referral: [['tenantId', 'customerId']],
+  commission: [['tenantId', 'sourceKey']],
+  payout: [],
+  payoutItem: [['commissionId']],
+  affiliateFlag: []
 };
 const ID_FIELD = { jobLock: 'name' };
 
@@ -69,7 +77,7 @@ const DEFAULTS = {
   licenseCode: () => ({ tier: 'pro', months: 1, redeemedAt: null, redeemedBy: null }),
   tenantPaymentConfig: () => ({ enabled: false }),
   identity: () => ({ email: null, emailVerified: false, login: null, lastUsedAt: null }),
-  authState: () => ({ ipHash: null, usedAt: null, clientId: null }),
+  authState: () => ({ ipHash: null, usedAt: null, clientId: null, refCode: null }),
   authCode: () => ({ usedAt: null }),
   authSession: () => ({
     identityId: null, ipHash: null, lastUsedAt: null, revokedAt: null, kind: 'desktop', clientId: null, expiresAt: null, accessExpiresAt: null,
@@ -79,6 +87,21 @@ const DEFAULTS = {
   syncDevice: () => ({ lastSeenAt: null, revokedAt: null }),
   syncEnrolment: () => ({ approvalJson: null, status: 'pending' }),
   mobileDevice: () => ({ model: null, appVersion: null, installationId: null, lastSeenAt: null, revokedAt: null }),
+  affiliateAccount: () => ({
+    codeEdits: 0, status: 'pending', displayName: null, website: null, channels: null, audience: null, howPromote: null, termsAcceptedAt: null, rateBps: null,
+    payoutMethod: null, payoutSealed: null, payoutMask: null, payoutChangedAt: null, appliedAt: new Date(), decidedAt: null, decidedBy: null, decisionNote: null,
+    suspendedAt: null, adminNote: null
+  }),
+  affiliateClick: () => ({ page: null, referrer: null, ipHash: null, uaHash: null }),
+  affiliateDownload: () => ({ clickId: null, ipHash: null }),
+  referral: () => ({ clickId: null, source: 'web', status: 'active', blockReason: null, installId: null, attributedAt: new Date() }),
+  commission: () => ({
+    referralId: null, customerId: null, kind: 'percent', paymentId: null, baseCents: 0, rateBps: null, currency: 'USD', state: 'pending', paidAt: null, approveAt: null,
+    approvedAt: null, approvedBy: null, reversedAt: null, reversedBy: null, reverseReason: null, adjustsId: null, payoutId: null, note: null, createdBy: null
+  }),
+  payout: () => ({ batchKey: null, status: 'queued', feeCents: 0, currency: 'USD', urgent: false, requestedAt: null, paidAt: null, reference: null, approvedBy: null, note: null, createdBy: null }),
+  payoutItem: () => ({}),
+  affiliateFlag: () => ({ affiliateId: null, referralId: null, customerId: null, severity: 'medium', status: 'open', detail: null, note: null, resolvedAt: null, resolvedBy: null }),
   partnerDeal: () => ({ description: null, code: null, badge: null, logoUrl: null, active: true, startsAt: null, endsAt: null, sortOrder: 0, clicks: 0, lastClickAt: null }),
   storeEntitlement: () => ({
     customerId: null, licenseId: null, account: null, planKey: null, tier: 'pro', status: 'active', verified: false, verifyNote: null,
@@ -87,9 +110,10 @@ const DEFAULTS = {
     movedAt: null, firstClaimAt: new Date(), lastClaimAt: null, lastCheckedAt: null, lastCheckError: null
   })
 };
-const HAS_UPDATED_AT = new Set(['plan', 'license', 'customer', 'emailTemplate', 'emailOutbox', 'setting', 'segment', 'metricSnapshot', 'tenantPaymentConfig', 'storeEntitlement', 'partnerDeal', 'syncWorkspace', 'syncRecord']);
+const HAS_UPDATED_AT = new Set(['affiliateAccount', 'commission', 'payout', 'plan', 'license', 'customer', 'emailTemplate', 'emailOutbox', 'setting', 'segment', 'metricSnapshot', 'tenantPaymentConfig', 'storeEntitlement', 'partnerDeal', 'syncWorkspace', 'syncRecord']);
 const HAS_CREATED_AT = new Set(['tenant', 'plan', 'install', 'license', 'payment', 'licenseCode', 'customer', 'customerEvent', 'emailVerification',
-  'emailTemplate', 'emailOutbox', 'adminKey', 'segment', 'metricSnapshot', 'storeEntitlement', 'identity', 'authState', 'authCode', 'authSession', 'mobileDevice', 'partnerDeal', 'syncWorkspace', 'syncDevice', 'syncEnrolment']);
+  'emailTemplate', 'emailOutbox', 'adminKey', 'segment', 'metricSnapshot', 'storeEntitlement', 'identity', 'authState', 'authCode', 'authSession', 'mobileDevice', 'partnerDeal', 'syncWorkspace', 'syncDevice', 'syncEnrolment',
+  'affiliateAccount', 'affiliateClick', 'affiliateDownload', 'referral', 'commission', 'payout', 'payoutItem', 'affiliateFlag']);
 
 // Bytes columns (Buffer / Uint8Array) are plain values, not { increment } / { set } update objects.
 const isObj = (v) => v && typeof v === 'object' && !(v instanceof Date) && !Array.isArray(v) && !ArrayBuffer.isView(v);
