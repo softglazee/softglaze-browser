@@ -1,0 +1,302 @@
+{
+  "title": "Añadir un proveedor personalizado",
+  "titleEdit": "Editar {{name}}",
+  "subtitle": "Conecta cualquier proveedor de proxies que no tenga conector integrado. Le pones un nombre, indicas cómo obtener los proxies y lo pruebas antes de guardarlo.",
+  "back": "Atrás",
+  "next": "Siguiente",
+  "close": "Volver a proveedores",
+  "required": "obligatorio",
+  "optional": "opcional",
+  "stepsLabel": "Pasos",
+  "stepOf": "Paso {{current}} de {{total}}",
+  "steps": {
+    "identity": "Nombre y logo",
+    "type": "Tipo",
+    "settings": "Configuración",
+    "test": "Probar y guardar"
+  },
+  "importedNotice": "Receta cargada: {{name}}. Escribe abajo tus propios datos de acceso y pruébala. Todavía no se ha guardado nada.",
+  "importedSecretsIgnored": "El archivo de la receta traía valores secretos. Se han ignorado.",
+  "identity": {
+    "name": {
+      "label": "Nombre del proveedor",
+      "hint": "Se muestra en la tarjeta y en el pool, por ejemplo «Acme Proxies».",
+      "placeholder": "Acme Proxies"
+    },
+    "logo": {
+      "label": "Logo",
+      "hint": "PNG, JPG, WebP o SVG, hasta 256 KB. Sin logo, la tarjeta muestra las iniciales.",
+      "choose": "Elegir un archivo",
+      "replace": "Elegir otro archivo",
+      "remove": "Quitar logo",
+      "current": "Logo actual",
+      "preview": "Vista previa del logo",
+      "fallback": "Insignia con iniciales que se muestra si no hay logo"
+    },
+    "dashboard": {
+      "label": "Enlace del panel",
+      "hint": "Donde inicias sesión en el proveedor. Debe empezar por https://",
+      "placeholder": "https://panel.ejemplo.com/"
+    },
+    "note": {
+      "label": "Nota breve",
+      "hint": "Solo para ti y tu equipo, por ejemplo el plan que compraste."
+    }
+  },
+  "type": {
+    "legend": "¿Cómo te da los proxies este proveedor?",
+    "gateway": {
+      "title": "Gateway",
+      "help": "Una sola dirección (host y puerto). Tu acceso lleva datos como el país y la sesión, dentro del usuario. La mayoría de los proveedores residenciales y móviles funcionan así.",
+      "example": "Ejemplo: gate.ejemplo.com:8080 con el usuario user-country-us-session-abc."
+    },
+    "api": {
+      "title": "Lista por API",
+      "help": "El proveedor tiene una dirección web (API) que devuelve tus proxies. Indicas la dirección, la clave y dónde están el host y el puerto en la respuesta.",
+      "example": "Ejemplo: GET https://api.ejemplo.com/v1/proxies con una clave Bearer, que responde {\"data\":{\"proxies\":[{\"ip\":\"1.2.3.4\",\"port\":8000}]}}."
+    },
+    "list": {
+      "title": "Enlace de lista",
+      "help": "El proveedor te da un enlace que devuelve una lista en texto plano, un proxy por línea.",
+      "example": "Ejemplo de líneas: 1.2.3.4:8080, 1.2.3.4:8080:usuario:clave o usuario:clave@1.2.3.4:8080."
+    }
+  },
+  "gateway": {
+    "connection": "Gateway",
+    "host": {
+      "label": "Host del gateway",
+      "hint": "Un nombre como gate.ejemplo.com, sin https:// ni puerto."
+    },
+    "httpPort": {
+      "label": "Puerto HTTP"
+    },
+    "socksPort": {
+      "label": "Puerto SOCKS5"
+    },
+    "portsHint": "Rellena al menos uno. Deja el otro vacío si el proveedor no lo ofrece.",
+    "pattern": {
+      "label": "Patrón de usuario",
+      "hint": "Cómo se escribe el acceso de cada proxy. Las palabras entre {llaves} se rellenan solas. El texto entre [corchetes] se omite cuando su valor está vacío.",
+      "insert": "Insertar {{name}}"
+    },
+    "placeholders": "Marcadores que puedes usar",
+    "ph": {
+      "user": "Tu usuario base (abajo)",
+      "country": "Código de país en mayúsculas, como US",
+      "country_lower": "Código de país en minúsculas, como us",
+      "session": "Un id de sesión nuevo por cada proxy (IP fija)",
+      "ttl": "Cuánto tiempo mantener la misma IP, en minutos",
+      "city": "Ciudad, de la casilla Ciudad al extraer",
+      "region": "Estado o región, de la casilla Estado al extraer"
+    },
+    "preview": {
+      "title": "Resultado de ejemplo",
+      "hint": "Con el usuario base «bob», país US, sesión abc123 y 30 minutos:",
+      "noCountry": "Sin país y sin sesión (rotativo):"
+    },
+    "login": "Tu acceso",
+    "username": {
+      "label": "Usuario base",
+      "hint": "El usuario del panel del proveedor, sin lo que se añade después."
+    },
+    "password": {
+      "label": "Contraseña"
+    }
+  },
+  "login": {
+    "stored": "Se guarda cifrado en este equipo, como cualquier clave de proveedor.",
+    "keepSaved": "Ya hay un valor guardado. Déjalo vacío para conservarlo."
+  },
+  "api": {
+    "request": "Petición",
+    "url": {
+      "label": "Dirección de la petición",
+      "hint": "La dirección https:// que devuelve tus proxies. No pongas la clave en ella."
+    },
+    "method": {
+      "label": "Método"
+    },
+    "body": {
+      "label": "Cuerpo de la petición",
+      "hint": "Solo para POST. JSON o texto de formulario, se envía tal cual."
+    },
+    "auth": {
+      "legend": "¿Cómo se envía la clave?",
+      "mode": "La clave se envía como",
+      "none": "Sin clave",
+      "bearer": "Cabecera Bearer (Authorization: Bearer CLAVE)",
+      "header": "Cabecera personalizada",
+      "query": "Parámetro de consulta",
+      "basic": "Acceso básico (usuario:contraseña)",
+      "nameHeader": "Nombre de la cabecera",
+      "nameQuery": "Nombre del parámetro",
+      "nameHint": "Por ejemplo X-API-Key o api_key."
+    },
+    "key": {
+      "label": "Clave de API",
+      "labelBasic": "Acceso (usuario:contraseña)"
+    },
+    "response": "Cómo leer la respuesta",
+    "format": {
+      "label": "La respuesta es",
+      "json": "JSON",
+      "lines": "Líneas de texto"
+    },
+    "arrayPath": {
+      "label": "Ruta a la lista",
+      "hint": "Dónde está la lista de proxies dentro del JSON, por ejemplo data.proxies. Déjalo vacío si la respuesta es la lista misma."
+    },
+    "fields": {
+      "title": "¿Dónde está cada valor?",
+      "hint": "Nombres dentro de cada entrada de proxy. Usa puntos para ir más adentro, por ejemplo connection.ip. Hacen falta el host y el puerto.",
+      "host": "Host (IP)",
+      "port": "Puerto",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "protocol": "Protocolo",
+      "country": "País",
+      "expiry": "Caducidad",
+      "id": "Id del proxy",
+      "line": "O un solo campo con host:puerto",
+      "lineHint": "Si cada entrada es un texto como 1.2.3.4:8000:usuario:clave, indica ese campo aquí y deja vacíos host y puerto."
+    },
+    "defaultProtocol": {
+      "label": "Protocolo cuando la respuesta no lo indica"
+    },
+    "rotate": {
+      "title": "Rotar IP (opcional)",
+      "hint": "Una dirección que da una IP nueva a un proxy. {id} es el id de ese proxy, así que rellena arriba el campo Id del proxy.",
+      "url": "Dirección de rotación",
+      "method": "Método de rotación"
+    }
+  },
+  "list": {
+    "link": {
+      "label": "Enlace de la lista",
+      "hint": "La dirección https:// que devuelve la lista. Si lleva tu clave, no pasa nada: se guarda cifrada y nunca se exporta."
+    },
+    "defaultProtocol": {
+      "label": "Protocolo para las líneas que no lo traen"
+    }
+  },
+  "advanced": {
+    "title": "Avanzado",
+    "allowHttp": {
+      "label": "Permitir http:// (sin cifrar)",
+      "hint": "Solo si el proveedor no ofrece otra cosa. Tu clave viaja en texto claro.",
+      "warning": "A este proveedor se accede sin cifrado. Cualquiera en la red puede leer la clave."
+    },
+    "allowLocal": {
+      "label": "Proveedor en la red local",
+      "hint": "Márcalo solo si el proveedor funciona en este equipo o en tu propia red. Si no, esas direcciones se bloquean."
+    }
+  },
+  "test": {
+    "title": "Prueba",
+    "hint": "Lee hasta cinco proxies como lo haría una extracción real y los muestra aquí. No se añade nada a tu pool.",
+    "run": "Probar",
+    "running": "Probando…",
+    "again": "Probar otra vez",
+    "stale": "Cambiaste algo después de la última prueba. Vuelve a probar.",
+    "passed": "La prueba funcionó.",
+    "counts": "{{parsed}} proxies leídos, {{skipped}} líneas omitidas, {{expired}} caducados.",
+    "showing": "Se muestran los primeros {{count}}.",
+    "probe": "El gateway aceptó el acceso (IP de salida {{ip}}).",
+    "probeNoIp": "El gateway aceptó el acceso.",
+    "rotate": "Rotar IP estará disponible para estos proxies.",
+    "failed": "La prueba no funcionó.",
+    "col": {
+      "host": "Host",
+      "port": "Puerto",
+      "protocol": "Protocolo",
+      "country": "País",
+      "password": "Contraseña"
+    },
+    "tableLabel": "Vista previa de la prueba",
+    "warn": {
+      "HTTP_INSECURE": "Se accede al proveedor por http://, así que la clave no va cifrada."
+    }
+  },
+  "save": {
+    "button": "Guardar proveedor",
+    "saving": "Guardando…",
+    "anyway": "Guardar sin una prueba correcta",
+    "anywayAck": "Entiendo que el proveedor puede no funcionar",
+    "needTest": "Haz una prueba correcta para guardar, o elige guardar sin ella.",
+    "done": "Guardado. {{name}} ya está en tu lista de proveedores.",
+    "denied": "Solo el Propietario puede añadir o cambiar proveedores."
+  },
+  "card": {
+    "badge": "Personalizado",
+    "edit": "Editar",
+    "delete": "Eliminar",
+    "export": "Exportar receta",
+    "deleteConfirm": "¿Eliminar {{name}}? Los proxies ya extraídos se quedan en tu pool, sin la etiqueta del proveedor.",
+    "deleteYes": "Sí, eliminar",
+    "deleteNo": "Cancelar",
+    "exported": "Receta guardada como {{file}}. No lleva contraseña ni clave.",
+    "deleted": "Se eliminó {{name}}.",
+    "ownerOnly": "Solo el Propietario puede hacer esto."
+  },
+  "page": {
+    "add": "Añadir proveedor personalizado",
+    "import": "Importar receta",
+    "importFailed": "No se pudo usar esa receta: {{message}}",
+    "addHint": "Añade un proveedor que no tiene conector integrado"
+  },
+  "errors": {
+    "ERROR": "{{message}}",
+    "NAME_REQUIRED": "Ponle un nombre al proveedor.",
+    "NAME_TAKEN": "Ya existe un proveedor con ese nombre. Elige otro.",
+    "TEMPLATE_INVALID": "Elige Gateway, Lista por API o Enlace de lista.",
+    "URL_REQUIRED": "Escribe la dirección web.",
+    "URL_INVALID": "Esa no es una dirección web válida.",
+    "URL_TOO_LONG": "La dirección web es demasiado larga.",
+    "URL_SCHEME": "Solo se permiten direcciones https://.",
+    "URL_NOT_HTTPS": "La dirección debe empezar por https://. Marca la opción http de abajo solo si no hay otra.",
+    "URL_CREDENTIALS": "No pongas usuario ni contraseña en la dirección. Usa el campo de la clave.",
+    "URL_PRIVATE": "Esa dirección está en este equipo o en una red privada. Marca «Proveedor en la red local» si es lo que quieres.",
+    "URL_HAS_SECRET": "La dirección contiene «{{param}}», que parece una clave. Ponla en el campo de la clave.",
+    "GW_HOST_INVALID": "Escribe un nombre de host como gate.ejemplo.com, sin https:// ni puerto.",
+    "GW_PORT_INVALID": "Un puerto es un número del 1 al 65535.",
+    "GW_NO_PORT": "Escribe un puerto HTTP, un puerto SOCKS5, o los dos.",
+    "NO_SOCKS_PORT": "Este proveedor no tiene puerto SOCKS5. Elige HTTP.",
+    "PATTERN_EMPTY": "Escribe un patrón de usuario, por ejemplo {user}-country-{country}.",
+    "PATTERN_TOO_LONG": "El patrón es demasiado largo.",
+    "PATTERN_SPACES": "El patrón no puede llevar espacios.",
+    "PATTERN_BRACKETS": "Revisa los [corchetes]: cada [ necesita su ] y no se pueden anidar.",
+    "PATTERN_BRACES": "Usa {nombre} para un marcador. Hay una { o } suelta.",
+    "PATTERN_UNKNOWN_PLACEHOLDER": "«{{name}}» no es un marcador conocido. Usa {{list}}.",
+    "PATTERN_NO_USER": "El patrón necesita {user}, que es tu usuario base.",
+    "AUTH_INVALID": "Elige cómo se envía la clave.",
+    "AUTH_NAME_REQUIRED": "Escribe el nombre de la cabecera o del parámetro.",
+    "AUTH_NAME_INVALID": "Ese nombre no está permitido.",
+    "PATH_INVALID": "«{{path}}» no es una ruta válida. Usa nombres separados por puntos, como data.proxies.",
+    "PATH_NOT_FOUND": "No se encontró la ruta «{{path}}» en la respuesta. {{keys}}",
+    "PATH_NOT_ARRAY": "«{{path}}» no es una lista de proxies.",
+    "NOT_JSON": "La respuesta no es JSON. Cambia a líneas de texto o revisa la dirección.",
+    "API_FIELD_REQUIRED": "Indica al menos el host y el puerto, o un campo que contenga host:puerto.",
+    "ROTATE_NO_ID": "La dirección de rotación necesita {id}, que es el id del proxy.",
+    "ROTATE_NEEDS_ID_FIELD": "Rellena la ruta Id del proxy para poder completar {id}.",
+    "NO_ROWS": "No se pudo leer ningún proxy de la respuesta. Revisa las rutas o los filtros.",
+    "CRED_USERNAME": "Escribe el usuario base.",
+    "CRED_PASSWORD": "Escribe la contraseña.",
+    "CRED_KEY": "Escribe la clave de API.",
+    "CRED_LIST_URL": "Pega el enlace de la lista.",
+    "HTTP_STATUS": "El proveedor respondió HTTP {{status}}. {{hint}}",
+    "TIMEOUT": "El proveedor no respondió a tiempo.",
+    "TOO_LARGE": "La respuesta pesa más de 2 MB, así que no es una lista de proxies.",
+    "NETWORK": "No se pudo conectar con el proveedor.",
+    "REDIRECT": "El proveedor redirigió la petición. No se siguen las redirecciones; usa la dirección final.",
+    "PROBE_FAILED": "El gateway no aceptó el acceso. Revisa el usuario y la contraseña.",
+    "LOGO_FORMAT": "El logo debe ser un archivo PNG, JPG, WebP o SVG.",
+    "LOGO_TOO_BIG": "El logo pesa más de 256 KB.",
+    "LOGO_BAD_SVG": "Ese SVG tiene contenido activo o no es un SVG.",
+    "RECIPE_JSON": "Ese archivo no es un JSON válido.",
+    "RECIPE_KIND": "Ese archivo no es una receta de proveedor de SoftGlaze.",
+    "RECIPE_VERSION_INVALID": "La receta no tiene una versión válida.",
+    "RECIPE_VERSION_NEWER": "Esta receta la hizo una versión más nueva de SoftGlaze Browser. Actualiza la app para usarla.",
+    "RECIPE_TOO_BIG": "Ese archivo es demasiado grande para ser una receta.",
+    "summary": "Corrige el campo marcado para continuar."
+  }
+}

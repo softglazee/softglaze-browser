@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { PROVIDERS } from '@/components/ProxyProviders.jsx';
+import { PROVIDERS, loadCustomProviders, useProvidersVersion } from '@/components/ProxyProviders.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { intlLocale } from './intl.mjs';
 
@@ -11,6 +11,7 @@ import { intlLocale } from './intl.mjs';
 const DAY = 86400000;
 
 function kindOf(p) {
+  if (p.custom) return 'custom';
   if (p.unavailable) return 'unavailable';
   if (p.tokenSync) return 'tokenSync';
   if (p.geoSync) return 'geoPull';
@@ -53,6 +54,8 @@ export function useProviderStates() {
   const [credsHidden, setCredsHidden] = useState(false);
   const [trials, setTrials] = useState({});
   const [me, setMe] = useState(undefined); // undefined until known
+  // The catalog changes when a custom provider is added, edited or deleted.
+  const catalogVersion = useProvidersVersion();
 
   useEffect(() => {
     let live = true;
@@ -67,6 +70,7 @@ export function useProviderStates() {
   const load = useCallback(async () => {
     setLoadErr('');
     try {
+      await loadCustomProviders();
       const [list, cfg, credPairs] = await Promise.all([
         softglazeApi.proxies.list(),
         softglazeApi.settings.getGlobal().catch(() => null),
@@ -124,7 +128,7 @@ export function useProviderStates() {
     else if (keySaved || pool.total > 0) state = 'connected';
     else state = 'notSetUp';
     return { p, pool, keySaved, trial, state, kind: kindOf(p) };
-  }), [poolBy, creds, trials, credsHidden, isSuper]);
+  }), [poolBy, creds, trials, credsHidden, isSuper, catalogVersion]);
 
   return { loading, setLoading, loadErr, proxies, credsHidden, load, rows, isSuper, roleKnown };
 }

@@ -108,6 +108,10 @@
       "authKeyLabel": "Auth key",
       "apiKeyLabel": "API key",
       "apiKeyPlaceholder": "Your {{provider}} API key",
+      "customApiKeyLabel": "API key",
+      "customApiKeyPlaceholder": "The key for {{provider}}",
+      "customListLinkLabel": "List link",
+      "customListLinkPlaceholder": "https://… (stored encrypted)",
       "integrationTokenLabel": "Integration token",
       "integrationTokenPlaceholder": "Integration token from the API for developers page",
       "lifeDefaultTime": "Default ({{time}})",
@@ -297,6 +301,11 @@
       "CL": "Chile",
       "CO": "Colombia",
       "NZ": "New Zealand"
+    },
+    "customHint": {
+      "gateway": "{{provider}} is a custom gateway provider. Pull builds each proxy from your saved username pattern on its gateway. A country, a session name, Keep same IP and How many appear only when the pattern has the matching placeholder. How many above 1 makes one sticky session per proxy.",
+      "api": "{{provider}} is a custom API provider. Pull asks its address for your proxies and reads them with the paths you set. How many caps the import (blank = all), Country keeps the proxies the answer marks with that country, and Protocol applies to entries that do not state one.",
+      "list": "{{provider}} is a custom list link provider. Pull reads your link and imports one proxy per line. How many caps the import (blank = all), and Protocol applies to lines that do not state one."
     },
     "geoHints": {
       "apify": "Apify residential routes through one gateway (proxy.apify.com:8000); the country, a US state code (for example CA) and a sticky session are encoded into the username. Residential proxies need a paid Apify plan. Each pull mints up to 1000 sticky residential IPs you can assign to profiles; Apify keeps each one for about 30 minutes. Use the password from Apify Console → Proxy → HTTP settings.",

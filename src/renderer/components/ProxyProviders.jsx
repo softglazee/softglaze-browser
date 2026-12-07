@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Boxes, ExternalLink, KeyRound, Loader2, Check, Activity, RefreshCw, ShieldCheck, Zap, X, Globe2,
@@ -8,6 +8,7 @@ import { softglazeApi } from '@/lib/softglazeApi.js';
 import { usePermissions } from '@/lib/usePermissions.js';
 import { getLogo } from '@/lib/providerLogos.js';
 import { countryOptions } from '@/lib/countries.mjs';
+import { customViewToProvider } from '@/lib/customProviderUi.mjs';
 import { countBlankFor, countryForPool, geoForPool, lifeBlankLabel, lifeOptionsFor, stickyForPool } from '@/lib/gatewayPull.mjs';
 import i18n from '@/i18n/index.js';
 import cmpSettingsCEn from '@/i18n/locales/en/cmpSettingsC.json';
@@ -43,7 +44,7 @@ const PACKETSTREAM_COUNTRY_CODES = [
 // fixed IPs), noCountryPools the pools without Country, listPools the pools that import the IPs the account
 // owns (How many blank imports all; listByUsername: the same when a username is typed), and countBlank
 // how many a blank How many adds where it is not one (gatewayPull.mjs).
-export const PROVIDERS = [
+const BUILTIN_PROVIDERS = [
   // IPFoxy holds a sticky IP for 30 or 60 minutes (its -ttl- takes those two), so only they are offered.
   { key: 'ipfoxy', name: 'IPFoxy', initials: 'IF', color: '#f97316', referral: 'https://app.ipfoxy.com/', gateway: { host: 'gate-us.ipfoxy.io', port: 58688, type: 'HTTP' }, geoSync: { creds: ['username', 'password'], count: true, geo: true, session: true, life: true, lifeOptions: [30, 60], proto: true, gateway: true } },
   // apiMint: the API Sync box also mints sticky or rotating usernames on the gateway (zone adds
@@ -224,6 +225,38 @@ export const PROVIDERS = [
   { key: 'arnproxy', name: 'ARNPROXY', initials: 'AX', color: '#b91c1c', referral: 'https://www.arnproxy.com/', gateway: null, unavailable: true }
 ];
 
+// The catalog the pages read: the connectors above plus the user's custom providers (custom: true),
+// which main stores and the page loads with loadCustomProviders(). The array is changed in place so
+// every importer sees the same list; useProvidersVersion() re-renders a page when it changes.
+export const PROVIDERS = [...BUILTIN_PROVIDERS];
+let providersVersion = 0;
+const providersListeners = new Set();
+export function setCustomProviders(views) {
+  const custom = (Array.isArray(views) ? views : []).map(customViewToProvider).filter(Boolean);
+  PROVIDERS.splice(0, PROVIDERS.length, ...BUILTIN_PROVIDERS, ...custom);
+  providersVersion += 1;
+  providersListeners.forEach((fn) => fn());
+}
+export function loadCustomProviders() {
+  try {
+    return Promise.resolve(softglazeApi.proxies.listCustomProviders())
+      .then((r) => { setCustomProviders(r && r.providers); return PROVIDERS; })
+      .catch(() => PROVIDERS); // an older build without the channel: built-ins only
+  } catch (e) { return Promise.resolve(PROVIDERS); }
+}
+// For a module that keeps a table built from PROVIDERS (names, Batch Add's list): called after the catalog
+// changes and before a page re-renders, so the table is fresh by then. Returns the unsubscribe function.
+export function onProvidersChanged(fn) {
+  providersListeners.add(fn);
+  return () => providersListeners.delete(fn);
+}
+export function useProvidersVersion() {
+  return useSyncExternalStore(
+    (fn) => { providersListeners.add(fn); return () => providersListeners.delete(fn); },
+    () => providersVersion
+  );
+}
+
 // Notice codes a pull result may carry (syncVendorPool's result.notice), each a proxyProviders.result key.
 const RESULT_NOTICES = ['noChangeIpLink'];
 // Error codes a pull may fail with (main's coded vendor refusals), each a proxyProviders.errors key, so the
@@ -231,7 +264,7 @@ const RESULT_NOTICES = ['noChangeIpLink'];
 const PULL_ERROR_KEYS = { MARSPROXIES_SUBUSER_NOT_FOUND: 'marsSubuserNotFound', MARSPROXIES_MISMATCH: 'marsMismatch' };
 
 // The token field's placeholder follows its label (geoSync.labels.token), and so does the username's.
-const TOKEN_PLACEHOLDERS = { apiKeyLabel: 'apiKeyPlaceholder', integrationTokenLabel: 'integrationTokenPlaceholder' };
+const TOKEN_PLACEHOLDERS = { apiKeyLabel: 'apiKeyPlaceholder', integrationTokenLabel: 'integrationTokenPlaceholder', customApiKeyLabel: 'customApiKeyPlaceholder', customListLinkLabel: 'customListLinkPlaceholder' };
 const USERNAME_PLACEHOLDERS = { subaccountLabel: 'subaccountPlaceholder' };
 
 // IPRoyal sticky lifetimes, in the "{n}m" / "{n}h" format its API takes (1 second to 168 hours).
@@ -305,7 +338,8 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
   const denyCreds = usePermissions().denyOwner();
   const [ownSelectedKey, setSelectedKey] = useState(PROVIDERS[0].key);
   const selectedKey = controlledKey || ownSelectedKey;
-  const provider = useMemo(() => PROVIDERS.find((p) => p.key === selectedKey) || PROVIDERS[0], [selectedKey]);
+  const catalogVersion = useProvidersVersion();
+  const provider = useMemo(() => PROVIDERS.find((p) => p.key === selectedKey) || PROVIDERS[0], [selectedKey, catalogVersion]);
   // Each pull is tagged with its provider key; a late result or error after a provider switch
   // is not shown on the new panel and does not clear its spinner.
   const activeKeyRef = useRef(provider.key);
@@ -1521,7 +1555,7 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                   {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe2 className="w-4 h-4" />} {t('proxyProviders.geo.pullProxies')}{countryOn && form.country ? ` · ${form.country}` : ''}
                 </button>
               </section>
-              <p className="text-[12px] text-muted-foreground leading-relaxed bg-card border border-border rounded-lg px-3.5 py-3">{t(`proxyProviders.geoHints.${provider.key}`, GEO_HINTS[provider.key])}</p>
+              <p className="text-[12px] text-muted-foreground leading-relaxed bg-card border border-border rounded-lg px-3.5 py-3">{provider.custom ? t(`proxyProviders.customHint.${provider.custom.template}`, { provider: provider.name }) : t(`proxyProviders.geoHints.${provider.key}`, GEO_HINTS[provider.key])}</p>
             </div>
           ) : (
             /* ---- Rotating engine configuration form ---- */
@@ -1660,7 +1694,8 @@ function Card({ className = '', children }) {
 
 // Bundled vendor logo (assets/providers/) when one exists, else the stylized fallback mark.
 export function ProviderLogo({ k, className = 'w-6 h-6' }) {
-  const logo = getLogo(k);
+  // A custom provider's own logo (a sanitized data URL kept with its settings), else a bundled one.
+  const logo = getLogo(k) || (PROVIDERS.find((p) => p.key === k) || {}).logo;
   if (logo) {
     return <img src={logo} alt="" aria-hidden="true" className={`${className} object-contain`} loading="lazy" />;
   }

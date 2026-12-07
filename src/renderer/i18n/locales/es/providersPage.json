@@ -22,7 +22,8 @@
     "apiSync": "Sincronización por API",
     "geoPull": "Descarga por ubicación",
     "gateway": "Gateway rotativo",
-    "unavailable": "Aún no conectado"
+    "unavailable": "Aún no conectado",
+    "custom": "Personalizado"
   },
   "attention": {
     "title": "Requiere atención",

@@ -79,7 +79,7 @@ test('ARNPROXY is a provider without a connector: the pull refuses, the page lis
 });
 
 test('the Batch Add dialog has an optional Provider select, ARNPROXY first, and sends the tag', () => {
-  assert.match(POOL, /import \{ PROVIDERS \} from '@\/components\/ProxyProviders\.jsx';/);
+  assert.match(POOL, /import \{ PROVIDERS(?:, \w+)* \} from '@\/components\/ProxyProviders\.jsx';/);
   assert.match(POOL, /const BATCH_PROVIDERS = \[\.\.\.PROVIDERS\]\.sort\(\(a, b\) => \(a\.key === 'arnproxy' \? -1 : b\.key === 'arnproxy' \? 1 : a\.name\.localeCompare\(b\.name\)\)\);/);
   assert.match(POOL, /const \[batchProvider, setBatchProvider\] = useState\(''\);/);
   assert.match(POOL, /softglazeApi\.proxies\.batchAdd\(\{ raw: batchRaw, type: batchType, \.\.\.\(tag \? \{ provider: tag\.key, namePrefix: tag\.name \} : \{\}\) \}\)/);

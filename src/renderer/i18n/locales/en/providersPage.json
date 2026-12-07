@@ -19,7 +19,8 @@
     "apiSync": "API sync",
     "geoPull": "Geo pull",
     "gateway": "Rotating gateway",
-    "unavailable": "Not connected yet"
+    "unavailable": "Not connected yet",
+    "custom": "Custom"
   },
   "attention": {
     "title": "Needs attention",

@@ -7,7 +7,7 @@ import { healthyFreeProxies } from '@/lib/freeProxies.mjs';
 import { quickGenNumber, quickGenPastedLines, quickGenPlannedCount, quickGenProgressView, quickGenUniqueCandidates } from '@/lib/quickGenProgress.mjs';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { providerTagLabel, pulledProviderNames } from '@/lib/providerTags.mjs';
-import { PROVIDERS } from '@/components/ProxyProviders.jsx';
+import { PROVIDERS, loadCustomProviders, onProvidersChanged, useProvidersVersion } from '@/components/ProxyProviders.jsx';
 
 const inputCls = 'w-full h-10 bg-background border border-border rounded-lg px-3 text-[13px] text-foreground outline-none focus:border-primary transition-colors';
 const labelCls = 'block text-[11px] font-medium text-muted mb-1.5';
@@ -18,11 +18,17 @@ const selectCls = inputCls + ' appearance-none pe-9 cursor-pointer';
 // A provider tag shows its Proxy providers name, as on the Proxy pool page (Decodo (Smartproxy), Node4, ...);
 // a tag no connector has any more shows the vendor name its proxies were pulled with.
 const PROVIDER_NAMES = { ...Object.fromEntries(PROVIDERS.map((p) => [p.key, p.name])), apify: 'Apify', custom: 'Custom' };
+onProvidersChanged(() => {
+  for (const k of Object.keys(PROVIDER_NAMES)) delete PROVIDER_NAMES[k];
+  Object.assign(PROVIDER_NAMES, Object.fromEntries(PROVIDERS.map((p) => [p.key, p.name])), { apify: 'Apify', custom: 'Custom' });
+});
 
 // proxies is the paid pool; freeProxies (the Free proxies page) is a separate source that is never
 // the default and is used only when its tile is chosen.
 export default function QuickGenerateModal({ osPlatforms = [], groups = [], proxies = [], freeProxies = [], proxyGroups = [], onClose, onGenerate, onCreateGroup }) {
   const { t } = useTranslation('cmpModalsC');
+  useProvidersVersion();
+  useEffect(() => { loadCustomProviders(); }, []);
   const [count, setCount] = useState(5);
   const [baseName, setBaseName] = useState('Profile');
   const [groupId, setGroupId] = useState('ungrouped');
