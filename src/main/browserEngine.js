@@ -11,6 +11,7 @@ const { doNotTrackFlag, dntPrefToWrite } = require('./doNotTrack');
 const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
 const platform = require('./platform');
+const { launchChrome, describeLaunchError } = require('./launchEndpoint');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
 // (userData when packaged, project root in dev). browserDownloader does not require this module.
 const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT } = require('./browserDownloader');
@@ -3873,10 +3874,25 @@ async function launchProfileSessionNow(options = {}) {
     : getNativeEngine();
   let browser;
   try {
-    browser = await engine.launch(launchOptions);
+    // Installed Chrome sometimes prints no DevTools line on stderr; launchChrome then finds the
+    // address on the DevTools port instead (see launchEndpoint.js). Same ChildProcess tracking.
+    browser = await launchChrome({
+      engine,
+      launchOptions,
+      spawn: require('node:child_process').spawn,
+      firstAttemptTimeoutMs: resolvedBrowser && resolvedBrowser.isReal ? 15000 : null
+    });
   } catch (launchErr) {
     // Launch itself failed - the SOCKS relay (if any) would otherwise leak.
     if (socksRelay) { try { socksRelay.close(); } catch (e) {} }
+    // A plain sentence for the user and the AI, not puppeteer's raw text.
+    if (launchErr && launchErr.code !== 'SOCKS4_DNS_LEAK') {
+      const isReal = Boolean(resolvedBrowser && resolvedBrowser.isReal);
+      const ver = resolvedBrowser && (resolvedBrowser.major || resolvedBrowser.version);
+      const label = usingAntidetect ? 'the anti-detect browser' : `${isReal ? 'Google Chrome' : 'Chrome'}${ver ? ` ${ver}` : ''}`;
+      console.error('[SG][launch-failed]', (launchErr && launchErr.message) || launchErr);
+      throw describeLaunchError(launchErr, { label, bundled: !isReal });
+    }
     throw launchErr;
   }
 
