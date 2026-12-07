@@ -42,6 +42,6 @@
   },
   "checkout_recovery": {
     "subject": "您在 SoftGlaze 的購買遇到問題了嗎？",
-    "html": "<p>您好，</p>\n<p>我注意到您開始購買 SoftGlaze Browser 的 {{plan}}，但付款沒有完成。我想問問是否有什麼地方卡住了。</p>\n<p>如果方便，回覆一行字就可以：</p>\n<ul>\n<li>沒有我想用的付款方式</li>\n<li>價格或方案不夠清楚</li>\n<li>我對某個功能有疑問</li>\n<li>有些地方沒有正常運作</li>\n<li>我只是還沒準備好</li>\n</ul>\n<p><strong>其他付款方式。</strong> 如果信用卡付款不合適，我們可以改為提供以下任一種：</p>\n<ul>\n<li>用於銀行直接匯款的付款連結</li>\n<li>開給貴公司的發票</li>\n<li>加密貨幣付款連結（USDT 及其他幣種）</li>\n</ul>\n<p><strong>更優惠的價格。</strong> 如果問題出在價格上，請告訴我，我會看看我們能做些什麼。</p>\n<p>無論您用哪種方式付款，都會立即收到授權金鑰和一份簡短的設定指南，開始使用時如需協助，我隨時在。</p>\n<p>您也可以隨時從中斷的地方繼續： <a href=\"{{resumeUrl}}\">{{resumeUrl}}</a></p>\n<p>如果您不想再收到這類郵件，直接告訴我，我就不再寫信了。</p>\n<p>Muhammad Azhar<br>創辦人，Softglaze LLC<br><a href=\"https://browser.softglaze.com\">https://browser.softglaze.com</a></p>"
+    "html": "<p>您好，</p>\n<p>我注意到您開始購買 SoftGlaze Browser 的 {{plan}}，但付款沒有完成。我想問問是否有什麼地方卡住了。</p>\n<p>如果方便，回覆一行字就可以：</p>\n<ul>\n<li>沒有我想用的付款方式</li>\n<li>價格或方案不夠清楚</li>\n<li>我對某個功能有疑問</li>\n<li>有些地方沒有正常運作</li>\n<li>我只是還沒準備好</li>\n</ul>\n<p><strong>其他付款方式。</strong> 如果信用卡付款不合適，我們可以改為提供以下任一種：</p>\n<ul>\n<li>加密貨幣付款連結（USDT 及其他幣種）</li>\n<li>一份 Payoneer 付款請求</li>\n<li>開給貴公司的發票</li>\n</ul>\n<p><strong>更優惠的價格。</strong> 如果問題出在價格上，請告訴我，我會看看我們能做些什麼。</p>\n<p>無論您用哪種方式付款，都會立即收到授權金鑰和一份簡短的設定指南，開始使用時如需協助，我隨時在。</p>\n<p>您也可以隨時從中斷的地方繼續： <a href=\"{{resumeUrl}}\">{{resumeUrl}}</a></p>\n<p>如果您不想再收到這類郵件，直接告訴我，我就不再寫信了。</p>\n<p>Muhammad Azhar<br>創辦人，Softglaze LLC<br><a href=\"https://browser.softglaze.com\">https://browser.softglaze.com</a></p>"
   }
 }

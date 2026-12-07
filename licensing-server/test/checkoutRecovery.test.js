@@ -243,7 +243,9 @@ test('the English email is the approved text', () => {
     'I noticed you started getting Pro Lifetime for SoftGlaze Browser but the payment did not go through.',
     '• The payment method I wanted was not there', '• I just was not ready yet',
     'Other ways to pay. If card checkout did not suit you, we can send you any of these instead:',
-    '• A payment link for a direct bank deposit', '• An invoice for your company', '• A crypto payment link (USDT and other coins)',
+    '• A crypto payment link (USDT and other coins)
+• A Payoneer payment request
+• An invoice for your company',
     'A better price. If the price was the problem, tell me and I will see what we can do.',
     'you get your licence key straight away and a short setup guide',
     'You can also pick up where you left off at any time: https://browser.softglaze.com/pricing',
@@ -253,6 +255,7 @@ test('the English email is the approved text', () => {
   assert.match(out.text, /Unsubscribe: https:\/\/api\.test\/u/);
   assert.ok(!/[–—]/.test(out.text + out.html));
   assert.ok(!/style=/.test(t.html), 'no styling in the body');
+  assert.ok(!/bank/i.test(out.text), 'no bank deposit option');
 });
 
 test('all 18 languages render, keep the placeholders and have no dashes', () => {

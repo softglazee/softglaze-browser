@@ -775,9 +775,9 @@ El equipo de SoftGlaze`
 </ul>
 <p><strong>Other ways to pay.</strong> If card checkout did not suit you, we can send you any of these instead:</p>
 <ul>
-<li>A payment link for a direct bank deposit</li>
-<li>An invoice for your company</li>
 <li>A crypto payment link (USDT and other coins)</li>
+<li>A Payoneer payment request</li>
+<li>An invoice for your company</li>
 </ul>
 <p><strong>A better price.</strong> If the price was the problem, tell me and I will see what we can do.</p>
 <p>Whichever way you pay, you get your licence key straight away and a short setup guide, and I am here if you need help getting started.</p>
@@ -798,9 +798,9 @@ If it helps, a one-line reply is enough:
 
 Other ways to pay. If card checkout did not suit you, we can send you any of these instead:
 
-• A payment link for a direct bank deposit
-• An invoice for your company
 • A crypto payment link (USDT and other coins)
+• A Payoneer payment request
+• An invoice for your company
 
 A better price. If the price was the problem, tell me and I will see what we can do.
 
@@ -828,9 +828,9 @@ https://browser.softglaze.com`
 </ul>
 <p><strong>Otras formas de pagar.</strong> Si el pago con tarjeta no te convenía, podemos enviarte cualquiera de estas opciones:</p>
 <ul>
-<li>Un enlace de pago para un depósito bancario directo</li>
-<li>Una factura para tu empresa</li>
 <li>Un enlace de pago en criptomonedas (USDT y otras)</li>
+<li>Una solicitud de pago de Payoneer</li>
+<li>Una factura para tu empresa</li>
 </ul>
 <p><strong>Un mejor precio.</strong> Si el problema fue el precio, dímelo y veré qué podemos hacer.</p>
 <p>Pagues como pagues, recibes tu clave de licencia al instante y una guía breve de configuración, y estoy aquí si necesitas ayuda para empezar.</p>
@@ -851,9 +851,9 @@ Si te sirve, basta con una respuesta de una línea:
 
 Otras formas de pagar. Si el pago con tarjeta no te convenía, podemos enviarte cualquiera de estas opciones:
 
-• Un enlace de pago para un depósito bancario directo
-• Una factura para tu empresa
 • Un enlace de pago en criptomonedas (USDT y otras)
+• Una solicitud de pago de Payoneer
+• Una factura para tu empresa
 
 Un mejor precio. Si el problema fue el precio, dímelo y veré qué podemos hacer.
 
@@ -868,7 +868,6 @@ Fundador, Softglaze LLC
 https://browser.softglaze.com`
     }
   }
-
 };
 
 // Every language a built-in email may exist in (translations.js); the migrations seeded only SEED_LANGS.
