@@ -68,7 +68,7 @@ In the Stripe Dashboard (live mode for real sales, test mode for a dry run):
    ```
 
    Events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
-   `checkout.session.async_payment_failed`, `invoice.paid`, `customer.subscription.deleted`,
+   `checkout.session.async_payment_failed`, `checkout.session.expired`, `invoice.paid`, `customer.subscription.deleted`,
    `charge.refunded`, `charge.dispute.created`. Copy the endpoint's **Signing secret** (`whsec_...`).
 
 ## 2. Save them on the licensing server

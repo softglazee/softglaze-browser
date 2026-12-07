@@ -82,16 +82,18 @@ async function grantMonths(tenant, { account, installId, customerId, tier, plan,
 
 // Claim the checkout Payment for (provider, providerRef) and flip it pending -> paid. Scoped to the
 // provider so one gateway's ref cannot settle another's; the conditional update lets only one caller
-// win, and a payment that is not pending returns null.
+// win, and a payment that is not pending returns null. An 'expired' payment (swept after 24 h, or the
+// session expired) can still be won: a payment confirmed late must never be lost.
+const CLAIMABLE = ['pending', 'expired'];
 async function claimPendingPayment(tenant, provider, providerRef, db = prisma) {
   if (!provider || !providerRef) return null;
   const payment = await db.payment.findFirst({
     where: { tenantId: tenant.id, provider: String(provider), providerRef: String(providerRef) },
     orderBy: { createdAt: 'desc' }
   });
-  if (!payment || payment.status !== 'pending') return null;
+  if (!payment || !CLAIMABLE.includes(payment.status)) return null;
   const paidAt = new Date();
-  const won = await db.payment.updateMany({ where: { id: payment.id, status: 'pending' }, data: { status: 'paid', paidAt } });
+  const won = await db.payment.updateMany({ where: { id: payment.id, status: { in: CLAIMABLE } }, data: { status: 'paid', paidAt } });
   return won && won.count === 1 ? { ...payment, status: 'paid', paidAt } : null;
 }
 

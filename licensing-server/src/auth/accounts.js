@@ -14,6 +14,7 @@ const { createCustomer, addEvent, claimUnboundLicences, linkInstallRecords, reco
 const pickLeaseLicence = (...args) => require('../licensing').pickLeaseLicence(...args);
 const { TRANSFER_LIMIT, TRANSFER_WINDOW_MS } = require('../machineBinding');
 const { ms } = require('../util/time');
+const { setCountryIfMissing } = require('../util/country');
 const { sha256Hex, isOpaqueToken } = require('./tokens');
 const { createSession, isLive, slide } = require('./sessions');
 
@@ -125,11 +126,12 @@ async function linkAccount(db, tenantId, provider, profile, resolved, { at, firs
 
 // Writes the sign-in: customer (created, restored or updated), Identity, install link, session and the
 // `signed_in` event. `resolved` comes from resolveCustomer. -> the response body.
-async function applySignIn(db, tenant, install, provider, profile, resolved, { ipHash = null, now = Date.now(), settings, attached = false }) {
+async function applySignIn(db, tenant, install, provider, profile, resolved, { ipHash = null, now = Date.now(), settings, attached = false, country = null }) {
   const tenantId = tenant.id;
   const at = new Date(now);
   const linked = await linkAccount(db, tenantId, provider, profile, resolved, { at, firstSeenAt: install.createdAt || at });
   const { customer, identity, restored } = linked;
+  await setCountryIfMissing(db, tenantId, customer.id, country); // the app's OS region, when it sent one
 
   if (!attached) await attachInstall(db, tenantId, install, customer, { at, now, settings });
   const { token } = await createSession(db, {
@@ -176,13 +178,13 @@ async function accountSignIn(db, tenant, provider, profile, { kind, clientId, ip
 
 // One sign-in from a verified provider profile. `expectCustomerId` (the workspace's own account, when the app
 // unlocks or links an existing workspace) refuses another account before anything is written.
-async function signIn(db, tenant, install, provider, profile, { expectCustomerId = null, ipHash = null, now = Date.now(), settings }) {
+async function signIn(db, tenant, install, provider, profile, { expectCustomerId = null, ipHash = null, now = Date.now(), settings, country = null }) {
   const resolved = await resolveCustomer(db, tenant.id, provider, profile);
   if (resolved.error) return resolvedError(resolved.error);
   if (expectCustomerId && (!resolved.customer || resolved.customer.id !== String(expectCustomerId))) {
     return err(409, 'account_mismatch', 'This workspace belongs to a different SoftGlaze account.');
   }
-  return { status: 200, body: await applySignIn(db, tenant, install, provider, profile, resolved, { ipHash, now, settings }) };
+  return { status: 200, body: await applySignIn(db, tenant, install, provider, profile, resolved, { ipHash, now, settings, country }) };
 }
 
 // The sign-in methods to show: the customer's Identity rows, plus "email" when its email is verified (a code to

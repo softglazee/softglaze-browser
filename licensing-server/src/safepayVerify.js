@@ -22,7 +22,7 @@ const verifyEventId = (tracker) => `safepay-verify:${tracker}`;
 //   'provisioned' granted now; 'duplicate' another check is handling / handled it
 async function verifySafepayTracker(tracker, { tenantId = null, db = prisma } = {}) {
   if (!safepay.isTrackerToken(tracker)) return { status: 'invalid' };
-  const where = { provider: 'safepay', providerRef: tracker, status: 'pending' };
+  const where = { provider: 'safepay', providerRef: tracker, status: { in: ['pending', 'expired'] } };
   if (tenantId) where.tenantId = tenantId;
   const payment = await db.payment.findFirst({ where, orderBy: { createdAt: 'desc' } });
   if (!payment) return { status: 'unknown' };
@@ -65,7 +65,7 @@ const RECONCILE_LIMIT = 50;
 async function reconcileSafepay(db, tenant, { now = Date.now() } = {}) {
   const pending = await db.payment.findMany({
     where: {
-      tenantId: tenant.id, provider: 'safepay', status: 'pending', providerRef: { startsWith: 'track_' },
+      tenantId: tenant.id, provider: 'safepay', status: { in: ['pending', 'expired'] }, providerRef: { startsWith: 'track_' },
       createdAt: { lte: new Date(now - RECONCILE_MIN_AGE_MS), gte: new Date(now - RECONCILE_MAX_AGE_MS) }
     },
     orderBy: { createdAt: 'asc' },

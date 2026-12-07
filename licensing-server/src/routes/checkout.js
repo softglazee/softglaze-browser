@@ -194,7 +194,7 @@ async function stripeWebStatus(tenantId, sessionId) {
   const find = () => prisma.payment.findFirst({ where: { tenantId, provider: 'stripe', providerRef: sessionId }, orderBy: { createdAt: 'desc' } });
   let payment = await find();
   if (!payment || !isWebPayment(payment)) return 'unknown';
-  if (payment.status === 'pending') {
+  if (payment.status === 'pending' || payment.status === 'expired') {
     try {
       const cfg = await prisma.tenantPaymentConfig.findUnique({ where: { tenantId_provider: { tenantId, provider: 'stripe' } } });
       const s = cfg ? await stripeProvider.retrieveSession({ secretKey: openJson(cfg.secretsSealed).secretKey, sessionId }) : null;

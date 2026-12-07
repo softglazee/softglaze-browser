@@ -210,7 +210,7 @@ async function exchangeCode(db, tenant, install, input, { ipHash = null, now = D
   const st = await db.authState.findUnique({ where: { id: row.authStateId } });
   if (!st || st.tenantId !== tenant.id || !verifierMatches(b.codeVerifier, st.codeChallenge)) return INVALID_GRANT;
   const profile = row.profile && typeof row.profile === 'object' ? row.profile : {};
-  return signIn(db, tenant, install, row.provider, profile, { expectCustomerId: cleanId(b.expectCustomerId), ipHash, now, settings });
+  return signIn(db, tenant, install, row.provider, profile, { expectCustomerId: cleanId(b.expectCustomerId), ipHash, now, settings, country: b.country });
 }
 
 // POST /v1/mobile/auth/token and /v1/web/auth/token (grant_type=authorization_code): the one-time code from the

@@ -19,6 +19,7 @@ const { sealJson } = require('../src/crypto/secrets');
 const stripeProvider = require('../src/providers/stripe');
 const paypalProvider = require('../src/providers/paypal');
 const router = require('../src/routes/webhooks');
+const { sweepPendingPayments } = require('../src/pendingSweep');
 
 const DAY = 86400000;
 const CM_KEY = 'cmus_api_key';
@@ -381,4 +382,73 @@ test('when Stripe refuses the cancel, the licence is still revoked', async () =>
     assert.equal(r.status, 200);
     assert.equal(licenses()[0].status, 'canceled');
   } finally { stripeProvider.cancelSubscription = keep; }
+});
+
+// --- Abandoned checkouts and the billing country -------------------------------------------
+test('checkout.session.expired marks the pending Stripe payment expired and grants nothing', async () => {
+  reset();
+  addPayment('stripe', 'cs_exp');
+  addPayment('stripe', 'cs_other');
+  assert.equal((await post('stripe', stripeEvent('evt_e1', 'checkout.session.expired', { id: 'cs_exp' }))).status, 200);
+  assert.equal(payment('cs_exp').status, 'expired');
+  assert.equal(payment('cs_other').status, 'pending');
+  assert.equal(licenses().length, 0);
+});
+
+test('expiry never downgrades a paid payment', async () => {
+  reset();
+  addPayment('stripe', 'cs_p', { status: 'paid' });
+  await post('stripe', stripeEvent('evt_e2', 'checkout.session.expired', { id: 'cs_p' }));
+  assert.equal(payment('cs_p').status, 'paid');
+});
+
+test('sweep expires pending payments older than 24 h for every provider, and only those', async () => {
+  reset();
+  const old = new Date(Date.now() - 25 * 3600000);
+  addPayment('stripe', 'cs_old', { createdAt: old });
+  addPayment('safepay', 'track_old', { createdAt: old });
+  addPayment('cryptomus', 'u_old', { createdAt: old });
+  addPayment('stripe', 'cs_new', { createdAt: new Date(Date.now() - 2 * 3600000) });
+  addPayment('stripe', 'cs_paid', { createdAt: old, status: 'paid' });
+  addPayment('stripe', 'cs_other_tenant', { createdAt: old, tenantId: 't2' });
+  const r = await sweepPendingPayments(db, { id: 't1' });
+  assert.equal(r.expired, 3);
+  for (const ref of ['cs_old', 'track_old', 'u_old']) assert.equal(payment(ref).status, 'expired');
+  assert.equal(payment('cs_new').status, 'pending');
+  assert.equal(payment('cs_paid').status, 'paid');
+  assert.equal(payment('cs_other_tenant').status, 'pending');
+});
+
+test('a payment confirmed after the sweep still wins: expired -> paid and the licence is granted once', async () => {
+  reset();
+  addPayment('stripe', 'cs_late', { status: 'expired' });
+  const ev = stripeEvent('evt_late', 'checkout.session.completed', paidSession('cs_late'));
+  await post('stripe', ev);
+  assert.equal(payment('cs_late').status, 'paid');
+  assert.equal(licenses().length, 1);
+  await post('stripe', stripeEvent('evt_late2', 'checkout.session.async_payment_succeeded', paidSession('cs_late')));
+  assert.equal(licenses().length, 1, 'a second confirmation grants nothing more');
+  addPayment('cryptomus', 'u_late', { status: 'expired', installId: 'inst2' });
+  await post('cryptomus', cmSign({ uuid: 'u_late', status: 'paid' }, CM_KEY));
+  assert.equal(payment('u_late').status, 'paid');
+});
+
+test('a failed payment is still never provisioned (expired is the only late-winnable end state)', async () => {
+  reset();
+  addPayment('stripe', 'cs_f2', { status: 'failed' });
+  await post('stripe', stripeEvent('evt_f2', 'checkout.session.completed', paidSession('cs_f2')));
+  assert.equal(licenses().length, 0);
+});
+
+test('a paid Stripe session fills an empty Customer.country from the billing address, never overwrites', async () => {
+  reset();
+  db.tables.customer.push({ id: 'cu1', tenantId: 't1', email: 'a@x.com', emailKey: 'a@x.com', country: null }, { id: 'cu2', tenantId: 't1', email: 'b@x.com', emailKey: 'b@x.com', country: 'DE' });
+  addPayment('stripe', 'cs_c1', { account: 'a@x.com' });
+  addPayment('stripe', 'cs_c2', { account: 'b@x.com', installId: 'inst2' });
+  const addr = (c) => ({ address: { country: c } });
+  await post('stripe', stripeEvent('evt_c1', 'checkout.session.completed', paidSession('cs_c1', { customer_details: addr('pk') })));
+  await post('stripe', stripeEvent('evt_c2', 'checkout.session.completed', paidSession('cs_c2', { customer_details: addr('US') })));
+  assert.equal(db.tables.customer.find((c) => c.id === 'cu1').country, 'PK');
+  assert.equal(db.tables.customer.find((c) => c.id === 'cu2').country, 'DE');
+  assert.equal(licenses().length, 2, 'country handling does not change provisioning');
 });
