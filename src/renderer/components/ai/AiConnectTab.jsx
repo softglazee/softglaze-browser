@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AppWindow, Cable, Check, CodeXml, Download, ExternalLink, FileCode2, KeyRound, Plug, RefreshCw, SquareTerminal, TriangleAlert, Wind, Workflow
+  AppWindow, Cable, Check, CodeXml, Download, ExternalLink, FileCode2, KeyRound, Plug, RefreshCw, Rocket, SquareTerminal, TriangleAlert, Wind, Workflow
 } from 'lucide-react';
 
 import Button from '@/components/ui/Button.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import { AI_TONE, CodeBlock, CopyField, InlineError, PrimaryButton, TonePill, toneSurface, toneText } from '@/components/ai/AiShared.jsx';
 import AiDevtoolsCard from '@/components/ai/AiDevtoolsCard.jsx';
-import { CLAUDE_PLUGIN_COMMANDS, INSTALL_DOCS_URL, STDIO_CLIENTS, envVarCommand, hasPlaceholder, mcpbUrlOf, n8nEndpoints } from '@/lib/aiCore.mjs';
+import AiAutoConnect from '@/components/ai/AiAutoConnect.jsx';
+import { softglazeApi } from '@/lib/softglazeApi.js';
+import { CLAUDE_PLUGIN_COMMANDS, INSTALL_DOCS_URL, STDIO_CLIENTS, envVarCommand, errorText, hasPlaceholder, mcpbUrlOf, n8nEndpoints } from '@/lib/aiCore.mjs';
 import { cn } from '@/lib/utils.js';
 
 const ICONS = {
@@ -17,6 +19,7 @@ const ICONS = {
   cursor: CodeXml,
   vscode: CodeXml,
   'gemini-cli': SquareTerminal,
+  antigravity: Rocket,
   codex: SquareTerminal,
   windsurf: Wind,
   cline: CodeXml,
@@ -230,7 +233,8 @@ export function ClientPanel({ entry, bridge, onCreateToken }) {
           <p className="min-w-[14rem] flex-1 text-[12.5px] text-muted-foreground">{t('connect.createTokenHint')}</p>
         </div>
 
-        {mcpbUrl && <McpbBox url={mcpbUrl} />}
+        {entry.key === 'claude-desktop' && <McpbBox url={mcpbUrl} />}
+        <AiAutoConnect clientKey={entry.key} clientTitle={clientTitle(t, entry)} />
         {entry.key === 'claude-code' && <ClaudePluginBox />}
         {entry.key === 'claude-code' && entry.text && (
           <h3 className="text-[14px] font-semibold text-foreground">{t('connect.claudeCode.manualTitle')}</h3>
@@ -250,6 +254,13 @@ export function ClientPanel({ entry, bridge, onCreateToken }) {
           <div className="space-y-2">
             <CodeBlock text={entry.text} label={t('connect.snippet', { app: clientTitle(t, entry) })} kindLabel={kindLabel} />
             {hasPlaceholder(entry.text) && <p className="text-[12px] text-muted-foreground">{t('connect.placeholderHint')}</p>}
+            {entry.altText && (
+              <div className="space-y-2 pt-1">
+                <h3 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">{t(`${base}.altTitle`, { defaultValue: entry.altTitle })}</h3>
+                <p className="text-[12.5px] text-muted-foreground">{t(`${base}.altBody`, { defaultValue: '' })}</p>
+                <CodeBlock text={entry.altText} label={t(`${base}.altTitle`, { defaultValue: entry.altTitle })} kindLabel={kindLabel} />
+              </div>
+            )}
           </div>
         ) : (
           <p className="text-[12.5px] text-muted-foreground">{t('connect.noSnippet')}</p>
@@ -272,21 +283,38 @@ export function ClientPanel({ entry, bridge, onCreateToken }) {
 // Claude Desktop (chats and Cowork): the SoftGlaze extension, which asks for the token and port.
 function McpbBox({ url }) {
   const { t } = useTranslation('ai');
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState({ kind: '', text: '' });
+  // main packs the bundle (no token inside) and shows the Save as dialog.
+  async function save() {
+    setBusy(true); setNote({ kind: '', text: '' });
+    try {
+      const r = await softglazeApi.ai.saveMcpb();
+      if (r && r.saved) setNote({ kind: 'ok', text: t('connect.mcpb.saved', { path: r.path }) });
+    } catch (e) { setNote({ kind: 'error', text: t('connect.mcpb.saveError', { message: errorText(e) }) }); }
+    setBusy(false);
+  }
   return (
     <section aria-labelledby="ai-mcpb-title" className="space-y-2 rounded-lg border px-4 py-3" style={toneSurface('info', 6, 22)}>
       <h3 id="ai-mcpb-title" className="text-[13px] font-semibold text-foreground">{t('connect.mcpb.title')}</h3>
       <div className="flex flex-wrap items-center gap-3">
-        {/* Opens in the system browser (main.js window-open handler), which saves the file. */}
-        <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded border border-border bg-secondary px-3 py-1.5 text-[13px] font-medium text-secondary-foreground hover:bg-elevated">
+        <PrimaryButton onClick={save} isLoading={busy}>
           <Download className="h-4 w-4" aria-hidden="true" /> {t('connect.mcpb.download')}
-          <span className="sr-only">{t('opensInBrowser')}</span>
-        </a>
+        </PrimaryButton>
+        {/* The copy on our website opens in the system browser (main.js window-open handler), which saves the file. */}
+        {url && (
+          <a href={url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-primary hover:underline">
+            {t('connect.mcpb.fromWebsite')} <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            <span className="sr-only">{t('opensInBrowser')}</span>
+          </a>
+        )}
         <a href={INSTALL_DOCS_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[12.5px] font-medium text-primary hover:underline">
           {t('connect.installGuide')} <ExternalLink className="h-3 w-3" aria-hidden="true" />
           <span className="sr-only">{t('opensInBrowser')}</span>
         </a>
       </div>
       <p className="text-[12.5px] leading-relaxed text-muted-foreground">{t('connect.mcpb.body')}</p>
+      {note.text && (note.kind === 'error' ? <InlineError>{note.text}</InlineError> : <p role="status" className="break-all text-[12.5px]" style={toneText('success')}>{note.text}</p>)}
     </section>
   );
 }

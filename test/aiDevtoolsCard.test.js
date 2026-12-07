@@ -263,7 +263,7 @@ test('render: Claude Code shows the plugin install, the manual command stays; Cl
   assert.equal(mcpbUrlOf({ mcpbPath: 'C:\\x.mcpb' }), null);
   const desktopEntry = { key: 'claude-desktop', known: true, title: 'Claude Desktop', kind: 'json', where: 'Easiest: install softglaze-browser.mcpb', text: '{"mcpServers":{}}', docsUrl: 'https://browser.softglaze.com/docs/ai-agents#claude-desktop', appDocsUrl: null };
   const desktop = html(h(c.ClientPanel, { entry: desktopEntry, bridge: { command: 'x.exe', args: [], env: {}, mcpbPath: null, mcpbUrl: url }, onCreateToken() {} }));
-  assert.match(text(desktop), /Install in Claude Desktop: download softglaze-browser\.mcpb/);
+  assert.match(text(desktop), /Install in Claude Desktop: SoftGlaze extension/);
   assert.ok(desktop.includes(`href="${url}"`));
   assert.match(text(desktop), /Easiest: download softglaze-browser\.mcpb with the button below/);
   const oldEngine = html(h(c.ClientPanel, { entry: desktopEntry, bridge: { command: 'x.exe', args: [], env: {}, mcpbPath: null }, onCreateToken() {} }));
