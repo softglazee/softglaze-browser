@@ -114,11 +114,13 @@ function getPreloadPath() {
 }
 
 // The packaged .exe embeds the icon (build.win.icon); setting it here also covers dev runs.
-// Vite copies public/ into dist/, so the packaged path is dist/logos/app.ico.
+// Vite copies public/ into dist/, so the packaged path is dist/logos/app.ico. Linux window managers
+// cannot read .ico, so there the PNG is used; macOS takes its icon from the bundle (the Dock icon).
 function getAppIconPath() {
+  const file = process.platform === 'linux' ? 'app-source-512.png' : 'app.ico';
   const candidates = [
-    path.join(__dirname, '../../public/logos/app.ico'), // dev (project source)
-    path.join(__dirname, '../../dist/logos/app.ico')     // packaged (vite-copied)
+    path.join(__dirname, '../../public/logos', file), // dev (project source)
+    path.join(__dirname, '../../dist/logos', file)     // packaged (vite-copied)
   ];
   for (const p of candidates) {
     try { if (fs.existsSync(p)) return p; } catch { /* keep looking */ }
