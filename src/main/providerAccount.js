@@ -1090,6 +1090,7 @@ const DASHBOARD_URLS = Object.freeze({
   buyv6: 'https://client.buyv6.com/',
   highproxies: 'https://highproxies.com/',
   zyte: 'https://app.zyte.com/',
+  mobileproxies: 'https://buy.mobileproxies.org/',
   weproxy: 'https://my.weproxy.io/'
 });
 

@@ -2496,6 +2496,118 @@ function highProxiesRows(body) {
 }
 
 // ---------------------------------------------------------------------------------------
+// MobileProxies.org (Client API, OpenAPI 1.0.0 at https://mobileproxies.org/openapi.json and the agent
+// skill at /.well-known/agent-skills/mobileproxies-api/SKILL.md, read 2026-12-07; base URL
+// https://buy.mobileproxies.org, Bearer token). The spec gives no example JSON, so every fixture value
+// is made up. Documented: GET /api/v1/proxies -> array of { type 'mobile_4g', slot_id, hostname,
+// http_port, socks5_port, username, password, country?, region?, carrier?, ip? } (only ACTIVE ports are
+// listed; 204 = none); POST /api/v1/proxies/{slotId}/switch[?type=modem|ip] -> 200 { <slotId>: { status
+// 'success'|'failed', message, from?, to? } }, 401, 404, 409, 422, 429 (Retry-After, retryAfterSeconds).
+// NOT documented, so read defensively and marked UNVERIFIED: a per-port expiry date (accepted as
+// expires_at / expiresAt / finish_at / valid_until / expires), a status flag (accepted as status /
+// state), whether `country` is an ISO code or a name, and the list being wrapped in { data: [...] }
+// (accepted). Not tested with a live key.
+const MOBILEPROXIES_COUNTRIES = Object.freeze({
+  'UNITED STATES': 'US', USA: 'US', 'UNITED KINGDOM': 'GB', UK: 'GB', 'GREAT BRITAIN': 'GB', NETHERLANDS: 'NL', 'THE NETHERLANDS': 'NL'
+});
+function mobileProxiesCountry(v) {
+  const t = String(v == null ? '' : v).trim().toUpperCase();
+  if (!t) return '';
+  if (MOBILEPROXIES_COUNTRIES[t]) return MOBILEPROXIES_COUNTRIES[t];
+  return /^[A-Z]{2}$/.test(t) ? t : '';
+}
+function mobileProxiesList(body) {
+  const json = jsonOf(body);
+  if (Array.isArray(json)) return json;
+  if (json && typeof json === 'object') {
+    for (const k of ['data', 'proxies', 'items', 'results']) if (Array.isArray(json[k])) return json[k];
+  }
+  return null;
+}
+// The ports of a GET /api/v1/proxies body that are usable: rows for the chosen protocol, plus counts of
+// what was left out. An empty body (204) is an empty list, anything else that is not a list is `error`.
+function mobileProxiesRows(body, { socks = false, now = Date.now() } = {}) {
+  const empty = { rows: [], total: 0, expired: 0, inactive: 0, noLogin: 0, error: '' };
+  if (body == null || String(typeof body === 'string' ? body : 'x').trim() === '') return empty;
+  const list = mobileProxiesList(body);
+  if (!list) return { ...empty, error: 'MobileProxies: the API did not return a list of ports.' };
+  const rows = [];
+  const seen = new Set();
+  let expired = 0;
+  let inactive = 0;
+  let noLogin = 0;
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    const state = String(p.status != null ? p.status : (p.state != null ? p.state : '')).toLowerCase();
+    if (state && !/^(active|ok|online|running|enabled)$/.test(state)) {
+      if (/expir/.test(state)) expired += 1; else inactive += 1;
+      continue;
+    }
+    const endRaw = p.expires_at || p.expiresAt || p.finish_at || p.finishAt || p.valid_until || p.expires || '';
+    const ends = Date.parse(String(endRaw));
+    if (Number.isFinite(ends) && ends <= now) { expired += 1; continue; }
+    const username = p.username != null ? String(p.username) : '';
+    const password = p.password != null ? String(p.password) : '';
+    if (!username || !password) { noLogin += 1; continue; }
+    const host = String(p.hostname || p.host || '').trim();
+    const port = Number.parseInt(String(socks ? (p.socks5_port != null ? p.socks5_port : p.socks_port) : p.http_port), 10);
+    if (!host || /[\s/@?#]/.test(host) || !Number.isInteger(port) || port < 1 || port > 65535) continue;
+    const key = `${host}:${port}:${username}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const cc = mobileProxiesCountry(p.country);
+    const slot = String(p.slot_id == null ? '' : p.slot_id).trim();
+    const until = isoDay(endRaw);
+    const place = cc || String(p.country || '').trim().slice(0, 40) || 'Mobile';
+    rows.push({
+      type: socks ? 'SOCKS5' : 'HTTP',
+      host, port, username, password,
+      label: ['MobileProxies', place, String(p.carrier || '').trim().slice(0, 40), slot ? `#${slot}` : '', until ? `until ${until}` : ''].filter(Boolean).join(' \u2022 '),
+      country: cc || null
+    });
+  }
+  return { rows, total: list.length, expired, inactive, noLogin, error: '' };
+}
+// The slot a stored proxy row belongs to: same hostname, and its HTTP or SOCKS5 port (and, when the
+// row has one, the same login). Returns the slot id as a plain path-safe string, or ''.
+function mobileProxiesFindSlot(body, proxy) {
+  const list = mobileProxiesList(body) || [];
+  const host = String((proxy && proxy.host) || '').trim().toLowerCase();
+  const port = Number(proxy && proxy.port);
+  const user = proxy && proxy.username != null ? String(proxy.username) : '';
+  if (!host || !Number.isInteger(port)) return '';
+  const hit = list.find((p) => p && typeof p === 'object'
+    && String(p.hostname || p.host || '').trim().toLowerCase() === host
+    && (Number(p.http_port) === port || Number(p.socks5_port != null ? p.socks5_port : p.socks_port) === port)
+    && (!user || String(p.username || '') === user));
+  const id = hit ? String(hit.slot_id == null ? '' : hit.slot_id).trim() : '';
+  return /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : '';
+}
+// What POST /api/v1/proxies/{slotId}/switch answered: { ok, response } or { ok: false, message }. The 200
+// body is keyed by slot id ({ status, message, from, to }); a flat { status, message } is accepted too.
+function mobileProxiesSwitchOutcome(status, body, { slotId = '', retryAfter } = {}) {
+  const s = Number(status);
+  const json = jsonOf(body);
+  const entry = json && typeof json === 'object'
+    ? (json[slotId] && typeof json[slotId] === 'object' ? json[slotId] : (typeof json.status === 'string' ? json : Object.values(json).find((v) => v && typeof v === 'object' && 'status' in v)))
+    : null;
+  const said = entry && typeof entry.message === 'string' ? entry.message.replace(/https?:\/\/\S+/g, '').trim().slice(0, 160) : vendorErrorText(body);
+  const wait = (json && Number.isFinite(Number(json.retryAfterSeconds)) && Number(json.retryAfterSeconds) > 0) ? json.retryAfterSeconds : retryAfter;
+  if (s >= 200 && s < 300) {
+    if (entry && String(entry.status || '').toLowerCase() === 'failed') return { ok: false, message: `MobileProxies could not change the IP${said ? `: ${said}` : ''}.` };
+    const to = entry && typeof entry.to === 'string' && /^[0-9A-Fa-f.:]{3,45}$/.test(entry.to) ? entry.to : '';
+    return { ok: true, response: to ? `New IP ${to}` : (said || 'IP change requested') };
+  }
+  if (s === 429) return { ok: false, message: `MobileProxies: this port was switched in the last 5 minutes. Try again in ${retryAfterWait(wait)}.` };
+  if (s === 422) return { ok: false, message: 'MobileProxies: no other modem is free right now. Try again in a few minutes.' };
+  if (s === 409) return { ok: false, message: 'MobileProxies: this port is not active or has no modem assigned. Check it in the MobileProxies dashboard.' };
+  if (s === 404) return { ok: false, message: 'MobileProxies: this port is no longer on the account.' };
+  if (s === 401) return { ok: false, message: 'MobileProxies rejected the saved API key. Save it again on the Proxy providers page.' };
+  if (s === 403) return { ok: false, message: 'MobileProxies refused access for this key.' };
+  return { ok: false, message: 'MobileProxies: could not reach the API to change the IP. Try again in a moment.' };
+}
+
+// ---------------------------------------------------------------------------------------
 // ResiProx (dashboard.resiprox.com/api/v1, Bearer API token; OpenAPI 3.1 "0.1", read 2026-11-10).
 // GET /user/me -> { user: { data: { residential: { user, pass, bandwidth: { total, used, remaining } }
 // | null, mobile: same } } }, bandwidth in BYTES as strings (1 GB = 1,000,000,000 bytes, the docs' rule).
@@ -3232,6 +3344,7 @@ module.exports = {
   proxyUdpFlagCountry, proxyUdpSubscriptions, proxyUdpRows, proxyUdpFindSubscription, proxyUdpRotateOutcome,
   ZOKOL_ISPS, zokolRows, zokolRotateRefusal,
   BUYV6_GATEWAY, buyV6Rows, highProxiesRows,
+  mobileProxiesCountry, mobileProxiesRows, mobileProxiesFindSlot, mobileProxiesSwitchOutcome,
   RESIPROX_POOLS, resiProxPool, resiProxCountries, resiProxRow,
   SIMPLYNODE_POOLS, SIMPLYNODE_RESET_PORTS, simplyNodeTrafficValue, simplyNodeSubaccountPick, simplyNodeCountries, simplyNodeProxyBody, simplyNodeRow,
   retryAfterSeconds,

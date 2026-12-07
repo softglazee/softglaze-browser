@@ -191,6 +191,9 @@ const BUILTIN_PROVIDERS = [
   // country or expiry, and no protocol, so the rows are HTTP.
   { key: 'highproxies', name: 'HighProxies', initials: 'HP', color: '#0891b2', referral: 'https://highproxies.com/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true } },
   { key: 'zokol', name: 'Zokol', initials: 'ZK', color: '#2563eb', referral: 'https://zokol.fr/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true, proto: true } },
+  // MobileProxies.org: US, UK and NL 4G modem ports listed with a Bearer API key (HTTP or SOCKS5);
+  // Rotate IP calls the vendor's switch endpoint with the saved key.
+  { key: 'mobileproxies', name: 'MobileProxies', initials: 'MP', color: '#16a34a', referral: 'https://mobileproxies.org/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true, proto: true } },
   // ResiProx: an API token generates each proxy string on go.resiprox.com:5000 (HTTP or SOCKS5);
   // Residential and Mobile have separate traffic. How many 1 rotates; more are sticky (up to 50).
   { key: 'resiprox', name: 'ResiProx', initials: 'RX', color: '#059669', referral: 'https://resiprox.com?ref=n2m3ztm', gateway: null, geoSync: { creds: ['token'], poolType: [['residential', 'Residential'], ['mobile', 'Mobile']], count: true, geo: true, countryLookup: true, noSession: true, proto: true } },
