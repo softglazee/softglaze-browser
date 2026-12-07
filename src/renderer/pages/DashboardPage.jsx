@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Activity, Play, Globe, Folder, Clock, X, MonitorSmartphone, Zap, Loader2,
   ArrowUpRight, Shield, RefreshCw, Cpu, Server, Sparkles, CalendarDays,
-  Fingerprint, Users, Wand2, IdCard, LineChart, BarChart3, PieChart, Rocket, Star
+  Fingerprint, Users, Wand2, IdCard, LineChart, BarChart3, PieChart, Rocket, Star, Smartphone
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Button from '@/components/ui/Button.jsx';
@@ -11,6 +11,9 @@ import { useDialog } from '@/lib/useDialog.js';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { usePermissions } from '@/lib/usePermissions.js';
 import { normalStart, showRatingCard } from '@/lib/storeRating.mjs';
+import VersionCard from '@/components/dashboard/VersionCard.jsx';
+import PhoneCard from '@/components/dashboard/PhoneCard.jsx';
+import QuickLinksRow from '@/components/dashboard/QuickLinksRow.jsx';
 import { Sparkline, Bars, Donut, Legend, HBars, Meter } from '@/components/dashboard/DashCharts.jsx';
 import { fmtDate, fmtTime, fmtShortTime, intlLocale } from '@/lib/intl.mjs';
 
@@ -407,6 +410,7 @@ function SectionLabel({ icon: Icon, title, sub }) {
 
 export default function DashboardPage() {
   const { t, i18n } = useTranslation();
+  const { t: tv } = useTranslation('versionCard');
   const [stats, setStats] = useState({ totalProfiles: 0, activeSessions: 0, totalProxies: 0, totalGroups: 0 });
   const [sessions, setSessions] = useState([]);
   const [proxies, setProxies] = useState([]);
@@ -606,6 +610,15 @@ export default function DashboardPage() {
             <QuickLink key={q.to} {...q} openLabel={t('dashboard.openLabel', { name: q.label })} />
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="dash-app">
+        <SectionLabel icon={Smartphone} title={<span id="dash-app">{tv('section.title')}</span>} sub={tv('section.sub')} />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <VersionCard variant="dashboard" />
+          <PhoneCard />
+        </div>
+        <div className="mt-4"><QuickLinksRow /></div>
       </section>
 
       <section aria-labelledby="dash-insights">

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCcw, StopCircle, Loader2, Database, Clock, Zap, Settings2, ChevronDown, Mail, Send, CheckCircle2, ShieldCheck, Users, Globe2, Layers, Network, FolderSync, SlidersHorizontal, Power, KeyRound, Languages, Search, FlaskConical, AlertCircle, Star, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 
 import BillingSettings from '@/components/BillingSettings.jsx';
 import MonetizationSettings from '@/components/MonetizationSettings.jsx';
@@ -8,6 +9,7 @@ import DeveloperApiSettings from '@/components/DeveloperApiSettings.jsx';
 import MigrationSettings from '@/components/MigrationSettings.jsx';
 import SyncSettings from '@/components/SyncSettings.jsx';
 import PhonesSettings from '@/components/PhonesSettings.jsx';
+import VersionCard from '@/components/dashboard/VersionCard.jsx';
 import CloudSyncSettings from '@/components/CloudSyncSettings.jsx';
 import DbEncryptionSettings from '@/components/DbEncryptionSettings.jsx';
 import WorkspaceBackupSettings from '@/components/WorkspaceBackupSettings.jsx';
@@ -237,6 +239,15 @@ export default function SettingsPage() {
     const el = document.getElementById(`set-sec-${id}`);
     if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); setActive(id); }
   }, []);
+
+  // The Dashboard's "Pair a phone" arrives with state.jump = 'phones'.
+  const location = useLocation();
+  useEffect(() => {
+    const id = location.state && location.state.jump;
+    if (!id) return undefined;
+    const timer = setTimeout(() => jumpTo(id), 350);
+    return () => clearTimeout(timer);
+  }, [location.state, jumpTo]);
 
   useEffect(() => {
     const onKey = (e) => {
@@ -828,57 +839,11 @@ function OnStartupSection({ sec, s, apply }) {
 
 // App auto-update: the manual-check home that surfaces every updater state.
 function UpdatesSection({ sec }) {
-  const { t: tx } = useTranslation('settingsExtra');
-  const [st, setSt] = useState(null);
-  const [checked, setChecked] = useState(false);
-
-  useEffect(() => {
-    let live = true;
-    softglazeApi.updater.getState().then((x) => { if (live) setSt(x); }).catch(() => {});
-    const off = softglazeApi.updater.onEvent((x) => { if (live) setSt(x); });
-    return () => { live = false; if (typeof off === 'function') off(); };
-  }, []);
-
-  const status = (st && st.status) || 'idle';
-  const activeUpd = !st || st.active !== false;
-  const checking = status === 'checking';
-  const downloaded = status === 'downloaded';
-  const v = st && st.version ? `v${st.version}` : '';
-
-  async function check() {
-    setChecked(true);
-    try { const r = await softglazeApi.updater.check(); if (r && r.active === false) setSt((p) => ({ ...(p || {}), active: false, status: 'idle' })); }
-    catch (e) { /* ignore */ }
-  }
-  function install() { softglazeApi.updater.install().catch(() => {}); }
-
-  let line = tx('updates.checkDefault');
-  if (!activeUpd) line = tx('updates.notEnabled');
-  else if (checking) line = tx('updates.checking');
-  else if (status === 'available') line = tx('updates.available', { version: v });
-  else if (status === 'downloading') line = tx('updates.downloading', { version: v, percent: st.percent || 0 });
-  else if (downloaded) line = tx('updates.ready', { version: v });
-  else if (status === 'error') line = st && st.error ? tx('updates.errorWithReason', { reason: String(st.error).slice(0, 120) }) : tx('updates.errorNoReason');
-  else if (status === 'not-available' && checked) line = tx('updates.upToDate');
-
+  // The version, where it came from, the update status and the download links live in VersionCard
+  // (shared with the Dashboard); it also shows electron-updater's own states on a signed build.
   return (
     <SectionBox sec={sec} icon={RefreshCcw} accent="#0ea5e9">
-      <div className="flex items-center justify-between gap-4 px-5 py-3.5">
-        <div className="min-w-0 flex items-center gap-2">
-          {checking ? <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-            : status === 'not-available' && checked ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            : null}
-          <p className="text-sm text-foreground truncate">{line}</p>
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {downloaded && (
-            <Button variant="primary" size="sm" onClick={install}><RefreshCcw className="w-3.5 h-3.5" /> {tx('updates.installRestart')}</Button>
-          )}
-          <Button variant="secondary" size="sm" onClick={check} disabled={checking || !activeUpd}>
-            {checking ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCcw className="w-3.5 h-3.5" />} {tx('updates.checkForUpdates')}
-          </Button>
-        </div>
-      </div>
+      <VersionCard variant="settings" />
       <StoreRatingEntry />
     </SectionBox>
   );

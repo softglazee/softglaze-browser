@@ -470,7 +470,12 @@ const CHANNELS = Object.freeze({
   UPDATER_CHECK: 'updater:check',
   // The website installer's "new version available" notice (no automatic updates there).
   UPDATER_NOTICE_LATER: 'updater:notice-later',
-  UPDATER_NOTICE_DOWNLOAD: 'updater:notice-download'
+  UPDATER_NOTICE_DOWNLOAD: 'updater:notice-download',
+  // Dashboard version card: facts, an on-demand release check, fixed links, the Play Store QR.
+  UPDATER_VERSION_INFO: 'updater:version-info',
+  UPDATER_CHECK_RELEASE: 'updater:check-release',
+  UPDATER_OPEN_LINK: 'updater:open-link',
+  UPDATER_PLAY_QR: 'updater:play-qr'
 });
 
 // HTTPS is a proxy reached over TLS (Chrome's https:// proxy scheme); since 1.0.26 it is kept as HTTPS.
@@ -17898,6 +17903,32 @@ function registerIpcHandlers() {
   // the renderer sends no URL).
   registerHandler(CHANNELS.UPDATER_NOTICE_LATER, (payload) => updater.dismissNotice(payload && typeof payload === 'object' ? payload.version : undefined));
   registerHandler(CHANNELS.UPDATER_NOTICE_DOWNLOAD, () => updater.openNoticeDownload());
+  // Version card: the build's facts, a manual check of the website's release file (rate-limited, report only),
+  // fixed links opened by key (the renderer never sends a URL) and the Play Store QR.
+  const versionInfo = require('./versionInfo');
+  const releaseNoticeMod = require('./releaseNotice');
+  const manualChecker = versionInfo.createChecker({
+    fetchText: () => releaseNoticeMod.fetchReleaseText(),
+    currentVersion: () => require('electron').app.getVersion()
+  });
+  registerHandler(CHANNELS.UPDATER_VERSION_INFO, () => {
+    const { app } = require('electron');
+    return versionInfo.buildInfo({
+      version: app.getVersion(),
+      isPackaged: app.isPackaged,
+      windowsStore: process.windowsStore,
+      installChannel: require('./installChannel').installChannel(),
+      platform: process.platform,
+      arch: process.arch,
+      versions: process.versions
+    });
+  });
+  registerHandler(CHANNELS.UPDATER_CHECK_RELEASE, () => manualChecker.check());
+  registerHandler(CHANNELS.UPDATER_OPEN_LINK, (payload) => versionInfo.openLink(
+    payload && typeof payload === 'object' ? payload.key : undefined,
+    (url) => require('electron').shell.openExternal(url)
+  ));
+  registerHandler(CHANNELS.UPDATER_PLAY_QR, () => ({ dataUrl: require('./mobile/qr').qrDataUrl(versionInfo.LINKS.googlePlay) }));
   // Broadcast updater events to every window - owned here so the channel definition
   // and its emit live alongside the rest of the renderer comms.
   updater.setEventSink((payload) => {
