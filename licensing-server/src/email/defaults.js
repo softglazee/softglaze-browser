@@ -755,7 +755,120 @@ Gracias por trabajar con nosotros.
 
 El equipo de SoftGlaze`
     }
+  },
+
+  // Abandoned checkout recovery (src/checkoutRecovery.js): one plain email per customer per 30 days, all 18 languages.
+  checkout_recovery: {
+    name: 'Checkout recovery (abandoned checkout)',
+    category: 'lifecycle',
+    en: {
+      subject: 'Did something go wrong with your SoftGlaze checkout?',
+      html: `<p>Hi,</p>
+<p>I noticed you started getting {{plan}} for SoftGlaze Browser but the payment did not go through. I wanted to check whether something got in the way.</p>
+<p>If it helps, a one-line reply is enough:</p>
+<ul>
+<li>The payment method I wanted was not there</li>
+<li>The price or plan was not clear</li>
+<li>I had a question about a feature</li>
+<li>Something did not work</li>
+<li>I just was not ready yet</li>
+</ul>
+<p><strong>Other ways to pay.</strong> If card checkout did not suit you, we can send you any of these instead:</p>
+<ul>
+<li>A payment link for a direct bank deposit</li>
+<li>An invoice for your company</li>
+<li>A crypto payment link (USDT and other coins)</li>
+</ul>
+<p><strong>A better price.</strong> If the price was the problem, tell me and I will see what we can do.</p>
+<p>Whichever way you pay, you get your licence key straight away and a short setup guide, and I am here if you need help getting started.</p>
+<p>You can also pick up where you left off at any time: <a href="{{resumeUrl}}">{{resumeUrl}}</a></p>
+<p>If you would rather not get emails like this, just say so and I will not write again.</p>
+<p>Muhammad Azhar<br>Founder, Softglaze LLC<br><a href="https://browser.softglaze.com">https://browser.softglaze.com</a></p>`,
+      text: `Hi,
+
+I noticed you started getting {{plan}} for SoftGlaze Browser but the payment did not go through. I wanted to check whether something got in the way.
+
+If it helps, a one-line reply is enough:
+
+• The payment method I wanted was not there
+• The price or plan was not clear
+• I had a question about a feature
+• Something did not work
+• I just was not ready yet
+
+Other ways to pay. If card checkout did not suit you, we can send you any of these instead:
+
+• A payment link for a direct bank deposit
+• An invoice for your company
+• A crypto payment link (USDT and other coins)
+
+A better price. If the price was the problem, tell me and I will see what we can do.
+
+Whichever way you pay, you get your licence key straight away and a short setup guide, and I am here if you need help getting started.
+
+You can also pick up where you left off at any time: {{resumeUrl}}
+
+If you would rather not get emails like this, just say so and I will not write again.
+
+Muhammad Azhar
+Founder, Softglaze LLC
+https://browser.softglaze.com`
+    },
+    es: {
+      subject: '¿Algo salió mal con tu compra en SoftGlaze?',
+      html: `<p>Hola:</p>
+<p>Vi que empezaste a comprar {{plan}} de SoftGlaze Browser, pero el pago no se completó. Quería saber si algo se interpuso.</p>
+<p>Si te sirve, basta con una respuesta de una línea:</p>
+<ul>
+<li>No estaba el método de pago que quería</li>
+<li>El precio o el plan no estaba claro</li>
+<li>Tenía una duda sobre una función</li>
+<li>Algo no funcionó</li>
+<li>Todavía no estaba listo</li>
+</ul>
+<p><strong>Otras formas de pagar.</strong> Si el pago con tarjeta no te convenía, podemos enviarte cualquiera de estas opciones:</p>
+<ul>
+<li>Un enlace de pago para un depósito bancario directo</li>
+<li>Una factura para tu empresa</li>
+<li>Un enlace de pago en criptomonedas (USDT y otras)</li>
+</ul>
+<p><strong>Un mejor precio.</strong> Si el problema fue el precio, dímelo y veré qué podemos hacer.</p>
+<p>Pagues como pagues, recibes tu clave de licencia al instante y una guía breve de configuración, y estoy aquí si necesitas ayuda para empezar.</p>
+<p>También puedes retomar tu compra cuando quieras: <a href="{{resumeUrl}}">{{resumeUrl}}</a></p>
+<p>Si prefieres no recibir correos como este, dímelo y no volveré a escribirte.</p>
+<p>Muhammad Azhar<br>Fundador, Softglaze LLC<br><a href="https://browser.softglaze.com">https://browser.softglaze.com</a></p>`,
+      text: `Hola:
+
+Vi que empezaste a comprar {{plan}} de SoftGlaze Browser, pero el pago no se completó. Quería saber si algo se interpuso.
+
+Si te sirve, basta con una respuesta de una línea:
+
+• No estaba el método de pago que quería
+• El precio o el plan no estaba claro
+• Tenía una duda sobre una función
+• Algo no funcionó
+• Todavía no estaba listo
+
+Otras formas de pagar. Si el pago con tarjeta no te convenía, podemos enviarte cualquiera de estas opciones:
+
+• Un enlace de pago para un depósito bancario directo
+• Una factura para tu empresa
+• Un enlace de pago en criptomonedas (USDT y otras)
+
+Un mejor precio. Si el problema fue el precio, dímelo y veré qué podemos hacer.
+
+Pagues como pagues, recibes tu clave de licencia al instante y una guía breve de configuración, y estoy aquí si necesitas ayuda para empezar.
+
+También puedes retomar tu compra cuando quieras: {{resumeUrl}}
+
+Si prefieres no recibir correos como este, dímelo y no volveré a escribirte.
+
+Muhammad Azhar
+Fundador, Softglaze LLC
+https://browser.softglaze.com`
+    }
   }
+
 };
 
 // Every language a built-in email may exist in (translations.js); the migrations seeded only SEED_LANGS.

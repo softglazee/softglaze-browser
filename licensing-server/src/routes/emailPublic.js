@@ -9,7 +9,8 @@
 const express = require('express');
 const prisma = require('../db');
 const asyncHandler = require('../middleware/asyncHandler');
-const { verifyToken } = require('../email/unsubscribe');
+const { verifyToken, recoveryIdOf } = require('../email/unsubscribe');
+const { suppressByRecoveryId } = require('../checkoutRecovery');
 const { escapeHtml } = require('../email/render');
 const { addEvent } = require('../customers/sync');
 
@@ -55,14 +56,25 @@ button:focus-visible{outline:3px solid var(--text);outline-offset:2px}
 async function customerFromToken(req) {
   const id = verifyToken(req.query.t);
   if (!id) return { valid: false };
+  // A recovery email to someone with no customer record: the token names its CheckoutRecovery row.
+  const recoveryId = recoveryIdOf(id);
+  if (recoveryId) {
+    const row = await prisma.checkoutRecovery.findUnique({ where: { id: recoveryId } });
+    return { valid: true, recoveryId, recovery: row, customer: null };
+  }
   const c = await prisma.customer.findUnique({ where: { id } });
   return { valid: true, customer: c };
 }
 
 router.get('/unsubscribe', asyncHandler(async (req, res) => {
-  const { valid, customer } = await customerFromToken(req);
-  const lang = customer && customer.lang === 'es' ? 'es' : 'en';
+  const { valid, customer, recoveryId, recovery } = await customerFromToken(req);
+  const lang = (customer || recovery) && ((customer && customer.lang) || (recovery && recovery.lang)) === 'es' ? 'es' : 'en';
   if (!valid) return page(res, 400, lang, COPY[lang].invalid);
+  if (recoveryId) {
+    if (!recovery) return page(res, 200, lang, COPY[lang].gone);
+    const action = `?t=${encodeURIComponent(String(req.query.t))}`;
+    return page(res, 200, lang, COPY[lang].ask, `<form method="post" action="${escapeHtml(action)}"><button type="submit">${escapeHtml(COPY[lang].button)}</button></form>`);
+  }
   if (!customer) return page(res, 200, lang, COPY[lang].gone);
   if (customer.unsubscribedAt) return page(res, 200, lang, COPY[lang].done);
   const action = `?t=${encodeURIComponent(String(req.query.t))}`;
@@ -70,9 +82,14 @@ router.get('/unsubscribe', asyncHandler(async (req, res) => {
 }));
 
 router.post('/unsubscribe', express.urlencoded({ extended: false, limit: '2kb' }), asyncHandler(async (req, res) => {
-  const { valid, customer } = await customerFromToken(req);
-  const lang = customer && customer.lang === 'es' ? 'es' : 'en';
+  const { valid, customer, recoveryId, recovery } = await customerFromToken(req);
+  const lang = ((customer && customer.lang) || (recovery && recovery.lang)) === 'es' ? 'es' : 'en';
   if (!valid) return page(res, 400, lang, COPY[lang].invalid);
+  if (recoveryId) {
+    if (!recovery) return page(res, 200, lang, COPY[lang].gone);
+    await suppressByRecoveryId(prisma, recoveryId);
+    return page(res, 200, lang, COPY[lang].done);
+  }
   if (!customer) return page(res, 200, lang, COPY[lang].gone);
   if (!customer.unsubscribedAt) {
     const at = new Date();

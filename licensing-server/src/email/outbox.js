@@ -8,7 +8,7 @@
 // it is sent, fails or can no longer be used).
 const { renderEmail, varsFor } = require('./render');
 const { getTemplate } = require('./templates');
-const { unsubscribeUrl } = require('./unsubscribe');
+const { unsubscribeUrl, recoveryUnsubscribeUrl } = require('./unsubscribe');
 const transport = require('./transport');
 
 const BACKOFF_MIN = [5, 30, 120, 360];
@@ -33,7 +33,8 @@ function blockReason(customer, category) {
 }
 
 // Renders a template (or custom { subject, html, text }) for one customer.
-async function renderFor(db, tenantId, { customer, templateKey, custom, category, settings, now = Date.now(), extraVars = {}, lang }) {
+// opts.unsubscribeUrl: a link other than the customer's own (a recovery email to a guest).
+async function renderFor(db, tenantId, { customer, templateKey, custom, category, settings, now = Date.now(), extraVars = {}, lang, unsubscribeUrl: unsubOverride }) {
   let tpl;
   if (templateKey) {
     tpl = await getTemplate(db, tenantId, templateKey, lang || (customer && customer.lang) || 'en');
@@ -42,7 +43,7 @@ async function renderFor(db, tenantId, { customer, templateKey, custom, category
     tpl = { subject: custom.subject, html: custom.html, text: custom.text, lang: lang || (customer && customer.lang) || 'en' };
   }
   const cat = category || tpl.category || 'lifecycle';
-  const unsub = cat !== 'essential' && customer && customer.id ? unsubscribeUrl(customer.id) : '';
+  const unsub = cat === 'essential' ? '' : (unsubOverride || (customer && customer.id ? unsubscribeUrl(customer.id) : ''));
   const vars = { ...varsFor({ customer: customer || {}, settings, unsubscribeUrl: unsub, now, lang: tpl.lang }), ...extraVars };
   const out = renderEmail({ ...tpl, category: cat }, vars);
   return { ...out, category: cat, unsubscribeUrl: unsub, templateKey: templateKey || null, lang: tpl.lang };
@@ -128,13 +129,27 @@ async function codeRowBlockReason(db, row, now) {
   return null;
 }
 
+// A recovery email (src/checkoutRecovery.js) never goes to an address that opted out of recovery email.
+async function recoveryRowBlockReason(db, row) {
+  if (row.templateKey !== 'checkout_recovery') return null;
+  const { isSuppressedAddress } = require('../checkoutRecovery');
+  return (await isSuppressedAddress(db, row.tenantId, row.toEmail)) ? 'unsubscribed' : null;
+}
+// The unsubscribe link (and List-Unsubscribe header) of a queued row: the customer's, or for a recovery email to a
+// guest the one of its CheckoutRecovery row (dedupeKey recovery:<id>).
+function rowUnsubscribeUrl(row) {
+  if (row.customerId) return unsubscribeUrl(row.customerId);
+  const m = /^recovery:(.+)$/.exec(row.dedupeKey || '');
+  return m ? recoveryUnsubscribeUrl(m[1]) : null;
+}
+
 // Sends one row this caller has already claimed (status 'sending'). -> 'sent' | 'failed' | 'retrying' | 'skipped'
 // opts.immediate: someone is waiting (not the cron): transient errors are retried at once, and a row
 // that still fails is due again straight away, so the next cron run sends it.
 async function sendClaimed(db, row, settings, now = Date.now(), { immediate = false } = {}) {
   // Consent can change between queueing and sending.
   const customer = row.customerId ? await db.customer.findUnique({ where: { id: row.customerId } }) : null;
-  const reason = (row.customerId ? blockReason(customer, row.category) : null) || await codeRowBlockReason(db, row, now);
+  const reason = (row.customerId ? blockReason(customer, row.category) : null) || await codeRowBlockReason(db, row, now) || await recoveryRowBlockReason(db, row);
   const isCode = Boolean(verifyIdOf(row));
   if (reason) {
     await db.emailOutbox.update({ where: { id: row.id }, data: { status: 'skipped', lastError: reason, lockedAt: null, html: null, text: null } });
@@ -143,7 +158,7 @@ async function sendClaimed(db, row, settings, now = Date.now(), { immediate = fa
   try {
     const info = await transport.sendMail({
       to: row.toEmail, subject: row.subject, html: row.html, text: row.text, replyTo: settings.email.replyTo,
-      unsubscribeUrl: row.category !== 'essential' && row.customerId ? unsubscribeUrl(row.customerId) : null
+      unsubscribeUrl: row.category !== 'essential' ? rowUnsubscribeUrl(row) : null
     }, { retry: immediate });
     await db.emailOutbox.update({
       where: { id: row.id },

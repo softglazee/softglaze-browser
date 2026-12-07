@@ -339,6 +339,14 @@ refresh and falls back to its offline grace. → `{ "license": License }`. Error
 
 ## Payments
 
+### GET /v1/admin/checkout-feedback
+
+The answers to the website's "What stopped you?" card after a cancelled checkout. Query: `reason` (one or more of
+`payment_method`, `price_plan`, `feature_question`, `not_working`, `not_ready`, `other`), `from`, `to`, `page`, `pageSize`.
+
+→ `{ "items": [{ "id", "reason", "text", "email", "plan", "sessionRef", "lang", "createdAt" }], "total", "page", "pageSize", "counts": { "<reason>": n } }`
+(`counts` covers the date range, whatever the reason filter). The visitor's network address is stored hashed and never returned.
+
 ### GET /v1/admin/payments
 
 Params: `status` (`pending,paid,failed,refunded,expired`; `expired` = an abandoned checkout, set by Stripe's `checkout.session.expired` or by the cron after 24 h pending, and it turns `paid` if the payment is confirmed late), `provider` (`stripe,paypal,cryptomus,safepay,manual,microsoft_store`),

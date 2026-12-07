@@ -39,5 +39,9 @@
   "free_plan_launch": {
     "subject": "好消息：SoftGlaze 现在有免费套餐了",
     "html": "<p>{{greeting}}</p>\n<p>你的 {{appName}} 试用结束时，应用无法再打开配置文件。现在情况变了：SoftGlaze 推出了 Free 套餐，只要更新应用就能使用。</p>\n<p>在 Free 套餐中，你可以：</p>\n<ul>\n<li>保留 25 个浏览器配置文件，一次运行 1 个</li>\n<li>使用所有指纹设置和你自己的代理</li>\n<li>通过手机和网页应用查看配置文件并批准 AI 请求</li>\n</ul>\n<p>你的配置文件、代理和设置仍保存在你的电脑上。在这里获取最新版本：<a href=\"{{downloadUrl}}\">{{downloadUrl}}</a></p>\n<p>如果你需要更多，Pro 提供无限配置文件、同时运行 3 个、团队席位、云同步和无限 AI 操作，每月 US$5 起。</p>\n<p>SoftGlaze 团队</p>"
+  },
+  "checkout_recovery": {
+    "subject": "您在 SoftGlaze 的购买遇到问题了吗？",
+    "html": "<p>您好，</p>\n<p>我注意到您开始购买 SoftGlaze Browser 的 {{plan}}，但付款没有完成。我想问问是否有什么地方卡住了。</p>\n<p>如果方便，回复一行字就可以：</p>\n<ul>\n<li>没有我想用的付款方式</li>\n<li>价格或套餐不够清楚</li>\n<li>我对某个功能有疑问</li>\n<li>有些地方没有正常工作</li>\n<li>我只是还没准备好</li>\n</ul>\n<p><strong>其他付款方式。</strong> 如果银行卡支付不合适，我们可以改为向您提供以下任意一种：</p>\n<ul>\n<li>用于银行直接转账的付款链接</li>\n<li>开给贵公司的发票</li>\n<li>加密货币付款链接（USDT 及其他币种）</li>\n</ul>\n<p><strong>更优惠的价格。</strong> 如果问题出在价格上，请告诉我，我会看看我们能做些什么。</p>\n<p>无论您用哪种方式付款，都会立即收到许可证密钥和一份简短的设置指南，开始使用时如需帮助，我随时在。</p>\n<p>您也可以随时从中断的地方继续： <a href=\"{{resumeUrl}}\">{{resumeUrl}}</a></p>\n<p>如果您不想再收到这类邮件，直接告诉我，我就不再写信了。</p>\n<p>Muhammad Azhar<br>创始人，Softglaze LLC<br><a href=\"https://browser.softglaze.com\">https://browser.softglaze.com</a></p>"
   }
 }

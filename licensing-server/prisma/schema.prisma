@@ -51,6 +51,9 @@ model Tenant {
   mobileDevices     MobileDevice[]
   partnerDeals      PartnerDeal[]
   affiliates        AffiliateAccount[]
+  checkoutRecoveries CheckoutRecovery[]
+  recoverySuppressions RecoverySuppression[]
+  checkoutFeedback  CheckoutFeedback[]
   affiliateClicks   AffiliateClick[]
   affiliateDownloads AffiliateDownload[]
   referrals         Referral[]
@@ -1001,4 +1004,67 @@ model AffiliateFlag {
 
   @@index([tenantId, status])
   @@index([tenantId, affiliateId, status])
+}
+
+// Abandoned checkout recovery (8 Dec 2026, src/checkoutRecovery.js). One row per expired Stripe Checkout Session
+// that qualifies for ONE recovery email: the buyer ticked Stripe's "keep me updated" box (basis opt_in), or the
+// session belongs to a signed-in account (basis account). The cron decides again at send time (opt out, paid
+// meanwhile, 30-day cap) and hands the email to the outbox. email is cleared once the row is decided; emailHash
+// (HMAC of the email key) keeps the 30-day cap and the opt-outs working without holding the address.
+model CheckoutRecovery {
+  id          String    @id @default(cuid())
+  tenantId    String
+  sessionRef  String    @db.VarChar(120)
+  customerId  String?   @db.VarChar(40)
+  emailHash   String    @db.VarChar(40)
+  email       String?   @db.VarChar(254)
+  basis       String    @db.VarChar(12) // opt_in | account
+  plan        String?   @db.VarChar(60)
+  lang        String?   @db.VarChar(10)
+  recoveryUrl String?   @db.VarChar(600)
+  status      String    @default("pending") @db.VarChar(12) // pending | sent (handed to the outbox) | skipped
+  reason      String?   @db.VarChar(40)
+  sendAfter   DateTime
+  sentAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, sessionRef])
+  @@index([tenantId, status, sendAfter])
+  @@index([tenantId, emailHash, sentAt])
+  @@index([tenantId, customerId, sentAt])
+}
+
+// Someone who used the unsubscribe link of a recovery email and has no customer record: never sent a recovery
+// email again. Keyed by the same HMAC as CheckoutRecovery.emailHash.
+model RecoverySuppression {
+  id        String   @id @default(cuid())
+  tenantId  String
+  emailHash String   @db.VarChar(40)
+  createdAt DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, emailHash])
+}
+
+// The "What stopped you?" card on the website after a cancelled checkout (POST /v1/checkout/feedback).
+model CheckoutFeedback {
+  id         String   @id @default(cuid())
+  tenantId   String
+  reason     String   @db.VarChar(24) // payment_method | price_plan | feature_question | not_working | not_ready | other
+  text       String?  @db.VarChar(600)
+  email      String?  @db.VarChar(254)
+  plan       String?  @db.VarChar(60)
+  sessionRef String?  @db.VarChar(120)
+  lang       String?  @db.VarChar(10)
+  ipHash     String?  @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, reason])
+  @@index([ipHash, createdAt])
 }

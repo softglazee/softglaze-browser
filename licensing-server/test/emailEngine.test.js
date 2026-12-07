@@ -228,8 +228,9 @@ test('templates: built-ins seeded in en + es, editable, category locked, reset, 
   const l = await admin('GET', '/email/templates');
   // 7 seeded templates + activation_code and free_plan_launch (added after the seed), each in en + es (18),
   // + the 6 affiliate emails (en + es only, 12), plus the 16 translated languages for every other template
-  // still sent (all but locks_tomorrow): 8 x 16.
-  assert.equal(l.json.items.filter((t) => t.builtIn).length, 18 + 6 * 2 + 8 * 16);
+  // still sent (all but locks_tomorrow): 9 x 16 (the 9th is checkout_recovery, which is in all 18 languages, so
+  // 2 more rows for its en + es).
+  assert.equal(l.json.items.filter((t) => t.builtIn).length, 18 + 2 + 6 * 2 + 9 * 16);
   assert.equal(l.json.languages.length, 18);
   assert.ok(l.json.placeholders.includes('unsubscribeUrl'));
   const put = await admin('PUT', '/email/templates/welcome', { body: { lang: 'en', subject: 'Hello {{name}}', html: '<p>{{greeting}}</p><p>Custom.</p>', text: '{{greeting}} Custom.' } });

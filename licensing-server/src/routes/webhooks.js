@@ -16,6 +16,7 @@ const { termMs } = require('../util/time');
 const affiliateCommissions = require('../affiliate/commissions');
 const { isoCountry, setCountryIfMissing } = require('../util/country');
 const { parseEmail } = require('../customers/emailAddress');
+const { captureExpired } = require('../checkoutRecovery');
 
 const router = express.Router();
 
@@ -111,7 +112,13 @@ router.post('/stripe/:tenantId', express.raw({ type: '*/*' }), async (req, res) 
           return (tx) => tx.payment.updateMany({ where: { tenantId: tenant.id, provider: 'stripe', providerRef: String(obj.id), status: 'pending' }, data: { status: 'failed' } });
         case 'checkout.session.expired':
           // The buyer opened Checkout and never paid; Stripe ended the session (24 h at most).
-          return (tx) => tx.payment.updateMany({ where: { tenantId: tenant.id, provider: 'stripe', providerRef: String(obj.id), status: 'pending' }, data: { status: 'expired' } });
+          // Then, for a buyer who can be written to (ticked Stripe's promotions box, or a signed-in account), one
+          // recovery email is scheduled (src/checkoutRecovery.js; the cron sends it about an hour later).
+          return async (tx) => {
+            const r = await tx.payment.updateMany({ where: { tenantId: tenant.id, provider: 'stripe', providerRef: String(obj.id), status: 'pending' }, data: { status: 'expired' } });
+            await captureExpired(tx, tenant, obj);
+            return r;
+          };
         case 'invoice.paid':
         case 'invoice.payment_succeeded': {
           // Subscription renewal (and first charge): set the period end precisely.

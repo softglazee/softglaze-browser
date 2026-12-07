@@ -10,7 +10,9 @@ const PLACEHOLDERS = Object.freeze([
   'name', 'greeting', 'email', 'trialEndsAt', 'daysLeft', 'plan', 'downloadUrl', 'unsubscribeUrl',
   'supportEmail', 'appName', 'companyName', 'companyAddress', 'code', 'codeMinutes', 'term',
   // Affiliate emails (src/affiliate/notify.js)
-  'affiliateCode', 'amount', 'link', 'reason', 'reference', 'method', 'rate'
+  'affiliateCode', 'amount', 'link', 'reason', 'reference', 'method', 'rate',
+  // Checkout recovery email (src/checkoutRecovery.js)
+  'resumeUrl'
 ]);
 const PLACEHOLDER_RE = /\{\{\s*([A-Za-z]+)\s*\}\}/g;
 

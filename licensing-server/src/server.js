@@ -39,6 +39,8 @@ app.use(express.json({ limit: '256kb' }));
 const publicLimiter = rateLimit({ windowMs: 60000, max: Number(process.env.PUBLIC_RATE_PER_MIN) || 120 });
 const verifyLimiter = rateLimit({ windowMs: 60000, max: Number(process.env.VERIFY_RATE_PER_MIN) || 20 });
 app.use('/v1/register', publicLimiter, require('./routes/register'));
+// The website's exit survey (own CORS and limits), before the checkout router.
+app.use('/v1/checkout/feedback', require('./routes/checkoutFeedback'));
 app.use('/v1/checkout', publicLimiter, require('./routes/checkout'));
 app.use('/v1/license', publicLimiter, require('./routes/license'));
 app.use('/v1/redeem', publicLimiter, require('./routes/redeem'));

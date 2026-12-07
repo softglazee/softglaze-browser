@@ -47,7 +47,10 @@ const UNIQUE = {
   commission: [['tenantId', 'sourceKey']],
   payout: [],
   payoutItem: [['commissionId']],
-  affiliateFlag: []
+  affiliateFlag: [],
+  checkoutRecovery: [['tenantId', 'sessionRef']],
+  recoverySuppression: [['tenantId', 'emailHash']],
+  checkoutFeedback: []
 };
 const ID_FIELD = { jobLock: 'name' };
 
@@ -101,6 +104,8 @@ const DEFAULTS = {
   }),
   payout: () => ({ batchKey: null, status: 'queued', feeCents: 0, currency: 'USD', urgent: false, requestedAt: null, paidAt: null, reference: null, approvedBy: null, note: null, createdBy: null }),
   payoutItem: () => ({}),
+  checkoutRecovery: () => ({ customerId: null, email: null, plan: null, lang: null, recoveryUrl: null, status: 'pending', reason: null, sentAt: null }),
+  checkoutFeedback: () => ({ text: null, email: null, plan: null, sessionRef: null, lang: null, ipHash: null }),
   affiliateFlag: () => ({ affiliateId: null, referralId: null, customerId: null, severity: 'medium', status: 'open', detail: null, note: null, resolvedAt: null, resolvedBy: null }),
   partnerDeal: () => ({ description: null, code: null, badge: null, logoUrl: null, active: true, startsAt: null, endsAt: null, sortOrder: 0, clicks: 0, lastClickAt: null }),
   storeEntitlement: () => ({
@@ -113,7 +118,7 @@ const DEFAULTS = {
 const HAS_UPDATED_AT = new Set(['affiliateAccount', 'commission', 'payout', 'plan', 'license', 'customer', 'emailTemplate', 'emailOutbox', 'setting', 'segment', 'metricSnapshot', 'tenantPaymentConfig', 'storeEntitlement', 'partnerDeal', 'syncWorkspace', 'syncRecord']);
 const HAS_CREATED_AT = new Set(['tenant', 'plan', 'install', 'license', 'payment', 'licenseCode', 'customer', 'customerEvent', 'emailVerification',
   'emailTemplate', 'emailOutbox', 'adminKey', 'segment', 'metricSnapshot', 'storeEntitlement', 'identity', 'authState', 'authCode', 'authSession', 'mobileDevice', 'partnerDeal', 'syncWorkspace', 'syncDevice', 'syncEnrolment',
-  'affiliateAccount', 'affiliateClick', 'affiliateDownload', 'referral', 'commission', 'payout', 'payoutItem', 'affiliateFlag']);
+  'affiliateAccount', 'affiliateClick', 'affiliateDownload', 'referral', 'commission', 'payout', 'payoutItem', 'affiliateFlag', 'checkoutRecovery', 'recoverySuppression', 'checkoutFeedback']);
 
 // Bytes columns (Buffer / Uint8Array) are plain values, not { increment } / { set } update objects.
 const isObj = (v) => v && typeof v === 'object' && !(v instanceof Date) && !Array.isArray(v) && !ArrayBuffer.isView(v);
