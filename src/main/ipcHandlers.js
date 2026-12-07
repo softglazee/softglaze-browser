@@ -121,7 +121,7 @@ const {
   parseIpRoyalLine, ipRoyalLifetime, ipRoyalLocation, pickIpRoyalPort, ipRoyalCountriesView, ipRoyalErrorMessage,
   marsProxiesLocation, parseMarsProxiesList, nodeMavenUsername, nodeMavenTtl, froxyPassword, froxyBasePassword,
   packetStreamPassword, packetStreamCountry, airproxyRows,
-  proxmintUsername, proxmintPickProduct, databayUsername, databayZone, proxyHatUsername,
+  proxmintUsername, proxmintPickProduct, databayUsername, databayZone, proxyHatUsername, scraperApiUsername,
   ipfoxyUsername, mangoProxyPlace, mangoProxyAsn, mangoProxyCollect, mangoProxyCountryPage,
   catProxiesResiUsername, catProxiesMobileUsername, catProxiesCreds, catProxiesPremiumPassword,
   rapidProxySid, rapidProxyUsername, NOVADA_ZONES, novadaUsername,
@@ -2055,7 +2055,7 @@ const PROXY_VENDORS = Object.freeze({
   froxy: 'Froxy', proxidize: 'Proxidize', liveproxies: 'Live Proxies', packetstream: 'PacketStream',
   airproxy: 'Airproxy', catproxies: 'CatProxies', rapidproxy: 'RapidProxy', novada: 'NOVADA',
   proxiessx: 'Proxies.sx', mobileproxyspace: 'MobileProxy.Space', proxysolutions: 'Proxy-Solutions',
-  proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat',
+  proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', scraperapi: 'ScraperAPI',
   twoextract: '2extract',
   gonzoproxy: 'GonzoProxy',
   simplyproxies: 'Simply Proxies',
@@ -4082,6 +4082,49 @@ async function fetchProxyHatPool({ username, password, poolType, country, state,
   return rows;
 }
 
+// ---- ScraperAPI (proxy port proxy-server.scraperapi.com:8001, options in the username) ----
+// Gateway only, HTTP only (the docs show no SOCKS5). Username "scraperapi" + dot-separated options, the
+// password is the API key. Rotating by default; session_number=<integer> keeps one IP (sessions expire 15
+// minutes after last use, fixed, so there is no Keep same IP time). Premium (residential/mobile) cannot be
+// combined with a session number. TLS: the docs say the client must skip certificate checks (or trust
+// https://api.scraperapi.com/proxyca.pem); the app does this per profile ("Disable TLS"), never globally.
+const SCRAPERAPI_GATEWAY = Object.freeze({ host: 'proxy-server.scraperapi.com', port: 8001 });
+
+async function fetchScraperApiPool({ password, poolType, country, session, count, host, port }) {
+  const key = String(password || '').trim();
+  if (!key) throw new Error('ScraperAPI: enter your API key (dashboard, home page).');
+  if (/\s/.test(key) || /@/.test(key)) throw new Error('ScraperAPI: that is not an API key. Paste the key from the dashboard.');
+  const gw = gatewayOverride(host, port, SCRAPERAPI_GATEWAY, 'ScraperAPI');
+  const premium = String(poolType || '').toLowerCase() === 'premium';
+  const cc = normCountryCode(country);
+  const named = String(session || '').trim();
+  const plan = gatewayPullPlan({ session, count });
+  if (plan.sticky && premium) throw new Error('ScraperAPI: a sticky session cannot be used with Premium (ScraperAPI does not allow session_number together with premium). Pick Standard, or set How many to 1 and leave the session name blank.');
+  const n = plan.sticky ? clampPoolCount(count, 1, MINTED_PULL_MAX) : 1;
+  const rows = [];
+  const seen = new Set();
+  for (let i = 0; i < n; i++) {
+    // session_number is any integer. A numeric name is used as is (plus the row index when several);
+    // any other name is hashed to a stable integer; no name draws a random one.
+    let sn = null;
+    if (plan.sticky) {
+      if (/^\d{1,9}$/.test(named)) sn = Number(named) + (n > 1 ? i : 0);
+      else if (named) sn = Number.parseInt(crypto.createHash('sha1').update(n > 1 ? `${named}${i + 1}` : named).digest('hex').slice(0, 7), 16);
+      else sn = crypto.randomInt(1, 1000000000);
+    }
+    const u = scraperApiUsername({ country: cc, premium, session: sn });
+    if (seen.has(u)) continue;
+    seen.add(u);
+    rows.push({
+      type: 'HTTP', host: gw.host, port: gw.port, username: u, password: key,
+      label: `ScraperAPI \u2022 ${premium ? 'Premium' : 'Standard'} \u2022 ${cc || 'Worldwide'} \u2022 ${sn != null ? `sticky ${sn}` : 'rotating'}`,
+      country: cc || null, dedupeOnPassword: true
+    });
+  }
+  if (!rows.length) throw new Error('ScraperAPI: could not build any proxies.');
+  return rows;
+}
+
 // ---- WEPROXY (Premium Rotating Residential, gateway-minted; v1) ----
 // No customer API (WEPROXY offers a reseller API only): the login is built on gw.weproxy.com.tr:8989, HTTP
 // and SOCKS5 on the same port, from the panel's proxy user, with the package, country and city in the
@@ -5591,6 +5634,7 @@ const REAL_VENDOR_ADAPTERS = Object.freeze({
   proxmint: fetchProxmintPool,
   databay: fetchDatabayPool,
   proxyhat: fetchProxyHatPool,
+  scraperapi: fetchScraperApiPool,
   proxy302: fetchProxy302Pool,
   ipburger: fetchIpBurgerPool,
   ipfoxy: fetchIpfoxyPool,
