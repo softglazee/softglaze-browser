@@ -143,6 +143,10 @@ export const PROVIDERS = [
   // Country (us/eu on Hobby and Startup), Premium and a sticky session_number ride in the username.
   // Sessions last 15 minutes after last use and cannot be combined with Premium. HTTPS sites need Disable TLS on the profile.
   { key: 'scraperapi', name: 'ScraperAPI', initials: 'SA', color: '#2563eb', referral: 'https://www.scraperapi.com/', gateway: { host: 'proxy-server.scraperapi.com', port: 8001, type: 'HTTP' }, geoSync: { creds: ['password'], labels: { password: 'apiTokenPasswordLabel' }, poolType: [['standard', 'Standard'], ['premium', 'Premium (residential and mobile)']], count: true, session: true, gateway: true } },
+  // Zyte API proxy mode: an HTTP proxy on api.zyte.com:8011, the Zyte API key as the username and no
+  // password. No country or session in the username (Zyte takes those as request headers). Zyte signs
+  // HTTPS pages with its own CA, so a profile needs that CA installed or Disable TLS Features on.
+  { key: 'zyte', name: 'Zyte', initials: 'ZY', color: '#2563eb', referral: 'https://www.zyte.com/', gateway: { host: 'api.zyte.com', port: 8011, type: 'HTTP' }, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, list: true } },
   // 2extract: the proxy username + password from Connection Details on proxy.2extract.net:5555;
   // country, state, city, ZIP or an ASN and a sticky session ride in the username. Built from the
   // docs, no API call. Countries: docs.2extract.com/data/countries, less "en" (England, not ISO; GB covers it).
@@ -179,6 +183,12 @@ export const PROVIDERS = [
   { key: 'proxyudp', name: 'ProxyUDP', initials: 'PU', color: '#0891b2', referral: 'https://proxyudp.com/', gateway: null, geoSync: { creds: ['token'], noCountry: true, count: true, list: true, proto: true } },
   // Zokol: French mobile proxies (Orange, SFR, Bouygues, Free) listed with a Bearer API key. Dedicated
   // lines keep their rotation link for Rotate IP; shared lines have none.
+  // BuyV6: IPv6 proxies listed with a Bearer API key (scope proxies:read); every proxy sits on proxy.buyv6.com
+  // (HTTP 8080, SOCKS5 1080). IPv6 only, so IPv4-only sites need NAT64.
+  { key: 'buyv6', name: 'BuyV6', initials: 'B6', color: '#6366f1', referral: 'https://buyv6.com/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true, proto: true } },
+  // HighProxies: the proxies assigned to the account, listed with an API key (X-API-KEY). The API lists no
+  // country or expiry, and no protocol, so the rows are HTTP.
+  { key: 'highproxies', name: 'HighProxies', initials: 'HP', color: '#0891b2', referral: 'https://highproxies.com/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true } },
   { key: 'zokol', name: 'Zokol', initials: 'ZK', color: '#2563eb', referral: 'https://zokol.fr/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true, proto: true } },
   // ResiProx: an API token generates each proxy string on go.resiprox.com:5000 (HTTP or SOCKS5);
   // Residential and Mobile have separate traffic. How many 1 rotates; more are sticky (up to 50).

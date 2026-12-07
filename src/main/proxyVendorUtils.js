@@ -2418,6 +2418,84 @@ function zokolRotateRefusal(status) {
 }
 
 // ---------------------------------------------------------------------------------------
+// BuyV6 (api.buyv6.com/api/v1, docs.buyv6.com/openapi.json "BuyV6 Public REST API v1", read 2026-12-07).
+// GET /proxies (scope proxies:read) -> { total, page, pageSize, totalPages, rows: [ProxyAuth] }.
+// ProxyAuth: { _id, auth (the proxy username), pass, isRotate, premiumAccess, autoRenew, expiresAt, serverGroup }.
+// The gateway is proxy.buyv6.com, HTTP/HTTPS CONNECT 8080 and SOCKS5 1080 (docs examples). UNVERIFIED: the
+// schema has no host or port field, so every row is assumed to use that one gateway; `auth` is read as the
+// username because the order schema calls auths[] "Generated auth usernames". The IPs are IPv6 only.
+const BUYV6_GATEWAY = Object.freeze({ host: 'proxy.buyv6.com', http: 8080, socks: 1080 });
+function buyV6Rows(body, { socks = false, now = Date.now() } = {}) {
+  const json = jsonOf(body);
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
+    return { rows: [], total: 0, expired: 0, noLogin: 0, more: false, error: 'BuyV6: the API did not return JSON.' };
+  }
+  const list = Array.isArray(json.rows) ? json.rows : [];
+  const rows = [];
+  const seen = new Set();
+  let expired = 0;
+  let noLogin = 0;
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    const ends = Date.parse(String(p.expiresAt || ''));
+    if (Number.isFinite(ends) && ends <= now) { expired += 1; continue; }
+    const username = p.auth != null ? String(p.auth).trim() : '';
+    const password = p.pass != null ? String(p.pass) : '';
+    if (!username || !password) { noLogin += 1; continue; }
+    const port = socks ? BUYV6_GATEWAY.socks : BUYV6_GATEWAY.http;
+    const key = `${BUYV6_GATEWAY.host}:${port}:${username}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const until = isoDay(p.expiresAt);
+    rows.push({
+      type: socks ? 'SOCKS5' : 'HTTP',
+      host: BUYV6_GATEWAY.host, port, username, password,
+      label: ['BuyV6', 'IPv6', p.isRotate === true ? 'rotating' : 'fixed', until ? `until ${until}` : ''].filter(Boolean).join(' • '),
+      country: null
+    });
+  }
+  const page = Number.parseInt(String(json.page), 10);
+  const pages = Number.parseInt(String(json.totalPages), 10);
+  const more = list.length > 0 && Number.isInteger(page) && Number.isInteger(pages) && page < pages;
+  return { rows, total: list.length, expired, noLogin, more, error: '' };
+}
+
+// HighProxies (api.highproxies.com, highproxies.com/highproxies-api-documentation, read 2026-12-07).
+// GET /client/v1/proxies/list (X-API-KEY) -> { total, proxies: [{ proxy_id, proxy_ip, proxy_port, auth_mode,
+// user, pass }] }. The page documents no expiry field and no protocol field. UNVERIFIED: that the
+// listed port speaks HTTP (SOCKS5 is not documented), and that user and pass are filled when auth_mode
+// is "user_pass" (they depend on the active mode). A row with no user or pass is IP-authorised and is not imported.
+function highProxiesRows(body) {
+  const json = jsonOf(body);
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
+    return { rows: [], total: 0, noLogin: 0, badEndpoint: 0, error: 'HighProxies: the API did not return JSON.' };
+  }
+  const list = Array.isArray(json.proxies) ? json.proxies : [];
+  const rows = [];
+  const seen = new Set();
+  let noLogin = 0;
+  let badEndpoint = 0;
+  for (const p of list) {
+    if (!p || typeof p !== 'object') continue;
+    const host = String(p.proxy_ip == null ? '' : p.proxy_ip).trim();
+    const port = Number.parseInt(String(p.proxy_port), 10);
+    if (!host || /[\s/@?#]/.test(host) || !Number.isInteger(port) || port < 1 || port > 65535) { badEndpoint += 1; continue; }
+    const username = p.user != null ? String(p.user) : '';
+    const password = p.pass != null ? String(p.pass) : '';
+    if (!username || !password) { noLogin += 1; continue; }
+    const key = `${host}:${port}:${username}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({
+      type: 'HTTP', host, port, username, password,
+      label: ['HighProxies', p.proxy_id != null ? `#${p.proxy_id}` : '', host].filter(Boolean).join(' • '),
+      country: null
+    });
+  }
+  return { rows, total: list.length, noLogin, badEndpoint, error: '' };
+}
+
+// ---------------------------------------------------------------------------------------
 // ResiProx (dashboard.resiprox.com/api/v1, Bearer API token; OpenAPI 3.1 "0.1", read 2026-11-10).
 // GET /user/me -> { user: { data: { residential: { user, pass, bandwidth: { total, used, remaining } }
 // | null, mobile: same } } }, bandwidth in BYTES as strings (1 GB = 1,000,000,000 bytes, the docs' rule).
@@ -3153,6 +3231,7 @@ module.exports = {
   PROXYBRAZIL_KEY, proxyBrazilRows, proxyBrazilErrorMessage, proxyBrazilRotateRefusal,
   proxyUdpFlagCountry, proxyUdpSubscriptions, proxyUdpRows, proxyUdpFindSubscription, proxyUdpRotateOutcome,
   ZOKOL_ISPS, zokolRows, zokolRotateRefusal,
+  BUYV6_GATEWAY, buyV6Rows, highProxiesRows,
   RESIPROX_POOLS, resiProxPool, resiProxCountries, resiProxRow,
   SIMPLYNODE_POOLS, SIMPLYNODE_RESET_PORTS, simplyNodeTrafficValue, simplyNodeSubaccountPick, simplyNodeCountries, simplyNodeProxyBody, simplyNodeRow,
   retryAfterSeconds,
