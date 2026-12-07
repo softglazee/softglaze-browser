@@ -135,8 +135,8 @@ test('every Chromium launch writes the setting before the browser starts (not on
   assert.ok(launch.includes(call), 'unconditional call');
   assert.doesNotMatch(launch, /if \(usingAntidetect\) await ensureDoNotTrackPref/);
   assert.doesNotMatch(ENGINE, /ensureNativeProfilePrefs/);
-  assert.ok(launch.indexOf('browser = await engine.launch(launchOptions)') > 0, 'launch call found');
-  assert.ok(launch.indexOf(call) < launch.indexOf('browser = await engine.launch(launchOptions)'), 'before the browser starts');
+  assert.ok(launch.indexOf('browser = await launchChrome({') > 0, 'launch call found');
+  assert.ok(launch.indexOf(call) < launch.indexOf('browser = await launchChrome({'), 'before the browser starts');
 });
 
 // ---- 3. The page and its workers ----

@@ -24,7 +24,7 @@ const IPC = fs.readFileSync(path.join(ROOT, 'src', 'main', 'ipcHandlers.js'), 'u
 test('1: every profile launch sets a fixed DevTools port, never port 0', () => {
   assert.ok(ENGINE.includes('function getFreeLocalPort'), 'free-port helper exists');
   assert.match(ENGINE, /launchOptions\.debuggingPort = await getFreeLocalPort\(\)/);
-  const launchAt = ENGINE.indexOf('browser = await engine.launch(launchOptions)');
+  const launchAt = ENGINE.indexOf('browser = await launchChrome({');
   const portAt = ENGINE.indexOf('launchOptions.debuggingPort = await getFreeLocalPort()');
   assert.ok(portAt > 0 && portAt < launchAt, 'the port is set before the launch call');
   // The automation flag stays stripped, now as part of the page-observable default

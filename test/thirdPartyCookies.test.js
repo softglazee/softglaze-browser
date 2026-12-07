@@ -58,7 +58,7 @@ test('a Preferences file that does not parse is never overwritten', async () => 
 test('it runs for every Chromium engine before launch, with a workspace setting and a switch', () => {
   assert.match(ENGINE, /\r?\n  await ensureCookiePolicyPref\(userDataDir, browserSettings\);/);
   const prefs = ENGINE.indexOf('await ensureCookiePolicyPref(userDataDir, browserSettings);');
-  const launch = ENGINE.indexOf('browser = await engine.launch(launchOptions);');
+  const launch = ENGINE.indexOf('browser = await launchChrome({');
   assert.ok(prefs > 0 && prefs < launch);
   assert.match(IPC, /blockThirdPartyCookies: false,/);
   assert.match(SETTINGS, /apply\(\{ browser: \{ blockThirdPartyCookies: v \} \}\)/);
