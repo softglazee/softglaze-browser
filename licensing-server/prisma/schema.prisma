@@ -172,7 +172,7 @@ model Payment {
   providerRef String? // session / payment-intent / order id; for manual payments the invoice or transfer reference
   amount      Int
   currency    String    @default("USD")
-  status      String    @default("pending") // pending | paid | failed | refunded
+  status      String    @default("pending") // pending | paid | failed | refunded | expired (abandoned checkout; can still become paid)
   account     String?
   plan        String?
   installId   String?

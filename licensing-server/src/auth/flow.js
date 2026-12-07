@@ -220,7 +220,7 @@ async function exchangeCode(db, tenant, install, input, { ipHash = null, now = D
   const profile = row.profile && typeof row.profile === 'object' ? row.profile : {};
   // The app's own code (softglaze://ref or the sign-up field) wins over the one the browser sign-in started with.
   const ref = cleanRef(b.ref) || cleanRef(st.refCode);
-  return signIn(db, tenant, install, row.provider, profile, { expectCustomerId: cleanId(b.expectCustomerId), ipHash, now, settings, ref });
+  return signIn(db, tenant, install, row.provider, profile, { expectCustomerId: cleanId(b.expectCustomerId), ipHash, now, settings, ref, country: b.country });
 }
 
 // POST /v1/mobile/auth/token and /v1/web/auth/token (grant_type=authorization_code): the one-time code from the

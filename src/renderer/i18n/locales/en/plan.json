@@ -29,7 +29,7 @@
     "keepTitle": "You keep",
     "keep": "All your profiles ({{limit}} can be opened), your proxies and fingerprints, the phone and web app.",
     "proTitle": "Pro adds",
-    "pro": "Unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, for {{price}} a month.",
+    "pro": "Unlimited profiles, 3 running at once, team seats and cloud sync, for {{price}} a month.",
     "upgrade": "Upgrade to Pro",
     "stay": "Continue on Free"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Free plan",
-    "currentFreeBody": "Free forever, no card needed. Upgrade any time for more profiles, teams and unlimited AI actions.",
+    "currentFreeBody": "Free forever, no card needed, with every SoftGlaze AI tool. Upgrade any time for more profiles and teams.",
     "currentBadge": "Current plan",
     "compareTitle": "Compare plans",
     "colFeature": "Feature",

@@ -29,7 +29,7 @@
     "keepTitle": "Koruduklarınız",
     "keep": "Tüm profilleriniz ({{limit}} tanesi açılabilir), proxy'leriniz ve parmak izleriniz, telefon ve web uygulaması.",
     "proTitle": "Pro ile gelenler",
-    "pro": "Sınırsız profil, aynı anda 3 çalışan profil, ekip koltukları, bulut eşitleme ve sınırsız yapay zekâ işlemi, aylık {{price}}.",
+    "pro": "Sınırsız profil, aynı anda 3 çalışan profil, ekip koltukları ve bulut eşitleme, aylık {{price}}.",
     "upgrade": "Pro'ya geç",
     "stay": "Free ile devam et"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Free plan",
-    "currentFreeBody": "Sonsuza kadar ücretsiz, kart gerekmez. Daha fazla profil, ekip ve sınırsız yapay zekâ işlemi için istediğiniz zaman yükseltin.",
+    "currentFreeBody": "Sonsuza kadar ücretsiz, kart gerekmez, tüm SoftGlaze yapay zekâ araçlarıyla birlikte. Daha fazla profil ve ekip için istediğiniz zaman yükseltin.",
     "currentBadge": "Mevcut plan",
     "compareTitle": "Planları karşılaştır",
     "colFeature": "Özellik",

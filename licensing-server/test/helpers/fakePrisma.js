@@ -19,7 +19,7 @@ function matches(row, where) {
 }
 
 function fakePrisma() {
-  const tables = { tenant: [], tenantPaymentConfig: [], payment: [], plan: [], license: [], webhookEvent: [] };
+  const tables = { tenant: [], tenantPaymentConfig: [], payment: [], plan: [], license: [], webhookEvent: [], customer: [], install: [] };
   let n = 0;
   const hooks = {}; // hooks['license.create'] = fn -> may throw
   const hook = (name, args) => { if (hooks[name]) hooks[name](args); };
@@ -77,6 +77,8 @@ function fakePrisma() {
     payment: model('payment', () => ({ status: 'pending' })),
     plan: model('plan'),
     license: model('license'),
+    customer: model('customer', () => ({ country: null })),
+    install: model('install'),
     webhookEvent: model('webhookEvent', () => ({ receivedAt: new Date(), processedAt: null }))
   };
   db.$transaction = async (fn) => {

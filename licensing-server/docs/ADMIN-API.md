@@ -341,7 +341,7 @@ refresh and falls back to its offline grace. → `{ "license": License }`. Error
 
 ### GET /v1/admin/payments
 
-Params: `status` (`pending,paid,failed,refunded`), `provider` (`stripe,paypal,cryptomus,safepay,manual,microsoft_store`),
+Params: `status` (`pending,paid,failed,refunded,expired`; `expired` = an abandoned checkout, set by Stripe's `checkout.session.expired` or by the cron after 24 h pending, and it turns `paid` if the payment is confirmed late), `provider` (`stripe,paypal,cryptomus,safepay,manual,microsoft_store`),
 `method`, `currency`, `customerId`, `from`, `to` (paid date), `sort` (`createdAt`, `paidAt`, `amount`), `order`, paging.
 
 Microsoft Store payments (`provider=microsoft_store`, `method: store`) are recorded by the server, one per

@@ -16,6 +16,7 @@ const { writeSnapshot } = require('./metrics/compute');
 const { recheckTenant } = require('./store/entitlements');
 const { reconcileSafepay } = require('./safepayVerify');
 const affiliateCommissions = require('./affiliate/commissions');
+const { sweepPendingPayments } = require('./pendingSweep');
 
 const LOCK = 'cron';
 const LOCK_MS = 20 * 60000;
@@ -58,6 +59,8 @@ async function runCron(db, { now = Date.now() } = {}) {
       t.store = await step(errors, 'store', () => recheckTenant(db, tenant, { now, settings }));
       // Safepay one-time payments whose webhook never came and whose buyer never reached the return page.
       t.safepay = await step(errors, 'safepay', () => reconcileSafepay(db, tenant, { now }));
+      // Abandoned checkouts (pending > 24 h) become 'expired', after Safepay had its last chance to confirm.
+      t.pendingSweep = await step(errors, 'pendingSweep', () => sweepPendingPayments(db, tenant, { now }));
       t.reconcile = await step(errors, 'reconcile', () => reconcileTenant(db, tenant, { now, graceDays }));
       // Affiliate program: commissions for referred customers' payments that were missed, then release the ones whose
       // hold is over (their emails go out in the outbox step below).

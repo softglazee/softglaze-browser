@@ -29,7 +29,7 @@
     "keepTitle": "Bạn vẫn giữ",
     "keep": "Tất cả hồ sơ (mở được {{limit}} hồ sơ), proxy và dấu vân tay, ứng dụng điện thoại và ứng dụng web.",
     "proTitle": "Pro có thêm",
-    "pro": "Hồ sơ không giới hạn, chạy 3 hồ sơ cùng lúc, chỗ cho thành viên nhóm, đồng bộ đám mây và thao tác AI không giới hạn, với {{price}} mỗi tháng.",
+    "pro": "Hồ sơ không giới hạn, chạy 3 hồ sơ cùng lúc, chỗ cho thành viên nhóm và đồng bộ đám mây, với {{price}} mỗi tháng.",
     "upgrade": "Nâng cấp lên Pro",
     "stay": "Tiếp tục với gói Miễn phí"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Gói Miễn phí",
-    "currentFreeBody": "Miễn phí mãi mãi, không cần thẻ. Nâng cấp bất cứ lúc nào để có thêm hồ sơ, nhóm và thao tác AI không giới hạn.",
+    "currentFreeBody": "Miễn phí mãi mãi, không cần thẻ, kèm mọi công cụ AI của SoftGlaze. Nâng cấp bất cứ lúc nào để có thêm hồ sơ và nhóm.",
     "currentBadge": "Gói hiện tại",
     "compareTitle": "So sánh các gói",
     "colFeature": "Tính năng",

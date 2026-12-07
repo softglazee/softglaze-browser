@@ -29,7 +29,7 @@
     "keepTitle": "Vous conservez",
     "keep": "Tous vos profils ({{limit}} peuvent être ouverts), vos proxys et empreintes, l'application mobile et l'application web.",
     "proTitle": "Pro ajoute",
-    "pro": "Profils illimités, 3 exécutés à la fois, sièges d'équipe, synchronisation cloud et actions IA illimitées, pour {{price}} par mois.",
+    "pro": "Profils illimités, 3 exécutés à la fois, sièges d'équipe et synchronisation cloud, pour {{price}} par mois.",
     "upgrade": "Passer à Pro",
     "stay": "Rester sur Free"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Forfait Free",
-    "currentFreeBody": "Gratuit pour toujours, sans carte bancaire. Passez à un forfait supérieur à tout moment pour plus de profils, des équipes et des actions IA illimitées.",
+    "currentFreeBody": "Gratuit pour toujours, sans carte bancaire, avec tous les outils IA de SoftGlaze. Passez à un forfait supérieur à tout moment pour plus de profils et d'équipes.",
     "currentBadge": "Forfait actuel",
     "compareTitle": "Comparer les forfaits",
     "colFeature": "Fonction",
