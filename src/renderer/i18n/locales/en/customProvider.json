@@ -298,5 +298,448 @@
     "RECIPE_VERSION_NEWER": "This recipe was made by a newer SoftGlaze Browser. Update the app to use it.",
     "RECIPE_TOO_BIG": "That file is too large to be a recipe.",
     "summary": "Fix the highlighted field to continue."
+  },
+  "guide": {
+    "open": "Guide",
+    "openLong": "Not sure? Read the guide",
+    "openPage": "Guide",
+    "title": "How custom providers work",
+    "subtitle": "A plain-words guide for the Add a custom provider form.",
+    "close": "Close guide",
+    "contents": "In this guide",
+    "jump": "Go to section",
+    "website": "Full guide on our website",
+    "websiteNote": "Opens in your browser",
+    "copy": "Copy message",
+    "copied": "Copied",
+    "useType": "Use {{type}} for this provider",
+    "typeNames": {
+      "gateway": "Gateway",
+      "api": "API list",
+      "list": "List link"
+    },
+    "helper": {
+      "title": "3 questions to pick your type",
+      "intro": "Open your provider's dashboard and answer with what you see there.",
+      "yes": "Yes",
+      "no": "No",
+      "reset": "Start again",
+      "q": {
+        "gateway": "Does your provider give you one address (host) and a username and password that you can change with country or session words?",
+        "api": "Does your provider give you an API key and a link that lists your proxies?",
+        "list": "Does your provider give you a download or export link of proxies, like host:port:user:pass?"
+      },
+      "examples": {
+        "gateway": "Example: a residential provider shows gate.example.com, port 7777 and a username like user-country-us. Many residential providers work like this.",
+        "api": "Example: the dashboard has an API page with a token, and the docs say GET /v1/proxies returns your list. Many datacenter and static IP providers work like this.",
+        "list": "Example: a button called Download list or Export gives a link, and the file has one proxy per line. Many static IP providers work like this."
+      },
+      "result": {
+        "gateway": "Pick Gateway.",
+        "api": "Pick API list.",
+        "list": "Pick List link.",
+        "none": "None of the three fit. Ask your provider which one they offer. The message at the end of this guide helps."
+      }
+    },
+    "sections": {
+      "which": {
+        "title": "Which type do I pick?",
+        "body": [
+          {
+            "p": "A custom provider is a proxy provider that SoftGlaze Browser has no built-in connector for. You tell the app how that provider hands out proxies, then test it."
+          },
+          {
+            "p": "There are three ways. Answer the three questions above, or read the short version here."
+          },
+          {
+            "ul": [
+              "Gateway: one address and a login. The login carries your choices, like country.",
+              "API list: you have an API key and a web address that answers with your proxies.",
+              "List link: you have one link that downloads a plain list of proxies."
+            ]
+          },
+          {
+            "p": "Wrong pick? You can go back to step 2 at any time. Your name and logo stay."
+          }
+        ]
+      },
+      "gateway": {
+        "title": "Gateway explained",
+        "body": [
+          {
+            "p": "With a gateway you connect to the same address every time. The provider reads your username to decide which IP you get."
+          },
+          {
+            "h": "What you need from the provider"
+          },
+          {
+            "dl": [
+              [
+                "Host",
+                "The address of the gateway, like gate.example.com. No https:// and no port."
+              ],
+              [
+                "Port",
+                "A number, like 7777 or 8080. Providers often give one port for HTTP and another for SOCKS5."
+              ],
+              [
+                "Username",
+                "The login name from the dashboard. Put only the base part in the form. The extras (country, session) go in the pattern."
+              ],
+              [
+                "Password",
+                "The password from the dashboard."
+              ]
+            ]
+          },
+          {
+            "h": "Where to find them"
+          },
+          {
+            "p": "Look in the provider dashboard for a page called Proxy setup, Endpoint generator, Access, Authentication or Sub-users. Many providers show a ready-made example line there."
+          },
+          {
+            "h": "Read an example line"
+          },
+          {
+            "p": "Say the dashboard shows this line:"
+          },
+          {
+            "code": "gate.example.com:7777:user123-country-us:mypass"
+          },
+          {
+            "ul": [
+              "gate.example.com is the host.",
+              "7777 is the port.",
+              "user123 is your base username. Type it in the Base username box.",
+              "-country-us is the extra part. In the pattern, the country becomes {country_lower}.",
+              "mypass is the password."
+            ]
+          },
+          {
+            "p": "So the Username pattern becomes:"
+          },
+          {
+            "code": "{user}-country-{country_lower}"
+          },
+          {
+            "h": "Placeholders and optional parts"
+          },
+          {
+            "p": "A word in curly braces is filled in by the app each time you pull proxies. Text in [square brackets] is left out when its value is empty, so one pattern works with and without a session."
+          },
+          {
+            "dl": [
+              [
+                "{user}",
+                "Your base username. Always needed."
+              ],
+              [
+                "{country}",
+                "Country code in capitals, like US."
+              ],
+              [
+                "{country_lower}",
+                "Country code in lower case, like us. Use this if the provider's example shows lower case."
+              ],
+              [
+                "{session}",
+                "A new random id for each proxy. This keeps the same IP (a sticky session)."
+              ],
+              [
+                "{ttl}",
+                "How many minutes to keep the same IP."
+              ],
+              [
+                "{city}",
+                "A city name."
+              ],
+              [
+                "{region}",
+                "A state or region name."
+              ]
+            ]
+          },
+          {
+            "code": "{user}-country-{country}[-session-{session}][-ttl-{ttl}]"
+          },
+          {
+            "p": "Copy the words around the placeholders exactly as the provider writes them, including dashes, underscores and upper or lower case."
+          },
+          {
+            "h": "HTTP or SOCKS5 port"
+          },
+          {
+            "p": "HTTP ports work for websites and are the safe first choice. SOCKS5 ports also carry other traffic. Fill in the ones your provider lists. Leave the other empty."
+          },
+          {
+            "h": "Test it yourself"
+          },
+          {
+            "ul": [
+              "Fill in the form, go to step 4 and press Run test. The app logs in to the gateway and shows the exit IP.",
+              "To double check, pull one proxy after saving, open a profile that uses it and visit a page that shows your IP address. The country should match what you asked for."
+            ]
+          }
+        ]
+      },
+      "api": {
+        "title": "API list explained",
+        "body": [
+          {
+            "p": "Here the provider has a web address that answers with the list of your proxies. The app asks that address, using your key, and reads the answer."
+          },
+          {
+            "h": "What is an API key?"
+          },
+          {
+            "p": "A long secret text that proves it is you. It works like a password made for programs. Providers usually put it under API, Developer, Integrations or Account, then API token. You may need to press a Generate button."
+          },
+          {
+            "h": "How the key is sent"
+          },
+          {
+            "dl": [
+              [
+                "Bearer header",
+                "The most common. The provider docs show Authorization: Bearer YOUR_KEY."
+              ],
+              [
+                "Custom header",
+                "The docs show a header such as X-API-Key: YOUR_KEY. Type that name, for example X-API-Key."
+              ],
+              [
+                "Query parameter",
+                "The key goes in the address, like ?api_key=YOUR_KEY. Type the name, for example api_key, and put the key in the key box, not in the address."
+              ],
+              [
+                "Basic login",
+                "A user name and a password joined by a colon, like user:password."
+              ],
+              [
+                "No key",
+                "The address works without one."
+              ]
+            ]
+          },
+          {
+            "h": "Find the right address"
+          },
+          {
+            "p": "Open the provider's API docs. Look for a page named List proxies, Get proxies or Proxy list. It shows the address and the method (GET or POST). Copy that address into Request address."
+          },
+          {
+            "h": "The path to the list"
+          },
+          {
+            "p": "The answer is JSON, a text with names and values. The path tells the app where the list sits inside it. Use dots to go one level deeper."
+          },
+          {
+            "p": "Example answer:"
+          },
+          {
+            "code": "{\n  \"data\": {\n    \"proxies\": [\n      { \"ip\": \"1.2.3.4\", \"port\": 8000, \"login\": \"u1\", \"pass\": \"p1\" }\n    ]\n  }\n}"
+          },
+          {
+            "ul": [
+              "Path to the list: data.proxies",
+              "Host: ip",
+              "Port: port",
+              "Username: login",
+              "Password: pass"
+            ]
+          },
+          {
+            "p": "If the answer is the list itself, starting with [ , leave the path empty. If each entry is one text like 1.2.3.4:8000:user:pass, use the Or one field with host:port box."
+          },
+          {
+            "p": "Not sure what the answer looks like? Run the test. When the path is wrong, the error lists the names it found."
+          }
+        ]
+      },
+      "list": {
+        "title": "List link explained",
+        "body": [
+          {
+            "p": "The simplest type. The provider gives you one web link. Opening it shows a plain list, one proxy per line."
+          },
+          {
+            "h": "Where to find the link"
+          },
+          {
+            "p": "Look for Download list, Export, Proxy list, Generate list or API link in the dashboard. Pick the format that puts host and port first, and copy the link address."
+          },
+          {
+            "h": "Lines the app understands"
+          },
+          {
+            "code": "1.2.3.4:8080\n1.2.3.4:8080:user:pass\nuser:pass@1.2.3.4:8080\nhttp://user:pass@1.2.3.4:8080"
+          },
+          {
+            "p": "If a line has no protocol, the app uses the one you pick in Protocol for lines without one. If your key is inside the link, that is fine. The link is stored encrypted and never exported."
+          }
+        ]
+      },
+      "rotate": {
+        "title": "Rotate IP link (optional)",
+        "body": [
+          {
+            "p": "Some providers let you ask for a new IP on a proxy you already have. They give a special address for it. If yours has none, skip this. Only the API list type has it."
+          },
+          {
+            "p": "Put the address in Rotate address and use {id} where the proxy id goes. The app swaps {id} for the id of the proxy you rotate. Also fill in the Proxy id box so it knows where the id sits."
+          },
+          {
+            "code": "https://api.example.com/v1/proxies/{id}/rotate"
+          },
+          {
+            "p": "Choose GET or POST the way the docs say. Your key is sent the same way as for the list."
+          }
+        ]
+      },
+      "troubleshooting": {
+        "title": "Troubleshooting",
+        "body": [
+          {
+            "p": "If the test fails, read the red message. These are the common ones."
+          },
+          {
+            "dl": [
+              [
+                "401 or 403",
+                "The key or login is wrong, or not allowed. Copy it again without spaces. Check the key is turned on and that the method (Bearer, header, query) matches the docs."
+              ],
+              [
+                "404",
+                "The address is wrong. Compare it with the provider's API docs, character by character."
+              ],
+              [
+                "JSON path not found",
+                "The path to the list does not exist in the answer. The message lists the names that do. Pick the one that holds the list."
+              ],
+              [
+                "0 rows or no proxies read",
+                "The answer was fine but no proxy was found. Check the names for host and port, or whether the account has any proxies."
+              ],
+              [
+                "Timeout or could not reach the provider",
+                "Your internet, a firewall or the provider is slow. Try again in a minute. Check the address has no typo."
+              ],
+              [
+                "The gateway did not accept the login",
+                "Check the base username, the password, the port and the pattern. Copy the words around the placeholders exactly."
+              ],
+              [
+                "http:// warning",
+                "The provider is reached without encryption. Anyone on the same network can read the key. Use an https:// address if there is one."
+              ],
+              [
+                "Local network address blocked",
+                "The address points at this computer or a private network. Only turn on Local network provider if the provider really runs there."
+              ],
+              [
+                "Redirect",
+                "The provider sent the app to another address. Use the final address."
+              ]
+            ]
+          }
+        ]
+      },
+      "safety": {
+        "title": "Safety",
+        "body": [
+          {
+            "ul": [
+              "Your keys, passwords and list links are stored encrypted on this PC.",
+              "They are never put in an exported recipe. A recipe holds only the settings, never your login.",
+              "Only use links and addresses that your own provider gave you. Do not paste a link from a stranger.",
+              "The example values in this app use example.com, which is not a real provider. Replace them before you save.",
+              "Never share a key in a chat or a screenshot. If you did, make a new one in the dashboard."
+            ]
+          }
+        ]
+      },
+      "ask": {
+        "title": "Ask your provider",
+        "body": [
+          {
+            "p": "Not sure what to enter? Send your provider's support one of these messages. Copy one and send it as it is."
+          }
+        ],
+        "greeting": "Hello,",
+        "thanks": "Thank you.",
+        "gateway": "I want to connect my account to a third-party app. Please send me: the gateway host, the HTTP port and the SOCKS5 port, the exact username format (with the parts for country, session and sticky time), and one full example line.",
+        "api": "I want to connect my account to a third-party app. Please send me: a link to the API docs, the endpoint that lists my proxies (host, port, username, password), how I send my API key (header name or query name), and a sample answer.",
+        "list": "I want to connect my account to a third-party app. Please send me a link that exports my proxy list as one proxy per line (host:port:user:pass), and tell me whether the link has my key inside.",
+        "kinds": {
+          "gateway": "Gateway",
+          "api": "API list",
+          "list": "List link"
+        }
+      }
+    }
+  },
+  "help": {
+    "toggle": "Help for {{name}}",
+    "example": "Example",
+    "readMore": "Read more in the guide",
+    "fill": {
+      "button": "Fill example",
+      "hint": "Fills the form with harmless example values (example.com). They are not a real provider.",
+      "notice": "Example values are filled in. They point at example.com, not a real provider. Replace them with your provider's details.",
+      "blocked": "The settings still use example.com. Replace them with your provider's details before saving."
+    },
+    "gwHost": {
+      "text": "The address of your provider's gateway. Copy it from the dashboard page called Proxy setup or Endpoint generator.",
+      "example": "gate.example.com"
+    },
+    "httpPort": {
+      "text": "The port for HTTP proxies. It is a number from your provider's dashboard.",
+      "example": "8080"
+    },
+    "socksPort": {
+      "text": "The port for SOCKS5 proxies. Leave it empty if your provider does not list one.",
+      "example": "1080"
+    },
+    "pattern": {
+      "text": "Take the username your provider shows and replace the changing words with placeholders. Keep the other words exactly the same.",
+      "example": "user123-country-us becomes {user}-country-{country_lower}"
+    },
+    "username": {
+      "text": "Only the base username from the dashboard, without country or session words.",
+      "example": "user123"
+    },
+    "apiUrl": {
+      "text": "The address from the provider's API docs under List proxies or Get proxies. Do not put the key in it.",
+      "example": "https://api.example.com/v1/proxies"
+    },
+    "authMode": {
+      "text": "How the provider wants the key. The docs say it, for example Authorization: Bearer YOUR_KEY means Bearer header.",
+      "example": "Bearer header"
+    },
+    "authName": {
+      "text": "The name of the header or the parameter, exactly as in the docs.",
+      "example": "X-API-Key"
+    },
+    "key": {
+      "text": "The API key from your provider's API, Developer or Account page. It is stored encrypted.",
+      "example": "a long text like sk_live_abc123"
+    },
+    "arrayPath": {
+      "text": "Where the list sits inside the JSON answer. Use dots for each level. Empty means the answer is the list.",
+      "example": "data.proxies"
+    },
+    "host": {
+      "text": "The name, inside one proxy entry, that holds the IP address.",
+      "example": "ip"
+    },
+    "listLink": {
+      "text": "The download or export link from your provider's dashboard. If it contains your key, that is fine.",
+      "example": "https://lists.example.com/export?key=YOUR_KEY"
+    },
+    "rotateUrl": {
+      "text": "The provider's address that gives a proxy a new IP. Use {id} for the proxy id. Leave empty if there is none.",
+      "example": "https://api.example.com/v1/proxies/{id}/rotate"
+    }
   }
 }

@@ -298,5 +298,448 @@
     "RECIPE_VERSION_NEWER": "Esta receta la hizo una versión más nueva de SoftGlaze Browser. Actualiza la app para usarla.",
     "RECIPE_TOO_BIG": "Ese archivo es demasiado grande para ser una receta.",
     "summary": "Corrige el campo marcado para continuar."
+  },
+  "guide": {
+    "open": "Guía",
+    "openLong": "¿No estás seguro? Lee la guía",
+    "openPage": "Guía",
+    "title": "Cómo funcionan los proveedores personalizados",
+    "subtitle": "Una guía en palabras sencillas para el formulario Añadir un proveedor personalizado.",
+    "close": "Cerrar la guía",
+    "contents": "En esta guía",
+    "jump": "Ir a la sección",
+    "website": "Guía completa en nuestra web",
+    "websiteNote": "Se abre en tu navegador",
+    "copy": "Copiar mensaje",
+    "copied": "Copiado",
+    "useType": "Usar {{type}} para este proveedor",
+    "typeNames": {
+      "gateway": "Gateway",
+      "api": "Lista por API",
+      "list": "Enlace de lista"
+    },
+    "helper": {
+      "title": "3 preguntas para elegir tu tipo",
+      "intro": "Abre el panel de tu proveedor y responde con lo que ves allí.",
+      "yes": "Sí",
+      "no": "No",
+      "reset": "Empezar de nuevo",
+      "q": {
+        "gateway": "¿Tu proveedor te da una sola dirección (host) y un usuario y contraseña que puedes cambiar con palabras de país o de sesión?",
+        "api": "¿Tu proveedor te da una clave de API y un enlace que lista tus proxies?",
+        "list": "¿Tu proveedor te da un enlace de descarga o exportación de proxies, como host:puerto:usuario:contraseña?"
+      },
+      "examples": {
+        "gateway": "Ejemplo: un proveedor residencial muestra gate.example.com, el puerto 7777 y un usuario como user-country-us. Muchos proveedores residenciales funcionan así.",
+        "api": "Ejemplo: el panel tiene una página de API con un token, y la documentación dice que GET /v1/proxies devuelve tu lista. Muchos proveedores de centros de datos e IP fijas funcionan así.",
+        "list": "Ejemplo: un botón llamado Descargar lista o Exportar da un enlace, y el archivo tiene un proxy por línea. Muchos proveedores de IP fijas funcionan así."
+      },
+      "result": {
+        "gateway": "Elige Gateway.",
+        "api": "Elige Lista por API.",
+        "list": "Elige Enlace de lista.",
+        "none": "Ninguno de los tres encaja. Pregunta a tu proveedor cuál ofrece. El mensaje al final de esta guía te ayuda."
+      }
+    },
+    "sections": {
+      "which": {
+        "title": "¿Qué tipo elijo?",
+        "body": [
+          {
+            "p": "Un proveedor personalizado es un proveedor de proxies para el que SoftGlaze Browser no tiene conector integrado. Tú le dices a la app cómo ese proveedor entrega los proxies y luego lo pruebas."
+          },
+          {
+            "p": "Hay tres formas. Responde las tres preguntas de arriba o lee la versión corta."
+          },
+          {
+            "ul": [
+              "Gateway: una dirección y un acceso. El usuario lleva tus opciones, como el país.",
+              "Lista por API: tienes una clave de API y una dirección web que responde con tus proxies.",
+              "Enlace de lista: tienes un enlace que descarga una lista simple de proxies."
+            ]
+          },
+          {
+            "p": "¿Elegiste mal? Puedes volver al paso 2 cuando quieras. El nombre y el logo se mantienen."
+          }
+        ]
+      },
+      "gateway": {
+        "title": "Gateway explicado",
+        "body": [
+          {
+            "p": "Con un gateway te conectas siempre a la misma dirección. El proveedor lee tu usuario para decidir qué IP recibes."
+          },
+          {
+            "h": "Qué necesitas del proveedor"
+          },
+          {
+            "dl": [
+              [
+                "Host",
+                "La dirección del gateway, como gate.example.com. Sin https:// y sin puerto."
+              ],
+              [
+                "Puerto",
+                "Un número, como 7777 u 8080. Los proveedores suelen dar un puerto para HTTP y otro para SOCKS5."
+              ],
+              [
+                "Usuario",
+                "El nombre de acceso del panel. En el formulario pon solo la parte base. Los extras (país, sesión) van en el patrón."
+              ],
+              [
+                "Contraseña",
+                "La contraseña del panel."
+              ]
+            ]
+          },
+          {
+            "h": "Dónde encontrarlos"
+          },
+          {
+            "p": "Busca en el panel del proveedor una página llamada Proxy setup, Endpoint generator, Access, Authentication o Sub-users. Muchos proveedores muestran allí una línea de ejemplo lista."
+          },
+          {
+            "h": "Leer una línea de ejemplo"
+          },
+          {
+            "p": "Supón que el panel muestra esta línea:"
+          },
+          {
+            "code": "gate.example.com:7777:user123-country-us:mypass"
+          },
+          {
+            "ul": [
+              "gate.example.com es el host.",
+              "7777 es el puerto.",
+              "user123 es tu usuario base. Escríbelo en la casilla Usuario base.",
+              "-country-us es la parte extra. En el patrón, el país pasa a ser {country_lower}.",
+              "mypass es la contraseña."
+            ]
+          },
+          {
+            "p": "Así, el Patrón de usuario queda:"
+          },
+          {
+            "code": "{user}-country-{country_lower}"
+          },
+          {
+            "h": "Marcadores y partes opcionales"
+          },
+          {
+            "p": "Una palabra entre llaves la rellena la app cada vez que obtienes proxies. El texto entre [corchetes] se omite cuando su valor está vacío, así un solo patrón sirve con sesión y sin ella."
+          },
+          {
+            "dl": [
+              [
+                "{user}",
+                "Tu usuario base. Siempre hace falta."
+              ],
+              [
+                "{country}",
+                "Código de país en mayúsculas, como US."
+              ],
+              [
+                "{country_lower}",
+                "Código de país en minúsculas, como us. Úsalo si el ejemplo del proveedor está en minúsculas."
+              ],
+              [
+                "{session}",
+                "Un id aleatorio nuevo para cada proxy. Así se mantiene la misma IP (sesión fija)."
+              ],
+              [
+                "{ttl}",
+                "Cuántos minutos mantener la misma IP."
+              ],
+              [
+                "{city}",
+                "El nombre de una ciudad."
+              ],
+              [
+                "{region}",
+                "El nombre de un estado o región."
+              ]
+            ]
+          },
+          {
+            "code": "{user}-country-{country}[-session-{session}][-ttl-{ttl}]"
+          },
+          {
+            "p": "Copia las palabras alrededor de los marcadores tal como las escribe el proveedor, con guiones, guiones bajos y mayúsculas o minúsculas."
+          },
+          {
+            "h": "Puerto HTTP o SOCKS5"
+          },
+          {
+            "p": "Los puertos HTTP sirven para sitios web y son la primera opción segura. Los puertos SOCKS5 también llevan otro tráfico. Rellena los que indique tu proveedor. Deja el otro vacío."
+          },
+          {
+            "h": "Pruébalo tú mismo"
+          },
+          {
+            "ul": [
+              "Rellena el formulario, ve al paso 4 y pulsa Probar. La app entra al gateway y muestra la IP de salida.",
+              "Para comprobar de nuevo, obtén un proxy después de guardar, abre un perfil que lo use y visita una página que muestre tu dirección IP. El país debe coincidir con el que pediste."
+            ]
+          }
+        ]
+      },
+      "api": {
+        "title": "Lista por API explicada",
+        "body": [
+          {
+            "p": "Aquí el proveedor tiene una dirección web que responde con la lista de tus proxies. La app consulta esa dirección con tu clave y lee la respuesta."
+          },
+          {
+            "h": "¿Qué es una clave de API?"
+          },
+          {
+            "p": "Un texto largo y secreto que prueba que eres tú. Funciona como una contraseña hecha para programas. Los proveedores suelen ponerla en API, Developer, Integrations o Cuenta, luego API token. Quizá tengas que pulsar un botón Generate."
+          },
+          {
+            "h": "Cómo se envía la clave"
+          },
+          {
+            "dl": [
+              [
+                "Cabecera Bearer",
+                "La más común. La documentación muestra Authorization: Bearer TU_CLAVE."
+              ],
+              [
+                "Cabecera personalizada",
+                "La documentación muestra una cabecera como X-API-Key: TU_CLAVE. Escribe ese nombre, por ejemplo X-API-Key."
+              ],
+              [
+                "Parámetro en la dirección",
+                "La clave va en la dirección, como ?api_key=TU_CLAVE. Escribe el nombre, por ejemplo api_key, y pon la clave en su casilla, no en la dirección."
+              ],
+              [
+                "Acceso básico",
+                "Un usuario y una contraseña unidos por dos puntos, como usuario:contraseña."
+              ],
+              [
+                "Sin clave",
+                "La dirección funciona sin ella."
+              ]
+            ]
+          },
+          {
+            "h": "Encontrar la dirección correcta"
+          },
+          {
+            "p": "Abre la documentación de API del proveedor. Busca una página llamada List proxies, Get proxies o Proxy list. Muestra la dirección y el método (GET o POST). Copia esa dirección en Dirección de la petición."
+          },
+          {
+            "h": "La ruta a la lista"
+          },
+          {
+            "p": "La respuesta es JSON, un texto con nombres y valores. La ruta le dice a la app dónde está la lista dentro. Usa puntos para bajar un nivel."
+          },
+          {
+            "p": "Respuesta de ejemplo:"
+          },
+          {
+            "code": "{\n  \"data\": {\n    \"proxies\": [\n      { \"ip\": \"1.2.3.4\", \"port\": 8000, \"login\": \"u1\", \"pass\": \"p1\" }\n    ]\n  }\n}"
+          },
+          {
+            "ul": [
+              "Ruta a la lista: data.proxies",
+              "Host: ip",
+              "Puerto: port",
+              "Usuario: login",
+              "Contraseña: pass"
+            ]
+          },
+          {
+            "p": "Si la respuesta es la lista misma, que empieza por [ , deja la ruta vacía. Si cada entrada es un solo texto como 1.2.3.4:8000:user:pass, usa la casilla O un campo con host:puerto."
+          },
+          {
+            "p": "¿No sabes cómo es la respuesta? Haz la prueba. Si la ruta es incorrecta, el error lista los nombres que encontró."
+          }
+        ]
+      },
+      "list": {
+        "title": "Enlace de lista explicado",
+        "body": [
+          {
+            "p": "El tipo más simple. El proveedor te da un enlace web. Al abrirlo se ve una lista simple, un proxy por línea."
+          },
+          {
+            "h": "Dónde encontrar el enlace"
+          },
+          {
+            "p": "Busca Download list, Export, Proxy list, Generate list o API link en el panel. Elige el formato que pone host y puerto primero y copia la dirección del enlace."
+          },
+          {
+            "h": "Líneas que la app entiende"
+          },
+          {
+            "code": "1.2.3.4:8080\n1.2.3.4:8080:user:pass\nuser:pass@1.2.3.4:8080\nhttp://user:pass@1.2.3.4:8080"
+          },
+          {
+            "p": "Si una línea no trae protocolo, la app usa el que elijas en Protocolo para líneas sin uno. Si tu clave va dentro del enlace, no pasa nada. El enlace se guarda cifrado y nunca se exporta."
+          }
+        ]
+      },
+      "rotate": {
+        "title": "Enlace para rotar IP (opcional)",
+        "body": [
+          {
+            "p": "Algunos proveedores permiten pedir una IP nueva en un proxy que ya tienes. Dan una dirección especial para eso. Si el tuyo no la tiene, sáltalo. Solo el tipo Lista por API lo tiene."
+          },
+          {
+            "p": "Pon la dirección en Dirección de rotación y usa {id} donde va el id del proxy. La app cambia {id} por el id del proxy que rotas. Rellena también la casilla Id del proxy para que sepa dónde está el id."
+          },
+          {
+            "code": "https://api.example.com/v1/proxies/{id}/rotate"
+          },
+          {
+            "p": "Elige GET o POST como diga la documentación. Tu clave se envía igual que para la lista."
+          }
+        ]
+      },
+      "troubleshooting": {
+        "title": "Solución de problemas",
+        "body": [
+          {
+            "p": "Si la prueba falla, lee el mensaje en rojo. Estos son los más comunes."
+          },
+          {
+            "dl": [
+              [
+                "401 o 403",
+                "La clave o el acceso es incorrecto o no está permitido. Cópialo de nuevo sin espacios. Comprueba que la clave está activa y que el método (Bearer, cabecera, parámetro) coincide con la documentación."
+              ],
+              [
+                "404",
+                "La dirección es incorrecta. Compárala con la documentación de API del proveedor, carácter por carácter."
+              ],
+              [
+                "Ruta JSON no encontrada",
+                "La ruta a la lista no existe en la respuesta. El mensaje lista los nombres que sí existen. Elige el que contiene la lista."
+              ],
+              [
+                "0 filas o ningún proxy leído",
+                "La respuesta fue correcta pero no se halló ningún proxy. Revisa los nombres de host y puerto, o si la cuenta tiene proxies."
+              ],
+              [
+                "Tiempo agotado o no se pudo conectar",
+                "Tu internet, un cortafuegos o el proveedor va lento. Inténtalo en un minuto. Revisa que la dirección no tenga errores."
+              ],
+              [
+                "El gateway no aceptó el acceso",
+                "Revisa el usuario base, la contraseña, el puerto y el patrón. Copia exactamente las palabras alrededor de los marcadores."
+              ],
+              [
+                "Aviso de http://",
+                "Se llega al proveedor sin cifrado. Cualquiera en la misma red puede leer la clave. Usa una dirección https:// si existe."
+              ],
+              [
+                "Dirección de red local bloqueada",
+                "La dirección apunta a este equipo o a una red privada. Activa Proveedor en red local solo si el proveedor realmente está allí."
+              ],
+              [
+                "Redirección",
+                "El proveedor envió la app a otra dirección. Usa la dirección final."
+              ]
+            ]
+          }
+        ]
+      },
+      "safety": {
+        "title": "Seguridad",
+        "body": [
+          {
+            "ul": [
+              "Tus claves, contraseñas y enlaces de lista se guardan cifrados en este PC.",
+              "Nunca van dentro de una receta exportada. Una receta lleva solo la configuración, nunca tu acceso.",
+              "Usa solo enlaces y direcciones que te dio tu propio proveedor. No pegues el enlace de un desconocido.",
+              "Los valores de ejemplo de esta app usan example.com, que no es un proveedor real. Cámbialos antes de guardar.",
+              "Nunca compartas una clave en un chat ni en una captura. Si lo hiciste, crea una nueva en el panel."
+            ]
+          }
+        ]
+      },
+      "ask": {
+        "title": "Pregunta a tu proveedor",
+        "body": [
+          {
+            "p": "¿No sabes qué poner? Envía uno de estos mensajes al soporte de tu proveedor. Copia uno y envíalo tal cual."
+          }
+        ],
+        "greeting": "Hola,",
+        "thanks": "Gracias.",
+        "gateway": "Quiero conectar mi cuenta a una app de terceros. Por favor envíenme: el host del gateway, el puerto HTTP y el puerto SOCKS5, el formato exacto del usuario (con las partes de país, sesión y tiempo fijo), y una línea de ejemplo completa.",
+        "api": "Quiero conectar mi cuenta a una app de terceros. Por favor envíenme: un enlace a la documentación de la API, el endpoint que lista mis proxies (host, puerto, usuario, contraseña), cómo envío mi clave de API (nombre de la cabecera o del parámetro) y una respuesta de ejemplo.",
+        "list": "Quiero conectar mi cuenta a una app de terceros. Por favor envíenme un enlace que exporte mi lista de proxies con un proxy por línea (host:puerto:usuario:contraseña) y díganme si el enlace lleva mi clave dentro.",
+        "kinds": {
+          "gateway": "Gateway",
+          "api": "Lista por API",
+          "list": "Enlace de lista"
+        }
+      }
+    }
+  },
+  "help": {
+    "toggle": "Ayuda sobre {{name}}",
+    "example": "Ejemplo",
+    "readMore": "Leer más en la guía",
+    "fill": {
+      "button": "Rellenar ejemplo",
+      "hint": "Rellena el formulario con valores de ejemplo inofensivos (example.com). No son un proveedor real.",
+      "notice": "Se rellenaron valores de ejemplo. Apuntan a example.com, no a un proveedor real. Cámbialos por los datos de tu proveedor.",
+      "blocked": "La configuración aún usa example.com. Cámbialos por los datos de tu proveedor antes de guardar."
+    },
+    "gwHost": {
+      "text": "La dirección del gateway de tu proveedor. Cópiala de la página del panel llamada Proxy setup o Endpoint generator.",
+      "example": "gate.example.com"
+    },
+    "httpPort": {
+      "text": "El puerto de los proxies HTTP. Es un número del panel de tu proveedor.",
+      "example": "8080"
+    },
+    "socksPort": {
+      "text": "El puerto de los proxies SOCKS5. Déjalo vacío si tu proveedor no indica uno.",
+      "example": "1080"
+    },
+    "pattern": {
+      "text": "Toma el usuario que muestra tu proveedor y cambia las palabras variables por marcadores. Deja las demás palabras exactamente igual.",
+      "example": "user123-country-us pasa a ser {user}-country-{country_lower}"
+    },
+    "username": {
+      "text": "Solo el usuario base del panel, sin palabras de país o sesión.",
+      "example": "user123"
+    },
+    "apiUrl": {
+      "text": "La dirección de la documentación de API del proveedor en List proxies o Get proxies. No pongas la clave en ella.",
+      "example": "https://api.example.com/v1/proxies"
+    },
+    "authMode": {
+      "text": "Cómo quiere el proveedor la clave. La documentación lo dice, por ejemplo Authorization: Bearer TU_CLAVE significa Cabecera Bearer.",
+      "example": "Cabecera Bearer"
+    },
+    "authName": {
+      "text": "El nombre de la cabecera o del parámetro, exactamente como en la documentación.",
+      "example": "X-API-Key"
+    },
+    "key": {
+      "text": "La clave de API de la página API, Developer o Cuenta de tu proveedor. Se guarda cifrada.",
+      "example": "un texto largo como sk_live_abc123"
+    },
+    "arrayPath": {
+      "text": "Dónde está la lista dentro de la respuesta JSON. Usa puntos para cada nivel. Vacío significa que la respuesta es la lista.",
+      "example": "data.proxies"
+    },
+    "host": {
+      "text": "El nombre, dentro de una entrada de proxy, que contiene la dirección IP.",
+      "example": "ip"
+    },
+    "listLink": {
+      "text": "El enlace de descarga o exportación del panel de tu proveedor. Si lleva tu clave, no pasa nada.",
+      "example": "https://lists.example.com/export?key=TU_CLAVE"
+    },
+    "rotateUrl": {
+      "text": "La dirección del proveedor que da una IP nueva a un proxy. Usa {id} para el id del proxy. Déjalo vacío si no hay.",
+      "example": "https://api.example.com/v1/proxies/{id}/rotate"
+    }
   }
 }

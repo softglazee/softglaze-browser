@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle, CheckCircle2, ExternalLink, Globe, KeyRound, Loader2, Plug, RefreshCw,
-  Search, Server, Activity, CalendarClock, History, Pencil, Plus, Upload, Download, Trash2
+  BookOpen, Search, Server, Activity, CalendarClock, History, Pencil, Plus, Upload, Download, Trash2
 } from 'lucide-react';
 
 import ProxyProviders, { PROVIDERS, ProviderLogo, loadCustomProviders } from '@/components/ProxyProviders.jsx';
 import CustomProviderBuilder from '@/components/CustomProviderBuilder.jsx';
+import CustomProviderGuide from '@/components/CustomProviderGuide.jsx';
 import Badge from '@/components/ui/Badge.jsx';
 import { draftFromView } from '@/lib/customProviderUi.mjs';
 import PageHeader from '@/components/PageHeader.jsx';
@@ -73,6 +74,7 @@ export default function ProxyProvidersPage() {
   // The custom provider builder replaces the list while it is open: { initial } to edit, { imported } to
   // finish a recipe, {} for a new one. `flash` is the last result (saved, deleted, exported, import error).
   const [builder, setBuilder] = useState(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [flash, setFlash] = useState(null); // { tone: 'ok' | 'error', text }
   const importRef = useRef(null);
   // Pulling and looking up proxies need proxies.manage (main's syncVendorPool, vendorLookup,
@@ -303,6 +305,9 @@ export default function ProxyProvidersPage() {
             <Button size="sm" onClick={() => { setFlash(null); setBuilder({}); }} disabled={Boolean(denyOwner)} title={denyOwner || tc('page.addHint')}>
               <Plus className="w-4 h-4" aria-hidden="true" /> {tc('page.add')}
             </Button>
+            <Button variant="secondary" size="sm" onClick={() => setGuideOpen(true)}>
+              <BookOpen className="w-4 h-4" aria-hidden="true" /> {tc('guide.openPage')}
+            </Button>
             <input ref={importRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-label={tc('page.import')} onChange={importRecipeFile} />
           </>
         )}
@@ -311,6 +316,8 @@ export default function ProxyProvidersPage() {
       {loadErr && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm" style={toneText('danger')}>{t('loadError', { message: loadErr })}</div>}
 
       {flash && <div role={flash.tone === 'error' ? 'alert' : 'status'} className={cn('rounded-lg border px-4 py-3 text-sm', flash.tone === 'error' ? 'border-red-500/30 bg-red-500/10' : 'border-emerald-500/30 bg-emerald-500/10')} style={toneText(flash.tone === 'error' ? 'danger' : 'success')}>{flash.text}</div>}
+
+      <CustomProviderGuide open={guideOpen && !builder} onOpenChange={setGuideOpen} section="which" />
 
       {builder ? (
         <CustomProviderBuilder
