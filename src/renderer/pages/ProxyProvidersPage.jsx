@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle, CheckCircle2, ExternalLink, Globe, KeyRound, Loader2, Plug, RefreshCw,
-  Search, Server, Activity, CalendarClock, History, Pencil
+  Search, Server, Activity, CalendarClock, History, Pencil, Plus, Upload, Download, Trash2
 } from 'lucide-react';
 
-import ProxyProviders, { PROVIDERS, ProviderLogo } from '@/components/ProxyProviders.jsx';
+import ProxyProviders, { PROVIDERS, ProviderLogo, loadCustomProviders } from '@/components/ProxyProviders.jsx';
+import CustomProviderBuilder from '@/components/CustomProviderBuilder.jsx';
+import Badge from '@/components/ui/Badge.jsx';
+import { draftFromView } from '@/lib/customProviderUi.mjs';
 import PageHeader from '@/components/PageHeader.jsx';
 import VendorScoreboard from '@/components/VendorScoreboard.jsx';
 import ProviderAccount from '@/components/ProviderAccount.jsx';
@@ -65,11 +68,19 @@ export default function ProxyProvidersPage() {
   const navigate = useNavigate();
   const lang = inst.language || 'en';
 
+  const { t: tc } = useTranslation('customProvider');
   const { loading, setLoading, loadErr, proxies, credsHidden, load, rows, isSuper } = useProviderStates();
+  // The custom provider builder replaces the list while it is open: { initial } to edit, { imported } to
+  // finish a recipe, {} for a new one. `flash` is the last result (saved, deleted, exported, import error).
+  const [builder, setBuilder] = useState(null);
+  const [flash, setFlash] = useState(null); // { tone: 'ok' | 'error', text }
+  const importRef = useRef(null);
   // Pulling and looking up proxies need proxies.manage (main's syncVendorPool, vendorLookup,
   // providerAccount); a member without it can browse the providers but every control is disabled.
   const perm = usePermissions();
   const denyPull = perm.deny('proxies.manage');
+  // Adding, changing and deleting custom providers is the Owner's, like saving a provider key.
+  const denyOwner = perm.denyOwner();
   const [links, setLinks] = useState({});
 
   // The Provider status page links here with ?provider=<key>&tab=<pull|pool>.
@@ -190,6 +201,63 @@ export default function ProxyProvidersPage() {
     }
   }
 
+  // Reads a recipe file's text, has main check it, and opens the builder on its settings to finish.
+  async function importRecipeFile(e) {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    setFlash(null);
+    try {
+      if (file.size > 400000) { setFlash({ tone: 'error', text: tc('page.importFailed', { message: tc('errors.RECIPE_TOO_BIG') }) }); return; }
+      const res = await softglazeApi.proxies.importCustomProvider(await file.text());
+      if (!res || !res.ok) {
+        const er = (res && res.error) || {};
+        setFlash({ tone: 'error', text: tc('page.importFailed', { message: tc(`errors.${er.code}`, { defaultValue: er.message || '', ...(er.params || {}) }) }) });
+        return;
+      }
+      setBuilder({ imported: { draft: draftFromView(res.definition), warnings: res.warnings || [] } });
+    } catch (err) {
+      setFlash({ tone: 'error', text: tc('page.importFailed', { message: err && err.message ? err.message : String(err) }) });
+    }
+  }
+
+  async function builderSaved(view) {
+    setBuilder(null);
+    await loadCustomProviders();
+    await load();
+    setSelectedKey(view.key);
+    setTab('pull');
+    setFlash({ tone: 'ok', text: tc('save.done', { name: view.name }) });
+  }
+
+  async function deleteCustom(p) {
+    setFlash(null);
+    try {
+      await softglazeApi.proxies.deleteCustomProvider(p.custom.id);
+      setSelectedKey(null);
+      await loadCustomProviders();
+      await load();
+      setFlash({ tone: 'ok', text: tc('card.deleted', { name: p.name }) });
+    } catch (err) {
+      setFlash({ tone: 'error', text: err && err.message ? err.message : String(err) });
+    }
+  }
+
+  // The recipe is built in main (no key, no password) and saved here as a plain file download.
+  async function exportCustom(p) {
+    setFlash(null);
+    try {
+      const out = await softglazeApi.proxies.exportCustomProvider(p.custom.id);
+      const url = URL.createObjectURL(new Blob([out.text], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = out.fileName; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      setFlash({ tone: 'ok', text: tc('card.exported', { file: out.fileName }) });
+    } catch (err) {
+      setFlash({ tone: 'error', text: err && err.message ? err.message : String(err) });
+    }
+  }
+
   async function saveTrial(remove) {
     if (!sel) return;
     setSavingTrial(true); setTrialErr('');
@@ -229,12 +297,31 @@ export default function ProxyProvidersPage() {
             <Button variant="secondary" size="sm" onClick={() => navigate('/proxies')}>
               <Globe className="w-4 h-4" /> {t('openPool')}
             </Button>
+            <Button variant="secondary" size="sm" onClick={() => importRef.current && importRef.current.click()} disabled={Boolean(denyOwner)} title={denyOwner || undefined}>
+              <Upload className="w-4 h-4" aria-hidden="true" /> {tc('page.import')}
+            </Button>
+            <Button size="sm" onClick={() => { setFlash(null); setBuilder({}); }} disabled={Boolean(denyOwner)} title={denyOwner || tc('page.addHint')}>
+              <Plus className="w-4 h-4" aria-hidden="true" /> {tc('page.add')}
+            </Button>
+            <input ref={importRef} type="file" accept=".json,application/json" className="sr-only" tabIndex={-1} aria-label={tc('page.import')} onChange={importRecipeFile} />
           </>
         )}
       />
 
       {loadErr && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm" style={toneText('danger')}>{t('loadError', { message: loadErr })}</div>}
 
+      {flash && <div role={flash.tone === 'error' ? 'alert' : 'status'} className={cn('rounded-lg border px-4 py-3 text-sm', flash.tone === 'error' ? 'border-red-500/30 bg-red-500/10' : 'border-emerald-500/30 bg-emerald-500/10')} style={toneText(flash.tone === 'error' ? 'danger' : 'success')}>{flash.text}</div>}
+
+      {builder ? (
+        <CustomProviderBuilder
+          initial={builder.initial}
+          imported={builder.imported}
+          denyReason={denyOwner}
+          onClose={() => setBuilder(null)}
+          onSaved={builderSaved}
+        />
+      ) : (
+      <>
       <VendorScoreboard onSelect={(key) => openProvider(key, 'pool', true)} />
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] gap-4 items-start xl:items-stretch">
@@ -285,6 +372,7 @@ export default function ProxyProvidersPage() {
                         <button type="button" aria-current={isSel ? 'true' : undefined} onClick={(e) => { e.stopPropagation(); openProvider(r.p.key, tab); }} className="flex items-center gap-2.5 text-start rounded outline-none focus-visible:ring-2 focus-visible:ring-primary">
                           <LogoTile p={r.p} />
                           <span className={cn('text-[13px] font-medium whitespace-nowrap', isSel ? 'text-primary' : 'text-foreground')}>{r.p.name}</span>
+                          {r.p.custom && <Badge className="text-[10px] px-1.5 py-0">{tc('card.badge')}</Badge>}
                           {r.pool.fail > 0 && <AlertTriangle className="w-3.5 h-3.5 shrink-0" style={{ color: TONE.warning }} aria-label={t('attention.failing', { failed: r.pool.fail, total: r.pool.total })} />}
                         </button>
                       </td>
@@ -324,12 +412,45 @@ export default function ProxyProvidersPage() {
               lastPull={lastPull && lastPull.key === sel.p.key ? lastPull : null}
               onSynced={handleSynced}
               onCredsChanged={load}
+              customActions={sel.p.custom ? {
+                denyReason: denyOwner,
+                edit: () => { setFlash(null); setBuilder({ initial: sel.p.custom.view }); },
+                remove: () => deleteCustom(sel.p),
+                exportRecipe: () => exportCustom(sel.p)
+              } : null}
               openPool={() => navigate('/proxies')}
               denyPull={denyPull}
             />
           </Card>
         )}
       </div>
+      </>
+      )}
+    </div>
+  );
+}
+
+// Edit, Export recipe and Delete for a custom provider. Delete asks first, in place.
+function CustomCardActions({ p, actions }) {
+  const { t } = useTranslation('customProvider');
+  const [confirm, setConfirm] = useState(false);
+  const off = actions.denyReason || null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-5 py-3 border-b border-border bg-surface/40">
+      {p.custom.note && <p className="basis-full text-[12.5px] text-muted-foreground">{p.custom.note}</p>}
+      {confirm ? (
+        <div role="alertdialog" aria-label={t('card.delete')} className="flex flex-wrap items-center gap-2">
+          <span className="text-[12.5px] text-foreground">{t('card.deleteConfirm', { name: p.name })}</span>
+          <Button size="sm" variant="danger" onClick={() => { setConfirm(false); actions.remove(); }}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{t('card.deleteYes')}</Button>
+          <Button size="sm" variant="ghost" onClick={() => setConfirm(false)} autoFocus>{t('card.deleteNo')}</Button>
+        </div>
+      ) : (
+        <>
+          <Button size="sm" variant="secondary" onClick={actions.edit} disabled={Boolean(off)} title={off || undefined}><Pencil className="w-3.5 h-3.5" aria-hidden="true" />{t('card.edit')}</Button>
+          <Button size="sm" variant="secondary" onClick={actions.exportRecipe} disabled={Boolean(off)} title={off || undefined}><Download className="w-3.5 h-3.5" aria-hidden="true" />{t('card.export')}</Button>
+          <Button size="sm" variant="ghost" onClick={() => setConfirm(true)} disabled={Boolean(off)} title={off || undefined}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{t('card.delete')}</Button>
+        </>
+      )}
     </div>
   );
 }
@@ -344,8 +465,10 @@ function Row({ icon: Icon, label, children }) {
   );
 }
 
-function DetailPanel({ t, lang, sel, credsHidden, isSuper, referral, tab, setTab, trialEdit, setTrialEdit, trialErr, savingTrial, saveTrial, testAfter, setTestAfter, testRun, lastPull, onSynced, onCredsChanged, openPool, denyPull = null }) {
+function DetailPanel({ t, lang, sel, credsHidden, isSuper, referral, tab, setTab, trialEdit, setTrialEdit, trialErr, savingTrial, saveTrial, testAfter, setTestAfter, testRun, lastPull, onSynced, onCredsChanged, openPool, denyPull = null, customActions = null }) {
   const { p, pool, keySaved, trial, state, kind } = sel;
+  const { t: tc } = useTranslation('customProvider');
+  const customBadge = tc('card.badge');
   // A vendor with a separate SOCKS5 port on the same host (DataImpulse 824, NodeMaven 1080) shows both.
   const gw = p.gateway
     ? (p.gateway.socksPort
@@ -363,7 +486,7 @@ function DetailPanel({ t, lang, sel, credsHidden, isSuper, referral, tab, setTab
         {/* A minimum width wraps the Dashboard button under the name in a narrow window, so the name and
             state are never squeezed letter by letter. */}
         <div className="min-w-[9rem] flex-1">
-          <h2 className="text-[17px] font-semibold text-foreground font-display break-words">{p.name}</h2>
+          <h2 className="text-[17px] font-semibold text-foreground font-display break-words">{p.name}{p.custom && <Badge className="ms-2 align-middle text-[10.5px]">{customBadge}</Badge>}</h2>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
             <StateDot state={state} label={t(`states.${state}`)} />
             <span className="text-muted-foreground text-[12px]" aria-hidden="true">·</span>
@@ -376,11 +499,12 @@ function DetailPanel({ t, lang, sel, credsHidden, isSuper, referral, tab, setTab
           </a>
         )}
       </div>
+      {customActions && <CustomCardActions p={p} actions={customActions} />}
 
       <section className="px-5 py-3 border-b border-border" aria-label={t('detail.overview')}>
         <dl className="divide-y divide-border/60">
           <Row icon={Plug} label={t('detail.connector')}>{t(`kind.${kind}`)}</Row>
-          <Row icon={Server} label={t('detail.gateway')}>{gw ? <span className="font-mono text-[12.5px]">{gw}</span> : <span className="text-muted-foreground">{t(p.unavailable ? 'detail.gatewayManual' : 'detail.gatewayFromKey')}</span>}</Row>
+          <Row icon={Server} label={t('detail.gateway')}>{gw ? <span className="font-mono text-[12.5px]">{gw}</span> : <span className="text-muted-foreground">{p.custom ? tc(`type.${p.custom.template}.title`) : t(p.unavailable ? 'detail.gatewayManual' : 'detail.gatewayFromKey')}</span>}</Row>
           {!p.unavailable && (
             <Row icon={KeyRound} label={t('detail.key')}>
               {credsHidden ? <span className="text-muted-foreground">{t('detail.keyHidden')}</span>

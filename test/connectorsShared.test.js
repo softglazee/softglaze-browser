@@ -293,9 +293,11 @@ function credStore(initial = {}) {
     /const PROXY_CRED_SECRET_FIELDS = [^\n]*/.exec(IPC)[0],
     /const PROXY_CRED_PLAIN_FIELDS = [^\n]*/.exec(IPC)[0],
     /const PROXY_CRED_KEY_FIELDS = [^\n]*/.exec(IPC)[0],
-    ...['hasProxyProviderKey', 'readProxyProviderCredMap', 'readSavedProviderCreds', 'getProxyProviderCreds', 'saveProxyProviderCreds'].map(fnSrc)
+    ...['hasProxyProviderKey', 'readCustomProviderDefs', 'findCustomProviderDef', 'allVendorNames', 'isKnownVendor', 'readProxyProviderCredMap', 'readSavedProviderCreds', 'getProxyProviderCreds', 'storeProviderCreds', 'saveProxyProviderCreds'].map(fnSrc)
   ].join('\n');
   const deps = {
+    customProviderRecipe: require('../src/main/customProviderRecipe.js'),
+    CUSTOM_PROVIDERS_SETTING: 'customProviders',
     requireOwnerOrSuper: async () => {},
     requireObject: (v) => v,
     requiredString: (v) => String(v),
@@ -351,7 +353,7 @@ test('saving refreshes the provider state on the page, and says when the saved c
 
 test('rotateProxyIp runs a vendor API rotator from PROVIDER_ROTATORS when the proxy has no link', () => {
   const rotate = fnSrc('rotateProxyIp');
-  assert.match(rotate, /const apiVendor = rotationUrl \? '' : apiRotationProvider\(proxy\);/, 'a stored or provided link still wins');
+  assert.match(rotate, /const apiVendor = rotationUrl && !\/\^custom-\[a-z0-9\]\{6,16\}\$\/\.test\(String\(proxy\.provider \|\| ''\)\.toLowerCase\(\)\) \? '' : apiRotationProvider\(proxy\);/, 'a stored or provided link still wins, except on a custom provider row (its rotator adds the key)');
   assert.match(rotate, /await PROVIDER_ROTATORS\[apiVendor\]\(proxy\)/);
   assert.match(rotate, /timeout: rotationLinkTimeoutMs\(proxy\)/);
   assert.match(IPC, /const PROVIDER_ROTATORS = Object\.freeze\(\{\r?\n\s*dataimpulse: /, 'DataImpulse sticky ports rotate through the registry');

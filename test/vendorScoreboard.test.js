@@ -223,7 +223,7 @@ test('the handler is registered, gated and scoped', () => {
   assert.match(fn, /scope \? \{ proxyId: \{ in: ids \}, ts: \{ gte: since \} \}/, 'a member\'s checks are limited to their proxies');
   assert.match(fn, /take: SCOREBOARD_MAX_EVENTS/, 'the event window is capped');
   assert.match(fn, /action: 'proxy\.blocked', createdAt: \{ gte: since \}/);
-  assert.match(fn, /buildScoreboard\(\{ proxies, events, blocks, now, vendors: PROXY_VENDORS \}\)/, 'blocks are matched to the scoped proxies');
+  assert.match(fn, /buildScoreboard\(\{ proxies, events, blocks, now, vendors: await allVendorNames\(\) \}\)/, 'blocks are matched to the scoped proxies');
   assert.match(IPC, /const SCOREBOARD_MAX_EVENTS = 50000;/);
 });
 

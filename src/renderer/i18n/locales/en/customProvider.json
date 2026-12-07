@@ -1,0 +1,302 @@
+{
+  "title": "Add a custom provider",
+  "titleEdit": "Edit {{name}}",
+  "subtitle": "Connect any proxy provider that has no built-in connector. You give it a name, tell the app how to get proxies, and test it before saving.",
+  "back": "Back",
+  "next": "Next",
+  "close": "Back to providers",
+  "required": "required",
+  "optional": "optional",
+  "stepsLabel": "Steps",
+  "stepOf": "Step {{current}} of {{total}}",
+  "steps": {
+    "identity": "Name and logo",
+    "type": "Type",
+    "settings": "Settings",
+    "test": "Test and save"
+  },
+  "importedNotice": "Recipe loaded: {{name}}. Enter your own login below, then test it. Nothing is saved yet.",
+  "importedSecretsIgnored": "The recipe file contained secret values. They were ignored.",
+  "identity": {
+    "name": {
+      "label": "Provider name",
+      "hint": "Shown on the card and in the pool, for example \"Acme Proxies\".",
+      "placeholder": "Acme Proxies"
+    },
+    "logo": {
+      "label": "Logo",
+      "hint": "PNG, JPG, WebP or SVG, up to 256 KB. Without a logo the card shows the initials.",
+      "choose": "Choose a file",
+      "replace": "Choose another file",
+      "remove": "Remove logo",
+      "current": "Current logo",
+      "preview": "Logo preview",
+      "fallback": "Initials badge shown when there is no logo"
+    },
+    "dashboard": {
+      "label": "Dashboard link",
+      "hint": "Where you log in at the provider. Must start with https://",
+      "placeholder": "https://dashboard.example.com/"
+    },
+    "note": {
+      "label": "Short note",
+      "hint": "Only for you and your team, for example the plan you bought."
+    }
+  },
+  "type": {
+    "legend": "How does this provider give you proxies?",
+    "gateway": {
+      "title": "Gateway",
+      "help": "One address (host and port). Your login carries the settings, such as country and session, inside the username. Most residential and mobile providers work like this.",
+      "example": "Example: gate.example.com:8080 with the username user-country-us-session-abc."
+    },
+    "api": {
+      "title": "API list",
+      "help": "The provider has a web address (API) that returns your proxies. You give the address, the key, and tell the app where host and port are in the answer.",
+      "example": "Example: GET https://api.example.com/v1/proxies with a Bearer key, answering {\"data\":{\"proxies\":[{\"ip\":\"1.2.3.4\",\"port\":8000}]}}."
+    },
+    "list": {
+      "title": "List link",
+      "help": "The provider gives you one link that returns a plain list, one proxy per line.",
+      "example": "Example lines: 1.2.3.4:8080, 1.2.3.4:8080:user:pass or user:pass@1.2.3.4:8080."
+    }
+  },
+  "gateway": {
+    "connection": "Gateway",
+    "host": {
+      "label": "Gateway host",
+      "hint": "A name like gate.example.com, without https:// or a port."
+    },
+    "httpPort": {
+      "label": "HTTP port"
+    },
+    "socksPort": {
+      "label": "SOCKS5 port"
+    },
+    "portsHint": "Fill in at least one. Leave the other empty if the provider does not offer it.",
+    "pattern": {
+      "label": "Username pattern",
+      "hint": "How the login is written for each proxy. Words in {braces} are filled in for you. Text in [square brackets] is left out when its value is empty.",
+      "insert": "Insert {{name}}"
+    },
+    "placeholders": "Placeholders you can use",
+    "ph": {
+      "user": "Your base username (below)",
+      "country": "Country code in capitals, such as US",
+      "country_lower": "Country code in lower case, such as us",
+      "session": "A new session id for every proxy (a sticky IP)",
+      "ttl": "How long to keep the same IP, in minutes",
+      "city": "City, from the City box when you pull",
+      "region": "State or region, from the State box when you pull"
+    },
+    "preview": {
+      "title": "Example result",
+      "hint": "With base username \"bob\", country US, session abc123 and 30 minutes:",
+      "noCountry": "With no country and no session (rotating):"
+    },
+    "login": "Your login",
+    "username": {
+      "label": "Base username",
+      "hint": "The username from the provider's dashboard, without the extra settings."
+    },
+    "password": {
+      "label": "Password"
+    }
+  },
+  "login": {
+    "stored": "Stored encrypted on this computer, like every provider key.",
+    "keepSaved": "A value is already saved. Leave this empty to keep it."
+  },
+  "api": {
+    "request": "Request",
+    "url": {
+      "label": "Request address",
+      "hint": "The https:// address that returns your proxies. Do not put the key in it."
+    },
+    "method": {
+      "label": "Method"
+    },
+    "body": {
+      "label": "Request body",
+      "hint": "Only for POST. JSON or form text, sent as is."
+    },
+    "auth": {
+      "legend": "How is the key sent?",
+      "mode": "Key sent as",
+      "none": "No key",
+      "bearer": "Bearer header (Authorization: Bearer KEY)",
+      "header": "Custom header",
+      "query": "Query parameter",
+      "basic": "Basic login (user:password)",
+      "nameHeader": "Header name",
+      "nameQuery": "Parameter name",
+      "nameHint": "For example X-API-Key or api_key."
+    },
+    "key": {
+      "label": "API key",
+      "labelBasic": "Login (user:password)"
+    },
+    "response": "Reading the answer",
+    "format": {
+      "label": "The answer is",
+      "json": "JSON",
+      "lines": "Plain text lines"
+    },
+    "arrayPath": {
+      "label": "Path to the list",
+      "hint": "Where the list of proxies sits in the JSON, for example data.proxies. Leave empty if the answer is the list itself."
+    },
+    "fields": {
+      "title": "Where is each value?",
+      "hint": "Names inside one proxy entry. Use dots to go deeper, for example connection.ip. Host and port are needed.",
+      "host": "Host (IP)",
+      "port": "Port",
+      "username": "Username",
+      "password": "Password",
+      "protocol": "Protocol",
+      "country": "Country",
+      "expiry": "Expiry",
+      "id": "Proxy id",
+      "line": "Or one field with host:port",
+      "lineHint": "If each entry is one text like 1.2.3.4:8000:user:pass, name that field here and leave host and port empty."
+    },
+    "defaultProtocol": {
+      "label": "Protocol when the answer does not say"
+    },
+    "rotate": {
+      "title": "Rotate IP (optional)",
+      "hint": "An address that gives one proxy a new IP. {id} stands for that proxy's id, so map the Proxy id field above.",
+      "url": "Rotate address",
+      "method": "Rotate method"
+    }
+  },
+  "list": {
+    "link": {
+      "label": "List link",
+      "hint": "The https:// address that returns the list. If it contains your key, that is fine: it is stored encrypted and never exported."
+    },
+    "defaultProtocol": {
+      "label": "Protocol for lines without one"
+    }
+  },
+  "advanced": {
+    "title": "Advanced",
+    "allowHttp": {
+      "label": "Allow http:// (not encrypted)",
+      "hint": "Only if the provider offers nothing else. Your key travels in clear text.",
+      "warning": "This provider is reached without encryption. Anyone on the network can read the key."
+    },
+    "allowLocal": {
+      "label": "Local network provider",
+      "hint": "Tick only if the provider runs on this computer or your own network. Otherwise those addresses are blocked."
+    }
+  },
+  "test": {
+    "title": "Test",
+    "hint": "Reads up to five proxies the way a real pull would, and shows them here. Nothing is added to your pool.",
+    "run": "Run test",
+    "running": "Testing…",
+    "again": "Test again",
+    "stale": "You changed something after the last test. Run it again.",
+    "passed": "The test worked.",
+    "counts": "{{parsed}} proxies read, {{skipped}} lines skipped, {{expired}} expired.",
+    "showing": "Showing the first {{count}}.",
+    "probe": "The gateway accepted the login (exit IP {{ip}}).",
+    "probeNoIp": "The gateway accepted the login.",
+    "rotate": "Rotate IP will be available for these proxies.",
+    "failed": "The test did not work.",
+    "col": {
+      "host": "Host",
+      "port": "Port",
+      "protocol": "Protocol",
+      "country": "Country",
+      "password": "Password"
+    },
+    "tableLabel": "Test preview",
+    "warn": {
+      "HTTP_INSECURE": "The provider is reached over http://, so the key is not encrypted."
+    }
+  },
+  "save": {
+    "button": "Save provider",
+    "saving": "Saving…",
+    "anyway": "Save without a passing test",
+    "anywayAck": "I understand the provider may not work",
+    "needTest": "Run a successful test to save, or choose to save without one.",
+    "done": "Saved. {{name}} is now in your provider list.",
+    "denied": "Only the Owner can add or change providers."
+  },
+  "card": {
+    "badge": "Custom",
+    "edit": "Edit",
+    "delete": "Delete",
+    "export": "Export recipe",
+    "deleteConfirm": "Delete {{name}}? Proxies already pulled stay in your pool, without the provider tag.",
+    "deleteYes": "Yes, delete",
+    "deleteNo": "Cancel",
+    "exported": "Recipe saved as {{file}}. It has no password or key in it.",
+    "deleted": "{{name}} was deleted.",
+    "ownerOnly": "Only the Owner can do this."
+  },
+  "page": {
+    "add": "Add custom provider",
+    "import": "Import recipe",
+    "importFailed": "That recipe could not be used: {{message}}",
+    "addHint": "Add a provider that has no built-in connector"
+  },
+  "errors": {
+    "ERROR": "{{message}}",
+    "NAME_REQUIRED": "Give the provider a name.",
+    "NAME_TAKEN": "A provider with that name already exists. Pick another name.",
+    "TEMPLATE_INVALID": "Choose Gateway, API list or List link.",
+    "URL_REQUIRED": "Enter the web address.",
+    "URL_INVALID": "That is not a valid web address.",
+    "URL_TOO_LONG": "The web address is too long.",
+    "URL_SCHEME": "Only https:// addresses are allowed.",
+    "URL_NOT_HTTPS": "The address must start with https://. Tick the http option below only if you must.",
+    "URL_CREDENTIALS": "Do not put a username or password in the address. Use the key field.",
+    "URL_PRIVATE": "That address is on this computer or a private network. Tick \"Local network provider\" if that is intended.",
+    "URL_HAS_SECRET": "The address contains \"{{param}}\", which looks like a key. Put it in the key field instead.",
+    "GW_HOST_INVALID": "Enter a host name like gate.example.com, without https:// or a port.",
+    "GW_PORT_INVALID": "A port is a number from 1 to 65535.",
+    "GW_NO_PORT": "Enter an HTTP port, a SOCKS5 port, or both.",
+    "NO_SOCKS_PORT": "This provider has no SOCKS5 port. Choose HTTP.",
+    "PATTERN_EMPTY": "Enter a username pattern, for example {user}-country-{country}.",
+    "PATTERN_TOO_LONG": "The pattern is too long.",
+    "PATTERN_SPACES": "The pattern cannot contain spaces.",
+    "PATTERN_BRACKETS": "Check the [square brackets]: each [ needs a ], and they cannot be nested.",
+    "PATTERN_BRACES": "Use {name} for a placeholder. A stray { or } was found.",
+    "PATTERN_UNKNOWN_PLACEHOLDER": "\"{{name}}\" is not a known placeholder. Use {{list}}.",
+    "PATTERN_NO_USER": "The pattern needs {user}, which is your base username.",
+    "AUTH_INVALID": "Choose how the key is sent.",
+    "AUTH_NAME_REQUIRED": "Enter the header or parameter name.",
+    "AUTH_NAME_INVALID": "That name is not allowed.",
+    "PATH_INVALID": "\"{{path}}\" is not a valid path. Use names separated by dots, like data.proxies.",
+    "PATH_NOT_FOUND": "The path \"{{path}}\" was not found in the answer. {{keys}}",
+    "PATH_NOT_ARRAY": "\"{{path}}\" is not a list of proxies.",
+    "NOT_JSON": "The answer is not JSON. Switch to plain text lines, or check the address.",
+    "API_FIELD_REQUIRED": "Map at least the host and the port, or one field that holds host:port.",
+    "ROTATE_NO_ID": "The rotate address needs {id}, which stands for the proxy id.",
+    "ROTATE_NEEDS_ID_FIELD": "Fill in the Proxy id path so {id} can be filled in.",
+    "NO_ROWS": "No proxies could be read from the answer. Check the paths, or the filters.",
+    "CRED_USERNAME": "Enter the base username.",
+    "CRED_PASSWORD": "Enter the password.",
+    "CRED_KEY": "Enter the API key.",
+    "CRED_LIST_URL": "Paste the list link.",
+    "HTTP_STATUS": "The provider answered HTTP {{status}}. {{hint}}",
+    "TIMEOUT": "The provider did not answer in time.",
+    "TOO_LARGE": "The answer is larger than 2 MB, which is not a proxy list.",
+    "NETWORK": "Could not reach the provider.",
+    "REDIRECT": "The provider redirected the request. Redirects are not followed; use the final address.",
+    "PROBE_FAILED": "The gateway did not accept the login. Check the username and password.",
+    "LOGO_FORMAT": "The logo must be a PNG, JPG, WebP or SVG file.",
+    "LOGO_TOO_BIG": "The logo is larger than 256 KB.",
+    "LOGO_BAD_SVG": "That SVG contains active content or is not an SVG.",
+    "RECIPE_JSON": "That file is not valid JSON.",
+    "RECIPE_KIND": "That file is not a SoftGlaze provider recipe.",
+    "RECIPE_VERSION_INVALID": "The recipe has no valid version.",
+    "RECIPE_VERSION_NEWER": "This recipe was made by a newer SoftGlaze Browser. Update the app to use it.",
+    "RECIPE_TOO_BIG": "That file is too large to be a recipe.",
+    "summary": "Fix the highlighted field to continue."
+  }
+}

@@ -108,6 +108,10 @@
       "authKeyLabel": "Clave de autenticación",
       "apiKeyLabel": "Clave de API",
       "apiKeyPlaceholder": "Tu clave de API de {{provider}}",
+      "customApiKeyLabel": "Clave de API",
+      "customApiKeyPlaceholder": "La clave de {{provider}}",
+      "customListLinkLabel": "Enlace de la lista",
+      "customListLinkPlaceholder": "https://… (se guarda cifrado)",
       "integrationTokenLabel": "Token de integración",
       "integrationTokenPlaceholder": "Token de integración de la página API for developers",
       "lifeDefaultTime": "Por defecto ({{time}})",
@@ -297,6 +301,11 @@
       "CL": "Chile",
       "CO": "Colombia",
       "NZ": "Nueva Zelanda"
+    },
+    "customHint": {
+      "gateway": "{{provider}} es un proveedor gateway personalizado. Al extraer, cada proxy se crea con tu patrón de usuario guardado en su gateway. El país, el nombre de sesión, Mantener la misma IP y Cuántos solo aparecen si el patrón tiene el marcador correspondiente. Cuántos mayor que 1 crea una sesión fija por proxy.",
+      "api": "{{provider}} es un proveedor por API personalizado. Al extraer, se pide su dirección y se leen tus proxies con las rutas que definiste. Cuántos limita la importación (vacío = todos), País conserva los proxies que la respuesta marca con ese país y Protocolo se aplica a las entradas que no lo indican.",
+      "list": "{{provider}} es un proveedor con enlace de lista personalizado. Al extraer, se lee tu enlace y se importa un proxy por línea. Cuántos limita la importación (vacío = todos) y Protocolo se aplica a las líneas que no lo indican."
     },
     "geoHints": {
       "apify": "Apify residential enruta a través de una sola pasarela (proxy.apify.com:8000); el país, un código de estado de EE. UU. (por ejemplo CA) y una sesión fija se codifican en el usuario. Los proxies residenciales necesitan un plan de pago de Apify. Cada extracción genera hasta 1000 IP residenciales fijas que puedes asignar a perfiles; Apify mantiene cada una unos 30 minutos. Usa la contraseña de Apify Console → Proxy → configuración HTTP.",

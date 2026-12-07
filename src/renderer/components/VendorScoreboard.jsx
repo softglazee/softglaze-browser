@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronDown, Globe, Info, Loader2, RefreshCw, Server, Trophy } from 'lucide-react';
 
-import { PROVIDERS, ProviderLogo } from '@/components/ProxyProviders.jsx';
+import { PROVIDERS, ProviderLogo, onProvidersChanged, useProvidersVersion } from '@/components/ProxyProviders.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import { toneText } from '@/lib/providerStates.js';
@@ -23,6 +23,10 @@ function writeOpen(on) {
 }
 
 const BY_KEY = Object.fromEntries(PROVIDERS.map((p) => [p.key, p]));
+onProvidersChanged(() => {
+  for (const k of Object.keys(BY_KEY)) delete BY_KEY[k];
+  Object.assign(BY_KEY, Object.fromEntries(PROVIDERS.map((p) => [p.key, p])));
+});
 
 // Pill text is tinted toward the foreground (toneText) so amber and green stay readable in light mode.
 const LEVEL_STYLE = {
@@ -105,6 +109,7 @@ function ScorePill({ r, t, days, min }) {
 
 export default function VendorScoreboard({ onSelect }) {
   const { t, i18n } = useTranslation('scoreboard');
+  useProvidersVersion();
   const lang = i18n.language || 'en';
   const [open, setOpen] = useState(readOpen);
   const [data, setData] = useState(null);

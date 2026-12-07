@@ -54,8 +54,8 @@ test('a removed provider is no longer one main pulls from or tags a Batch Add wi
   const PROXY_VENDORS = new Function(`${VENDORS_SRC}\nreturn PROXY_VENDORS;`)();
   for (const key of ['shopsocks5', 'kookeey', 'lumiproxy']) assert.equal(Object.prototype.hasOwnProperty.call(PROXY_VENDORS, key), false, key);
   // syncVendorPool and Batch Add refuse a key that is not in PROXY_VENDORS.
-  assert.match(fnSrc('syncVendorPool'), /if \(!PROXY_VENDORS\[vendorKey\]\) throw new Error\('Unknown proxy provider\.'\);/);
-  assert.match(fnSrc('batchAddProxies'), /if \(provider && !Object\.prototype\.hasOwnProperty\.call\(PROXY_VENDORS, provider\)\) throw new Error\('Unknown proxy provider\.'\);/);
+  assert.match(fnSrc('syncVendorPool'), /if \(!\(await isKnownVendor\(vendorKey\)\)\) throw new Error\('Unknown proxy provider\.'\);/);
+  assert.match(fnSrc('batchAddProxies'), /if \(provider && !\(await isKnownVendor\(provider\)\)\) throw new Error\('Unknown proxy provider\.'\);/);
 });
 
 test('a proxy pulled from a removed provider stays an ordinary proxy with a readable label', async () => {
@@ -99,9 +99,11 @@ function credStore(initial) {
     /const PROXY_CRED_SECRET_FIELDS = [^\n]*/.exec(IPC)[0],
     /const PROXY_CRED_PLAIN_FIELDS = [^\n]*/.exec(IPC)[0],
     /const PROXY_CRED_KEY_FIELDS = [^\n]*/.exec(IPC)[0],
-    ...['hasProxyProviderKey', 'readProxyProviderCredMap', 'readSavedProviderCreds', 'getProxyProviderCreds', 'saveProxyProviderCreds'].map(fnSrc)
+    ...['hasProxyProviderKey', 'readCustomProviderDefs', 'findCustomProviderDef', 'allVendorNames', 'isKnownVendor', 'readProxyProviderCredMap', 'readSavedProviderCreds', 'getProxyProviderCreds', 'storeProviderCreds', 'saveProxyProviderCreds'].map(fnSrc)
   ].join('\n');
   const deps = {
+    customProviderRecipe: require('../src/main/customProviderRecipe.js'),
+    CUSTOM_PROVIDERS_SETTING: 'customProviders',
     requireOwnerOrSuper: async () => {},
     requireObject: (v) => v,
     requiredString: (v) => String(v),

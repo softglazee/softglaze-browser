@@ -26,7 +26,7 @@ import NumberInput from '@/components/ui/NumberInput.jsx';
 import Textarea from '@/components/ui/Textarea.jsx';
 import Pager from '@/components/ui/Pager.jsx';
 import CopyForProxyExtensionDialog from '@/components/CopyForProxyExtensionDialog.jsx';
-import { PROVIDERS } from '@/components/ProxyProviders.jsx';
+import { PROVIDERS, loadCustomProviders, onProvidersChanged, useProvidersVersion } from '@/components/ProxyProviders.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { usePermissions } from '@/lib/usePermissions.js';
 import { blacklistOf, countBuckets, measuredMs, proxyHealthOf, residentialOf, sortByLatency, speedOf } from '@/lib/proxyBuckets.mjs';
@@ -44,6 +44,12 @@ const PROVIDER_NAMES = { ...Object.fromEntries(PROVIDERS.map((p) => [p.key, p.na
 // Batch Add's optional Provider tag: ARNPROXY first (it has no connector, so a pasted list is how its
 // proxies arrive), then every provider by name.
 const BATCH_PROVIDERS = [...PROVIDERS].sort((a, b) => (a.key === 'arnproxy' ? -1 : b.key === 'arnproxy' ? 1 : a.name.localeCompare(b.name)));
+// Custom providers load after this module does: the two tables above follow the catalog in place.
+onProvidersChanged(() => {
+  for (const k of Object.keys(PROVIDER_NAMES)) delete PROVIDER_NAMES[k];
+  Object.assign(PROVIDER_NAMES, Object.fromEntries(PROVIDERS.map((p) => [p.key, p.name])), { apify: 'Apify', custom: 'Custom' });
+  BATCH_PROVIDERS.splice(0, BATCH_PROVIDERS.length, ...[...PROVIDERS].sort((a, b) => (a.key === 'arnproxy' ? -1 : b.key === 'arnproxy' ? 1 : a.name.localeCompare(b.name))));
+});
 const GROUP_COLORS = ['#3b82f6', '#22c55e', '#ef4444', '#f59e0b', '#a855f7', '#ec4899', '#06b6d4', '#84cc16'];
 
 // Relative time for the "Last check" card.
@@ -145,6 +151,9 @@ function Socks4Note({ text }) {
 
 export default function ProxyPoolPage() {
   const { t } = useTranslation('proxies');
+  // The custom providers' names and Batch Add entries: load them, and redraw when they change.
+  useProvidersVersion();
+  useEffect(() => { loadCustomProviders(); }, []);
   // Adding, editing, deleting, rotating and grouping proxies need proxies.manage (main). The workspace
   // rotation policy and the check schedule also need the Owner or an Admin; renaming or deleting a
   // proxy group needs one the member manages (group.canManage).
