@@ -520,7 +520,7 @@ test('strings: en and es carry the same keys, and every literal t() key used by 
   assert.deepEqual(esKeys.filter((k) => !enKeys.includes(k)), [], 'es has keys en lacks');
   assert.deepEqual(enKeys.filter((k) => !esKeys.includes(k)), [], 'en has keys es lacks');
   // Product and node names stay in English in both languages.
-  const brandNames = new Set(['connect.clients.claude-code.title', 'connect.clients.claude-desktop.title', 'connect.clients.gemini-cli.title', 'connect.clients.windsurf.title', 'connect.clients.cline.title', 'connect.n8n.b.kind']);
+  const brandNames = new Set(['connect.clients.claude-code.title', 'connect.clients.claude-desktop.title', 'connect.clients.gemini-cli.title', 'connect.clients.antigravity.title', 'connect.clients.windsurf.title', 'connect.clients.cline.title', 'connect.n8n.b.kind']);
   const sameAsEnglish = enKeys.filter((k) => !brandNames.has(k)).filter((k) => {
     const a = k.split('.').reduce((o, p) => o[p], en);
     const b = k.split('.').reduce((o, p) => o[p], es);

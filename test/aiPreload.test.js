@@ -20,7 +20,9 @@ const CONTRACT = [
 // Additive channels from the engine (PR #38): two events (approvals changed elsewhere, status
 // changed) and the pre-approvable tool list for Automation tokens. Then the Owner-only DevTools card:
 // two calls and the event that clears a shown address when its profile stops.
-const ENGINE_EVENTS = ['ai:approvals-changed', 'ai:status-changed', 'ai:preapprovable-tools', 'ai:devtools-sessions', 'ai:devtools-endpoint', 'ai:devtools-session-ended'];
+const ENGINE_EVENTS = ['ai:approvals-changed', 'ai:status-changed', 'ai:preapprovable-tools', 'ai:devtools-sessions', 'ai:devtools-endpoint', 'ai:devtools-session-ended',
+  // One-click connect and the Claude Desktop extension save (Owner and Admin).
+  'ai:clients-status', 'ai:client-preview', 'ai:client-connect', 'ai:client-disconnect', 'ai:mcpb-save'];
 
 // Loads preload.js against a stubbed electron. `reply(channel, payload)` decides what invoke returns.
 function loadPreload(reply = () => ({ ok: true, data: { ok: true } })) {

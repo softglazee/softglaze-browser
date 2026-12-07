@@ -118,9 +118,12 @@
     "createTokenHint": "Give each app its own token. Then you can see what each one does and switch one off without touching the others.",
     "installGuide": "Install guide",
     "mcpb": {
-      "title": "Install in Claude Desktop: download softglaze-browser.mcpb",
-      "download": "Download softglaze-browser.mcpb",
-      "body": "Double-click the file, or in Claude Desktop open Settings > Extensions > Advanced settings > Install Extension. Claude Desktop asks for your token and the port; keep the port shown on this page. Claude Desktop chats and Cowork both use it."
+      "title": "Install in Claude Desktop: SoftGlaze extension",
+      "download": "Download for Claude Desktop",
+      "body": "Double-click the file, or in Claude Desktop open Settings > Extensions > Advanced settings > Install Extension. Claude Desktop asks for your token and the port; keep the port shown on this page. Claude Desktop chats and Cowork both use it.",
+      "fromWebsite": "or from our website",
+      "saved": "Saved to {{path}}. Double-click it to install. It holds no token: Claude Desktop asks for yours.",
+      "saveError": "Could not save the extension: {{message}}"
     },
     "claudeCode": {
       "pluginTitle": "Install the SoftGlaze plugins (recommended)",
@@ -174,7 +177,7 @@
         "step3": "Open Copilot Chat and ask it to list your SoftGlaze profiles. Allow the tool when VS Code asks."
       },
       "gemini-cli": {
-        "where": "~/.gemini/settings.json (merge into the file), or run: gemini mcp add --transport http -s user --header \"Authorization: Bearer <YOUR_TOKEN>\" softglaze {{mcp}}",
+        "where": "~/.gemini/settings.json (merge into the file; Google now ships this CLI as Antigravity CLI, see the Google Antigravity card), or run: gemini mcp add --transport http -s user --header \"Authorization: Bearer <YOUR_TOKEN>\" softglaze {{mcp}}",
         "title": "Gemini CLI",
         "step1": "Create a token for Gemini CLI with the button below.",
         "step2": "Add the setup inside \"mcpServers\" in ~/.gemini/settings.json, with your token in place of <YOUR_TOKEN>. Leave \"trust\" off: SoftGlaze asks you before every change anyway.",
@@ -188,7 +191,7 @@
         "step3": "Open a new terminal, start Codex and type /mcp. SoftGlaze should be listed."
       },
       "windsurf": {
-        "where": "~/.codeium/windsurf/mcp_config.json, then refresh MCP servers. Devin Desktop (Windsurf's new name) uses ~/.config/devin/mcp_config.json with \"url\" and \"transport\": \"http\" instead of \"serverUrl\".",
+        "where": "~/.codeium/windsurf/mcp_config.json, then refresh MCP servers. Windsurf's docs have moved to Devin Desktop, which uses %APPDATA%\\devin\\mcp_config.json (Windows) or ~/.config/devin/mcp_config.json with \"url\" and \"transport\": \"http\" instead of \"serverUrl\".",
         "title": "Windsurf",
         "step1": "Create a token for Windsurf with the button below.",
         "step2": "Paste the setup into Windsurf's MCP config file (see Where it goes), with your token in place of <YOUR_TOKEN>.",
@@ -216,6 +219,15 @@
         "step1": "Create a token for this app with the button below.",
         "step2": "Paste the setup where the app keeps its MCP servers, with your token in place of <YOUR_TOKEN>.",
         "step3": "Restart the app and check that SoftGlaze is listed in its MCP or tools settings."
+      },
+      "antigravity": {
+        "where": "~/.gemini/config/mcp_config.json (all projects) or .agents/mcp_config.json in a workspace, then reload MCP servers. The Antigravity docs show only https:// addresses for remote servers, so this uses the SoftGlaze bridge, which starts a local command and works either way. Alternative below: the remote form with serverUrl.",
+        "title": "Google Antigravity",
+        "step1": "Create a token for Antigravity with the button below.",
+        "step2": "Open ~/.gemini/config/mcp_config.json (or .agents/mcp_config.json in one workspace) and add the setup inside \"mcpServers\", with your token in place of <YOUR_TOKEN>. Or use Connect automatically.",
+        "step3": "Reload the MCP servers in Antigravity and check that SoftGlaze is listed with its tools.",
+        "altTitle": "Remote form (serverUrl)",
+        "altBody": "Try this instead if you prefer a direct connection. Antigravity documents only https addresses, so if it refuses the plain http address, use the bridge form above."
       }
     },
     "n8n": {
@@ -280,6 +292,47 @@
       "usageStatsHint": "Adds --no-usage-statistics. Without it, Chrome DevTools MCP sends usage statistics to Google.",
       "footer": "When you are done, close the MCP server, then stop the profile.",
       "guide": "Guide: Playwright MCP and Chrome DevTools MCP"
+    },
+    "auto": {
+      "title": "Connect automatically",
+      "set": "Set up",
+      "notSet": "Not set up",
+      "file": "File",
+      "willCreate": "does not exist yet, it will be created",
+      "connect": "Connect automatically",
+      "reconnect": "Set up again",
+      "remove": "Remove from {{app}}",
+      "entry": "Entry that will be written",
+      "confirmTitle": "Connect {{app}}?",
+      "confirmBody": "SoftGlaze adds one entry named \"softglaze\" to this file and leaves everything else in it as it is.",
+      "confirmGo": "Write to the file",
+      "removeTitle": "Remove SoftGlaze from {{app}}?",
+      "removeBody": "Only the \"softglaze\" entry is removed from this file. Your other entries stay.",
+      "removeConfirm": "Remove the entry",
+      "backupNote": "A backup of the file is saved next to it first (name ends in .softglaze-bak-date).",
+      "createNote": "The file does not exist yet, so there is nothing to back up.",
+      "scopeLabel": "What may this app do?",
+      "scope": {
+        "read": "Read only",
+        "operate": "Read and act"
+      },
+      "scopeReadHint": "It can look at profiles, proxies and pages. Recommended. You can create a wider token later.",
+      "scopeOperateHint": "It can also start profiles and change things. SoftGlaze still asks you before each change.",
+      "connectedDone": "Done. SoftGlaze is set up in {{app}}.",
+      "removedDone": "Done. SoftGlaze is removed from {{app}}.",
+      "nothingToRemove": "There was no SoftGlaze entry to remove.",
+      "backup": "Backup",
+      "tokenMade": "A new token was created for this app ({{scope}}). You can see or revoke it in Tokens.",
+      "tokenStays": "Its token still works. Revoke it in Tokens if you no longer need it.",
+      "restart": "Restart {{app}} so it reads the file.",
+      "error": "Nothing was changed. {{message}}",
+      "note": {
+        "file": "This app has no safe place for a secret, so the new token is written into the file in plain text. Anyone who can read your user folder can read it. It is a token of its own, so you can revoke it in Tokens at any time.",
+        "cursor": "The new token is written into the file in plain text. To keep it out of the file instead, use the manual setup below with \"Bearer ${env:SOFTGLAZE_TOKEN}\".",
+        "bridge": "This app starts the SoftGlaze bridge as a local command, and the bridge needs the token, so the new token is written into the file in plain text. It is a token of its own, so you can revoke it in Tokens at any time.",
+        "prompt": "No token goes into the file. VS Code asks for your token the first time SoftGlaze starts and stores it securely, so you create one yourself on the Tokens tab.",
+        "env": "No token goes into the file. The file points at the environment variable SOFTGLAZE_TOKEN, so you create a token and save it there yourself (see the command below)."
+      }
     }
   },
   "scope": {

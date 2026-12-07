@@ -1,12 +1,17 @@
 # Claude Desktop extension (softglaze-browser.mcpb)
 
-The SoftGlaze extension for Claude Desktop is not built from this repo. It is built separately and
-published at
-https://browser.softglaze.com/downloads/softglaze-browser.mcpb. The app links to that address
-(`MCPB_URL` in `src/main/ai/snippets.js`, shown on the AI page's Connect tab).
+The extension is packed from the stdio bridge in this repo:
 
-Nothing here is packed, and no build script, `package.json` script or test reads this folder.
-`manifest.json` is kept only as a reference for what the extension asks for (token and address).
+    node scripts/pack-mcpb.mjs [outDir] [port]     # writes dist-mcpb/softglaze-browser.mcpb
 
-Without the extension, the AI page's Claude Desktop setup gives a `claude_desktop_config.json`
-entry that runs the stdio bridge in this repo, `src/main/ai/bridge/softglaze-mcp-bridge.js`.
+`src/main/ai/mcpbPack.js` holds the manifest (manifest_version 0.3, schema at
+https://github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md) and the zip code. The bundle
+contains only `manifest.json` and `server/softglaze-mcp-bridge.js`; no token is baked in. Claude
+Desktop asks for the token (marked sensitive) and the address when the extension is installed.
+
+The AI page's "Download for Claude Desktop" button runs the same code in the main process and
+saves the file where the user chooses. The copy on https://browser.softglaze.com/downloads/ is
+still linked as an alternative (`MCPB_URL` in `src/main/ai/snippets.js`).
+
+Not verified here: opening the file in Claude Desktop (no Claude Desktop on the build machine);
+the `mcpb validate` CLI was not run (not installed).

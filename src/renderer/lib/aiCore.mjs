@@ -58,9 +58,11 @@ export function mcpbUrlOf(bridge) {
   try { return new URL(s).protocol === 'https:' ? s : null; } catch (e) { return null; }
 }
 
-export const CLIENT_ORDER = ['claude-desktop', 'claude-code', 'cursor', 'vscode', 'gemini-cli', 'codex', 'windsurf', 'cline', 'n8n', 'other'];
+export const CLIENT_ORDER = ['claude-desktop', 'claude-code', 'cursor', 'vscode', 'gemini-cli', 'antigravity', 'codex', 'windsurf', 'cline', 'n8n', 'other'];
 // Clients that start a local program (stdio) and so need the bridge.
-export const STDIO_CLIENTS = new Set(['claude-desktop', 'other']);
+export const STDIO_CLIENTS = new Set(['claude-desktop', 'antigravity', 'other']);
+// Apps whose config file main can edit for you ("Connect automatically", src/main/ai/clientConfig.js).
+export const AUTO_CLIENTS = new Set(['claude-desktop', 'cursor', 'vscode', 'gemini-cli', 'antigravity', 'codex', 'windsurf']);
 
 const CLIENT_ALIASES = {
   claudedesktop: 'claude-desktop',
@@ -74,6 +76,10 @@ const CLIENT_ALIASES = {
   githubcopilot: 'vscode',
   gemini: 'gemini-cli',
   geminicli: 'gemini-cli',
+  antigravity: 'antigravity',
+  googleantigravity: 'antigravity',
+  antigravitycli: 'antigravity',
+  agy: 'antigravity',
   codex: 'codex',
   codexcli: 'codex',
   openaicodex: 'codex',
@@ -175,6 +181,9 @@ export function buildClientList(snippets, status) {
       where: s.where || '',
       whereVars: s.whereVars && typeof s.whereVars === 'object' ? s.whereVars : {},
       text: typeof s.text === 'string' ? s.text : '',
+      // An alternative form of the setup (Antigravity: the remote serverUrl form next to the bridge).
+      altText: typeof s.altText === 'string' ? s.altText : '',
+      altTitle: typeof s.altTitle === 'string' ? s.altTitle : '',
       docsUrl: docsUrlFor(key),
       appDocsUrl: appDocsUrl(s.docsUrl)
     };

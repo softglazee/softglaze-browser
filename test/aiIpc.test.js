@@ -17,7 +17,7 @@ const fnBody = (name) => {
 const SPEC_CHANNELS = ['ai:status', 'ai:set-enabled', 'ai:settings-get', 'ai:settings-set', 'ai:tokens-list', 'ai:tokens-create', 'ai:tokens-revoke', 'ai:approvals-list', 'ai:approvals-respond', 'ai:stop-all', 'ai:audit-list', 'ai:memory-get', 'ai:memory-set', 'ai:memory-reset', 'ai:prompts-list', 'ai:snippets', 'ai:bridge-info'];
 // Added after §10 for the AI page's automation-token form, and the Owner-only DevTools card
 // (test/aiIpcDevtools.test.js).
-const EXTRA_CHANNELS = ['ai:preapprovable-tools', 'ai:devtools-sessions', 'ai:devtools-endpoint'];
+const EXTRA_CHANNELS = ['ai:preapprovable-tools', 'ai:devtools-sessions', 'ai:devtools-endpoint', 'ai:clients-status', 'ai:client-preview', 'ai:client-connect', 'ai:client-disconnect', 'ai:mcpb-save'];
 
 function wire(windowMember, visible = new Set()) {
   const handlers = new Map();
@@ -209,7 +209,7 @@ test('the bridge ships unpacked from the app archive', () => {
   assert.ok(pkg.build.asarUnpack.includes('src/main/ai/bridge/**/*'));
   assert.ok(pkg.dependencies['@modelcontextprotocol/sdk']);
   assert.ok(pkg.dependencies.zod);
-  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'mcpb', 'manifest.json'), 'utf8'));
+  const manifest = require('../src/main/ai/mcpbPack').buildManifest({ version: '1.2.3', port: 18080 });
   assert.equal(manifest.manifest_version, '0.3');
   assert.equal(manifest.server.entry_point, 'server/softglaze-mcp-bridge.js');
   assert.equal(manifest.user_config.token.sensitive, true);

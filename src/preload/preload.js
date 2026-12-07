@@ -339,6 +339,12 @@ const AI_CHANNELS = Object.freeze({
   // a shown address when its profile stops.
   DEVTOOLS_SESSIONS: 'ai:devtools-sessions',
   DEVTOOLS_ENDPOINT: 'ai:devtools-endpoint',
+  // One-click connect (Owner and Admin): config files of AI apps on this PC, written by main.
+  CLIENTS_STATUS: 'ai:clients-status',
+  CLIENT_PREVIEW: 'ai:client-preview',
+  CLIENT_CONNECT: 'ai:client-connect',
+  CLIENT_DISCONNECT: 'ai:client-disconnect',
+  MCPB_SAVE: 'ai:mcpb-save',
   DEVTOOLS_SESSION_ENDED: 'ai:devtools-session-ended'
 });
 
@@ -914,6 +920,17 @@ const api = Object.freeze({
     }),
     snippets: () => invokeAi(AI_CHANNELS.SNIPPETS),
     bridgeInfo: () => invokeAi(AI_CHANNELS.BRIDGE_INFO),
+    // One-click connect. status() -> [{ client, path, exists, hasEntry, tokenMode }]; preview(client) ->
+    // { path, entryText, exists, hasEntry, tokenMode }; connect(client, scope) writes the entry (and creates
+    // a token when the file must hold one); disconnect(client) removes only our entry. All keep a backup.
+    clients: Object.freeze({
+      status: () => invokeAi(AI_CHANNELS.CLIENTS_STATUS),
+      preview: (client) => invokeAi(AI_CHANNELS.CLIENT_PREVIEW, { client }),
+      connect: (client, scope) => invokeAi(AI_CHANNELS.CLIENT_CONNECT, { client, scope }),
+      disconnect: (client) => invokeAi(AI_CHANNELS.CLIENT_DISCONNECT, { client })
+    }),
+    // Saves the Claude Desktop extension (softglaze-browser.mcpb, no token inside) where the user picks.
+    saveMcpb: () => invokeAi(AI_CHANNELS.MCPB_SAVE),
     // -> [{ name, title, scope, destructive }]
     preapprovableTools: () => invokeAi(AI_CHANNELS.PREAPPROVABLE_TOOLS),
     devtools: Object.freeze({

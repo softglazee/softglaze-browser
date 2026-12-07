@@ -488,6 +488,13 @@ export const softglazeApi = {
     prompts: { list: () => aiCall((ai) => ai.prompts.list()) },
     snippets: () => aiCall((ai) => ai.snippets()),
     bridgeInfo: () => aiCall((ai) => ai.bridgeInfo()),
+    clients: {
+      status: () => aiCall((ai) => ai.clients.status()),
+      preview: (client) => aiCall((ai) => ai.clients.preview(client)),
+      connect: (client, scope) => aiCall((ai) => ai.clients.connect(client, scope)),
+      disconnect: (client) => aiCall((ai) => ai.clients.disconnect(client))
+    },
+    saveMcpb: () => aiCall((ai) => ai.saveMcpb()),
     preapprovableTools: () => aiCall((ai) => ai.preapprovableTools()),
     // Owner only (main refuses everyone else). endpoint() returns the profile's DevTools address,
     // so the card calls it only when the Owner presses Show.
