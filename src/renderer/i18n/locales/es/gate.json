@@ -43,6 +43,8 @@
     "emailPlaceholder": "tu@espaciodetrabajo.com",
     "phone": "Número de teléfono",
     "phonePlaceholder": "+31 6 12345678",
+    "referralCode": "Código de referido (opcional)",
+    "referralPlaceholder": "Código del enlace de un colaborador",
     "password": "Contraseña",
     "passwordPlaceholder": "8+ caracteres",
     "confirm": "Confirmar",

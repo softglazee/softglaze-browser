@@ -230,6 +230,7 @@ const CHANNELS = Object.freeze({
   ACCOUNT_VERIFY_OTP: 'account:verify-otp',
   ACCOUNT_REGISTER: 'account:register',
   ACCOUNT_SIGNUP_STATUS: 'account:signup-status',
+  ACCOUNT_REFERRAL: 'account:referral',
   ACCOUNT_CONFIRM_START: 'account:confirm-start',
   ACCOUNT_CONFIRM_CHECK: 'account:confirm-check',
   ACCOUNT_CONFIRM_LATER: 'account:confirm-later',
@@ -788,6 +789,8 @@ const api = Object.freeze({
     register: (payload) => invoke(CHANNELS.ACCOUNT_REGISTER, payload),
     // Tenant builds, "Confirm your email" (1.0.23): -> { enabled, state, required, canConfirm, canDefer, prefill }
     signupStatus: () => invoke(CHANNELS.ACCOUNT_SIGNUP_STATUS),
+    // The affiliate referral code the app kept (softglaze://ref link), for the optional field: -> { code: string | null }
+    referral: () => invoke(CHANNELS.ACCOUNT_REFERRAL),
     // { email, firstName, lastName, phone, useCase, useCaseOther, company, consentMarketing, lang }
     confirmStart: (payload) => invoke(CHANNELS.ACCOUNT_CONFIRM_START, payload),
     confirmCheck: (payload) => invoke(CHANNELS.ACCOUNT_CONFIRM_CHECK, payload),

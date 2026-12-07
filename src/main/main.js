@@ -254,10 +254,16 @@ if (!process.windowsStore) {
   } catch (e) { console.warn('[auth] protocol registration failed:', e && e.message); }
 }
 
+// Affiliate referral (softglaze://ref?code=CODE from the download page): the app keeps the code for 60 days and sends it
+// with the account sign-up (src/main/referral.js). The very first start through that link carries it in process.argv.
+require('./referral').configure({ file: require('node:path').join(app.getPath('userData'), 'referral.json') });
+require('./referral').captureFromArgv(process.argv);
+
 // A softglaze://auth URL from the operating system: finish the pending sign-in in this window.
 function deliverAuthUrl(argv) {
   const url = require('./oneClickAuth').findProtocolUrl(argv);
   if (!url) return false;
+  if (require('./referral').handleProtocolUrl(url)) return true; // softglaze://ref?code=: nothing to finish, the code is kept
   try { return require('./ipcHandlers').handleAuthProtocolUrl(url); } catch (_) { return false; }
 }
 

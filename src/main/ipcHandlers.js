@@ -379,6 +379,7 @@ const CHANNELS = Object.freeze({
   ACCOUNT_VERIFY_OTP: 'account:verify-otp',
   ACCOUNT_REGISTER: 'account:register',
   ACCOUNT_SIGNUP_STATUS: 'account:signup-status',
+  ACCOUNT_REFERRAL: 'account:referral',
   ACCOUNT_CONFIRM_START: 'account:confirm-start',
   ACCOUNT_CONFIRM_CHECK: 'account:confirm-check',
   ACCOUNT_CONFIRM_LATER: 'account:confirm-later',
@@ -13489,6 +13490,17 @@ async function assertFirstRunSetup() {
   }
 }
 
+// The referral code the app kept (softglaze://ref link or an earlier entry) for the sign-up screen's optional field.
+async function accountReferral() {
+  return { code: require('./referral').current() };
+}
+
+// The sign-up screen's optional "Referral code" field. A valid code is kept (the newest one wins) and sent with the
+// sign-up; an empty or invalid one is ignored, never an error.
+function rememberReferralField(value) {
+  try { if (typeof value === 'string' && value.trim()) require('./referral').remember(value, 'field'); } catch (_) { /* never blocks sign-up */ }
+}
+
 async function accountSendOtp(payload) {
   await assertFirstRunSetup();
   const input = requireObject(payload);
@@ -18164,10 +18176,12 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.AUTH_FORGET, forgetRemembered);
   registerHandler(CHANNELS.ACCOUNT_GET, accountGet);
   registerHandler(CHANNELS.ACCOUNT_SAVE, accountSave);
-  registerHandler(CHANNELS.ACCOUNT_SEND_OTP, accountSendOtp);
+  // The optional "Referral code" of the create-account screen is kept before the sign-up call (never an error).
+  registerHandler(CHANNELS.ACCOUNT_SEND_OTP, (payload) => { rememberReferralField(payload && payload.referralCode); return accountSendOtp(payload); });
   registerHandler(CHANNELS.ACCOUNT_VERIFY_OTP, accountVerifyOtp);
-  registerHandler(CHANNELS.ACCOUNT_REGISTER, accountRegister);
+  registerHandler(CHANNELS.ACCOUNT_REGISTER, (payload) => { rememberReferralField(payload && payload.referralCode); return accountRegister(payload); });
   registerHandler(CHANNELS.ACCOUNT_SIGNUP_STATUS, accountSignupStatus);
+  registerHandler(CHANNELS.ACCOUNT_REFERRAL, accountReferral);
   registerHandler(CHANNELS.ACCOUNT_CONFIRM_START, accountConfirmStart);
   registerHandler(CHANNELS.ACCOUNT_CONFIRM_CHECK, accountConfirmCheck);
   registerHandler(CHANNELS.ACCOUNT_CONFIRM_LATER, accountConfirmLater);
