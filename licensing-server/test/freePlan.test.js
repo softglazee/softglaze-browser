@@ -33,7 +33,8 @@ test('plan validation: tier free must cost 0 and not recur; the new limit keys a
   for (const bad of [{ devices: 0 }, { devices: 1001 }, { profiles: -1 }, { profiles: 1.5 }, { aiActionsPerDay: '25' }, { sync: 'yes' }, { partnerDeals: 1 }, { colour: 'red' }]) {
     assert.ok(validatePlan({ key: 'p', name: 'P', amount: 500, limits: bad }).errors.limits, JSON.stringify(bad));
   }
-  assert.deepEqual(TIER_LIMITS.free, { seats: 1, maxParallel: 1, auditExport: false, profiles: 25, devices: 1, aiActionsPerDay: 25, sync: false, phoneControl: false, partnerDeals: true });
+  assert.deepEqual(TIER_LIMITS.free, { seats: 1, maxParallel: 1, auditExport: false, profiles: 25, devices: 1, aiActionsPerDay: null, sync: false, phoneControl: false, partnerDeals: true });
+  assert.equal(TIER_LIMITS.free.aiActionsPerDay, null, 'Free has no AI action cap');
   assert.equal(TIER_LIMITS.pro.devices, 3);
   assert.equal(TIER_LIMITS.enterprise.devices, 10);
   assert.equal(TIER_LIMITS.pro.profiles, null);
@@ -174,29 +175,38 @@ test('licence: an admin revoke locks with lockReason revoked; a refund with lock
   assert.equal((await licence(c)).json.lockReason, 'refunded');
 });
 
-test('licence usage: Free over its AI actions gets usageFlags and one event per install per day; junk is ignored', async () => {
+test('licence usage: Free has no AI action cap, so no usage flag and no event, however many actions are reported', async () => {
   const inst = await H.newInstall(T, 'free-usage');
   const cust = await db.customer.create({ data: { tenantId: T, email: 'usage@example.com', emailKey: 'usage@example.com', emailVerifiedAt: new Date() } });
   db.tables.install.find((i) => i.id === inst.installId).customerId = cust.id;
   const events = () => db.tables.customerEvent.filter((e) => e.customerId === cust.id && e.type === 'free_limit_exceeded');
 
-  const under = await licence(inst, { usage: { aiActionsToday: 25, profiles: 25, running: 1 } });
-  assert.equal(under.json.usageFlags, undefined);
-  const over = await licence(inst, { usage: { aiActionsToday: 26, profiles: 3, running: 1 } });
-  assert.deepEqual(over.json.usageFlags, ['ai_over_limit']);
-  await licence(inst, { usage: { aiActionsToday: 40 } });
-  assert.equal(events().length, 1, 'one event per install per UTC day');
-  assert.deepEqual([events()[0].data.installId, events()[0].data.allowed, events()[0].data.reported], [inst.installId, 25, 26]);
+  const many = await licence(inst, { usage: { aiActionsToday: 5000, profiles: 25, running: 1 } });
+  assert.equal(many.status, 200);
+  assert.equal(many.json.usageFlags, undefined);
+  assert.equal(many.json.limits.aiActionsPerDay, null);
+  assert.equal(events().length, 0);
 
   for (const junk of [{ aiActionsToday: '99' }, { aiActionsToday: -1 }, { aiActionsToday: 1.5 }, [1, 2], 'lots', null]) {
     const r = await licence(inst, { usage: junk });
     assert.equal(r.status, 200);
     assert.equal(r.json.usageFlags, undefined, JSON.stringify(junk));
   }
-  // Trial and paid installs are not flagged (their limit is unlimited).
-  const t = await H.newInstall(T, 'free-usage-trial');
-  await db.trial.create({ data: { tenantId: T, installId: t.installId, machineHash: t.machineHash, emailKeyHash: 'ek-usage', startedAt: new Date(), endsAt: new Date(Date.now() + DAY) } });
-  assert.equal((await licence(t, { usage: { aiActionsToday: 500 } })).json.usageFlags, undefined);
+});
+
+test('entitlement: a cap that an admin sets on a plan is still checked (null = no limit), one event per install per day', async () => {
+  const { checkFreeUsage } = require('../src/plans/entitlement');
+  const inst = await H.newInstall(T, 'cap-usage');
+  const cust = await db.customer.create({ data: { tenantId: T, email: 'cap@example.com', emailKey: 'cap@example.com', emailVerifiedAt: new Date() } });
+  const row = db.tables.install.find((i) => i.id === inst.installId);
+  row.customerId = cust.id;
+  const run = (usage, limits) => checkFreeUsage(db, T, row, usage, limits);
+  assert.deepEqual(await run({ aiActionsToday: 9999 }, { aiActionsPerDay: null }), []);
+  assert.deepEqual(await run({ aiActionsToday: 9999 }, {}), []);
+  assert.deepEqual(await run({ aiActionsToday: 25 }, { aiActionsPerDay: 25 }), []);
+  assert.deepEqual(await run({ aiActionsToday: 26 }, { aiActionsPerDay: 25 }), ['ai_over_limit']);
+  await run({ aiActionsToday: 40 }, { aiActionsPerDay: 25 });
+  assert.equal(db.tables.customerEvent.filter((e) => e.customerId === cust.id && e.type === 'free_limit_exceeded').length, 1);
 });
 
 test('emails: trial emails speak of Free, never of a lock; locks_tomorrow is no automation; free_plan_launch is manual only', async () => {

@@ -11,7 +11,7 @@ import Button from '@/components/ui/Button.jsx';
 import Switch from '@/components/ui/Switch.jsx';
 import { useAiApprovals } from '@/components/ai/AiApprovalsProvider.jsx';
 import {
-  AI_TONE, BetaPill, ConfirmDialog, DangerButton, PrimaryButton, SUBTLE_TEXT, StatusDot, clientLabel, toneSurface, toneText
+  AI_TONE, ConfirmDialog, DangerButton, PrimaryButton, SUBTLE_TEXT, StatusDot, clientLabel, toneSurface, toneText
 } from '@/components/ai/AiShared.jsx';
 import AiConnectTab from '@/components/ai/AiConnectTab.jsx';
 import AiTokensTab from '@/components/ai/AiTokensTab.jsx';
@@ -199,7 +199,7 @@ export default function AiPage() {
   const header = (
     <PageHeader
       className="mb-5"
-      title={<span className="inline-flex items-center gap-2.5">{t('title')}<BetaPill /></span>}
+      title={<span className="inline-flex items-center gap-2.5">{t('title')}</span>}
       description={<span className={SUBTLE_TEXT}>{t('description')}</span>}
       actions={phase === 'ready' ? (
         <>

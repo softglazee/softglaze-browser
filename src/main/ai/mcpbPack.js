@@ -45,7 +45,7 @@ function buildManifest({ version = '1.0.0', port = 8080 } = {}) {
       token: {
         type: 'string',
         title: 'SoftGlaze AI token',
-        description: 'Create one in SoftGlaze Browser: SoftGlaze AI page, Tokens, New token. It starts with sgai_.',
+        description: 'Create one in SoftGlaze Browser: SoftGlaze AI page, Tokens, Create token. It starts with sgai_.',
         sensitive: true,
         required: true
       },

@@ -177,8 +177,7 @@ export function PlanCounters({ usage, compact = false }) {
   if (!usage || !usage.isFree) return null;
   const parts = [
     ['profiles', counterOf(usage.profiles)],
-    ['running', counterOf(usage.running)],
-    ...(compact ? [] : [['ai', counterOf(usage.aiActions)]])
+    ['running', counterOf(usage.running)]
   ].filter(([, c]) => c);
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="plan-counters">
@@ -212,7 +211,6 @@ export function FreePlanBillingSection({ freeLimits, isFree }) {
   const rows = comparisonRows(freeLimits);
   const val = (v) => {
     if (typeof v === 'number') return String(v);
-    if (v && typeof v === 'object' && v.count != null) return t('billing.values.aiPerDay', { count: v.count });
     return t(`billing.values.${v}`);
   };
   return (

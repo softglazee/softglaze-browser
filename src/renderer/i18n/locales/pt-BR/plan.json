@@ -5,7 +5,6 @@
       "running": "O Free abre {{limit}} perfil por vez",
       "openable": "Este perfil não está entre os seus {{limit}} do Free",
       "seats": "Membros da equipe fazem parte do Pro",
-      "ai": "As {{limit}} ações de IA de hoje acabaram",
       "sync": "A sincronização na nuvem faz parte do Pro",
       "phone": "Abrir perfis pelo celular faz parte do Pro",
       "generic": "Isto faz parte do Pro"
@@ -15,7 +14,6 @@
       "running": "Feche o perfil aberto para iniciar outro ou assine o Pro para abrir 3 ao mesmo tempo.",
       "openable": "Todos os perfis são mantidos. No Free você escolhe quais {{limit}} podem ser abertos; o Pro abre todos.",
       "seats": "O plano Free é para uma pessoa. O Pro inclui 3 membros da equipe, o Enterprise 25.",
-      "ai": "O Free inclui {{limit}} ações de IA por dia; elas renovam amanhã. O Pro tem ações de IA ilimitadas.",
       "sync": "O Pro mantém seus perfis sincronizados entre seus computadores e seu celular.",
       "phone": "No Free, o celular e o app web podem ver perfis e aprovar pedidos de IA. O Pro também abre e fecha os perfis.",
       "generic": "Assine o Pro para usar."
@@ -39,7 +37,6 @@
     "freeBadge": "Plano Free",
     "profiles": "{{used}} de {{limit}} perfis",
     "running": "{{used}} de {{limit}} abertos",
-    "ai": "{{used}} de {{limit}} ações de IA hoje",
     "upgrade": "Assinar"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Ilimitado + exportação de auditoria",
       "yes": "Sim",
       "no": "Não",
-      "aiPerDay": "{{count}} ações por dia",
       "viewApprove": "Ver + aprovar pedidos de IA",
       "openStop": "+ abrir e fechar perfis",
       "teamApprovals": "+ aprovações da equipe",

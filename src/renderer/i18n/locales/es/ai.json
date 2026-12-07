@@ -1,6 +1,5 @@
 {
   "title": "SoftGlaze AI",
-  "beta": "Beta",
   "description": "Deja que apps de IA como Claude, Cursor y ChatGPT trabajen con tus perfiles. Tú eliges cada cuánto los cambios necesitan tu aprobación y todo queda registrado.",
   "loading": "Cargando SoftGlaze AI…",
   "refresh": "Actualizar",
@@ -323,6 +322,8 @@
       "nothingToRemove": "No había ninguna entrada de SoftGlaze que quitar.",
       "backup": "Copia de seguridad",
       "tokenMade": "Se creó un token nuevo para esta app ({{scope}}). Puedes verlo o revocarlo en Tokens.",
+      "tokenRevoked": "El token que creamos para ella fue revocado.",
+      "oldTokenRevoked": "El token que creamos antes fue revocado, así que solo funciona el nuevo.",
       "tokenStays": "Su token sigue funcionando. Revócalo en Tokens si ya no lo necesitas.",
       "restart": "Reinicia {{app}} para que lea el archivo.",
       "error": "No se cambió nada. {{message}}",

@@ -141,28 +141,28 @@ Tu prueba dura hasta el {{trialEndsAt}}. Si tienes preguntas, responde a este co
       html: `<p>{{greeting}}</p>
 <p>A quick reminder: your free trial of {{appName}} ends on {{trialEndsAt}}.</p>
 <p>After that you move to the Free plan by yourself. Nothing is locked and nothing is deleted: you keep all your profiles (25 can be opened), your proxies and fingerprints, and the phone and web app.</p>
-<p>To keep unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, choose Pro in the app (open Billing), from US$5 a month. If you would rather pay by invoice, reply to this email and we will send one.</p>`,
+<p>To keep unlimited profiles, 3 running at once, team seats and cloud sync, choose Pro in the app (open Billing), from US$5 a month. If you would rather pay by invoice, reply to this email and we will send one.</p>`,
       text: `{{greeting}}
 
 A quick reminder: your free trial of {{appName}} ends on {{trialEndsAt}}.
 
 After that you move to the Free plan by yourself. Nothing is locked and nothing is deleted: you keep all your profiles (25 can be opened), your proxies and fingerprints, and the phone and web app.
 
-To keep unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, choose Pro in the app (open Billing), from US$5 a month. If you would rather pay by invoice, reply to this email and we will send one.`
+To keep unlimited profiles, 3 running at once, team seats and cloud sync, choose Pro in the app (open Billing), from US$5 a month. If you would rather pay by invoice, reply to this email and we will send one.`
     },
     es: {
       subject: 'Tu prueba de SoftGlaze termina el {{trialEndsAt}}',
       html: `<p>{{greeting}}</p>
 <p>Un recordatorio: tu prueba gratuita de {{appName}} termina el {{trialEndsAt}}.</p>
 <p>Después pasas al plan gratuito sin hacer nada. No se bloquea nada y no se borra nada: conservas todos tus perfiles (puedes abrir 25), tus proxies y huellas digitales, y la aplicación del móvil y la web.</p>
-<p>Para seguir con perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, elige Pro en la aplicación (abre Facturación), desde 5 US$ al mes. Si prefieres pagar con factura, responde a este correo y te la enviamos.</p>`,
+<p>Para seguir con perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, elige Pro en la aplicación (abre Facturación), desde 5 US$ al mes. Si prefieres pagar con factura, responde a este correo y te la enviamos.</p>`,
       text: `{{greeting}}
 
 Un recordatorio: tu prueba gratuita de {{appName}} termina el {{trialEndsAt}}.
 
 Después pasas al plan gratuito sin hacer nada. No se bloquea nada y no se borra nada: conservas todos tus perfiles (puedes abrir 25), tus proxies y huellas digitales, y la aplicación del móvil y la web.
 
-Para seguir con perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, elige Pro en la aplicación (abre Facturación), desde 5 US$ al mes. Si prefieres pagar con factura, responde a este correo y te la enviamos.`
+Para seguir con perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, elige Pro en la aplicación (abre Facturación), desde 5 US$ al mes. Si prefieres pagar con factura, responde a este correo y te la enviamos.`
     }
   },
 
@@ -174,7 +174,7 @@ Para seguir con perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo
       html: `<p>{{greeting}}</p>
 <p>Your trial has ended. You are now on the Free plan.</p>
 <p>You keep: all your profiles (25 can be opened), your proxies and fingerprints, the phone and web app.</p>
-<p>Pro adds: unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, from US$5 a month. To upgrade, open Billing in the app, or reply to this email to pay by invoice. If you already have a purchase code, enter it in Billing.</p>
+<p>Pro adds: unlimited profiles, 3 running at once, team seats and cloud sync, from US$5 a month. To upgrade, open Billing in the app, or reply to this email to pay by invoice. If you already have a purchase code, enter it in Billing.</p>
 <p>Thanks for trying {{appName}}.</p>`,
       text: `{{greeting}}
 
@@ -182,7 +182,7 @@ Your trial has ended. You are now on the Free plan.
 
 You keep: all your profiles (25 can be opened), your proxies and fingerprints, the phone and web app.
 
-Pro adds: unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, from US$5 a month. To upgrade, open Billing in the app, or reply to this email to pay by invoice. If you already have a purchase code, enter it in Billing.
+Pro adds: unlimited profiles, 3 running at once, team seats and cloud sync, from US$5 a month. To upgrade, open Billing in the app, or reply to this email to pay by invoice. If you already have a purchase code, enter it in Billing.
 
 Thanks for trying {{appName}}.`
     },
@@ -191,7 +191,7 @@ Thanks for trying {{appName}}.`
       html: `<p>{{greeting}}</p>
 <p>Tu prueba ha terminado. Ahora estás en el plan gratuito (Free).</p>
 <p>Conservas: todos tus perfiles (puedes abrir 25), tus proxies y huellas digitales, y la aplicación del móvil y la web.</p>
-<p>Pro añade: perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, desde 5 US$ al mes. Para cambiar de plan, abre Facturación en la aplicación o responde a este correo para pagar con factura. Si ya tienes un código de compra, introdúcelo en Facturación.</p>
+<p>Pro añade: perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, desde 5 US$ al mes. Para cambiar de plan, abre Facturación en la aplicación o responde a este correo para pagar con factura. Si ya tienes un código de compra, introdúcelo en Facturación.</p>
 <p>Gracias por probar {{appName}}.</p>`,
       text: `{{greeting}}
 
@@ -199,7 +199,7 @@ Tu prueba ha terminado. Ahora estás en el plan gratuito (Free).
 
 Conservas: todos tus perfiles (puedes abrir 25), tus proxies y huellas digitales, y la aplicación del móvil y la web.
 
-Pro añade: perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, desde 5 US$ al mes. Para cambiar de plan, abre Facturación en la aplicación o responde a este correo para pagar con factura. Si ya tienes un código de compra, introdúcelo en Facturación.
+Pro añade: perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, desde 5 US$ al mes. Para cambiar de plan, abre Facturación en la aplicación o responde a este correo para pagar con factura. Si ya tienes un código de compra, introdúcelo en Facturación.
 
 Gracias por probar {{appName}}.`
     }
@@ -214,13 +214,13 @@ Gracias por probar {{appName}}.`
       subject: 'Your SoftGlaze profiles are safe on the Free plan',
       html: `<p>{{greeting}}</p>
 <p>Your trial ended on {{trialEndsAt}} and {{appName}} keeps working on the Free plan: up to 25 profiles can be opened, one at a time.</p>
-<p>Nothing is deleted: your profiles, proxies and settings stay on your computer. Pro adds unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, from US$5 a month.</p>
+<p>Nothing is deleted: your profiles, proxies and settings stay on your computer. Pro adds unlimited profiles, 3 running at once, team seats and cloud sync, from US$5 a month.</p>
 <p>To upgrade, open Billing in the app, or reply to this email to pay by invoice.</p>`,
       text: `{{greeting}}
 
 Your trial ended on {{trialEndsAt}} and {{appName}} keeps working on the Free plan: up to 25 profiles can be opened, one at a time.
 
-Nothing is deleted: your profiles, proxies and settings stay on your computer. Pro adds unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, from US$5 a month.
+Nothing is deleted: your profiles, proxies and settings stay on your computer. Pro adds unlimited profiles, 3 running at once, team seats and cloud sync, from US$5 a month.
 
 To upgrade, open Billing in the app, or reply to this email to pay by invoice.`
     },
@@ -228,13 +228,13 @@ To upgrade, open Billing in the app, or reply to this email to pay by invoice.`
       subject: 'Tus perfiles de SoftGlaze siguen a salvo en el plan gratuito',
       html: `<p>{{greeting}}</p>
 <p>Tu prueba terminó el {{trialEndsAt}} y {{appName}} sigue funcionando en el plan gratuito: puedes abrir hasta 25 perfiles, de uno en uno.</p>
-<p>No se borra nada: tus perfiles, proxies y ajustes se quedan en tu ordenador. Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, desde 5 US$ al mes.</p>
+<p>No se borra nada: tus perfiles, proxies y ajustes se quedan en tu ordenador. Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, desde 5 US$ al mes.</p>
 <p>Para cambiar de plan, abre Facturación en la aplicación o responde a este correo para pagar con factura.</p>`,
       text: `{{greeting}}
 
 Tu prueba terminó el {{trialEndsAt}} y {{appName}} sigue funcionando en el plan gratuito: puedes abrir hasta 25 perfiles, de uno en uno.
 
-No se borra nada: tus perfiles, proxies y ajustes se quedan en tu ordenador. Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, desde 5 US$ al mes.
+No se borra nada: tus perfiles, proxies y ajustes se quedan en tu ordenador. Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, desde 5 US$ al mes.
 
 Para cambiar de plan, abre Facturación en la aplicación o responde a este correo para pagar con factura.`
     }
@@ -470,10 +470,9 @@ El equipo de SoftGlaze`
 <li>keep 25 browser profiles and run 1 at a time</li>
 <li>use all fingerprint settings and your own proxies</li>
 <li>view profiles and approve AI requests from the phone and web app</li>
-<li>run 25 AI actions per day</li>
 </ul>
 <p>Your profiles, proxies and settings are still on your computer. Get the latest version here: <a href="{{downloadUrl}}">{{downloadUrl}}</a></p>
-<p>If you need more, Pro adds unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, from US$5 a month.</p>
+<p>If you need more, Pro adds unlimited profiles, 3 running at once, team seats and cloud sync, from US$5 a month.</p>
 <p>The SoftGlaze team</p>`,
       text: `{{greeting}}
 
@@ -484,11 +483,10 @@ On the Free plan you can:
 * keep 25 browser profiles and run 1 at a time
 * use all fingerprint settings and your own proxies
 * view profiles and approve AI requests from the phone and web app
-* run 25 AI actions per day
 
 Your profiles, proxies and settings are still on your computer. Get the latest version here: {{downloadUrl}}
 
-If you need more, Pro adds unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, from US$5 a month.
+If you need more, Pro adds unlimited profiles, 3 running at once, team seats and cloud sync, from US$5 a month.
 
 The SoftGlaze team`
     },
@@ -501,10 +499,9 @@ The SoftGlaze team`
 <li>guardar 25 perfiles de navegador y abrir 1 a la vez</li>
 <li>usar todos los ajustes de huella digital y tus propios proxies</li>
 <li>ver tus perfiles y aprobar las peticiones de IA desde la aplicación del móvil y la web</li>
-<li>hacer 25 acciones de IA al día</li>
 </ul>
 <p>Tus perfiles, proxies y ajustes siguen en tu ordenador. Descarga la última versión aquí: <a href="{{downloadUrl}}">{{downloadUrl}}</a></p>
-<p>Si necesitas más, Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, desde 5 US$ al mes.</p>
+<p>Si necesitas más, Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, desde 5 US$ al mes.</p>
 <p>El equipo de SoftGlaze</p>`,
       text: `{{greeting}}
 
@@ -515,11 +512,10 @@ Con el plan gratuito puedes:
 * guardar 25 perfiles de navegador y abrir 1 a la vez
 * usar todos los ajustes de huella digital y tus propios proxies
 * ver tus perfiles y aprobar las peticiones de IA desde la aplicación del móvil y la web
-* hacer 25 acciones de IA al día
 
 Tus perfiles, proxies y ajustes siguen en tu ordenador. Descarga la última versión aquí: {{downloadUrl}}
 
-Si necesitas más, Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo, sincronización en la nube y acciones de IA ilimitadas, desde 5 US$ al mes.
+Si necesitas más, Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos para tu equipo y sincronización en la nube, desde 5 US$ al mes.
 
 El equipo de SoftGlaze`
     }

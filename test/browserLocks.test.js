@@ -82,7 +82,7 @@ test('a tab that navigates to chrome://extensions is closed, keeping the window 
 
 test('the launch attaches the locks right after the browser starts', () => {
   assert.match(ENGINE, /const \{ attachBrowserLocks \} = require\('\.\/browserLocks'\);/);
-  const launch = ENGINE.indexOf('browser = await engine.launch(launchOptions);');
+  const launch = ENGINE.indexOf('browser = await launchChrome({');
   const attach = ENGINE.indexOf('await attachBrowserLocks(browser, {');
   const fpInject = ENGINE.indexOf('const fpInjectSource = ');
   assert.ok(launch > 0 && attach > launch && attach < fpInject, 'attached first in the post-launch setup');

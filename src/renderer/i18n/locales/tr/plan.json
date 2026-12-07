@@ -5,7 +5,6 @@
       "running": "Free plan aynı anda {{limit}} profil çalıştırır",
       "openable": "Bu profil Free plandaki {{limit}} profilinizden biri değil",
       "seats": "Ekip üyeleri Pro'ya dahildir",
-      "ai": "Bugünkü {{limit}} yapay zekâ işlemi kullanıldı",
       "sync": "Bulut eşitleme Pro'ya dahildir",
       "phone": "Profilleri telefondan açmak Pro'ya dahildir",
       "generic": "Bu özellik Pro'ya dahildir"
@@ -15,7 +14,6 @@
       "running": "Başka bir profil başlatmak için açık profili kapatın veya aynı anda 3 profil çalıştırmak için Pro'ya geçin.",
       "openable": "Her profil korunur. Free planda hangi {{limit}} profilin açılabileceğini siz seçersiniz; Pro hepsini açar.",
       "seats": "Free plan tek kişi içindir. Pro 3 ekip üyesi, Enterprise 25 ekip üyesi içerir.",
-      "ai": "Free plan günde {{limit}} yapay zekâ işlemi içerir; yarın sıfırlanır. Pro'da yapay zekâ işlemleri sınırsızdır.",
       "sync": "Pro, profillerinizi bilgisayarlarınız ve telefonunuz arasında eşitler.",
       "phone": "Free planda telefonunuz ve web uygulaması profilleri görüntüleyebilir ve yapay zekâ isteklerini onaylayabilir. Pro ayrıca bunları açıp durdurur.",
       "generic": "Kullanmak için Pro'ya geçin."
@@ -39,7 +37,6 @@
     "freeBadge": "Free plan",
     "profiles": "{{used}} / {{limit}} profil",
     "running": "{{used}} / {{limit}} çalışıyor",
-    "ai": "Bugün {{used}} / {{limit}} yapay zekâ işlemi",
     "upgrade": "Yükselt"
   },
   "choose": {
@@ -76,7 +73,6 @@
       "unlimitedAudit": "Sınırsız + denetim dışa aktarma",
       "yes": "Evet",
       "no": "Hayır",
-      "aiPerDay": "Günde {{count}} işlem",
       "viewApprove": "Görüntüleme + yapay zekâ isteklerini onaylama",
       "openStop": "+ profilleri açma ve durdurma",
       "teamApprovals": "+ ekip onayları",

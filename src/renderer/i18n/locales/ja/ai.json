@@ -1,6 +1,5 @@
 {
   "title": "SoftGlaze AI",
-  "beta": "ベータ",
   "description": "Claude、Cursor、ChatGPTなどのAIアプリからプロファイルを操作できるようにします。変更にどの程度承認が必要かはあなたが選べ、すべての操作が記録されます。",
   "loading": "SoftGlaze AIを読み込み中…",
   "refresh": "更新",

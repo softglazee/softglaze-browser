@@ -210,7 +210,7 @@ test('license:get carries the plan limits on every path', () => {
   assert.deepEqual(withPlanLimits({ type: 'source-owner', tier: 'enterprise', isExempt: true }).limits, { tier: 'enterprise', seats: 25, maxParallel: 10, auditExport: true, ...paidExtras });
   // Free forever (1.0.27): the renderer shows the same caps main enforces.
   assert.deepEqual(withPlanLimits({ type: 'free', tier: 'free', state: 'free' }).limits, {
-    tier: 'free', seats: 1, maxParallel: 1, auditExport: false, profiles: 25, aiActionsPerDay: 25, runningCap: 1, sync: false, phoneControl: false, partnerDeals: true
+    tier: 'free', seats: 1, maxParallel: 1, auditExport: false, profiles: 25, aiActionsPerDay: null, runningCap: 1, sync: false, phoneControl: false, partnerDeals: true
   });
 });
 

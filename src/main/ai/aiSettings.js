@@ -6,6 +6,9 @@
 //   expertMode          shows the Expert tool (get_cdp_endpoint) to full-scope Owner tokens
 //   extraAllowedHosts   extra Host names the server answers to, e.g. host.docker.internal for n8n
 //                       in Docker. The server still listens on 127.0.0.1 only.
+//   autoConnectTokens   { clientKey: tokenId }: the token "Connect automatically" created for each AI
+//                       app. Only these are revoked when the entry is replaced or removed; tokens
+//                       the user made by hand are never touched. Not settable from the AI page.
 // The port lives in the Local API config (one server serves /api/v1 and /mcp).
 
 const SETTINGS_KEY = 'aiSettings';
@@ -14,7 +17,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   approvalMode: Object.freeze({ read: 'never', operate: 'ask-hour', full: 'ask-always' }),
   pageDomainAllowList: Object.freeze([]),
   expertMode: false,
-  extraAllowedHosts: Object.freeze([])
+  extraAllowedHosts: Object.freeze([]),
+  autoConnectTokens: Object.freeze({})
 });
 const MODE_CHOICES = Object.freeze({
   read: ['never', 'ask-hour', 'ask-always'],
@@ -30,7 +34,8 @@ function clone(s) {
     approvalMode: { ...s.approvalMode },
     pageDomainAllowList: [...s.pageDomainAllowList],
     expertMode: Boolean(s.expertMode),
-    extraAllowedHosts: [...s.extraAllowedHosts]
+    extraAllowedHosts: [...s.extraAllowedHosts],
+    autoConnectTokens: { ...s.autoConnectTokens }
   };
 }
 
@@ -44,6 +49,12 @@ function normalizeStored(raw) {
   try { s.pageDomainAllowList = normalizeDomains(raw.pageDomainAllowList || []); } catch (e) { s.pageDomainAllowList = []; }
   s.expertMode = raw.expertMode === true;
   try { s.extraAllowedHosts = normalizeHosts(raw.extraAllowedHosts || []); } catch (e) { s.extraAllowedHosts = []; }
+  s.autoConnectTokens = {};
+  if (raw.autoConnectTokens && typeof raw.autoConnectTokens === 'object' && !Array.isArray(raw.autoConnectTokens)) {
+    for (const [k, v] of Object.entries(raw.autoConnectTokens)) {
+      if (/^[a-z0-9-]{1,40}$/.test(k) && Number.isInteger(v) && v > 0) s.autoConnectTokens[k] = v;
+    }
+  }
   return s;
 }
 

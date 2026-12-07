@@ -136,11 +136,11 @@ function parseJsonConfig(text, file) {
   if (!src.trim()) obj = {};
   else {
     try { obj = JSON.parse(src); } catch (e) {
-      throw new ClientConfigError('INVALID_JSON', `${file || 'The config file'} is not valid JSON (${e.message}). Nothing was changed. Fix or delete the file, then try again.`, { path: file });
+      throw new ClientConfigError('INVALID_JSON', `${file || 'The config file'} is not valid JSON (${e.message}). Fix or delete the file, then try again.`, { path: file });
     }
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
-    throw new ClientConfigError('INVALID_JSON', `${file || 'The config file'} does not hold a JSON object. Nothing was changed.`, { path: file });
+    throw new ClientConfigError('INVALID_JSON', `${file || 'The config file'} does not hold a JSON object.`, { path: file });
   }
   return { obj, bom, eol, indent, trailingNewline: !src.trim() || /\n\s*$/.test(src) };
 }
@@ -166,13 +166,13 @@ function mergeJson(text, key, entry, file) {
   const parsed = parseJsonConfig(text, file);
   const root = parsed.obj[c.rootKey];
   if (root !== undefined && (root === null || typeof root !== 'object' || Array.isArray(root))) {
-    throw new ClientConfigError('INVALID_JSON', `"${c.rootKey}" in ${file || 'the config file'} is not an object. Nothing was changed.`, { path: file });
+    throw new ClientConfigError('INVALID_JSON', `"${c.rootKey}" in ${file || 'the config file'} is not an object.`, { path: file });
   }
   if (!root) parsed.obj[c.rootKey] = {};
   parsed.obj[c.rootKey][SERVER_NAME] = entry;
   if (key === 'vscode') {
     if (parsed.obj.inputs !== undefined && !Array.isArray(parsed.obj.inputs)) {
-      throw new ClientConfigError('INVALID_JSON', `"inputs" in ${file || 'the config file'} is not a list. Nothing was changed.`, { path: file });
+      throw new ClientConfigError('INVALID_JSON', `"inputs" in ${file || 'the config file'} is not a list.`, { path: file });
     }
     const inputs = Array.isArray(parsed.obj.inputs) ? parsed.obj.inputs : [];
     if (!inputs.some((i) => i && i.id === VSCODE_INPUT_ID)) inputs.push({ ...VSCODE_INPUT });

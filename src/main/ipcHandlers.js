@@ -15148,8 +15148,8 @@ async function planAllows(feature) {
   try { await assertPlanAllows(feature); return true; } catch (e) { if (e && e.code === freePlan.PLAN_LIMIT_CODE) return false; throw e; }
 }
 
-// One SoftGlaze AI / Developer API tool call. Counted on every plan (the server sees real use), refused on Free
-// once the day's actions are used. Serialised, so parallel calls cannot both read the same count.
+// One SoftGlaze AI / Developer API tool call. Counted on every plan (the server sees real use); no plan has a daily
+// AI limit (limit null = unlimited, so this never refuses). Serialised, so parallel calls cannot both read the same count.
 let aiQuotaChain = Promise.resolve();
 function takeAiActionQuota() {
   const run = aiQuotaChain.then(async () => {
@@ -17495,7 +17495,14 @@ function buildAiHost() {
     // "Save as" for files the AI page builds (the Claude Desktop .mcpb): { defaultName, data, filters } -> { saved, path }.
     saveFile: async ({ defaultName, data, filters }) => {
       const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null;
-      const opts = { defaultPath: String(defaultName || 'file'), filters: Array.isArray(filters) ? filters : [] };
+      // Start in Downloads (Documents, then the home folder, if that is missing), not the Desktop.
+      const { app } = require('electron');
+      let startDir = null;
+      for (const name of ['downloads', 'documents', 'home']) {
+        try { startDir = app.getPath(name); if (startDir) break; } catch (e) { /* try the next folder */ }
+      }
+      const fileName = String(defaultName || 'file');
+      const opts = { defaultPath: startDir ? path.join(startDir, fileName) : fileName, filters: Array.isArray(filters) ? filters : [] };
       const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
       if (r.canceled || !r.filePath) return { saved: false };
       await fs.writeFile(r.filePath, data);

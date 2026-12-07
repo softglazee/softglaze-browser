@@ -6,10 +6,10 @@ const { asJson } = require('../util/json');
 const sales = require('./sales');
 
 // The app's own limits per tier (src/main/tierPolicy.js), used when a plan has no limits of its own.
-// profiles / aiActionsPerDay null = unlimited. Free (tier free, amount 0) is never sold and never gets a
+// profiles / aiActionsPerDay null = unlimited (every plan has unlimited AI actions since 8 Dec 2026). Free (tier free, amount 0) is never sold and never gets a
 // signed lease: the licence answer says { lease: null, free: true, limits } instead (src/routes/license.js).
 const TIER_LIMITS = Object.freeze({
-  free: Object.freeze({ seats: 1, maxParallel: 1, auditExport: false, profiles: 25, devices: 1, aiActionsPerDay: 25, sync: false, phoneControl: false, partnerDeals: true }),
+  free: Object.freeze({ seats: 1, maxParallel: 1, auditExport: false, profiles: 25, devices: 1, aiActionsPerDay: null, sync: false, phoneControl: false, partnerDeals: true }),
   pro: Object.freeze({ seats: 3, maxParallel: 3, auditExport: false, profiles: null, devices: 3, aiActionsPerDay: null, sync: true, phoneControl: true, partnerDeals: false }),
   enterprise: Object.freeze({ seats: 25, maxParallel: 10, auditExport: true, profiles: null, devices: 10, aiActionsPerDay: null, sync: true, phoneControl: true, partnerDeals: false })
 });
@@ -199,7 +199,7 @@ const FREE_PLAN_FEATURES = Object.freeze([
   '25 browser profiles, 1 running at a time',
   'All fingerprint settings and your own proxies',
   'Phone and web app to view profiles and approve AI requests',
-  '25 AI actions per day',
+  'Unlimited AI actions',
   'Free proxies page',
   'Help centre support'
 ]);

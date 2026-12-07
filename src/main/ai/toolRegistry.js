@@ -293,7 +293,7 @@ class ToolRegistry {
     if (!parsed.success) return refuse('BAD_ARGS', `Invalid arguments for ${name}: ${zodMessage(parsed.error)}`, 'error');
     const args = parsed.data;
     if (!this.services.limiter.take(token.id)) return refuse('RATE_LIMIT', 'Too many calls from this token in the last minute. Wait a moment and try again.');
-    // The plan's AI actions a day (Free: 25; Pro and Enterprise unlimited). Every call that gets this far counts.
+    // Every call that gets this far is counted; no plan has a daily AI limit, so this only refuses if a quota service says so.
     if (this.services.quota && typeof this.services.quota.take === 'function') {
       const q = await this.services.quota.take(name, token);
       if (q && q.ok === false) return refuse('PLAN_LIMIT', q.error || 'The AI actions included in your plan for today are used.');

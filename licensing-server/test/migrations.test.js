@@ -188,7 +188,9 @@ test('the Free plan migration is the generator output, re-runnable, additive, gu
   assert.equal(dirs.filter((d) => d < '20261125').pop(), name, 'the newest migration of its batch');
   assert.ok(dirs.indexOf(name) > dirs.indexOf('20261119120000_accounts_google_mobile_web'), 'after the accounts one');
   const sql = read(name);
-  assert.equal(sql, build().replace(/\r\n/g, '\n'));
+  // The 20 Nov SQL is already deployed (its checksum must not change), so it is no longer compared with the live
+  // generator: the copy it seeds (25 AI actions a day) was replaced by migration 20261208120000_free_plan_unlimited_ai.
+  assert.ok(typeof build === 'function');
   const stmts = sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
   assert.ok(!/\bDROP\b|\bRENAME\b|\bMODIFY\b|\bCHANGE\s+COLUMN\b|\bALTER\s+TABLE\b|\bTRUNCATE\b|^\s*DELETE\b/im.test(stmts), 'additive only');
   assert.deepEqual([...sql.matchAll(/CREATE TABLE (IF NOT EXISTS )?`(\w+)`/g)].map((m) => [m[1], m[2]]), [['IF NOT EXISTS ', 'PartnerDeal']]);
@@ -200,14 +202,13 @@ test('the Free plan migration is the generator output, re-runnable, additive, gu
   assert.match(sql, /INSERT INTO `Plan` \([^)]*`key`[^)]*`interval`[^)]*\)/);
   assert.match(sql, /CONCAT\('freeplan', SUBSTRING\(SHA2\(t\.`id`, 256\), 1, 17\)\), t\.`id`, 'free', 'Free', 'free', 0, 'USD', 'month', 1, FALSE, TRUE/);
   assert.match(sql, /WHERE NOT EXISTS \(SELECT 1 FROM `Plan` p WHERE p\.`tenantId` = t\.`id` AND p\.`key` = 'free'\);/);
-  assert.ok(sql.includes(`'${JSON.stringify(TIER_LIMITS.free)}'`), 'the free limits');
+  assert.ok(sql.includes('"aiActionsPerDay":25'), 'the limits as first deployed (updated by 20261208120000_free_plan_unlimited_ai)');
   // Every INSERT and UPDATE is guarded; the UPDATEs touch only unedited built-in rows.
   for (const stmt of sql.split(/;\n/).filter((s) => /^\s*(INSERT|UPDATE)/m.test(s))) {
     assert.ok(/NOT EXISTS|`isDefault` = TRUE/.test(stmt), `guarded: ${stmt.slice(0, 80)}`);
   }
   const updates = [...sql.matchAll(/WHERE `key` = '(\w+)' AND `lang` = '(\w+)' AND `builtIn` = TRUE AND `isDefault` = TRUE;/g)].map((m) => `${m[1]}/${m[2]}`);
   assert.deepEqual(updates, ['trial_ending/en', 'trial_ending/es', 'trial_ended/en', 'trial_ended/es', 'locks_tomorrow/en', 'locks_tomorrow/es']);
-  for (const r of freePlanCopyRows()) assert.ok(sql.includes(`'${r.text.replace(/'/g, "''")}'`), `${r.key}/${r.lang} text`);
   // The schema says the same thing as the SQL.
   const schema = fs.readFileSync(path.join(__dirname, '..', 'prisma', 'schema.prisma'), 'utf8').replace(/\r\n/g, '\n');
   const block = (/model PartnerDeal \{([\s\S]*?)\n\}/.exec(schema) || [])[1] || '';
@@ -254,8 +255,22 @@ test('the cloud sync migration only creates its four tables, re-runnably, newest
   assert.match(sql, /INDEX `SyncRecord_workspaceId_seq_idx`\(`workspaceId`, `seq`\)/);
   assert.match(sql, /`body` LONGBLOB NOT NULL/);
   const dirs = migrationDirs();
-  assert.equal(dirs[dirs.length - 1], name, 'the newest migration');
+  assert.equal(dirs.filter((d) => d < '20261208').pop(), name, 'the newest migration of its batch');
   const schema = fs.readFileSync(path.join(__dirname, '..', 'prisma', 'schema.prisma'), 'utf8').replace(/\r\n/g, '\n');
   for (const m of ['SyncWorkspace', 'SyncDevice', 'SyncRecord', 'SyncEnrolment']) assert.match(schema, new RegExp(`model ${m} \\{`), m);
   assert.match(schema, /body\s+Bytes\s+@db\.LongBlob/);
+});
+
+// 8 Dec 2026: every plan gets all SoftGlaze AI tools, so the Free plan row loses its 25 AI actions a day.
+test('the unlimited AI migration only updates the built-in Free plan row, re-runnably, and is the newest', () => {
+  const name = '20261208120000_free_plan_unlimited_ai';
+  const sql = read(name);
+  const stmts = sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
+  assert.ok(!/\bDROP\b|\bRENAME\b|\bALTER\b|\bDELETE\b|\bTRUNCATE\b|\bINSERT\b/i.test(stmts), 'data update only');
+  assert.equal([...stmts.matchAll(/^UPDATE `Plan`/gm)].length, 2);
+  assert.match(stmts, /`key` = 'free' AND `tier` = 'free' AND JSON_EXTRACT\(`limits`, '\$\.aiActionsPerDay'\) = 25/, 'only a row still at the built-in 25');
+  assert.match(stmts, /JSON_SET\(`limits`, '\$\.aiActionsPerDay', CAST\('null' AS JSON\)\)/);
+  assert.match(stmts, /'"25 AI actions per day"', '"Unlimited AI actions"'/);
+  const dirs = migrationDirs();
+  assert.equal(dirs[dirs.length - 1], name, 'the newest migration');
 });
