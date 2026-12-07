@@ -29,7 +29,7 @@
     "keepTitle": "你仍可保留",
     "keep": "所有配置文件（可打开 {{limit}} 个）、代理和指纹，以及手机和网页版应用。",
     "proTitle": "Pro 额外提供",
-    "pro": "无限配置文件、同时运行 3 个、团队席位、云同步和不限次数的 AI 操作，每月 {{price}}。",
+    "pro": "无限配置文件、同时运行 3 个、团队席位和云同步，每月 {{price}}。",
     "upgrade": "升级到 Pro",
     "stay": "继续使用免费套餐"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "免费套餐",
-    "currentFreeBody": "永久免费，无需银行卡。随时升级以获得更多配置文件、团队功能和不限次数的 AI 操作。",
+    "currentFreeBody": "永久免费，无需银行卡，并包含所有 SoftGlaze AI 工具。随时升级以获得更多配置文件和团队功能。",
     "currentBadge": "当前套餐",
     "compareTitle": "比较套餐",
     "colFeature": "功能",

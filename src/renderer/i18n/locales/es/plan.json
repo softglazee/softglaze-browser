@@ -29,7 +29,7 @@
     "keepTitle": "Conservas",
     "keep": "Todos tus perfiles (se pueden abrir {{limit}}), tus proxies y huellas digitales, la aplicación del teléfono y la web.",
     "proTitle": "Pro añade",
-    "pro": "Perfiles ilimitados, 3 abiertos a la vez, puestos de equipo, sincronización en la nube y acciones de IA ilimitadas, por {{price}} al mes.",
+    "pro": "Perfiles ilimitados, 3 abiertos a la vez, puestos de equipo y sincronización en la nube, por {{price}} al mes.",
     "upgrade": "Mejorar a Pro",
     "stay": "Seguir con el plan Gratis"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Plan Gratis",
-    "currentFreeBody": "Gratis para siempre, sin tarjeta. Mejora cuando quieras para tener más perfiles, equipos y acciones de IA ilimitadas.",
+    "currentFreeBody": "Gratis para siempre, sin tarjeta, con todas las herramientas de IA de SoftGlaze. Mejora cuando quieras para tener más perfiles y equipos.",
     "currentBadge": "Plan actual",
     "compareTitle": "Comparar planes",
     "colFeature": "Función",
