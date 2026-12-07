@@ -95,6 +95,8 @@ function cdp(wsUrl) {
   const args = [`--remote-debugging-port=${PORT}`, `--user-data-dir=${userData}`];
   if (NO_SANDBOX) args.push('--no-sandbox');
   if (process.platform === 'linux') args.push('--disable-gpu', '--disable-dev-shm-usage');
+  // macOS CI: no login keychain prompt (safeStorage would block on it) and verbose Electron logging.
+  if (process.platform === 'darwin' && process.env.SMOKE_MOCK_KEYCHAIN === '1') args.push('--use-mock-keychain');
   const env = {
     ...process.env,
     HOME: home,

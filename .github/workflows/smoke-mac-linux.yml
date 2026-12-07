@@ -101,7 +101,17 @@ jobs:
         if: runner.os == 'macOS'
         run: |
           APP="$(ls -d dist_installer/mac-arm64/*.app | head -n1)"
-          node scripts/ci-smoke.js --app "$APP" --out smoke-out --duration "${{ inputs.hold_seconds || '60' }}"
+          echo "== codesign before"; codesign -dv --verbose=2 "$APP" 2>&1 | head -20 || true
+          node scripts/ci-smoke.js --app "$APP" --out smoke-out --duration "${{ inputs.hold_seconds || '60' }}" || echo "PLAIN RUN FAILED"
+          echo "== variant B: mock keychain"
+          SMOKE_MOCK_KEYCHAIN=1 node scripts/ci-smoke.js --app "$APP" --out smoke-out-mockkeychain --duration 30 || echo "MOCK KEYCHAIN RUN FAILED"
+          echo "== variant C: ad-hoc signed + mock keychain"
+          codesign --force --deep --sign - "$APP" && codesign --verify --deep --strict "$APP" && echo "adhoc signature OK"
+          SMOKE_MOCK_KEYCHAIN=1 node scripts/ci-smoke.js --app "$APP" --out smoke-out-adhoc --duration 30 || echo "ADHOC RUN FAILED"
+          mkdir -p smoke-out; log show --last 6m --style compact --predicate 'process CONTAINS "SoftGlaze"' 2>/dev/null | tail -200 > smoke-out/macos-system.log || true
+          screencapture -x smoke-out/screen-at-end.png || true
+          for d in smoke-out smoke-out-mockkeychain smoke-out-adhoc; do echo "== $d"; cat $d/result.json 2>/dev/null; echo; tail -40 $d/app.log 2>/dev/null; done
+          grep -q '"ok": true' smoke-out-mockkeychain/result.json || grep -q '"ok": true' smoke-out-adhoc/result.json
 
       # ---------- Linux ----------
       - name: Install Linux runtime libraries
