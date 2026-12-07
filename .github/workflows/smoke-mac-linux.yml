@@ -5,9 +5,6 @@ name: Smoke test macOS and Linux
 # app with an isolated data dir and checks it over the Chrome DevTools Protocol.
 # No secrets, no publishing, no release, no signing. Artifacts are kept 7 days.
 on:
-  # TEMPORARY: runs on pushes to this branch so it can be tested before it reaches main. Remove before merging.
-  push:
-    branches: [feat/ci-mac-linux-smoke]
   workflow_dispatch:
     inputs:
       hold_seconds:
