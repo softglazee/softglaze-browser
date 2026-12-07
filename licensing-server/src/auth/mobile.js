@@ -100,11 +100,11 @@ function webBody(customer, s, now = Date.now(), facts = null) {
 }
 
 // One verified sign-in for the phone or web client. -> { status, body } in that client's format.
-async function clientSignIn(db, tenant, provider, profile, { client, device = null, ipHash = null, userAgent = null, now = Date.now() }) {
+async function clientSignIn(db, tenant, provider, profile, { client, device = null, ipHash = null, userAgent = null, now = Date.now(), ref = null }) {
   const mobile = client === 'softglaze-mobile';
   if (mobile && !device) return err(400, 'invalid_request', 'The device details are missing.');
   const r = await accountSignIn(db, tenant, provider, profile, {
-    kind: mobile ? 'mobile' : 'web', clientId: client, ipHash, userAgent, now, gate: mobile ? phoneGate(db, tenant.id, device, now) : null
+    kind: mobile ? 'mobile' : 'web', clientId: client, ipHash, userAgent, now, gate: mobile ? phoneGate(db, tenant.id, device, now) : null, ref
   });
   if (!r.ok) return r;
   if (mobile) {
@@ -202,7 +202,7 @@ async function emailVerify(db, tenant, input, { client, device = null, ipHash = 
   const used = await db.emailVerification.updateMany({ where: { id: row.id, verifiedAt: null }, data: { verifiedAt: new Date(now) } });
   if (used.count !== 1) return err(400, 'code_expired', 'This code was already used. Ask for a new one.');
   const profile = { providerUserId: row.emailKey, email: row.email, emailVerified: true, name: null, login: null };
-  const r = await clientSignIn(db, tenant, 'email', profile, { client, device, ipHash, userAgent, now });
+  const r = await clientSignIn(db, tenant, 'email', profile, { client, device, ipHash, userAgent, now, ref: typeof b.ref === 'string' ? b.ref : null });
   if (r.status === 200) {
     const customer = await db.customer.findUnique({ where: { tenantId_emailKey: { tenantId: tenant.id, emailKey: row.emailKey } } });
     if (customer) await db.emailVerification.update({ where: { id: row.id }, data: { customerId: customer.id } }).catch(() => {});

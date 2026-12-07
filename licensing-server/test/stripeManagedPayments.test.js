@@ -333,7 +333,9 @@ test('/methods: Stripe keys switch the website to Stripe; a test key is a test s
 
 test('refund on basil: a charge with no Checkout Session is traced to its subscription through invoice payments', async () => {
   const refs = await stripeProvider.resolveChargeRefs({ secretKey: 'sk_test_abc', paymentIntent: 'pi_renewal_1', invoice: null, charge: null });
-  assert.deepEqual(refs, { sessionRef: null, subscriptionId: 'sub_from_invoice' });
+  assert.equal(refs.sessionRef, null);
+  assert.equal(refs.subscriptionId, 'sub_from_invoice');
+  assert.ok(refs.invoiceId, 'the invoice id is returned for the affiliate commission of a renewal');
   assert.deepEqual(fakeStripe.invoicePaymentCalls.at(-1), { payment: { type: 'payment_intent', payment_intent: 'pi_renewal_1' }, status: 'paid', limit: 1 });
   const disputed = await stripeProvider.resolveChargeRefs({ secretKey: 'sk_test_abc', paymentIntent: null, invoice: null, charge: 'ch_1' });
   assert.equal(disputed.subscriptionId, 'sub_from_invoice');

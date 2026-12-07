@@ -43,6 +43,8 @@
     "emailPlaceholder": "you@workspace.com",
     "phone": "Phone number",
     "phonePlaceholder": "+31 6 12345678",
+    "referralCode": "Referral code (optional)",
+    "referralPlaceholder": "Code from a partner link",
     "password": "Password",
     "passwordPlaceholder": "8+ characters",
     "confirm": "Confirm",

@@ -94,7 +94,12 @@ async function claimPendingPayment(tenant, provider, providerRef, db = prisma) {
   if (!payment || !CLAIMABLE.includes(payment.status)) return null;
   const paidAt = new Date();
   const won = await db.payment.updateMany({ where: { id: payment.id, status: { in: CLAIMABLE } }, data: { status: 'paid', paidAt } });
-  return won && won.count === 1 ? { ...payment, status: 'paid', paidAt } : null;
+  if (!(won && won.count === 1)) return null;
+  const paid = { ...payment, status: 'paid', paidAt };
+  // Affiliate commission for a referred customer (src/affiliate/commissions.js): idempotent, never throws, and the
+  // cron reconcile creates it later if this step is skipped.
+  await require('./affiliate/commissions').onPaymentPaid(db, tenant, paid);
+  return paid;
 }
 
 // Recover grant details from the Payment recorded at checkout (uniform across
@@ -209,6 +214,7 @@ async function revokeForRefund(tenant, { provider, sessionRef, subscriptionId },
     if (payment) {
       const won = await db.payment.updateMany({ where: { id: payment.id, status: 'paid' }, data: { status: 'refunded', refundedAt: new Date(now) } });
       if (!won || won.count !== 1) return { changed: false };
+      await require('./affiliate/commissions').onPaymentRefunded(db, tenant.id, payment, { reason: 'payment refunded or charged back' });
       const plan = payment.plan
         ? await db.plan.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: payment.plan } } })
         : null;

@@ -13,6 +13,7 @@ const { ACCOUNT_SOURCE, provisionFromPaymentRef, claimPendingPayment, setSubscri
 const { recomputeCustomer } = require('../customers/sync');
 const { handleOnce } = require('../webhookOnce');
 const { termMs } = require('../util/time');
+const affiliateCommissions = require('../affiliate/commissions');
 const { isoCountry, setCountryIfMissing } = require('../util/country');
 const { parseEmail } = require('../customers/emailAddress');
 
@@ -121,7 +122,19 @@ router.post('/stripe/:tenantId', express.raw({ type: '*/*' }), async (req, res) 
           // Update only: the first invoice.paid can arrive in the same millisecond as checkout.session.completed,
           // and creating a licence here gave one subscription two licences (27 Nov 2026). The checkout session
           // creates the licence (provisional end); this sets the exact end, and renewals find it by subscription id.
-          return (tx) => setSubscriptionPeriod(tenant, { subscriptionId, periodEnd, status: 'active', onlyExisting: true }, tx);
+          return async (tx) => {
+            const lic = await setSubscriptionPeriod(tenant, { subscriptionId, periodEnd, status: 'active', onlyExisting: true }, tx);
+            // A renewal (not the first charge, which the checkout Payment already counts) earns an affiliate commission.
+            if (obj.billing_reason === 'subscription_cycle' && obj.id) {
+              const paidTs = obj.status_transitions && obj.status_transitions.paid_at;
+              await affiliateCommissions.onRenewalPaid(tx, tenant, {
+                provider: 'stripe', eventId: obj.id, subscriptionId,
+                amountCents: Number.isInteger(obj.total_excluding_tax) ? obj.total_excluding_tax : Number(obj.amount_paid) || 0,
+                currency: String(obj.currency || 'usd').toUpperCase(), paidAt: paidTs ? new Date(paidTs * 1000) : null
+              });
+            }
+            return lic;
+          };
         }
         case 'customer.subscription.deleted':
           return obj.id ? (tx) => cancelSubscription(tenant, obj.id, tx) : null;
@@ -150,7 +163,12 @@ router.post('/stripe/:tenantId', express.raw({ type: '*/*' }), async (req, res) 
               console.error(`[webhook:stripe] ${event.type} ${event.id}: could not cancel subscription ${refs.subscriptionId} at Stripe (${e && e.message}). Cancel it in the Dashboard.`);
             }
           }
-          return (tx) => revokeForRefund(tenant, { provider: 'stripe', sessionRef: refs.sessionRef, subscriptionId: refs.subscriptionId }, tx);
+          return async (tx) => {
+            const r = await revokeForRefund(tenant, { provider: 'stripe', sessionRef: refs.sessionRef, subscriptionId: refs.subscriptionId }, tx);
+            // A refunded renewal invoice takes its affiliate commission back (a checkout payment is reversed inside revokeForRefund).
+            if (refs.invoiceId) await affiliateCommissions.reverseBySourceKey(tx, tenant.id, `stripe-invoice:${refs.invoiceId}`, { reason: 'renewal refunded or charged back' });
+            return r;
+          };
         }
         default:
           return null;
@@ -266,6 +284,10 @@ async function safepayApply(tenant, event) {
         if (!lic) return;
         const current = lic.currentPeriodEnd ? new Date(lic.currentPeriodEnd).getTime() : 0;
         await setSubscriptionPeriod(tenant, { subscriptionId, periodEnd: new Date(Math.max(current, periodEnd.getTime())), status: 'active' }, tx);
+        // A renewal charge earns the referring affiliate a commission (the first charge is the checkout Payment, above).
+        await affiliateCommissions.onRenewalPaid(tx, tenant, {
+          provider: 'safepay', eventId: safepayProvider.eventId(event), subscriptionId, amountCents: Number(data.amount), currency: String(data.currency || 'USD').toUpperCase()
+        });
       };
     }
     case 'subscription.cancelled':

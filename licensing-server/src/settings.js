@@ -46,6 +46,14 @@ const DEFAULTS = Object.freeze({
   // src/providers/stripe.js (pro -> pro_monthly, pro-yearly -> pro_yearly, ...).
   checkout: { providers: null, labels: {}, stripeLookupKeys: {} },
   privacy: { unverifiedRetentionDays: 30, outboxBodyRetentionDays: 90, trialAttemptRetentionDays: 180 },
+  // Affiliate program (src/affiliate/). Money in cents / basis points (2000 = 20%). GET /v1/aff/program publishes
+  // these, so the website never hard-codes them. sourceLicencePlanKeys: a paid Payment for one of these plan keys
+  // (or whose note carries [source-licence]) earns sourceLicenceFlatCents instead of a percentage.
+  affiliate: {
+    enabled: true, rateBps: 2000, sourceLicenceFlatCents: 50000, holdDays: 30, cookieDays: 60, minPayoutCents: 5000,
+    payoutMethods: ['usdt_trc20', 'usdt_bep20', 'bybit_uid', 'binance_pay', 'payoneer'],
+    sourceLicencePlanKeys: ['source-licence', 'source_licence', 'source']
+  },
   automations: {
     welcome: { enabled: true, offsetHours: 0 },
     tips: { enabled: true, offsetHours: 48 },
@@ -92,7 +100,13 @@ const RULES = {
   billing: { renewalGraceDays: int(0, 60), reportingCurrency: (v) => typeof v === 'string' && /^[A-Z]{3}$/.test(v) },
   store: { salesEnabled: bool, productPlans, acceptUnverified: bool, unverifiedDays: int(1, 35), renewalGraceDays: int(0, 30), maxMovesPer30Days: int(0, 20) },
   checkout: { providers: providerList, labels: providerLabels, stripeLookupKeys: lookupKeys },
-  privacy: { unverifiedRetentionDays: int(1, 3650), outboxBodyRetentionDays: int(1, 3650), trialAttemptRetentionDays: int(1, 3650) }
+  privacy: { unverifiedRetentionDays: int(1, 3650), outboxBodyRetentionDays: int(1, 3650), trialAttemptRetentionDays: int(1, 3650) },
+  affiliate: {
+    enabled: bool, rateBps: int(0, 10000), sourceLicenceFlatCents: int(0, 10000000), holdDays: int(0, 365), cookieDays: int(1, 365),
+    minPayoutCents: int(100, 10000000),
+    payoutMethods: (v) => Array.isArray(v) && v.length >= 1 && v.length <= 10 && v.every((m) => ['usdt_trc20', 'usdt_bep20', 'bybit_uid', 'binance_pay', 'payoneer'].includes(m)),
+    sourceLicencePlanKeys: (v) => Array.isArray(v) && v.length <= 10 && v.every((k) => typeof k === 'string' && /^[A-Za-z0-9._-]{1,60}$/.test(k))
+  }
 };
 
 function merge(section, stored) {

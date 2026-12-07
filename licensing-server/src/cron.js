@@ -2,7 +2,7 @@
 // One scheduler pass (scripts/run-cron.js, every 15 minutes from a Hostinger cron job). Per active
 // tenant: re-check Microsoft Store subscriptions (renewals, cancellations, refunds; at most every 6 hours
 // each), check one-time Safepay payments still pending (src/safepayVerify.js), reconcile customers with
-// licences / payments / trials, queue due automations, send the outbox (daily cap), apply retention,
+// licences / payments / trials, create and release affiliate commissions, queue due automations, send the outbox (daily cap), apply retention,
 // write today's metric snapshot. A row in JobLock stops two runs overlapping; a run that died is taken
 // over after its lock expires (20 minutes).
 const os = require('node:os');
@@ -15,6 +15,7 @@ const { applyRetention } = require('./privacy/retention');
 const { writeSnapshot } = require('./metrics/compute');
 const { recheckTenant } = require('./store/entitlements');
 const { reconcileSafepay } = require('./safepayVerify');
+const affiliateCommissions = require('./affiliate/commissions');
 const { sweepPendingPayments } = require('./pendingSweep');
 
 const LOCK = 'cron';
@@ -61,6 +62,12 @@ async function runCron(db, { now = Date.now() } = {}) {
       // Abandoned checkouts (pending > 24 h) become 'expired', after Safepay had its last chance to confirm.
       t.pendingSweep = await step(errors, 'pendingSweep', () => sweepPendingPayments(db, tenant, { now }));
       t.reconcile = await step(errors, 'reconcile', () => reconcileTenant(db, tenant, { now, graceDays }));
+      // Affiliate program: commissions for referred customers' payments that were missed, then release the ones whose
+      // hold is over (their emails go out in the outbox step below).
+      t.affiliate = await step(errors, 'affiliate', async () => ({
+        reconcile: await affiliateCommissions.reconcile(db, tenant, { now }),
+        approve: await affiliateCommissions.approveDue(db, tenant, { now })
+      }));
       t.automations = await step(errors, 'automations', () => scheduleAutomations(db, tenant, { now, settings }));
       t.outbox = await step(errors, 'outbox', () => processOutbox(db, tenant, { now, settings }));
       t.retention = await step(errors, 'retention', () => applyRetention(db, tenant, { now, settings }));

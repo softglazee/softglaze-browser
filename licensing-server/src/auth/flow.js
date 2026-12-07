@@ -27,6 +27,7 @@ const { parseEmail } = require('../customers/emailAddress');
 const { isDisposableDomain } = require('../customers/disposable');
 const { getProvider, ProviderError } = require('./providers');
 const { checkVerification } = require('../account/verify');
+const { parseRef } = require('../affiliate/core');
 const { applySignIn, resolveCustomer, signIn } = require('./accounts');
 const {
   randomToken, sha256Hex, isChallenge, isVerifier, challengeOf, verifierMatches, isAppState, isOpaqueToken,
@@ -54,7 +55,7 @@ const nonceCookieName = (authStateId) => `${NONCE_COOKIE_PREFIX}${String(authSta
 
 // Stores the AuthState of one browser sign-in and builds the provider URL. Shared by the desktop (startSignIn)
 // and the phone and web clients (startClientSignIn). -> { ok: true, location, cookie } or { ok: false, status, error }.
-async function createAuthState(db, tenant, provider, { codeChallenge, appState, appRedirect, clientId = null, ipHash = null, rerequest = false, now = Date.now() }) {
+async function createAuthState(db, tenant, provider, { codeChallenge, appState, appRedirect, clientId = null, ipHash = null, rerequest = false, now = Date.now(), ref = null }) {
   if (!provider.configured()) return { ok: false, status: 503, error: 'provider_unavailable' };
   if (ipHash) {
     const recent = await db.authState.count({ where: { tenantId: tenant.id, ipHash, createdAt: { gte: new Date(now - 3600000) } } });
@@ -65,7 +66,7 @@ async function createAuthState(db, tenant, provider, { codeChallenge, appState, 
   const row = await db.authState.create({
     data: {
       tenantId: tenant.id, provider: provider.id, stateHash: sha256Hex(state), nonceHash: sha256Hex(nonce),
-      codeChallenge, appState, appRedirect, clientId, ipHash,
+      codeChallenge, appState, appRedirect, clientId, ipHash, refCode: cleanRef(ref),
       expiresAt: new Date(now + STATE_TTL_MS), createdAt: new Date(now)
     }
   });
@@ -78,6 +79,13 @@ async function createAuthState(db, tenant, provider, { codeChallenge, appState, 
 // "Allow email access" after a Facebook sign-in without an email: the app starts again with auth_type=rerequest,
 // so Facebook asks for the declined email permission once more. Other providers ignore it.
 const wantsRerequest = (q) => q.auth_type === 'rerequest';
+
+// An affiliate referral code ("code" or "code.clickId") that a browser sign-in started with, kept on the AuthState and
+// used when the sign-in creates a new account. Anything that is not one is dropped, never an error.
+function cleanRef(v) {
+  const p = typeof v === 'string' ? parseRef(v) : null;
+  return p ? (p.clickId ? `${p.code}.${p.clickId}` : p.code) : null;
+}
 
 // GET /auth/start. query: { provider, tenant, app_redirect, code_challenge, code_challenge_method, state, auth_type? }.
 // -> { ok: true, location, cookie: { name, value, maxAgeSec } } or { ok: false, status, error }.
@@ -93,7 +101,7 @@ async function startSignIn(db, query, { ipHash = null, now = Date.now() } = {}) 
   if (q.code_challenge_method !== 'S256' || !isChallenge(q.code_challenge) || !isAppState(q.state)) {
     return { ok: false, status: 400, error: 'invalid_request' };
   }
-  return createAuthState(db, tenant, provider, { codeChallenge: q.code_challenge, appState: q.state, appRedirect: redirect.uri, ipHash, rerequest: wantsRerequest(q), now });
+  return createAuthState(db, tenant, provider, { codeChallenge: q.code_challenge, appState: q.state, appRedirect: redirect.uri, ipHash, rerequest: wantsRerequest(q), now, ref: q.ref });
 }
 
 // GET /v1/mobile/auth/authorize and /v1/web/auth/authorize (OAuth 2.0 authorization request of a public
@@ -113,7 +121,7 @@ async function startClientSignIn(db, tenant, query, expectClient, { ipHash = nul
   const provider = getProvider(q.provider);
   if (!provider) return back(q.provider === 'apple' ? 'provider_not_configured' : 'invalid_request');
   const r = await createAuthState(db, tenant, provider, {
-    codeChallenge: q.code_challenge, appState: q.state, appRedirect: redirect.uri, clientId: expectClient, ipHash, rerequest: wantsRerequest(q), now
+    codeChallenge: q.code_challenge, appState: q.state, appRedirect: redirect.uri, clientId: expectClient, ipHash, rerequest: wantsRerequest(q), now, ref: q.ref
   });
   if (!r.ok) return back(r.error === 'provider_unavailable' ? 'provider_not_configured' : r.error === 'rate_limited' ? 'rate_limited' : 'server_error');
   return r;
@@ -210,7 +218,9 @@ async function exchangeCode(db, tenant, install, input, { ipHash = null, now = D
   const st = await db.authState.findUnique({ where: { id: row.authStateId } });
   if (!st || st.tenantId !== tenant.id || !verifierMatches(b.codeVerifier, st.codeChallenge)) return INVALID_GRANT;
   const profile = row.profile && typeof row.profile === 'object' ? row.profile : {};
-  return signIn(db, tenant, install, row.provider, profile, { expectCustomerId: cleanId(b.expectCustomerId), ipHash, now, settings, country: b.country });
+  // The app's own code (softglaze://ref or the sign-up field) wins over the one the browser sign-in started with.
+  const ref = cleanRef(b.ref) || cleanRef(st.refCode);
+  return signIn(db, tenant, install, row.provider, profile, { expectCustomerId: cleanId(b.expectCustomerId), ipHash, now, settings, ref, country: b.country });
 }
 
 // POST /v1/mobile/auth/token and /v1/web/auth/token (grant_type=authorization_code): the one-time code from the
@@ -228,7 +238,7 @@ async function takeClientCode(db, tenant, input, clientId, { now = Date.now() } 
   if (!st || st.tenantId !== tenant.id || st.clientId !== clientId || st.appRedirect !== b.redirect_uri) return INVALID_GRANT;
   if (!verifierMatches(b.code_verifier, st.codeChallenge)) return INVALID_GRANT;
   const profile = row.profile && typeof row.profile === 'object' ? row.profile : {};
-  return { ok: true, provider: row.provider, profile };
+  return { ok: true, provider: row.provider, profile, ref: cleanRef(st.refCode) };
 }
 
 function cleanId(v) {
@@ -257,7 +267,7 @@ async function emailSignIn(db, tenant, install, input, { ipHash = null, now = Da
   if (identity && identity.customerId !== customer.id) identity = { stale: identity };
   const how = !before ? 'new' : (identity && !identity.stale ? 'identity' : 'email');
   const resolved = { identity, customer, how, parsed, providerUserId: parsed.emailKey };
-  return { status: 200, body: await applySignIn(db, tenant, install, 'email', profile, resolved, { ipHash, now, settings, attached: true }) };
+  return { status: 200, body: await applySignIn(db, tenant, install, 'email', profile, resolved, { ipHash, now, settings, attached: true, ref: cleanRef(b.ref), refSource: 'app_code' }) };
 }
 
 module.exports = {

@@ -10,6 +10,7 @@ const { execFileSync } = require('node:child_process');
 const { createPublicKey, createHash, verify: edVerify } = require('node:crypto');
 const { tenantConfig } = require('./tenantConfig');
 const { installChannel } = require('./installChannel');
+const referral = require('./referral');
 
 const fromB64url = (s) => Buffer.from(String(s), 'base64url');
 
@@ -190,6 +191,12 @@ function requestJson(method, pathName, body, opts = {}) {
 
 function postJson(pathName, body) { return requestJson('POST', pathName, body); }
 
+// The affiliate referral code the app kept (softglaze://ref link or the sign-up field, src/main/referral.js), sent as
+// `ref` with the sign-up. The server uses it only for an account this sign-up creates and ignores anything else, so
+// it is cleared once a sign-up went through, whatever the server did with it.
+const refField = () => { const r = referral.current(); return r ? { ref: r } : {}; };
+const afterSignUp = (r) => { if (r && (r.verified === true || r.ok === true)) referral.clear(); return r; };
+
 // The licensing server issues a per-install secret at first registration and requires it for
 // license and redeem. An email is never a credential.
 const api = {
@@ -215,7 +222,7 @@ const api = {
     appVersion: appVersion(), channel: installChannel()
   }),
   // -> { verified: true, customerId }; links this install to the verified customer.
-  verifyCheck: ({ installId, installSecret, email, code }) => postJson('/v1/account/verify/check', { tenantId: tenantConfig().tenantId, installId, installSecret, email, code }),
+  verifyCheck: ({ installId, installSecret, email, code }) => postJson('/v1/account/verify/check', { tenantId: tenantConfig().tenantId, installId, installSecret, email, code, ...refField() }).then(afterSignUp),
   // The trial ledger: one free trial per computer and per email. -> the signed trial lease, or 409 trial_used.
   trialStart: ({ installId, installSecret, email }) => postJson('/v1/trial/start', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), email, appVersion: appVersion(), channel: installChannel() }),
   // -> { verified, email? }: does this install have a customer whose email the server verified? Asked on
@@ -238,15 +245,15 @@ const api = {
   // The one-time code from softglaze://auth (or the loopback listener) and the PKCE verifier -> the sign-in.
   authExchange: ({ installId, installSecret, code, codeVerifier, expectCustomerId }) => postJson('/auth/exchange', {
     tenantId: tenantConfig().tenantId, installId, installSecret, code, codeVerifier, expectCustomerId: expectCustomerId || undefined, country: osCountry(),
-    appVersion: appVersion(), channel: installChannel()
-  }),
+    appVersion: appVersion(), channel: installChannel(), ...refField()
+  }).then(afterSignUp),
   // "Continue with email": the same 6-digit code as verify/start, which then IS the sign-in.
   authEmailStart: ({ installId, installSecret, email, lang }) => postJson('/auth/email/start', {
     tenantId: tenantConfig().tenantId, installId, installSecret, email, lang: lang || 'en', country: osCountry(), appVersion: appVersion(), channel: installChannel()
   }),
   authEmailVerify: ({ installId, installSecret, email, code, expectCustomerId }) => postJson('/auth/email/verify', {
-    tenantId: tenantConfig().tenantId, installId, installSecret, email, code, expectCustomerId: expectCustomerId || undefined
-  }),
+    tenantId: tenantConfig().tenantId, installId, installSecret, email, code, expectCustomerId: expectCustomerId || undefined, ...refField()
+  }).then(afterSignUp),
   // -> { signedIn, provider, customer, methods, licence } or 401 session_invalid.
   authMe: ({ installId, installSecret, session }) => requestJson('POST', '/auth/me', { tenantId: tenantConfig().tenantId, installId, installSecret, session }, { timeoutMs: 8000 }),
   authProfile: ({ installId, installSecret, session, useCase, useCaseOther }) => requestJson('POST', '/auth/profile', { tenantId: tenantConfig().tenantId, installId, installSecret, session, useCase, useCaseOther }, { timeoutMs: 8000 }),

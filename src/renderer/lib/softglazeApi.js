@@ -389,6 +389,7 @@ export const softglazeApi = {
     verifyOtp: (email, code) => getSoftglazeApi().account.verifyOtp(email, code),
     register: (payload) => getSoftglazeApi().account.register(payload),
     signupStatus: () => getSoftglazeApi().account.signupStatus(),
+    referral: () => getSoftglazeApi().account.referral(),
     confirmStart: (payload) => getSoftglazeApi().account.confirmStart(payload),
     confirmCheck: (payload) => getSoftglazeApi().account.confirmCheck(payload),
     confirmLater: () => getSoftglazeApi().account.confirmLater()

@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { getStoredTheme, setTheme } from '@/lib/theme.js';
 import { getStoredLang, setLang, SUPPORTED_LANGS, filterLangs } from '@/lib/lang.js';
-import { errorText, otpExtras, phaseForLicense, trialNeedsCode, trialPayload, paidPlans, defaultPlanId, formatPrice, confirmPhase, isOurSideError } from '@/lib/signupFlow.mjs';
+import { errorText, otpExtras, referralPayload, phaseForLicense, trialNeedsCode, trialPayload, paidPlans, defaultPlanId, formatPrice, confirmPhase, isOurSideError } from '@/lib/signupFlow.mjs';
 import { USE_CASES, leadError, leadPayload, LEAD_LIMITS } from '@/lib/signupLead.mjs';
 import billingEn from '@/i18n/locales/en/billing.json';
 import { isStoreMethod, storeOutcome, storePrice, methodsForPlan, sellablePlans, STORE_POLL } from '@/lib/storePurchase.mjs';
@@ -125,6 +125,18 @@ function LeadFields({ idPrefix, phone, setPhone, useCase, setUseCase, useCaseOth
         <input id={id('company')} autoComplete="organization" maxLength={LEAD_LIMITS.company} className={inputCls} value={company} onChange={(e) => setCompany(e.target.value)} placeholder={t('lead.companyPlaceholder')} />
       </div>
     </>
+  );
+}
+
+// Optional "Referral code" on the tenant create-account screen (affiliate program). Never required, never an error:
+// a code that does not exist is ignored by the server and the account is created as usual.
+function ReferralField({ value, onChange }) {
+  const { t } = useTranslation('gate');
+  return (
+    <div>
+      <label htmlFor="reg-referral" className={labelCls}>{t('register.referralCode')}</label>
+      <input id="reg-referral" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={24} className={inputCls} value={value} onChange={(e) => onChange(String(e.target.value).toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder={t('register.referralPlaceholder')} />
+    </div>
   );
 }
 
@@ -491,6 +503,8 @@ export default function Gate({ children }) {
   const [useCase, setUseCase] = useState('');
   const [useCaseOther, setUseCaseOther] = useState('');
   const [company, setCompany] = useState('');
+  // Optional referral code (affiliate program): pre-filled with the code the app kept from a softglaze://ref link.
+  const [referralCode, setReferralCode] = useState('');
   // "Confirm your email" (tenant builds, workspaces made before server sign-up): details | code.
   const [confirmStep, setConfirmStep] = useState('details');
   const [canDefer, setCanDefer] = useState(false);
@@ -545,6 +559,10 @@ export default function Gate({ children }) {
     }
   }
   useEffect(() => { evaluate(); }, []);
+  useEffect(() => {
+    if (!softglazeApi.account.referral) return;
+    softglazeApi.account.referral().then((r) => { if (r && typeof r.code === 'string') setReferralCode((cur) => cur || r.code); }).catch(() => {});
+  }, []);
   // Reflect the current "stay signed in" state so unlocking with the box left
   // checked preserves it (an unchecked submit clears the remembered credential).
   useEffect(() => {
@@ -576,7 +594,7 @@ export default function Gate({ children }) {
     if (password !== confirm) return setErr(t('errors.passwordsNoMatch'));
     setBusy(true);
     try {
-      const res = await softglazeApi.account.sendOtp(email.trim().toLowerCase(), otpExtras({ tenant, firstName, lastName, consent, lang: getStoredLang(), lead: leadPayload({ phone, useCase, useCaseOther, company }) }));
+      const res = await softglazeApi.account.sendOtp(email.trim().toLowerCase(), otpExtras({ tenant, firstName, lastName, consent, lang: getStoredLang(), referralCode, lead: leadPayload({ phone, useCase, useCaseOther, company }) }));
       setDevCode(res?.devCode || ''); setResendIn(30); setOtp(''); setStep('verify');
     } catch (e) { setErr(errorText(t, e, 'errors.couldNotSendCode')); }
     finally { setBusy(false); }
@@ -585,7 +603,7 @@ export default function Gate({ children }) {
   async function resend() {
     if (resendIn > 0) return;
     setBusy(true); setErr('');
-    try { const res = await softglazeApi.account.sendOtp(email.trim().toLowerCase(), otpExtras({ tenant, firstName, lastName, consent, lang: getStoredLang(), lead: leadPayload({ phone, useCase, useCaseOther, company }) })); setDevCode(res?.devCode || ''); setResendIn(30); }
+    try { const res = await softglazeApi.account.sendOtp(email.trim().toLowerCase(), otpExtras({ tenant, firstName, lastName, consent, lang: getStoredLang(), referralCode, lead: leadPayload({ phone, useCase, useCaseOther, company }) })); setDevCode(res?.devCode || ''); setResendIn(30); }
     catch (e) { setErr(errorText(t, e, 'errors.couldNotResendCode')); }
     finally { setBusy(false); }
   }
@@ -1031,6 +1049,7 @@ export default function Gate({ children }) {
                 {tenant
                   ? <LeadFields idPrefix="reg" phone={phone} setPhone={setPhone} useCase={useCase} setUseCase={setUseCase} useCaseOther={useCaseOther} setUseCaseOther={setUseCaseOther} company={company} setCompany={setCompany} />
                   : <div><label className={labelCls}>{t('register.phone')}</label><input className={inputCls} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={t('register.phonePlaceholder')} /></div>}
+                {tenant && <ReferralField value={referralCode} onChange={setReferralCode} />}
                 <div className="grid grid-cols-2 gap-3">
                   <div><label className={labelCls}>{t('register.password')}</label><PasswordInput value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t('register.passwordPlaceholder')} /></div>
                   <div><label className={labelCls}>{t('register.confirm')}</label><PasswordInput value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={t('register.confirmPlaceholder')} onKeyDown={(e) => { if (e.key === 'Enter') sendCode(); }} /></div>

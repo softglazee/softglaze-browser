@@ -519,6 +519,242 @@ Si necesitas más, Pro añade perfiles ilimitados, 3 abiertos a la vez, puestos 
 
 El equipo de SoftGlaze`
     }
+  },
+
+  // Affiliate program emails (src/affiliate/notify.js). English and Spanish only: other languages fall back to English.
+
+  affiliate_received: {
+    name: 'Affiliate: application received',
+    category: 'essential',
+    en: {
+      subject: 'We received your SoftGlaze affiliate application',
+      html: `<p>{{greeting}}</p>
+<p>Thank you for applying to the {{appName}} affiliate program. Your application for the code <strong>{{affiliateCode}}</strong> is with us now.</p>
+<p>We read every application by hand, and we usually answer within a few working days. You do not need to do anything until then.</p>
+<p>If you have questions, reply to this email.</p>
+<p>The SoftGlaze team</p>`,
+      text: `{{greeting}}
+
+Thank you for applying to the {{appName}} affiliate program. Your application for the code {{affiliateCode}} is with us now.
+
+We read every application by hand, and we usually answer within a few working days. You do not need to do anything until then.
+
+If you have questions, reply to this email.
+
+The SoftGlaze team`
+    },
+    es: {
+      subject: 'Hemos recibido tu solicitud de afiliado de SoftGlaze',
+      html: `<p>{{greeting}}</p>
+<p>Gracias por solicitar entrar en el programa de afiliados de {{appName}}. Tu solicitud para el código <strong>{{affiliateCode}}</strong> ya está con nosotros.</p>
+<p>Leemos cada solicitud a mano y solemos responder en unos pocos días laborables. No tienes que hacer nada hasta entonces.</p>
+<p>Si tienes preguntas, responde a este correo.</p>
+<p>El equipo de SoftGlaze</p>`,
+      text: `{{greeting}}
+
+Gracias por solicitar entrar en el programa de afiliados de {{appName}}. Tu solicitud para el código {{affiliateCode}} ya está con nosotros.
+
+Leemos cada solicitud a mano y solemos responder en unos pocos días laborables. No tienes que hacer nada hasta entonces.
+
+Si tienes preguntas, responde a este correo.
+
+El equipo de SoftGlaze`
+    }
+  },
+
+  affiliate_approved: {
+    name: 'Affiliate: application approved',
+    category: 'essential',
+    en: {
+      subject: 'Your SoftGlaze affiliate application is approved',
+      html: `<p>{{greeting}}</p>
+<p>Good news: you are now a {{appName}} affiliate. Your code is <strong>{{affiliateCode}}</strong>.</p>
+<p>Open your dashboard to get your link, add your payout method and follow your clicks, sign ups and commissions: <a href="{{link}}">{{link}}</a></p>
+<p>Your commission rate is {{rate}} on every payment from the people you refer. A commission is held for 30 days, then approved, and payouts run every two weeks once you have US$50 approved.</p>
+<p>Please say clearly that you earn a commission when you share your link.</p>
+<p>The SoftGlaze team</p>`,
+      text: `{{greeting}}
+
+Good news: you are now a {{appName}} affiliate. Your code is {{affiliateCode}}.
+
+Open your dashboard to get your link, add your payout method and follow your clicks, sign ups and commissions: <a href="{{link}}">{{link}}</a>
+
+Your commission rate is {{rate}} on every payment from the people you refer. A commission is held for 30 days, then approved, and payouts run every two weeks once you have US$50 approved.
+
+Please say clearly that you earn a commission when you share your link.
+
+The SoftGlaze team`
+    },
+    es: {
+      subject: 'Tu solicitud de afiliado de SoftGlaze está aprobada',
+      html: `<p>{{greeting}}</p>
+<p>Buenas noticias: ya eres afiliado de {{appName}}. Tu código es <strong>{{affiliateCode}}</strong>.</p>
+<p>Abre tu panel para obtener tu enlace, añadir tu método de cobro y seguir tus clics, registros y comisiones: <a href="{{link}}">{{link}}</a></p>
+<p>Tu comisión es del {{rate}} de cada pago de las personas que traigas. Cada comisión se retiene 30 días, después se aprueba, y los pagos se hacen cada dos semanas cuando tienes 50 US$ aprobados.</p>
+<p>Por favor, di con claridad que ganas una comisión cuando compartes tu enlace.</p>
+<p>El equipo de SoftGlaze</p>`,
+      text: `{{greeting}}
+
+Buenas noticias: ya eres afiliado de {{appName}}. Tu código es {{affiliateCode}}.
+
+Abre tu panel para obtener tu enlace, añadir tu método de cobro y seguir tus clics, registros y comisiones: <a href="{{link}}">{{link}}</a>
+
+Tu comisión es del {{rate}} de cada pago de las personas que traigas. Cada comisión se retiene 30 días, después se aprueba, y los pagos se hacen cada dos semanas cuando tienes 50 US$ aprobados.
+
+Por favor, di con claridad que ganas una comisión cuando compartes tu enlace.
+
+El equipo de SoftGlaze`
+    }
+  },
+
+  affiliate_rejected: {
+    name: 'Affiliate: application not accepted',
+    category: 'essential',
+    en: {
+      subject: 'About your SoftGlaze affiliate application',
+      html: `<p>{{greeting}}</p>
+<p>Thank you for your interest in the {{appName}} affiliate program. We are not able to accept your application right now.</p>
+<p>{{reason}}</p>
+<p>If you think we missed something, reply to this email and tell us more.</p>
+<p>The SoftGlaze team</p>`,
+      text: `{{greeting}}
+
+Thank you for your interest in the {{appName}} affiliate program. We are not able to accept your application right now.
+
+{{reason}}
+
+If you think we missed something, reply to this email and tell us more.
+
+The SoftGlaze team`
+    },
+    es: {
+      subject: 'Sobre tu solicitud de afiliado de SoftGlaze',
+      html: `<p>{{greeting}}</p>
+<p>Gracias por tu interés en el programa de afiliados de {{appName}}. Ahora mismo no podemos aceptar tu solicitud.</p>
+<p>{{reason}}</p>
+<p>Si crees que se nos ha pasado algo, responde a este correo y cuéntanos más.</p>
+<p>El equipo de SoftGlaze</p>`,
+      text: `{{greeting}}
+
+Gracias por tu interés en el programa de afiliados de {{appName}}. Ahora mismo no podemos aceptar tu solicitud.
+
+{{reason}}
+
+Si crees que se nos ha pasado algo, responde a este correo y cuéntanos más.
+
+El equipo de SoftGlaze`
+    }
+  },
+
+  affiliate_new_referral: {
+    name: 'Affiliate: new paid referral',
+    category: 'service',
+    en: {
+      subject: 'A customer you referred just paid',
+      html: `<p>{{greeting}}</p>
+<p>Someone you referred to {{appName}} made a payment. Your commission of <strong>{{amount}}</strong> is now pending.</p>
+<p>A commission is held for 30 days, in case of a refund, and then it is approved. You can follow it in your dashboard: <a href="{{link}}">{{link}}</a></p>
+<p>The SoftGlaze team</p>`,
+      text: `{{greeting}}
+
+Someone you referred to {{appName}} made a payment. Your commission of {{amount}} is now pending.
+
+A commission is held for 30 days, in case of a refund, and then it is approved. You can follow it in your dashboard: <a href="{{link}}">{{link}}</a>
+
+The SoftGlaze team`
+    },
+    es: {
+      subject: 'Un cliente que recomendaste acaba de pagar',
+      html: `<p>{{greeting}}</p>
+<p>Una persona que recomendaste a {{appName}} ha hecho un pago. Tu comisión de <strong>{{amount}}</strong> está ahora pendiente.</p>
+<p>Una comisión se retiene 30 días, por si hay un reembolso, y después se aprueba. Puedes seguirla en tu panel: <a href="{{link}}">{{link}}</a></p>
+<p>El equipo de SoftGlaze</p>`,
+      text: `{{greeting}}
+
+Una persona que recomendaste a {{appName}} ha hecho un pago. Tu comisión de {{amount}} está ahora pendiente.
+
+Una comisión se retiene 30 días, por si hay un reembolso, y después se aprueba. Puedes seguirla en tu panel: <a href="{{link}}">{{link}}</a>
+
+El equipo de SoftGlaze`
+    }
+  },
+
+  affiliate_commission_approved: {
+    name: 'Affiliate: commission approved',
+    category: 'service',
+    en: {
+      subject: 'A SoftGlaze commission was approved',
+      html: `<p>{{greeting}}</p>
+<p>A commission of <strong>{{amount}}</strong> has finished its hold and is approved. It is part of your balance for the next payout.</p>
+<p>Your dashboard shows your balance and lets you ask for a payout once you have US$50 approved: <a href="{{link}}">{{link}}</a></p>
+<p>The SoftGlaze team</p>`,
+      text: `{{greeting}}
+
+A commission of {{amount}} has finished its hold and is approved. It is part of your balance for the next payout.
+
+Your dashboard shows your balance and lets you ask for a payout once you have US$50 approved: <a href="{{link}}">{{link}}</a>
+
+The SoftGlaze team`
+    },
+    es: {
+      subject: 'Se aprobó una comisión de SoftGlaze',
+      html: `<p>{{greeting}}</p>
+<p>Una comisión de <strong>{{amount}}</strong> ha terminado su retención y está aprobada. Forma parte de tu saldo para el próximo pago.</p>
+<p>Tu panel muestra tu saldo y te deja pedir un pago cuando tienes 50 US$ aprobados: <a href="{{link}}">{{link}}</a></p>
+<p>El equipo de SoftGlaze</p>`,
+      text: `{{greeting}}
+
+Una comisión de {{amount}} ha terminado su retención y está aprobada. Forma parte de tu saldo para el próximo pago.
+
+Tu panel muestra tu saldo y te deja pedir un pago cuando tienes 50 US$ aprobados: <a href="{{link}}">{{link}}</a>
+
+El equipo de SoftGlaze`
+    }
+  },
+
+  affiliate_payout_sent: {
+    name: 'Affiliate: payout sent',
+    category: 'essential',
+    en: {
+      subject: 'Your SoftGlaze payout was sent',
+      html: `<p>{{greeting}}</p>
+<p>We sent your affiliate payout of <strong>{{amount}}</strong> by {{method}}.</p>
+<p>Reference: {{reference}}</p>
+<p>Your dashboard has the statement for this payout: <a href="{{link}}">{{link}}</a></p>
+<p>Thank you for working with us.</p>
+<p>The SoftGlaze team</p>`,
+      text: `{{greeting}}
+
+We sent your affiliate payout of {{amount}} by {{method}}.
+
+Reference: {{reference}}
+
+Your dashboard has the statement for this payout: <a href="{{link}}">{{link}}</a>
+
+Thank you for working with us.
+
+The SoftGlaze team`
+    },
+    es: {
+      subject: 'Tu pago de SoftGlaze fue enviado',
+      html: `<p>{{greeting}}</p>
+<p>Hemos enviado tu pago de afiliado de <strong>{{amount}}</strong> por {{method}}.</p>
+<p>Referencia: {{reference}}</p>
+<p>Tu panel tiene el extracto de este pago: <a href="{{link}}">{{link}}</a></p>
+<p>Gracias por trabajar con nosotros.</p>
+<p>El equipo de SoftGlaze</p>`,
+      text: `{{greeting}}
+
+Hemos enviado tu pago de afiliado de {{amount}} por {{method}}.
+
+Referencia: {{reference}}
+
+Tu panel tiene el extracto de este pago: <a href="{{link}}">{{link}}</a>
+
+Gracias por trabajar con nosotros.
+
+El equipo de SoftGlaze`
+    }
   }
 };
 
@@ -527,6 +763,8 @@ const LANGS = EMAIL_LANGS;
 const SEED_LANGS = ['en', 'es'];
 const SEEDED_KEYS = Object.keys(TEMPLATES);
 const BUILT_IN_KEYS = [...SEEDED_KEYS, ...Object.keys(ADDED_TEMPLATES)];
+// Built-in emails that exist in English and Spanish only (other languages fall back to English).
+const EN_ES_ONLY_KEYS = Object.freeze(Object.keys(ADDED_TEMPLATES).filter((k) => k.startsWith('affiliate_')));
 const ALL = { ...TEMPLATES, ...ADDED_TEMPLATES };
 
 // The copy of one template in one language: en and es from this file, the others from ./i18n, or null.
@@ -567,4 +805,4 @@ function builtIn(key, lang) {
   return { key, lang: copy ? lang : 'en', name: t.name, category: t.category, ...(copy || t.en) };
 }
 
-module.exports = { TEMPLATES, ADDED_TEMPLATES, SEED_COPY_20261107, LANGS, SEED_LANGS, BUILT_IN_KEYS, defaultRows, freePlanCopyRows, allDefaultRows, builtIn, hasBuiltIn };
+module.exports = { TEMPLATES, ADDED_TEMPLATES, SEED_COPY_20261107, EN_ES_ONLY_KEYS, LANGS, SEED_LANGS, BUILT_IN_KEYS, defaultRows, freePlanCopyRows, allDefaultRows, builtIn, hasBuiltIn };

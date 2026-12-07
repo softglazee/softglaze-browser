@@ -72,7 +72,7 @@ async function grantForPayment(tenantId, customer, { tier, plan, months, install
 }
 
 // POST { customerId, amount (cents), currency, method, reference, paidAt?, plan?, note?,
-//        grant?: true | { months?, tier?, installId? }, allowOutsideOffer? }
+//        grant?: true | { months?, tier?, installId? }, allowOutsideOffer?, sourceLicence? }
 // A plan with a sale window or cap (src/plans/sales.js) is refused outside its window or once sold out
 // (409 sale_not_open | sale_ended | sold_out), unless allowOutsideOffer is true: e.g. an invoice issued
 // inside the window and paid after it. The override is written to the audit log.
@@ -126,7 +126,9 @@ router.post('/', asyncHandler(async (req, res) => {
   const payment = await prisma.payment.create({
     data: {
       tenantId, provider: 'manual', providerRef: reference, method: b.method, amount: b.amount, currency, status: 'paid', paidAt,
-      customerId: customer.id, account: customer.email, plan: plan ? plan.key : null, note: b.note || null, recordedBy: req.admin.actor,
+      customerId: customer.id, account: customer.email, plan: plan ? plan.key : null,
+      // sourceLicence: true tags the sale so the affiliate commission is the flat source-licence amount (src/affiliate/commissions.js).
+      note: [b.note, b.sourceLicence === true ? '[source-licence]' : null].filter(Boolean).join('\n') || null, recordedBy: req.admin.actor,
       installId: g && g.installId ? String(g.installId) : null
     }
   });
@@ -141,11 +143,13 @@ router.post('/', asyncHandler(async (req, res) => {
     });
   }
   invalidateOffers(tenantId);
+  // Affiliate commission of a referred customer; a source-licence sale (plan key or [source-licence] in the note) earns the flat amount.
+  const commission = (await require('../../affiliate/commissions').onPaymentPaid(prisma, req.tenant, payment)).commission || null;
   await addEvent(prisma, tenantId, customer.id, 'payment_recorded', { paymentId: payment.id, amount: payment.amount, currency, method: b.method, licenseId: license ? license.id : null });
   const s = await settingsFor(req);
   const updated = await recomputeCustomer(prisma, tenantId, customer.id, { graceDays: s.billing.renewalGraceDays });
   await audit(prisma, req, 'payment.record', { targetType: 'payment', targetId: payment.id, detail: { customerId: customer.id, amount: payment.amount, currency, method: b.method, reference, plan: plan ? plan.key : null, licenseId: license ? license.id : null, ...(override ? { allowOutsideOffer: true } : {}) } });
-  res.status(201).json({ payment, license, customer: updated ? { id: updated.id, status: updated.status, paidUntil: updated.paidUntil, totalPaidCents: updated.totalPaidCents } : null });
+  res.status(201).json({ payment, license, ...(commission ? { affiliateCommission: { id: commission.id, amountCents: commission.amountCents, state: commission.state } } : {}), customer: updated ? { id: updated.id, status: updated.status, paidUntil: updated.paidUntil, totalPaidCents: updated.totalPaidCents } : null });
 }));
 
 // POST /:id/refund { reason }: manual payments only (gateway refunds arrive by webhook). The licence is
@@ -159,6 +163,7 @@ router.post('/:id/refund', asyncHandler(async (req, res) => {
   if (reason.length < 3 || reason.length > 1000) return invalid(res, { reason: 'say why (3-1000 characters)' });
   const updated = await prisma.payment.update({ where: { id: p.id }, data: { status: 'refunded', refundedAt: new Date(), note: [p.note, `Refunded: ${reason}`].filter(Boolean).join('\n').slice(0, 5000) } });
   invalidateOffers(p.tenantId);
+  await require('../../affiliate/commissions').onPaymentRefunded(prisma, p.tenantId, p, { reason: `manual refund: ${reason}`, by: req.admin.actor });
   if (p.customerId) {
     await addEvent(prisma, p.tenantId, p.customerId, 'payment_refunded', { paymentId: p.id, amount: p.amount, currency: p.currency });
     const s = await settingsFor(req);

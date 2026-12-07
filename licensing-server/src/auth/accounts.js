@@ -19,6 +19,10 @@ const { sha256Hex, isOpaqueToken } = require('./tokens');
 const { createSession, isLive, slide } = require('./sessions');
 
 const err = (status, error, message, extra = {}) => ({ status, body: { error, message, ...extra } });
+// Lazy for the same reason as pickLeaseLicence: the affiliate modules open settings and the customer code.
+// A sign-in that creates the account: no customer yet, or one that was only a lead (an install's claimed email, never verified).
+const isNewAccount = (resolved) => resolved.how === 'new' || Boolean(resolved.customer && !resolved.customer.emailVerifiedAt);
+const attributeNew = (...args) => require('../affiliate/attribution').attributeNewCustomer(...args);
 
 // The text the apps show for a Facebook account that shared no email (docs/FACEBOOK-SIGNIN.md).
 const EMAIL_MISSING_MESSAGE = "Your Facebook account didn't share an email. Use Google or email sign-in, or allow email access.";
@@ -126,11 +130,14 @@ async function linkAccount(db, tenantId, provider, profile, resolved, { at, firs
 
 // Writes the sign-in: customer (created, restored or updated), Identity, install link, session and the
 // `signed_in` event. `resolved` comes from resolveCustomer. -> the response body.
-async function applySignIn(db, tenant, install, provider, profile, resolved, { ipHash = null, now = Date.now(), settings, attached = false, country = null }) {
+async function applySignIn(db, tenant, install, provider, profile, resolved, { ipHash = null, now = Date.now(), settings, attached = false, ref = null, refSource = 'app_code', country = null }) {
   const tenantId = tenant.id;
   const at = new Date(now);
   const linked = await linkAccount(db, tenantId, provider, profile, resolved, { at, firstSeenAt: install.createdAt || at });
   const { customer, identity, restored } = linked;
+  // Affiliate referral (src/affiliate/attribution.js): only for the account this sign-in just created, and before
+  // the install is linked to it (the install row still names its previous owner, which the self-referral check uses).
+  if (ref && isNewAccount(resolved)) await attributeNew(db, tenant, customer, { ref, source: refSource, install, now, settings });
   await setCountryIfMissing(db, tenantId, customer.id, country); // the app's OS region, when it sent one
 
   if (!attached) await attachInstall(db, tenantId, install, customer, { at, now, settings });
@@ -157,7 +164,7 @@ async function applySignIn(db, tenant, install, provider, profile, resolved, { i
 // A verified sign-in from the phone or the web app (no install): account, method, a `mobile` or `web` session
 // and the events. `gate(resolved)` may refuse before anything is written (the phone limit): it returns
 // { status, body } to refuse or null. -> { status, body } on refusal, else { ok: true, customer, session, how }.
-async function accountSignIn(db, tenant, provider, profile, { kind, clientId, ipHash = null, userAgent = null, now = Date.now(), gate = null }) {
+async function accountSignIn(db, tenant, provider, profile, { kind, clientId, ipHash = null, userAgent = null, now = Date.now(), gate = null, ref = null }) {
   const resolved = await resolveCustomer(db, tenant.id, provider, profile);
   if (resolved.error) return resolvedError(resolved.error);
   if (gate) {
@@ -166,6 +173,7 @@ async function accountSignIn(db, tenant, provider, profile, { kind, clientId, ip
   }
   const at = new Date(now);
   const { customer, identity, restored, login } = await linkAccount(db, tenant.id, provider, profile, resolved, { at });
+  if (ref && isNewAccount(resolved)) await attributeNew(db, tenant, customer, { ref, source: 'web', now });
   const session = await createSession(db, {
     tenantId: tenant.id, customer, identityId: identity ? identity.id : null, provider, kind, clientId, ipHash, userAgent, now
   });
@@ -178,13 +186,13 @@ async function accountSignIn(db, tenant, provider, profile, { kind, clientId, ip
 
 // One sign-in from a verified provider profile. `expectCustomerId` (the workspace's own account, when the app
 // unlocks or links an existing workspace) refuses another account before anything is written.
-async function signIn(db, tenant, install, provider, profile, { expectCustomerId = null, ipHash = null, now = Date.now(), settings, country = null }) {
+async function signIn(db, tenant, install, provider, profile, { expectCustomerId = null, ipHash = null, now = Date.now(), settings, ref = null, country = null }) {
   const resolved = await resolveCustomer(db, tenant.id, provider, profile);
   if (resolved.error) return resolvedError(resolved.error);
   if (expectCustomerId && (!resolved.customer || resolved.customer.id !== String(expectCustomerId))) {
     return err(409, 'account_mismatch', 'This workspace belongs to a different SoftGlaze account.');
   }
-  return { status: 200, body: await applySignIn(db, tenant, install, provider, profile, resolved, { ipHash, now, settings, country }) };
+  return { status: 200, body: await applySignIn(db, tenant, install, provider, profile, resolved, { ipHash, now, settings, ref, country }) };
 }
 
 // The sign-in methods to show: the customer's Identity rows, plus "email" when its email is verified (a code to

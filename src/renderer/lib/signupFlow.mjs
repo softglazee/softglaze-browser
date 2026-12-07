@@ -41,15 +41,25 @@ export function errorText(t, err, fallbackKey) {
 // Extra fields for account.sendOtp. Only tenant builds send them: the name for the email greeting,
 // the marketing consent (true only when the box was ticked), the email language and, from 1.0.23, the
 // lead details (`lead`: leadPayload() from signupLead.mjs).
-export function otpExtras({ tenant, firstName, lastName, consent, lang, lead }) {
+export function otpExtras({ tenant, firstName, lastName, consent, lang, lead, referralCode }) {
   if (!tenant) return undefined;
   return {
+    ...referralPayload(referralCode),
     firstName: String(firstName || '').trim(),
     lastName: String(lastName || '').trim(),
     consentMarketing: consent === true,
     lang: lang || 'en',
     ...(lead && typeof lead === 'object' ? lead : {})
   };
+}
+
+// The optional "Referral code" of the sign-up screen (affiliate program). A code is lowercase letters, digits and
+// hyphens, 3 to 24 characters; anything else (or nothing) is left out and never blocks the sign-up: the server and
+// main ignore an unknown code the same way.
+export const REFERRAL_CODE_RE = /^[a-z0-9-]{3,24}$/;
+export function referralPayload(value) {
+  const c = String(value ?? '').trim().toLowerCase();
+  return REFERRAL_CODE_RE.test(c) && !c.startsWith('-') && !c.endsWith('-') ? { referralCode: c } : {};
 }
 
 // After sign-in, account.signupStatus() decides whether the "Confirm your email" step comes first
