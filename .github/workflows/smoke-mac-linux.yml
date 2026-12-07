@@ -1,0 +1,179 @@
+name: Smoke test macOS and Linux
+
+# Manual only (Actions -> Smoke test macOS and Linux -> Run workflow). Builds the app unsigned from the
+# checked-out ref, packages it for each OS (including the real installer types), then LAUNCHES the packaged
+# app with an isolated data dir and checks it over the Chrome DevTools Protocol.
+# No secrets, no publishing, no release, no signing. Artifacts are kept 7 days.
+on:
+  workflow_dispatch:
+    inputs:
+      hold_seconds:
+        description: 'Seconds the launched app must stay alive after the window loads'
+        required: false
+        default: '60'
+      build_mac_x64:
+        description: 'Also package the Intel (x64) mac build (package only, not launched)'
+        type: boolean
+        required: false
+        default: false
+      run_unit_tests:
+        description: 'Run npm test before building'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: ${{ matrix.platform }} smoke
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest       # Apple Silicon (arm64)
+            platform: macos-arm64
+          - os: ubuntu-latest
+            platform: linux-x64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: 'true'
+      # The base build has no licensing backend; fine for a smoke test, never ship it.
+      SG_ALLOW_BASE_BUILD: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        if: ${{ inputs.run_unit_tests }}
+        run: npm test
+
+      - name: Check the base build is explicit
+        run: node scripts/check-tenant-baked.js
+
+      - name: Build renderer, Firefox extension, Prisma client
+        run: |
+          npx vite build
+          node scripts/build-firefox-ext.mjs
+          npx prisma generate
+
+      # ---------- macOS ----------
+      - name: Package macOS (dmg + zip, arm64)
+        if: runner.os == 'macOS'
+        run: npx electron-builder --mac dmg zip --arm64 --publish never
+
+      - name: Package macOS Intel (x64, package only)
+        if: runner.os == 'macOS' && inputs.build_mac_x64
+        run: npx electron-builder --mac dmg zip --x64 --publish never
+
+      - name: macOS package checks (informational)
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: |
+          ls -la dist_installer
+          APP="$(ls -d dist_installer/mac-arm64/*.app | head -n1)"
+          echo "App bundle: $APP"
+          echo "--- codesign verify (an unsigned arm64 app that fails here will show 'is damaged' for users)"
+          codesign --verify --deep --strict --verbose=2 "$APP" || echo "codesign verify FAILED"
+          codesign -dv "$APP" 2>&1 || true
+          echo "--- prisma engines in the bundle"
+          find "$APP" -name '*query_engine*' | head
+          echo "--- dmg opens and holds the app"
+          DMG="$(ls dist_installer/*arm64*.dmg dist_installer/*.dmg 2>/dev/null | head -n1)"
+          hdiutil attach "$DMG" -nobrowse -readonly -mountpoint /tmp/sg-dmg
+          ls /tmp/sg-dmg
+          hdiutil detach /tmp/sg-dmg
+
+      - name: Launch smoke test (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          APP="$(ls -d dist_installer/mac-arm64/*.app | head -n1)"
+          node scripts/ci-smoke.js --app "$APP" --out smoke-out --duration "${{ inputs.hold_seconds || '60' }}"
+
+      # ---------- Linux ----------
+      - name: Install Linux runtime libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libxtst6
+
+      - name: Package Linux (AppImage + deb, x64)
+        if: runner.os == 'Linux'
+        run: npx electron-builder --linux AppImage deb --x64 --publish never
+
+      - name: Linux package checks (informational)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          ls -la dist_installer
+          DEB="$(ls dist_installer/*.deb | head -n1)"
+          dpkg-deb -I "$DEB"
+          rm -rf /tmp/sg-deb && dpkg-deb -x "$DEB" /tmp/sg-deb
+          echo "--- desktop entry (needs x-scheme-handler/softglaze for the softglaze:// sign-in link)"
+          cat /tmp/sg-deb/usr/share/applications/*.desktop
+          grep -q 'x-scheme-handler/softglaze' /tmp/sg-deb/usr/share/applications/*.desktop && echo "protocol handler declared" || echo "WARNING: protocol handler NOT declared"
+          echo "--- chrome-sandbox permissions"
+          find /tmp/sg-deb -name chrome-sandbox -exec ls -l {} \;
+          echo "--- AppImage extracts"
+          chmod +x dist_installer/*.AppImage
+          (cd /tmp && "$GITHUB_WORKSPACE"/dist_installer/*.AppImage --appimage-extract >/dev/null && ls /tmp/squashfs-root | head)
+
+      - name: Launch smoke test (Linux, xvfb, CI sandbox flag)
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a --server-args="-screen 0 1440x900x24" \
+            node scripts/ci-smoke.js --app dist_installer/linux-unpacked --out smoke-out --no-sandbox --duration "${{ inputs.hold_seconds || '60' }}"
+
+      - name: Launch the installed .deb (xvfb, informational)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y ./dist_installer/*.deb
+          BIN="$(dpkg -L softglaze-browser | grep -E '^/opt/[^/]+$' | head -n1)"
+          echo "installed binary: $BIN"
+          xvfb-run -a --server-args="-screen 0 1440x900x24" \
+            node scripts/ci-smoke.js --app "$BIN" --out smoke-out-deb --no-sandbox --duration 20
+
+      - name: Sandbox probe without --no-sandbox (informational)
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        run: |
+          # Ubuntu 24.04 restricts unprivileged user namespaces; an AppImage/unpacked app without a
+          # SUID chrome-sandbox then refuses to start. This shows what a stock desktop user would get.
+          sysctl kernel.apparmor_restrict_unprivileged_userns || true
+          xvfb-run -a --server-args="-screen 0 1440x900x24" \
+            node scripts/ci-smoke.js --app dist_installer/linux-unpacked --out smoke-out-sandbox --duration 10
+
+      # ---------- artifacts ----------
+      - name: Upload smoke results (log, screenshots)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-results-${{ matrix.platform }}
+          path: |
+            smoke-out*/
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Upload installers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installers-${{ matrix.platform }}
+          path: |
+            dist_installer/*.dmg
+            dist_installer/*.zip
+            dist_installer/*.AppImage
+            dist_installer/*.deb
+          if-no-files-found: ignore
+          retention-days: 7
