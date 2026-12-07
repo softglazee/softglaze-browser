@@ -179,6 +179,9 @@ export const PROVIDERS = [
   { key: 'proxyudp', name: 'ProxyUDP', initials: 'PU', color: '#0891b2', referral: 'https://proxyudp.com/', gateway: null, geoSync: { creds: ['token'], noCountry: true, count: true, list: true, proto: true } },
   // Zokol: French mobile proxies (Orange, SFR, Bouygues, Free) listed with a Bearer API key. Dedicated
   // lines keep their rotation link for Rotate IP; shared lines have none.
+  // BuyV6: IPv6 proxies listed with a Bearer API key (scope proxies:read); every proxy sits on proxy.buyv6.com
+  // (HTTP 8080, SOCKS5 1080). IPv6 only, so IPv4-only sites need NAT64.
+  { key: 'buyv6', name: 'BuyV6', initials: 'B6', color: '#6366f1', referral: 'https://buyv6.com/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true, proto: true } },
   { key: 'zokol', name: 'Zokol', initials: 'ZK', color: '#2563eb', referral: 'https://zokol.fr/', gateway: null, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, count: true, list: true, proto: true } },
   // ResiProx: an API token generates each proxy string on go.resiprox.com:5000 (HTTP or SOCKS5);
   // Residential and Mobile have separate traffic. How many 1 rotates; more are sticky (up to 50).

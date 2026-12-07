@@ -145,7 +145,7 @@ const {
   vendorErrorText, collectVendorStrings,
   PROXYBRAZIL_KEY, proxyBrazilRows, proxyBrazilErrorMessage, proxyBrazilRotateRefusal,
   proxyUdpSubscriptions, proxyUdpRows, proxyUdpFindSubscription, proxyUdpRotateOutcome, retryAfterWait,
-  zokolRows, zokolRotateRefusal,
+  zokolRows, zokolRotateRefusal, buyV6Rows,
   RESIPROX_POOLS, resiProxPool, resiProxCountries, resiProxRow,
   SIMPLYNODE_POOLS, simplyNodeTrafficValue, simplyNodeSubaccountPick, simplyNodeCountries, simplyNodeProxyBody, simplyNodeRow,
   retryAfterSeconds,
@@ -2056,6 +2056,7 @@ const PROXY_VENDORS = Object.freeze({
   airproxy: 'Airproxy', catproxies: 'CatProxies', rapidproxy: 'RapidProxy', novada: 'NOVADA',
   proxiessx: 'Proxies.sx', mobileproxyspace: 'MobileProxy.Space', proxysolutions: 'Proxy-Solutions',
   proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', scraperapi: 'ScraperAPI',
+  proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', buyv6: 'BuyV6',
   twoextract: '2extract',
   gonzoproxy: 'GonzoProxy',
   simplyproxies: 'Simply Proxies',
@@ -5333,6 +5334,59 @@ async function rotateProxyUdp(proxy) {
   return { ok: true, status: 200, latencyMs: Date.now() - started, response: outcome.response, provider: 'proxyudp' };
 }
 
+// ---- BuyV6 (IPv6 proxies, list pull) ----
+// A Bearer API key (bv6_..., scope proxies:read) lists the account's proxies. Read only: never called are
+// rotate, batch update, orders, purchase, refund and wallet endpoints. Rate limit 120 reads a minute.
+// Not tested with a live key.
+const BUYV6_API = 'https://api.buyv6.com/api/v1';
+const BUYV6_PAGE_SIZE = 100; // UNVERIFIED: the docs give no maximum pageSize; totalPages in the reply drives the loop
+const BUYV6_MAX_PAGES = 20;
+
+async function fetchBuyV6Pool({ token, count, proxyType }) {
+  const key = String(token || '').trim();
+  if (!key || /\s/.test(key)) throw new Error('BuyV6: paste an API key from your dashboard (client.buyv6.com, API keys).');
+  const socks = String(proxyType || '').toLowerCase() === 'socks5';
+  const rows = [];
+  const seen = new Set();
+  let total = 0;
+  let expired = 0;
+  let noLogin = 0;
+  for (let page = 1; page <= BUYV6_MAX_PAGES; page += 1) {
+    let text;
+    try {
+      text = await httpRequestText(`${BUYV6_API}/proxies?page=${page}&pageSize=${BUYV6_PAGE_SIZE}`, { headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' }, maxBytes: 8_000_000 });
+    } catch (error) {
+      const status = error && error.status;
+      const msg = String((error && error.message) || '');
+      if (status === 401) throw new Error('BuyV6 rejected the API key. Create a new one in your dashboard, API keys.');
+      if (status === 403 && /IP_NOT_ALLOWED/.test(msg)) throw new Error('BuyV6: the IP whitelist on this API key does not include this computer. Add its IP in your dashboard, API keys.');
+      if (status === 403 && /INSUFFICIENT_SCOPE/.test(msg)) throw new Error('BuyV6: the API key needs the proxies:read scope. Edit the key in your dashboard, API keys.');
+      if (status === 403) throw new Error('BuyV6 refused access for this key.');
+      if (status === 429) throw new Error(`BuyV6: too many requests. Wait ${retryAfterWait(error.retryAfter)} and pull again.`);
+      throw new Error('BuyV6: could not read the proxy list. Check your connection and try again.');
+    }
+    const res = buyV6Rows(text, { socks });
+    if (res.error) throw new Error(res.error);
+    total += res.total;
+    expired += res.expired;
+    noLogin += res.noLogin;
+    for (const r of res.rows) {
+      const k = `${r.host}:${r.port}:${r.username}`;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      rows.push(r);
+    }
+    if (!res.more) break;
+  }
+  if (!rows.length) {
+    if (!total) throw new Error('BuyV6: no proxies on this account. Order one in your dashboard.');
+    if (expired && expired === total) throw new Error('BuyV6: every proxy on this account has expired. Renew one and pull again.');
+    if (noLogin) throw new Error('BuyV6: your proxies came without a username and password, so none could be added.');
+    throw new Error('BuyV6: none of your proxies has usable details.');
+  }
+  return limitListRows(rows, count, Infinity);
+}
+
 // ---- Zokol (French mobile, list pull) ----
 // A Bearer API key lists the account's mobile lines, 100 a page (zero-based). Dedicated lines keep
 // rotation.manual.url as their Rotate IP link (the dashboard opens it with a plain GET; whether it
@@ -5635,6 +5689,7 @@ const REAL_VENDOR_ADAPTERS = Object.freeze({
   databay: fetchDatabayPool,
   proxyhat: fetchProxyHatPool,
   scraperapi: fetchScraperApiPool,
+  buyv6: fetchBuyV6Pool,
   proxy302: fetchProxy302Pool,
   ipburger: fetchIpBurgerPool,
   ipfoxy: fetchIpfoxyPool,
