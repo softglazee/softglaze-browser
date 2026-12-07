@@ -1,12 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Cloud, FlaskConical, Image as ImageIcon, KeyRound, List, Loader2, Network, ShieldCheck, Trash2, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Cloud, FlaskConical, HelpCircle, Image as ImageIcon, KeyRound, List, Loader2, Network, ShieldCheck, Trash2, X } from 'lucide-react';
 
 import Button from '@/components/ui/Button.jsx';
+import CustomProviderGuide from '@/components/CustomProviderGuide.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import Switch from '@/components/ui/Switch.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { cn } from '@/lib/utils.js';
+import { applyExample, sectionForStep, usesExampleValues } from '@/lib/customProviderGuide.mjs';
 import {
   AUTH_MODES, LOGO_ACCEPT, LOGO_MAX_BYTES, PLACEHOLDERS, PROTOCOL_CHOICES, STEPS,
   applyPatternPreview, checkStep, draftCredentials, draftFingerprint, draftFromView, draftToDefinition, emptyDraft, stepOfField
@@ -28,16 +30,31 @@ const sectionTitleCls = 'flex items-center gap-2 text-[13px] font-semibold text-
 const errCls = 'mt-1 flex items-start gap-1.5 text-[12px] text-red-400';
 
 // A labelled field: the label is tied to the control, the hint and the error are announced with it.
-function Field({ id, label, hint, error, optional, required, children, className }) {
+// tip = a key under "help" in customProvider.json: a small ? button next to the label opens a short
+// explanation with an example value, and a link into the guide.
+function Field({ id, label, hint, error, optional, required, children, className, tip, onGuide, guideSection }) {
   const { t } = useTranslation('customProvider');
+  const [tipOpen, setTipOpen] = useState(false);
   return (
     <div className={className}>
       <label htmlFor={id} className={labelCls}>
         {label}
         {required && <span className="font-normal text-muted-foreground">({t('required')})</span>}
         {optional && <span className="font-normal text-muted-foreground">({t('optional')})</span>}
+        {tip && (
+          <button type="button" aria-expanded={tipOpen} aria-controls={`${id}-tip`} aria-label={t('help.toggle', { name: label })} onClick={(e) => { e.preventDefault(); setTipOpen((o) => !o); }} className="rounded-full text-muted-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        )}
       </label>
       {children}
+      {tip && tipOpen && (
+        <div id={`${id}-tip`} role="note" className="mt-1.5 space-y-1 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-[12px] leading-relaxed text-foreground/90">
+          <p>{t(`help.${tip}.text`)}</p>
+          <p><span className="font-semibold">{t('help.example')}:</span> <span className="font-mono break-all" dir="ltr">{t(`help.${tip}.example`)}</span></p>
+          {onGuide && <button type="button" onClick={() => onGuide(guideSection)} className="font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded">{t('help.readMore')}</button>}
+        </div>
+      )}
       {hint && <p id={`${id}-hint`} className={hintCls}>{hint}</p>}
       {error && <p id={`${id}-err`} role="alert" className={errCls}><AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />{error}</p>}
     </div>
@@ -57,12 +74,19 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
   const [saving, setSaving] = useState(false);
   const [anyway, setAnyway] = useState(false);
   const [logoError, setLogoError] = useState('');
+  const [guideOpen, setGuideOpen] = useState(false);
+  const [guideSection, setGuideSection] = useState('which');
+  const [exampleOn, setExampleOn] = useState(false);
   const headingRef = useRef(null);
   const editing = Boolean(draft.id);
   const idOf = (name) => `${uid}-${name}`;
 
   // Focus the step heading when the step changes, so a keyboard or screen reader user lands on it.
   useEffect(() => { if (headingRef.current) headingRef.current.focus(); }, [step]);
+
+  const openGuide = (section) => { setGuideSection(section || sectionForStep(step, draft.template)); setGuideOpen(true); };
+  const fillExample = () => { setDraft((d) => applyExample(d)); setExampleOn(true); setError(null); setTest(null); };
+  const gtip = (section) => ({ onGuide: openGuide, guideSection: section });
 
   const set = (patch) => setDraft((d) => ({ ...d, ...patch }));
   const setIn = (group, patch) => setDraft((d) => ({ ...d, [group]: { ...d[group], ...patch } }));
@@ -221,19 +245,19 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
       <section className={sectionCls} aria-labelledby={idOf('gw-title')}>
         <h3 id={idOf('gw-title')} className={sectionTitleCls}><Network className="w-4 h-4 text-sky-400" aria-hidden="true" />{t('gateway.connection')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px_140px] gap-4">
-          <Field id={idOf('gwhost')} label={t('gateway.host.label')} hint={t('gateway.host.hint')} error={fieldErr('gateway.host')} required>
+          <Field id={idOf('gwhost')} tip="gwHost" {...gtip('gateway')} label={t('gateway.host.label')} hint={t('gateway.host.hint')} error={fieldErr('gateway.host')} required>
             <input {...ariaFor(idOf('gwhost'), 'gateway.host')} className={cn(inputCls, 'font-mono')} value={draft.gw.host} autoComplete="off" placeholder="gate.example.com" onChange={(e) => setIn('gw', { host: e.target.value })} />
           </Field>
-          <Field id={idOf('gwhttp')} label={t('gateway.httpPort.label')} error={fieldErr('gateway.httpPort')}>
+          <Field id={idOf('gwhttp')} tip="httpPort" {...gtip('gateway')} label={t('gateway.httpPort.label')} error={fieldErr('gateway.httpPort')}>
             <input {...ariaFor(idOf('gwhttp'), 'gateway.httpPort')} inputMode="numeric" className={cn(inputCls, 'font-mono')} value={draft.gw.httpPort} placeholder="8080" onChange={(e) => setIn('gw', { httpPort: e.target.value.replace(/[^0-9]/g, '').slice(0, 5) })} />
           </Field>
-          <Field id={idOf('gwsocks')} label={t('gateway.socksPort.label')} error={fieldErr('gateway.socksPort')}>
+          <Field id={idOf('gwsocks')} tip="socksPort" {...gtip('gateway')} label={t('gateway.socksPort.label')} error={fieldErr('gateway.socksPort')}>
             <input {...ariaFor(idOf('gwsocks'), 'gateway.socksPort')} inputMode="numeric" className={cn(inputCls, 'font-mono')} value={draft.gw.socksPort} placeholder="1080" onChange={(e) => setIn('gw', { socksPort: e.target.value.replace(/[^0-9]/g, '').slice(0, 5) })} />
           </Field>
         </div>
         <p className={hintCls}>{t('gateway.portsHint')}</p>
 
-        <Field id={idOf('pattern')} label={t('gateway.pattern.label')} hint={t('gateway.pattern.hint')} error={fieldErr('gateway.usernamePattern')} required>
+        <Field id={idOf('pattern')} tip="pattern" {...gtip('gateway')} label={t('gateway.pattern.label')} hint={t('gateway.pattern.hint')} error={fieldErr('gateway.usernamePattern')} required>
           <input {...ariaFor(idOf('pattern'), 'gateway.usernamePattern')} className={cn(inputCls, 'font-mono')} value={draft.gw.usernamePattern} autoComplete="off" spellCheck={false} placeholder="{user}-country-{country}[-session-{session}]" onChange={(e) => setIn('gw', { usernamePattern: e.target.value })} />
         </Field>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('gateway.placeholders')}>
@@ -261,7 +285,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
       <section className={sectionCls} aria-labelledby={idOf('login-title')}>
         <h3 id={idOf('login-title')} className={sectionTitleCls}><KeyRound className="w-4 h-4 text-violet-400" aria-hidden="true" />{t('gateway.login')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field id={idOf('user')} label={t('gateway.username.label')} hint={t('gateway.username.hint')} error={fieldErr('username')}>
+          <Field id={idOf('user')} tip="username" {...gtip('gateway')} label={t('gateway.username.label')} hint={t('gateway.username.hint')} error={fieldErr('username')}>
             <input {...ariaFor(idOf('user'), 'username')} className={cn(inputCls, 'font-mono')} value={draft.cred.username} autoComplete="off" onChange={(e) => setIn('cred', { username: e.target.value })} />
           </Field>
           <Field id={idOf('pass')} label={t('gateway.password.label')} error={fieldErr('password')}>
@@ -280,7 +304,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
       <section className={sectionCls} aria-labelledby={idOf('api-title')}>
         <h3 id={idOf('api-title')} className={sectionTitleCls}><Cloud className="w-4 h-4 text-sky-400" aria-hidden="true" />{t('api.request')}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_120px] gap-4">
-          <Field id={idOf('apiurl')} label={t('api.url.label')} hint={t('api.url.hint')} error={fieldErr('api.url')} required>
+          <Field id={idOf('apiurl')} tip="apiUrl" {...gtip('api')} label={t('api.url.label')} hint={t('api.url.hint')} error={fieldErr('api.url')} required>
             <input {...ariaFor(idOf('apiurl'), 'api.url')} type="url" className={cn(inputCls, 'font-mono')} value={a.url} autoComplete="off" placeholder="https://api.example.com/v1/proxies" onChange={(e) => setIn('api', { url: e.target.value })} />
           </Field>
           <Field id={idOf('apimethod')} label={t('api.method.label')}>
@@ -293,18 +317,18 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
           </Field>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Field id={idOf('authmode')} label={t('api.auth.mode')}>
+          <Field id={idOf('authmode')} tip="authMode" {...gtip('api')} label={t('api.auth.mode')}>
             <select id={idOf('authmode')} className={selectCls} style={chevronStyle} value={a.authMode} onChange={(e) => setIn('api', { authMode: e.target.value })}>
               {AUTH_MODES.map((m) => <option key={m} value={m}>{t(`api.auth.${m}`)}</option>)}
             </select>
           </Field>
           {needsAuthName && (
-            <Field id={idOf('authname')} label={a.authMode === 'header' ? t('api.auth.nameHeader') : t('api.auth.nameQuery')} hint={t('api.auth.nameHint')} error={fieldErr('api.authName')} required>
+            <Field id={idOf('authname')} tip="authName" {...gtip('api')} label={a.authMode === 'header' ? t('api.auth.nameHeader') : t('api.auth.nameQuery')} hint={t('api.auth.nameHint')} error={fieldErr('api.authName')} required>
               <input {...ariaFor(idOf('authname'), 'api.authName')} className={cn(inputCls, 'font-mono')} value={a.authName} autoComplete="off" placeholder={a.authMode === 'header' ? 'X-API-Key' : 'api_key'} onChange={(e) => setIn('api', { authName: e.target.value })} />
             </Field>
           )}
           {a.authMode !== 'none' && (
-            <Field id={idOf('key')} label={a.authMode === 'basic' ? t('api.key.labelBasic') : t('api.key.label')} hint={credHint} error={fieldErr('token')} className={needsAuthName ? 'sm:col-span-2' : ''}>
+            <Field id={idOf('key')} tip="key" {...gtip('api')} label={a.authMode === 'basic' ? t('api.key.labelBasic') : t('api.key.label')} hint={credHint} error={fieldErr('token')} className={needsAuthName ? 'sm:col-span-2' : ''}>
               <input {...ariaFor(idOf('key'), 'token')} type="password" className={cn(inputCls, 'font-mono')} value={draft.cred.token} autoComplete="new-password" placeholder={secretPlaceholder} onChange={(e) => setIn('cred', { token: e.target.value })} />
             </Field>
           )}
@@ -323,7 +347,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
         </fieldset>
         {a.format === 'json' && (
           <>
-            <Field id={idOf('arraypath')} label={t('api.arrayPath.label')} hint={t('api.arrayPath.hint')} error={fieldErr('api.arrayPath')} optional>
+            <Field id={idOf('arraypath')} tip="arrayPath" {...gtip('api')} label={t('api.arrayPath.label')} hint={t('api.arrayPath.hint')} error={fieldErr('api.arrayPath')} optional>
               <input {...ariaFor(idOf('arraypath'), 'api.arrayPath')} className={cn(inputCls, 'font-mono')} value={a.arrayPath} autoComplete="off" spellCheck={false} placeholder="data.proxies" onChange={(e) => setIn('api', { arrayPath: e.target.value })} />
             </Field>
             <fieldset>
@@ -331,7 +355,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
               <p className={cn(hintCls, 'mb-3 mt-0')}>{t('api.fields.hint')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {['host', 'port', 'username', 'password', 'protocol', 'country', 'expiry', 'id'].map((k) => (
-                  <Field key={k} id={idOf(`f-${k}`)} label={t(`api.fields.${k}`)} error={fieldErr(`api.fields.${k}`)} required={k === 'host' || k === 'port'}>
+                  <Field key={k} id={idOf(`f-${k}`)} {...(k === 'host' ? { tip: 'host', ...gtip('api') } : {})} label={t(`api.fields.${k}`)} error={fieldErr(`api.fields.${k}`)} required={k === 'host' || k === 'port'}>
                     <input {...ariaFor(idOf(`f-${k}`), `api.fields.${k}`)} className={cn(inputCls, 'font-mono')} value={a[k]} autoComplete="off" spellCheck={false} onChange={(e) => setIn('api', { [k]: e.target.value })} />
                   </Field>
                 ))}
@@ -351,7 +375,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
         <h3 id={idOf('rot-title')} className={sectionTitleCls}><ShieldCheck className="w-4 h-4 text-amber-400" aria-hidden="true" />{t('api.rotate.title')}</h3>
         <p className={hintCls}>{t('api.rotate.hint')}</p>
         <div className="grid grid-cols-1 sm:grid-cols-[1fr_120px] gap-4">
-          <Field id={idOf('roturl')} label={t('api.rotate.url')} error={fieldErr('api.rotate.url')} optional>
+          <Field id={idOf('roturl')} tip="rotateUrl" {...gtip('rotate')} label={t('api.rotate.url')} error={fieldErr('api.rotate.url')} optional>
             <input {...ariaFor(idOf('roturl'), 'api.rotate.url')} type="url" className={cn(inputCls, 'font-mono')} value={a.rotateUrl} autoComplete="off" placeholder="https://api.example.com/v1/proxies/{id}/rotate" onChange={(e) => setIn('api', { rotateUrl: e.target.value })} />
           </Field>
           <Field id={idOf('rotmethod')} label={t('api.rotate.method')}>
@@ -365,7 +389,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
   const stepList = (
     <section className={sectionCls} aria-labelledby={idOf('list-title')}>
       <h3 id={idOf('list-title')} className={sectionTitleCls}><List className="w-4 h-4 text-sky-400" aria-hidden="true" />{t('list.link.label')}</h3>
-      <Field id={idOf('link')} label={t('list.link.label')} hint={`${t('list.link.hint')} ${editing ? t('login.keepSaved') : ''}`.trim()} error={fieldErr('token')} required={!editing}>
+      <Field id={idOf('link')} tip="listLink" {...gtip('list')} label={t('list.link.label')} hint={`${t('list.link.hint')} ${editing ? t('login.keepSaved') : ''}`.trim()} error={fieldErr('token')} required={!editing}>
         <input {...ariaFor(idOf('link'), 'token')} type="password" className={cn(inputCls, 'font-mono')} value={draft.cred.token} autoComplete="new-password" placeholder={editing ? '••••••••' : 'https://lists.example.com/get?key=…'} onChange={(e) => setIn('cred', { token: e.target.value })} />
       </Field>
       <Field id={idOf('listproto')} label={t('list.defaultProtocol.label')}>
@@ -389,8 +413,17 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
     </section>
   );
 
+  const fillBar = (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-border px-4 py-3">
+      <Button type="button" variant="secondary" size="sm" onClick={fillExample}><FlaskConical className="w-4 h-4" aria-hidden="true" />{t('help.fill.button')}</Button>
+      <p className="min-w-[12rem] flex-1 text-[12px] text-muted-foreground">{t('help.fill.hint')}</p>
+    </div>
+  );
+  const exampleNow = usesExampleValues(draft);
   const stepSettings = (
     <div className="space-y-4">
+      {fillBar}
+      {exampleOn && exampleNow && <p role="status" className="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[12.5px] text-[color-mix(in_srgb,var(--color-amber-500)_45%,var(--foreground))]"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />{t('help.fill.notice')}</p>}
       {draft.template === 'gateway' ? stepGateway : draft.template === 'api' ? stepApi : stepList}
       {advanced}
     </div>
@@ -437,8 +470,9 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
       <section className={sectionCls} aria-labelledby={idOf('save-title')}>
         <h3 id={idOf('save-title')} className={sectionTitleCls}><ShieldCheck className="w-4 h-4 text-emerald-400" aria-hidden="true" />{t('save.button')}</h3>
         {denyReason && <p role="note" className="text-[12.5px] text-muted-foreground">{denyReason}</p>}
+        {exampleNow && <p role="alert" className="flex items-start gap-1.5 text-[12.5px] text-amber-400"><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />{t('help.fill.blocked')}</p>}
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" onClick={save} isLoading={saving} disabled={!testOk || Boolean(denyReason)}>{saving ? null : <ShieldCheck className="w-4 h-4" aria-hidden="true" />}{saving ? t('save.saving') : t('save.button')}</Button>
+          <Button type="button" onClick={save} isLoading={saving} disabled={!testOk || exampleNow || Boolean(denyReason)}>{saving ? null : <ShieldCheck className="w-4 h-4" aria-hidden="true" />}{saving ? t('save.saving') : t('save.button')}</Button>
         </div>
         {!testOk && (
           <div className="space-y-2">
@@ -446,7 +480,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
             <label className="flex items-center gap-2 text-[12.5px] text-foreground cursor-pointer">
               <input type="checkbox" checked={anyway} onChange={(e) => setAnyway(e.target.checked)} className="accent-[var(--primary)]" />{t('save.anywayAck')}
             </label>
-            <Button type="button" variant="secondary" size="sm" onClick={save} disabled={!anyway || saving || Boolean(denyReason)}>{t('save.anyway')}</Button>
+            <Button type="button" variant="secondary" size="sm" onClick={save} disabled={!anyway || saving || exampleNow || Boolean(denyReason)}>{t('save.anyway')}</Button>
           </div>
         )}
       </section>
@@ -464,6 +498,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
           <h2 className="text-[17px] font-semibold text-foreground font-display">{editing ? t('titleEdit', { name: initial ? initial.name : draft.name }) : t('title')}</h2>
           <p className="text-[12.5px] text-muted-foreground mt-0.5">{t('subtitle')}</p>
         </div>
+        <Button type="button" variant="secondary" size="sm" onClick={() => openGuide()}><BookOpen className="w-4 h-4" aria-hidden="true" />{t('guide.open')}</Button>
         <Button type="button" variant="secondary" size="sm" onClick={onClose}><ArrowLeft className="w-4 h-4 rtl:rotate-180" aria-hidden="true" />{t('close')}</Button>
       </div>
 
@@ -484,6 +519,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
 
       <div className="p-5 space-y-4">
         <h3 ref={headingRef} tabIndex={-1} className="text-[15px] font-semibold text-foreground outline-none">{t('stepOf', { current: step + 1, total: STEPS.length })}: {t(`steps.${STEPS[step]}`)}</h3>
+        <p className="-mt-2 text-[12.5px] text-muted-foreground"><button type="button" onClick={() => openGuide()} className="inline-flex items-center gap-1.5 rounded font-medium text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><BookOpen className="h-3.5 w-3.5" aria-hidden="true" />{t('guide.openLong')}</button></p>
         {looseError && <p role="alert" className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5 text-[13px] text-red-400"><X className="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />{errText(looseError)}</p>}
         {bodies[step]}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
@@ -491,6 +527,7 @@ export default function CustomProviderBuilder({ initial, imported = null, onClos
           {step < STEPS.length - 1 && <Button type="button" onClick={next}>{t('next')}<ArrowRight className="w-4 h-4 rtl:rotate-180" aria-hidden="true" /></Button>}
         </div>
       </div>
+      <CustomProviderGuide open={guideOpen} onOpenChange={setGuideOpen} section={guideSection} template={draft.template} onUseType={(type) => { set({ template: type }); setGuideOpen(false); setStep(1); }} />
     </Card>
   );
 }
