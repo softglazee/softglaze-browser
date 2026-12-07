@@ -24,9 +24,26 @@ const fs = require('node:fs');
 // resources/node_modules. The native query engine (query_engine-windows.dll.node)
 // lives under .prisma and loads from real disk there — it cannot load from an asar.
 // Verified end-to-end: `new PrismaClient()` instantiates from this layout.
+// Where the packaged app's `process.resourcesPath` points. Windows/Linux: <appOutDir>/resources.
+// macOS: appOutDir is the .app bundle itself and resources live in Contents/Resources. Writing to
+// <app>/resources (the old behaviour) left Prisma missing at runtime, so main.js threw while loading
+// ./database and Electron sat on its native "JavaScript error in the main process" dialog with no
+// window and no log output; it also put an unsealed folder in the bundle root, which breaks codesign.
+function resourcesDir(context) {
+  if (context.electronPlatformName === 'darwin') {
+    const appName = context.packager && context.packager.appInfo && context.packager.appInfo.productFilename;
+    const bundle = String(context.appOutDir).endsWith('.app') || !appName
+      ? context.appOutDir
+      : path.join(context.appOutDir, `${appName}.app`);
+    return path.join(bundle, 'Contents', 'Resources');
+  }
+  return path.join(context.appOutDir, 'resources');
+}
+exports.resourcesDir = resourcesDir;
+
 exports.default = async function afterPack(context) {
   const projectDir = (context.packager && context.packager.projectDir) || process.cwd();
-  const destRoot = path.join(context.appOutDir, 'resources', 'node_modules');
+  const destRoot = path.join(resourcesDir(context), 'node_modules');
   fs.mkdirSync(destRoot, { recursive: true });
 
   for (const name of ['.prisma', '@prisma']) {
@@ -89,7 +106,7 @@ exports.default = async function afterPack(context) {
       const newest = xpis
         .map((f) => ({ f, t: fs.statSync(path.join(signedDir, f)).mtimeMs }))
         .sort((a, b) => b.t - a.t)[0].f;
-      const destDir = path.join(context.appOutDir, 'resources', 'firefox-extension');
+      const destDir = path.join(resourcesDir(context), 'firefox-extension');
       fs.mkdirSync(destDir, { recursive: true });
       const dest = path.join(destDir, 'autofill@softglaze.app.xpi');
       fs.copyFileSync(path.join(signedDir, newest), dest);

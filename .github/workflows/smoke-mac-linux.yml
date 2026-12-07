@@ -89,8 +89,11 @@ jobs:
           echo "--- codesign verify (an unsigned arm64 app that fails here will show 'is damaged' for users)"
           codesign --verify --deep --strict --verbose=2 "$APP" || echo "codesign verify FAILED"
           codesign -dv "$APP" 2>&1 || true
-          echo "--- prisma engines in the bundle"
+          echo "--- prisma engines in the bundle (must be under Contents/Resources/node_modules/.prisma/client)"
           find "$APP" -name '*query_engine*' | head
+          test -d "$APP/Contents/Resources/node_modules/.prisma/client" || { echo "MISSING bundled Prisma client in Contents/Resources"; exit 1; }
+          ls "$(dirname "$APP")"
+          echo "--- bundle root must contain only Contents"; ls "$APP"
           echo "--- dmg opens and holds the app"
           DMG="$(ls dist_installer/*arm64*.dmg dist_installer/*.dmg 2>/dev/null | head -n1)"
           hdiutil attach "$DMG" -nobrowse -readonly -mountpoint /tmp/sg-dmg

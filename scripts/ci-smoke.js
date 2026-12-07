@@ -92,7 +92,7 @@ function cdp(wsUrl) {
   fs.mkdirSync(userData, { recursive: true });
   fs.mkdirSync(home, { recursive: true });
 
-  const args = [`--remote-debugging-port=${PORT}`, `--user-data-dir=${userData}`];
+  const args = [`--remote-debugging-port=${PORT}`, `--user-data-dir=${userData}`, '--enable-logging=stderr', '--v=0'];
   if (NO_SANDBOX) args.push('--no-sandbox');
   if (process.platform === 'linux') args.push('--disable-gpu', '--disable-dev-shm-usage');
   // macOS CI: no login keychain prompt (safeStorage would block on it) and verbose Electron logging.
@@ -176,6 +176,7 @@ function cdp(wsUrl) {
   // 4) shut down
   if (!exited) { child.kill('SIGTERM'); await sleep(8000); if (!exited) child.kill('SIGKILL'); }
   logStream.end();
+  try { for (const f of fs.readdirSync(userData)) if (/\.log$/i.test(f)) fs.copyFileSync(path.join(userData, f), path.join(OUT, 'userdata-' + f)); } catch { /* none */ }
   try { fs.rmSync(sandboxRoot, { recursive: true, force: true }); } catch { /* temp */ }
   fs.writeFileSync(path.join(OUT, 'result.json'), JSON.stringify({ ok: failures.length === 0, failures, version: VERSION, platform: process.platform, arch: process.arch }, null, 2));
   if (failures.length) { console.error(`\nSMOKE FAILED (${failures.length}):\n - ` + failures.join('\n - ')); process.exit(1); }
