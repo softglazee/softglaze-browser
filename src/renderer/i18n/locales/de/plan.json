@@ -29,7 +29,7 @@
     "keepTitle": "Sie behalten",
     "keep": "Alle Ihre Profile ({{limit}} lassen sich öffnen), Ihre Proxys und Fingerprints, die Handy- und die Web-App.",
     "proTitle": "Pro bietet zusätzlich",
-    "pro": "Unbegrenzte Profile, 3 gleichzeitig aktiv, Teamplätze, Cloud-Sync und unbegrenzte KI-Aktionen für {{price}} pro Monat.",
+    "pro": "Unbegrenzte Profile, 3 gleichzeitig aktiv, Teamplätze und Cloud-Sync für {{price}} pro Monat.",
     "upgrade": "Auf Pro upgraden",
     "stay": "Weiter mit Free"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Free-Tarif",
-    "currentFreeBody": "Für immer kostenlos, keine Karte nötig. Jederzeit upgraden für mehr Profile, Teams und unbegrenzte KI-Aktionen.",
+    "currentFreeBody": "Für immer kostenlos, keine Karte nötig, mit allen KI-Tools von SoftGlaze. Jederzeit upgraden für mehr Profile und Teams.",
     "currentBadge": "Aktueller Tarif",
     "compareTitle": "Tarife vergleichen",
     "colFeature": "Funktion",

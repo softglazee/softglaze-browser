@@ -29,7 +29,7 @@
     "keepTitle": "Yang tetap Anda miliki",
     "keep": "Semua profil Anda ({{limit}} bisa dibuka), proxy dan fingerprint Anda, aplikasi ponsel, dan aplikasi web.",
     "proTitle": "Tambahan di Pro",
-    "pro": "Profil tanpa batas, 3 berjalan sekaligus, kursi tim, sinkronisasi cloud, dan aksi AI tanpa batas, seharga {{price}} per bulan.",
+    "pro": "Profil tanpa batas, 3 berjalan sekaligus, kursi tim, dan sinkronisasi cloud, seharga {{price}} per bulan.",
     "upgrade": "Tingkatkan ke Pro",
     "stay": "Lanjut dengan Free"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Paket Free",
-    "currentFreeBody": "Gratis selamanya, tanpa kartu. Tingkatkan kapan saja untuk lebih banyak profil, tim, dan aksi AI tanpa batas.",
+    "currentFreeBody": "Gratis selamanya, tanpa kartu, dengan semua alat AI SoftGlaze. Tingkatkan kapan saja untuk lebih banyak profil dan tim.",
     "currentBadge": "Paket saat ini",
     "compareTitle": "Bandingkan paket",
     "colFeature": "Fitur",

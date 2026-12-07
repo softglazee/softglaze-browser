@@ -29,7 +29,7 @@
     "keepTitle": "Zachowujesz",
     "keep": "Wszystkie profile (można otwierać {{limit}}), proxy i odciski przeglądarki, aplikację na telefon i aplikację webową.",
     "proTitle": "Pro dodaje",
-    "pro": "Nielimitowane profile, 3 uruchomione naraz, miejsca w zespole, synchronizację w chmurze i nielimitowane akcje AI, za {{price}} miesięcznie.",
+    "pro": "Nielimitowane profile, 3 uruchomione naraz, miejsca w zespole i synchronizację w chmurze, za {{price}} miesięcznie.",
     "upgrade": "Przejdź na Pro",
     "stay": "Zostań na Free"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "Plan Free",
-    "currentFreeBody": "Bezpłatny na zawsze, bez karty. Przejdź na wyższy plan w dowolnym momencie, aby mieć więcej profili, zespoły i nielimitowane akcje AI.",
+    "currentFreeBody": "Bezpłatny na zawsze, bez karty, ze wszystkimi narzędziami AI SoftGlaze. Przejdź na wyższy plan w dowolnym momencie, aby mieć więcej profili i zespoły.",
     "currentBadge": "Obecny plan",
     "compareTitle": "Porównaj plany",
     "colFeature": "Funkcja",
