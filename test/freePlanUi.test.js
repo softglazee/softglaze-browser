@@ -86,7 +86,7 @@ test('the day 8 screen says the spec text with 25 profiles, and the trial no lon
   const en = json('en', 'plan');
   assert.equal(en.welcome.title, 'Your Pro trial has ended. You are now on the Free plan.');
   assert.equal(en.welcome.keep.replace('{{limit}}', 25), 'All your profiles (25 can be opened), your proxies and fingerprints, the phone and web app.');
-  assert.equal(en.welcome.pro.replace('{{price}}', 'US$5'), 'Unlimited profiles, 3 running at once, team seats, cloud sync and unlimited AI actions, for US$5 a month.');
+  assert.equal(en.welcome.pro.replace('{{price}}', 'US$5'), 'Unlimited profiles, 3 running at once, team seats and cloud sync, for US$5 a month.');
   assert.equal(en.welcome.upgrade, 'Upgrade to Pro');
   assert.equal(en.welcome.stay, 'Continue on Free');
   assert.equal(en.deals.disclosure, 'Partner offer. SoftGlaze may earn a commission.');

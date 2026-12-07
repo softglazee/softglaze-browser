@@ -29,7 +29,7 @@
     "keepTitle": "你仍可保留",
     "keep": "所有設定檔（可開啟 {{limit}} 個）、代理和指紋，以及手機和網頁版應用程式。",
     "proTitle": "Pro 額外提供",
-    "pro": "無限設定檔、同時執行 3 個、團隊席位、雲同步和不限次數的 AI 操作，每月 {{price}}。",
+    "pro": "無限設定檔、同時執行 3 個、團隊席位和雲同步，每月 {{price}}。",
     "upgrade": "升級到 Pro",
     "stay": "繼續使用免費方案"
   },
@@ -50,7 +50,7 @@
   },
   "billing": {
     "currentFree": "免費方案",
-    "currentFreeBody": "永久免費，無需信用卡。隨時升級以獲得更多設定檔、團隊功能和不限次數的 AI 操作。",
+    "currentFreeBody": "永久免費，無需信用卡，並包含所有 SoftGlaze AI 工具。隨時升級以獲得更多設定檔和團隊功能。",
     "currentBadge": "目前方案",
     "compareTitle": "比較方案",
     "colFeature": "功能",
