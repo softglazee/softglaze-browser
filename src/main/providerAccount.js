@@ -1089,6 +1089,7 @@ const DASHBOARD_URLS = Object.freeze({
   scraperapi: 'https://dashboard.scraperapi.com/',
   buyv6: 'https://client.buyv6.com/',
   highproxies: 'https://highproxies.com/',
+  zyte: 'https://app.zyte.com/',
   weproxy: 'https://my.weproxy.io/'
 });
 

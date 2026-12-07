@@ -143,6 +143,10 @@ export const PROVIDERS = [
   // Country (us/eu on Hobby and Startup), Premium and a sticky session_number ride in the username.
   // Sessions last 15 minutes after last use and cannot be combined with Premium. HTTPS sites need Disable TLS on the profile.
   { key: 'scraperapi', name: 'ScraperAPI', initials: 'SA', color: '#2563eb', referral: 'https://www.scraperapi.com/', gateway: { host: 'proxy-server.scraperapi.com', port: 8001, type: 'HTTP' }, geoSync: { creds: ['password'], labels: { password: 'apiTokenPasswordLabel' }, poolType: [['standard', 'Standard'], ['premium', 'Premium (residential and mobile)']], count: true, session: true, gateway: true } },
+  // Zyte API proxy mode: an HTTP proxy on api.zyte.com:8011, the Zyte API key as the username and no
+  // password. No country or session in the username (Zyte takes those as request headers). Zyte signs
+  // HTTPS pages with its own CA, so a profile needs that CA installed or Disable TLS Features on.
+  { key: 'zyte', name: 'Zyte', initials: 'ZY', color: '#2563eb', referral: 'https://www.zyte.com/', gateway: { host: 'api.zyte.com', port: 8011, type: 'HTTP' }, geoSync: { creds: ['token'], labels: { token: 'apiKeyLabel' }, noCountry: true, list: true } },
   // 2extract: the proxy username + password from Connection Details on proxy.2extract.net:5555;
   // country, state, city, ZIP or an ASN and a sticky session ride in the username. Built from the
   // docs, no API call. Countries: docs.2extract.com/data/countries, less "en" (England, not ISO; GB covers it).

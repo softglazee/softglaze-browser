@@ -2058,6 +2058,7 @@ const PROXY_VENDORS = Object.freeze({
   proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', scraperapi: 'ScraperAPI',
   proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', buyv6: 'BuyV6',
   proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', buyv6: 'BuyV6', highproxies: 'HighProxies',
+  proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat', buyv6: 'BuyV6', highproxies: 'HighProxies', zyte: 'Zyte',
   twoextract: '2extract',
   gonzoproxy: 'GonzoProxy',
   simplyproxies: 'Simply Proxies',
@@ -4127,6 +4128,27 @@ async function fetchScraperApiPool({ password, poolType, country, session, count
   return rows;
 }
 
+// ---- Zyte (Zyte API proxy mode, gateway api.zyte.com:8011) ----
+// docs.zyte.com/zyte-api/usage/proxy-mode.html: an HTTP proxy on api.zyte.com:8011 whose username is the
+// Zyte API key (not a Scrapy Cloud key) and whose password is empty. There is no API call and no
+// geo or session grammar in the username (those are request headers such as Zyte-Geolocation and
+// Zyte-Session-ID, which a browser profile cannot set), so the pull adds the one proxy.
+// TLS: for HTTPS pages Zyte signs with its own CA, so Chromium shows certificate errors until that CA is
+// installed (docs.zyte.com/zyte-api/misc/ca.html) or the profile's Disable TLS Features option is on; this code
+// never touches TLS. The key is only ever sent to the fixed gateway (no host override). The docs also say proxy mode is not optimised for browser automation. UNVERIFIED:
+// that an empty password is accepted by Chromium's proxy login (the docs' curl example sends "KEY:"). Not tested with a live key.
+const ZYTE_GATEWAY = Object.freeze({ host: 'api.zyte.com', port: 8011 });
+
+async function fetchZytePool({ token }) {
+  // A pasted "KEY:" (the docs' curl form) is accepted; the colon is the empty password.
+  const key = String(token || '').trim().replace(/:$/, '');
+  if (!key || /[\s:@/]/.test(key)) throw new Error('Zyte: paste your Zyte API key (Zyte API access page), not a Scrapy Cloud key and not a proxy URL.');
+  return [{
+    type: 'HTTP', host: ZYTE_GATEWAY.host, port: ZYTE_GATEWAY.port, username: key, password: null,
+    label: `Zyte API • proxy mode • ${ZYTE_GATEWAY.host}:${ZYTE_GATEWAY.port}`, country: null
+  }];
+}
+
 // ---- WEPROXY (Premium Rotating Residential, gateway-minted; v1) ----
 // No customer API (WEPROXY offers a reseller API only): the login is built on gw.weproxy.com.tr:8989, HTTP
 // and SOCKS5 on the same port, from the panel's proxy user, with the package, country and city in the
@@ -5720,6 +5742,7 @@ const REAL_VENDOR_ADAPTERS = Object.freeze({
   scraperapi: fetchScraperApiPool,
   buyv6: fetchBuyV6Pool,
   highproxies: fetchHighProxiesPool,
+  zyte: fetchZytePool,
   proxy302: fetchProxy302Pool,
   ipburger: fetchIpBurgerPool,
   ipfoxy: fetchIpfoxyPool,
