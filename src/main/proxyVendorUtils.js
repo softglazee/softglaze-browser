@@ -1332,6 +1332,47 @@ function databayUsername(base, { zone, country, state, city, session, lengthMin 
   return u;
 }
 
+// ProxyHat (gate.proxyhat.com; HTTP 8080, SOCKS5 1080; docs.proxyhat.com/connecting). Username:
+// <proxy_username>-country-<cc|any>[-region-<code>[-city-<code>]][-type-mobile][-ipv4-true]
+// [-sid-<hex>-ttl-<dur>][-<filter>]. Location codes are lowercase, spaces become '_', and a code may
+// contain dots (st._albert) but never a hyphen. A city is valid only after a region. ZIP is not supported.
+// Session id is 8 to 32 hex characters; ttl is 60 s to 24 h written like 30m, 1h or 1m30s.
+const PROXYHAT_FILTERS = Object.freeze(['filter-medium', 'filter-high', 'filter-high-speed-fast', 'filter-medium-speed-fast']);
+function proxyHatCode(v) {
+  const s = String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, '_');
+  if (!s || s.includes('-')) return '';
+  return s.replace(/[^a-z0-9_.]/g, '');
+}
+function proxyHatTtl(minutes) {
+  const m = Number.parseInt(String(minutes), 10);
+  if (!Number.isFinite(m) || m <= 0) return '';
+  const c = Math.min(1440, Math.max(1, m));
+  return c % 60 === 0 ? `${c / 60}h` : c > 60 ? `${Math.floor(c / 60)}h${c % 60}m` : `${c}m`;
+}
+function proxyHatUsername(base, { country, region, city, mobile, sid, lifeMin, filter, ipv4 } = {}) {
+  const user = String(base || '').trim();
+  if (!user) return '';
+  const cc = String(country || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+  let u = `${user}-country-${/^[a-z]{2}$/.test(cc) ? cc : 'any'}`;
+  const rg = proxyHatCode(region);
+  if (rg) {
+    u += `-region-${rg}`;
+    const ct = proxyHatCode(city);
+    if (ct) u += `-city-${ct}`;
+  }
+  if (mobile) u += '-type-mobile';
+  if (ipv4 === true) u += '-ipv4-true';
+  const sd = String(sid || '').trim().toLowerCase().replace(/[^0-9a-f]/g, '').slice(0, 32);
+  if (sd.length >= 8) {
+    u += `-sid-${sd}`;
+    const t = proxyHatTtl(lifeMin);
+    if (t) u += `-ttl-${t}`;
+  }
+  const fl = PROXYHAT_FILTERS.find((f) => f === `filter-${String(filter || '').trim().toLowerCase()}`);
+  if (fl) u += `-${fl}`;
+  return u;
+}
+
 // IPFoxy rotating residential: gate.ipfoxy.io and the gate-us/-sg/-de routes, port 58688 (HTTP and
 // SOCKS5). Username: customer-<user>-cc-US-st-Florida-city-Miami-sessid-<id>-ttl-<min>; -ttl- goes
 // last, sticky only, and takes 30 (the default) or 60 (ipfoxy.com/help/docs/session-time), so other
@@ -3081,6 +3122,7 @@ module.exports = {
   proxidizePerGbUsername,
   proxmintUsername, proxmintPickProduct,
   databayUsername, databayZone,
+  proxyHatUsername, proxyHatTtl,
   ipfoxyUsername, mangoProxyRows,
   mangoProxyPlace, mangoProxyAsn, mangoProxyCollect, MANGOPROXY_BATCH_MAX, mangoProxyCountryPage,
   twoExtractBaseUser, twoExtractCountry, twoExtractUsername,

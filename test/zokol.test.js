@@ -15,7 +15,7 @@ const DTO = {
   network: { data: { isp: 'ISP_ORANGE_FR', ipMode: 'DUAL', ipVersion: 'IPV4' }, nextIspUpdateAt: null },
   rotation: { uuid: '0d6c-example', manual: { url: 'https://rotate.example-zokol.test/r/0d6c-example', nextAt: null }, schedule: { enabled: false, delaySeconds: 0, minSeconds: 0, maxSeconds: 0, nextAt: null } },
   trafficQuota: { amount: 0, period: 'MONTH', reachableAt: null }, trafficConsumption: null, trafficBandwidth: null,
-  spoofer: null, shared: false, beginAt: '2026-11-07T00:00:00Z', finishAt: '2026-12-07T00:00:00Z', nextRebootAt: null,
+  spoofer: null, shared: false, beginAt: '2026-11-07T00:00:00Z', finishAt: '2099-12-07T00:00:00Z', nextRebootAt: null,
   trial: true, state: 'ACTIVE', renew: { enabled: false, autoEnabled: false, nextAutoAt: null }, note: ''
 };
 const SHARED = {
@@ -31,9 +31,9 @@ test('a dedicated line keeps its rotation link; a shared one has none', () => {
   const [d, s] = r.rows;
   assert.deepEqual([d.type, d.host, d.port, d.username, d.password, d.country], ['HTTP', 'fr1.example-zokol.test', 31001, 'example-user', 'example-pass', 'FR']);
   assert.equal(d.rotationUrl, 'https://rotate.example-zokol.test/r/0d6c-example');
-  assert.equal(d.label, 'Zokol • Orange • Dedicated • trial • #4211 • until 2026-12-07');
+  assert.equal(d.label, 'Zokol • Orange • Dedicated • trial • #4211 • until 2099-12-07');
   assert.equal(s.rotationUrl, null);
-  assert.equal(s.label, 'Zokol • SFR • Shared • #4212 • until 2026-12-07');
+  assert.equal(s.label, 'Zokol • SFR • Shared • #4212 • until 2099-12-07');
   assert.equal(U.zokolRows(pageOf([DTO]), { socks: true, now: NOW }).rows[0].port, 41001);
   assert.equal(U.zokolRows(pageOf([{ ...DTO, rotation: { manual: { url: 'http://rotate.example-zokol.test/r/x' } } }]), { now: NOW }).rows[0].rotationUrl, null, 'https only');
   assert.equal(U.zokolRows(pageOf([{ ...DTO, shared: true }]), { now: NOW }).rows[0].rotationUrl, null, 'never a link on a shared line');

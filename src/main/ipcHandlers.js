@@ -121,7 +121,7 @@ const {
   parseIpRoyalLine, ipRoyalLifetime, ipRoyalLocation, pickIpRoyalPort, ipRoyalCountriesView, ipRoyalErrorMessage,
   marsProxiesLocation, parseMarsProxiesList, nodeMavenUsername, nodeMavenTtl, froxyPassword, froxyBasePassword,
   packetStreamPassword, packetStreamCountry, airproxyRows,
-  proxmintUsername, proxmintPickProduct, databayUsername, databayZone,
+  proxmintUsername, proxmintPickProduct, databayUsername, databayZone, proxyHatUsername,
   ipfoxyUsername, mangoProxyPlace, mangoProxyAsn, mangoProxyCollect, mangoProxyCountryPage,
   catProxiesResiUsername, catProxiesMobileUsername, catProxiesCreds, catProxiesPremiumPassword,
   rapidProxySid, rapidProxyUsername, NOVADA_ZONES, novadaUsername,
@@ -2055,7 +2055,7 @@ const PROXY_VENDORS = Object.freeze({
   froxy: 'Froxy', proxidize: 'Proxidize', liveproxies: 'Live Proxies', packetstream: 'PacketStream',
   airproxy: 'Airproxy', catproxies: 'CatProxies', rapidproxy: 'RapidProxy', novada: 'NOVADA',
   proxiessx: 'Proxies.sx', mobileproxyspace: 'MobileProxy.Space', proxysolutions: 'Proxy-Solutions',
-  proxmint: 'Proxmint', databay: 'Databay',
+  proxmint: 'Proxmint', databay: 'Databay', proxyhat: 'ProxyHat',
   twoextract: '2extract',
   gonzoproxy: 'GonzoProxy',
   simplyproxies: 'Simply Proxies',
@@ -4039,6 +4039,49 @@ async function fetchDatabayPool({ username, password, poolType, country, state, 
   return rows;
 }
 
+// ---- ProxyHat (gateway gate.proxyhat.com, targeting and sessions in the username) ----
+// Gateway only: the proxy username (a sub-user's proxy_username) and password come from the dashboard.
+// HTTP 8080, SOCKS5 1080. Each sticky row gets its own hex -sid- (one sid carries about 5 parallel
+// connections, so never share one between profiles). Sub-user creation through the API is not wired.
+const PROXYHAT_GATEWAY = Object.freeze({ host: 'gate.proxyhat.com', http: 8080, socks: 1080 });
+
+async function fetchProxyHatPool({ username, password, poolType, country, state, city, session, life, count, proxyType, host, port }) {
+  const user = String(username || '').trim();
+  const pw = password != null ? String(password) : '';
+  if (!user || !pw) throw new Error('ProxyHat: enter the sub-user proxy username and password (dashboard, Sub-users).');
+  if (/@/.test(user)) throw new Error('ProxyHat: that looks like the account email. Use the sub-user proxy username from the dashboard.');
+  if (/-country-/i.test(user)) throw new Error('ProxyHat: enter the base proxy username only (for example ph-8f2a1c); the app adds -country- and the other parts.');
+  const socks = String(proxyType || '').toLowerCase() === 'socks5';
+  const gw = gatewayOverride(host, port, { host: PROXYHAT_GATEWAY.host, port: socks ? PROXYHAT_GATEWAY.socks : PROXYHAT_GATEWAY.http }, 'ProxyHat');
+  const mobile = String(poolType || '').toLowerCase() === 'mobile';
+  const cc = normCountryCode(country);
+  if (String(city || '').trim() && !String(state || '').trim()) throw new Error('ProxyHat: a city needs its region as well (write the region in State).');
+  const kind = mobile ? 'Mobile' : 'Residential';
+  const named = String(session || '').trim();
+  const plan = gatewayPullPlan({ session, count, life });
+  const lifeMin = Number.parseInt(String(life || ''), 10) > 0 ? Number.parseInt(String(life), 10) : 30;
+  const n = plan.sticky ? clampPoolCount(count, 1, MINTED_PULL_MAX) : 1;
+  const rows = [];
+  const seen = new Set();
+  for (let i = 0; i < n; i++) {
+    // A named session becomes a stable hex id; "name" + index keeps each row on its own sid.
+    const sid = !plan.sticky ? '' : named
+      ? crypto.createHash('sha1').update(n > 1 ? `${named}${i + 1}` : named).digest('hex').slice(0, 16)
+      : crypto.randomBytes(8).toString('hex');
+    const u = proxyHatUsername(user, { country: cc, region: state, city, mobile, sid, lifeMin, filter: 'medium' });
+    const key = `${gw.host}:${gw.port}:${u}`;
+    if (!u || seen.has(key)) continue;
+    seen.add(key);
+    rows.push({
+      type: socks ? 'SOCKS5' : 'HTTP', host: gw.host, port: gw.port, username: u, password: pw,
+      label: `ProxyHat • ${kind} • ${cc || 'Worldwide'} • ${sid ? `sticky ${sid.slice(0, 6)}` : 'rotating'}`,
+      country: cc || null, dedupeOnPassword: true
+    });
+  }
+  if (!rows.length) throw new Error('ProxyHat: could not build any proxies.');
+  return rows;
+}
+
 // ---- WEPROXY (Premium Rotating Residential, gateway-minted; v1) ----
 // No customer API (WEPROXY offers a reseller API only): the login is built on gw.weproxy.com.tr:8989, HTTP
 // and SOCKS5 on the same port, from the panel's proxy user, with the package, country and city in the
@@ -5547,6 +5590,7 @@ const REAL_VENDOR_ADAPTERS = Object.freeze({
   proxysolutions: fetchProxySolutionsPool,
   proxmint: fetchProxmintPool,
   databay: fetchDatabayPool,
+  proxyhat: fetchProxyHatPool,
   proxy302: fetchProxy302Pool,
   ipburger: fetchIpBurgerPool,
   ipfoxy: fetchIpfoxyPool,

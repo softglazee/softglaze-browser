@@ -136,6 +136,9 @@ export const PROVIDERS = [
   // country, state or city and a sticky session (max 120 min, 30 on Residential Flex) ride in the
   // username. State and City show on Residential only (geoPools), the one pool that takes them.
   { key: 'databay', name: 'Databay', initials: 'DB', color: '#0ea5e9', referral: 'https://app.databay.com/', gateway: { host: 'gw.databay.co', port: 8888, type: 'HTTP' }, geoSync: { creds: ['username', 'password'], poolType: [['residential', 'Residential'], ['residential_FLEX', 'Residential Flex'], ['mobile', 'Mobile'], ['datacenter', 'Datacenter']], count: true, geo: true, geoPools: ['residential'], session: true, life: true, maxLife: 120, maxLifeByPool: { residential_FLEX: 30 }, proto: true, gateway: true } },
+  // ProxyHat: sub-user proxy username + password on gate.proxyhat.com (HTTP 8080, SOCKS5 1080); country,
+  // region, city, mobile and a sticky session (own hex sid per row, up to 24 h) ride in the username.
+  { key: 'proxyhat', name: 'ProxyHat', initials: 'PH', color: '#f97316', referral: 'https://proxyhat.com/', gateway: { host: 'gate.proxyhat.com', port: 8080, type: 'HTTP', socksPort: 1080 }, geoSync: { creds: ['username', 'password'], poolType: [['residential', 'Residential'], ['mobile', 'Mobile']], count: true, geo: true, cityPlaceholder: 'new_york_city', session: true, life: true, maxLife: 1440, proto: true, gateway: true } },
   // 2extract: the proxy username + password from Connection Details on proxy.2extract.net:5555;
   // country, state, city, ZIP or an ASN and a sticky session ride in the username. Built from the
   // docs, no API call. Countries: docs.2extract.com/data/countries, less "en" (England, not ISO; GB covers it).

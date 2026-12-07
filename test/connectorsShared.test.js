@@ -45,7 +45,7 @@ const SECTIONS = [
   between('// ---- 2extract (residential', '// ---- Coronium (dedicated mobile')
 ].join('\n');
 const FETCHERS = ['gatewayPullPlan', 'mintGatewayRows', 'fetchAnyIpPool', 'fetchNodeMavenPool', 'fetchCatProxiesPool', 'fetchRapidProxyPool',
-  'fetchNovadaPool', 'fetchProxmintPool', 'fetchIpBurgerPool', 'fetchDatabayPool', 'fetchIpfoxyPool', 'fetchMangoProxyPool',
+  'fetchNovadaPool', 'fetchProxmintPool', 'fetchIpBurgerPool', 'fetchDatabayPool', 'fetchProxyHatPool', 'fetchIpfoxyPool', 'fetchMangoProxyPool',
   'fetchTwoExtractPool', 'fetchGonzoProxyPool', 'fetchSimplyProxiesPool'];
 
 function load() {
@@ -108,6 +108,7 @@ const VENDORS = [
   ['novada', 'fetchNovadaPool', { username: 'nvuser', password: 'pw', country: 'US' }, /-session-/, '30'],
   ['rapidproxy', 'fetchRapidProxyPool', { username: 'sub1', password: 'pw', country: 'US' }, /-session-/, '60'],
   ['databay', 'fetchDatabayPool', { username: 'dbuser', password: 'pw', country: 'US' }, /-sessionId-/, '60'],
+  ['proxyhat', 'fetchProxyHatPool', { username: 'ph-abc123', password: 'pw', country: 'US' }, /-sid-/, '60'],
   ['proxmint', 'fetchProxmintPool', { token: 'pmk_abcdefgh12', country: 'US' }, /sessid\./, '60'],
   ['twoextract', 'fetchTwoExtractPool', { username: '2xt-customer-1-proxy-a', password: 'pw', country: 'US' }, /-session-/, '30'],
   ['gonzoproxy', 'fetchGonzoProxyPool', { username: 'Gz1abc', password: 'pw', country: 'US' }, /_s_/, '360'],
@@ -156,6 +157,8 @@ test('the blank Keep same IP option names the time main actually sends or the ve
   assert.deepEqual(def('novada'), { key: 'lifeDefaultTime', minutes: 10 });
   assert.match((await a.fetchDatabayPool({ username: 'd', password: 'p', count: '3' }))[0].username, /-sessionLength-30$/);
   assert.deepEqual(def('databay'), { key: 'lifeDefaultTime', minutes: 30 });
+  assert.match((await a.fetchProxyHatPool({ username: 'ph-abc123', password: 'p', count: '3' }))[0].username, /-ttl-30m/);
+  assert.deepEqual(def('proxyhat'), { key: 'lifeDefaultTime', minutes: 30 });
   assert.match((await a.fetchIpBurgerPool({ username: 'customer-x', password: 'p', count: '3' }))[0].username, /-sesstime-30$/);
   assert.deepEqual(def('ipburger'), { key: 'lifeDefaultTime', minutes: 30 });
   assert.match((await a.fetchProxmintPool({ token: 'pmk_abcdefgh12', count: '3' }))[0].username, /sessttl\.30$/);
