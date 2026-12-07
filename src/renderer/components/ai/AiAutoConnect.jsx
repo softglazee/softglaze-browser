@@ -92,7 +92,9 @@ export default function AiAutoConnect({ clientKey, clientTitle }) {
             : t('connect.auto.connectedDone', { app: clientTitle })}</p>
           {done.backupPath && <p className="break-all">{t('connect.auto.backup')}: <code className="font-mono text-[11.5px]">{done.backupPath}</code></p>}
           {done.mode === 'connect' && done.tokenCreated && <p>{t('connect.auto.tokenMade', { scope: t(`connect.auto.scope.${done.scope}`) })}</p>}
-          {done.mode === 'remove' && done.removed && <p>{t('connect.auto.tokenStays')}</p>}
+          {done.mode === 'connect' && done.oldTokenRevoked && <p>{t('connect.auto.oldTokenRevoked')}</p>}
+          {done.mode === 'remove' && done.removed && done.tokenRevoked && <p>{t('connect.auto.tokenRevoked')}</p>}
+          {done.mode === 'remove' && done.removed && done.hadToken && !done.tokenRevoked && <p>{t('connect.auto.tokenStays')}</p>}
           <p>{t('connect.auto.restart', { app: clientTitle })}</p>
         </div>
       )}

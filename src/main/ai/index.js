@@ -369,7 +369,15 @@ async function clientConnect(input, { mintToken }) {
       token = created.token;
     }
     const r = clientConfig.connect(key, { url, token, bridge: bridgeInfo() });
-    return { ...r, client: key, label: c.label, tokenCreated: Boolean(created), tokenId: created ? created.id : null, scope: created ? scope : null, tokenMode: c.tokenMode };
+    // The new token is in the file now: revoke the one WE created for this app last time (never a
+    // token the user made by hand), then remember the new one.
+    let oldTokenRevoked = false;
+    if (created) {
+      const prev = state.settings.autoConnectTokens[key];
+      if (prev && prev !== created.id) oldTokenRevoked = await revokeTrackedToken(prev);
+      await rememberClientToken(key, created.id);
+    }
+    return { ...r, client: key, label: c.label, tokenCreated: Boolean(created), tokenId: created ? created.id : null, scope: created ? scope : null, tokenMode: c.tokenMode, oldTokenRevoked };
   } catch (e) {
     if (created) { try { await revokeToken(created.id); } catch (e2) { /* the token was never written anywhere */ } }
     throw e;
@@ -379,7 +387,26 @@ async function clientConnect(input, { mintToken }) {
 async function clientDisconnect(key) {
   if (!clientConfig.isAutoClient(key)) throw new Error('This app cannot be set up automatically.');
   const r = clientConfig.disconnect(key);
-  return { ...r, client: key, label: clientConfig.CLIENTS[key].label };
+  // Only a token we created for this app is revoked with its entry; most apps never got one.
+  const tracked = state.settings.autoConnectTokens[key];
+  let tokenRevoked = false;
+  if (tracked) {
+    tokenRevoked = await revokeTrackedToken(tracked);
+    await rememberClientToken(key, null);
+  }
+  return { ...r, client: key, label: clientConfig.CLIENTS[key].label, hadToken: Boolean(tracked), tokenRevoked };
+}
+
+// Revokes a token this feature created. A token that is already gone counts as done.
+async function revokeTrackedToken(id) {
+  try { await revokeToken(id); return true; }
+  catch (e) { return /not found/i.test((e && e.message) || '') ; }
+}
+
+async function rememberClientToken(key, id) {
+  const map = { ...state.settings.autoConnectTokens };
+  if (id) map[key] = id; else delete map[key];
+  await saveSettings({ ...state.settings, autoConnectTokens: map });
 }
 
 // Packs the Claude Desktop extension (no token inside) and asks where to save it.

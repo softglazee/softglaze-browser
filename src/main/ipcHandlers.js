@@ -17495,7 +17495,14 @@ function buildAiHost() {
     // "Save as" for files the AI page builds (the Claude Desktop .mcpb): { defaultName, data, filters } -> { saved, path }.
     saveFile: async ({ defaultName, data, filters }) => {
       const win = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0] || null;
-      const opts = { defaultPath: String(defaultName || 'file'), filters: Array.isArray(filters) ? filters : [] };
+      // Start in Downloads (Documents, then the home folder, if that is missing), not the Desktop.
+      const { app } = require('electron');
+      let startDir = null;
+      for (const name of ['downloads', 'documents', 'home']) {
+        try { startDir = app.getPath(name); if (startDir) break; } catch (e) { /* try the next folder */ }
+      }
+      const fileName = String(defaultName || 'file');
+      const opts = { defaultPath: startDir ? path.join(startDir, fileName) : fileName, filters: Array.isArray(filters) ? filters : [] };
       const r = win ? await dialog.showSaveDialog(win, opts) : await dialog.showSaveDialog(opts);
       if (r.canceled || !r.filePath) return { saved: false };
       await fs.writeFile(r.filePath, data);
