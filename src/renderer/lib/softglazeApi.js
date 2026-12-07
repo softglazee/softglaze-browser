@@ -570,6 +570,10 @@ export const softglazeApi = {
     check: () => getSoftglazeApi().updater.check(),
     noticeLater: (version) => getSoftglazeApi().updater.noticeLater(version),
     noticeDownload: () => getSoftglazeApi().updater.noticeDownload(),
+    versionInfo: () => getSoftglazeApi().updater.versionInfo(),
+    checkRelease: () => getSoftglazeApi().updater.checkRelease(),
+    openLink: (key) => getSoftglazeApi().updater.openLink(key),
+    playQr: () => getSoftglazeApi().updater.playQr(),
     onEvent: (callback) => getSoftglazeApi().updater.onEvent(callback)
   }
 };

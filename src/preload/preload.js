@@ -304,7 +304,11 @@ const CHANNELS = Object.freeze({
   UPDATER_INSTALL: 'updater:install',
   UPDATER_CHECK: 'updater:check',
   UPDATER_NOTICE_LATER: 'updater:notice-later',
-  UPDATER_NOTICE_DOWNLOAD: 'updater:notice-download'
+  UPDATER_NOTICE_DOWNLOAD: 'updater:notice-download',
+  UPDATER_VERSION_INFO: 'updater:version-info',
+  UPDATER_CHECK_RELEASE: 'updater:check-release',
+  UPDATER_OPEN_LINK: 'updater:open-link',
+  UPDATER_PLAY_QR: 'updater:play-qr'
 });
 
 // SoftGlaze AI (spec §10). A separate map, not part of CHANNELS: main registers these from
@@ -1025,6 +1029,11 @@ const api = Object.freeze({
     // download page (main holds the checked link; nothing is passed from here but the version).
     noticeLater: (version) => invoke(CHANNELS.UPDATER_NOTICE_LATER, { version: typeof version === 'string' ? version : '' }),
     noticeDownload: () => invoke(CHANNELS.UPDATER_NOTICE_DOWNLOAD),
+    // Version card: build facts, a manual check of the release file, a fixed link opened by key, the Play QR.
+    versionInfo: () => invoke(CHANNELS.UPDATER_VERSION_INFO),
+    checkRelease: () => invoke(CHANNELS.UPDATER_CHECK_RELEASE),
+    openLink: (key) => invoke(CHANNELS.UPDATER_OPEN_LINK, { key: typeof key === 'string' ? key : '' }),
+    playQr: () => invoke(CHANNELS.UPDATER_PLAY_QR),
     // Updater events: available, downloading, downloaded, notice.
     onEvent: (callback) => {
       const listener = (_event, data) => { try { callback(data); } catch (e) { /* ignore */ } };
