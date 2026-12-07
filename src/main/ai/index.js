@@ -13,6 +13,8 @@ const memories = require('./memories');
 const prompts = require('./prompts');
 const snippets = require('./snippets');
 const devtoolsSnippets = require('./devtoolsSnippets');
+const clientConfig = require('./clientConfig');
+const mcpbPack = require('./mcpbPack');
 const { ApprovalManager } = require('./approvals');
 const { ToolRegistry, RateLimiter, AiTracker, JobStore } = require('./toolRegistry');
 const { McpHttpHandler } = require('./mcpServer');
@@ -335,6 +337,62 @@ async function getSnippets() {
   return snippets.buildSnippets({ port: api.port, bridge: bridgeInfo() });
 }
 
+// ---- One-click connect (AI page, Owner or Admin; ai/ipc.js checks the role) ----
+// Writes a softglaze entry into an AI app's own config file (clientConfig.js) and, for apps whose
+// file must hold the token, creates a NEW token for it first. A token already shown is never
+// reused: only its hash is stored. host.host.saveFile shows the "Save as" dialog for the .mcpb.
+
+async function clientUrl() {
+  const api = await host().localApi.getStatus();
+  return `http://127.0.0.1:${api.port}/mcp`;
+}
+
+async function clientsStatus() { return clientConfig.statusAll(); }
+
+async function clientPreview(key) {
+  return clientConfig.preview(key, { url: await clientUrl(), bridge: bridgeInfo() });
+}
+
+// input { client, scope? ('read' by default) }; ctx.mintToken(input) -> { id, token } applies the
+// caller's member and scope rules. If writing the file fails, the new token is revoked again.
+async function clientConnect(input, { mintToken }) {
+  const key = String((input && input.client) || '');
+  if (!clientConfig.isAutoClient(key)) throw new Error('This app cannot be set up automatically.');
+  const c = clientConfig.CLIENTS[key];
+  const scope = input && input.scope ? String(input.scope) : 'read';
+  const url = await clientUrl();
+  let created = null;
+  try {
+    let token = null;
+    if (c.tokenMode === 'file') {
+      created = await mintToken({ name: `${c.label} (auto-connect)`.slice(0, 80), scope });
+      token = created.token;
+    }
+    const r = clientConfig.connect(key, { url, token, bridge: bridgeInfo() });
+    return { ...r, client: key, label: c.label, tokenCreated: Boolean(created), tokenId: created ? created.id : null, scope: created ? scope : null, tokenMode: c.tokenMode };
+  } catch (e) {
+    if (created) { try { await revokeToken(created.id); } catch (e2) { /* the token was never written anywhere */ } }
+    throw e;
+  }
+}
+
+async function clientDisconnect(key) {
+  if (!clientConfig.isAutoClient(key)) throw new Error('This app cannot be set up automatically.');
+  const r = clientConfig.disconnect(key);
+  return { ...r, client: key, label: clientConfig.CLIENTS[key].label };
+}
+
+// Packs the Claude Desktop extension (no token inside) and asks where to save it.
+async function mcpbSave() {
+  const h = host();
+  if (typeof h.saveFile !== 'function') throw new Error('Saving files is not available in this build.');
+  const info = bridgeInfo();
+  const api = await h.localApi.getStatus();
+  const data = await mcpbPack.packMcpb({ bridgePath: info.args && info.args[0], version: h.appVersion, port: api.port });
+  const r = await h.saveFile({ defaultName: mcpbPack.BUNDLE_NAME, data, filters: [{ name: 'MCP Bundle', extensions: ['mcpb'] }] });
+  return { saved: Boolean(r && r.saved), path: (r && r.path) || null };
+}
+
 // ---- "Use a profile with Playwright MCP or Chrome DevTools MCP" (AI page, Owner only) ----
 // ai/ipc.js checks the Owner role before either call. The address is read only when the Owner
 // presses Show, and it never goes into a log, the AI audit or an event.
@@ -444,6 +502,11 @@ module.exports = {
   preApprovableTools,
   bridgeInfo,
   getSnippets,
+  clientsStatus,
+  clientPreview,
+  clientConnect,
+  clientDisconnect,
+  mcpbSave,
   devtoolsSessions,
   devtoolsEndpoint,
   onProfileClosed,

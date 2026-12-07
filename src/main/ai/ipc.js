@@ -11,6 +11,9 @@
 //   ai:devtools-sessions  Owner (or Super Admin) only: running profiles for the "Use a profile with
 //   ai:devtools-endpoint  Playwright MCP or Chrome DevTools MCP" card, and one profile's DevTools
 //                         address with ready setups. Admins are refused, not just hidden from.
+// One-click connect (Owner and Admin, same as the rest of the page; the token it creates follows
+// the same member and scope rules as ai:tokens-create): ai:clients-status, ai:client-preview,
+// ai:client-connect, ai:client-disconnect and ai:mcpb-save (saves the Claude Desktop extension).
 // Events main -> renderer: ai:approval-requested (one approval, only to a window whose member may
 // answer it), ai:approvals-changed ({ pending }), ai:status-changed ({ at }),
 // ai:devtools-session-ended ({ profileId }; never an address).
@@ -36,6 +39,11 @@ const AI_CHANNELS = Object.freeze({
   PREAPPROVABLE_TOOLS: 'ai:preapprovable-tools',
   DEVTOOLS_SESSIONS: 'ai:devtools-sessions',
   DEVTOOLS_ENDPOINT: 'ai:devtools-endpoint',
+  CLIENTS_STATUS: 'ai:clients-status',
+  CLIENT_PREVIEW: 'ai:client-preview',
+  CLIENT_CONNECT: 'ai:client-connect',
+  CLIENT_DISCONNECT: 'ai:client-disconnect',
+  MCPB_SAVE: 'ai:mcpb-save',
   // main -> renderer events
   APPROVAL_REQUESTED: 'ai:approval-requested',
   APPROVALS_CHANGED: 'ai:approvals-changed',
@@ -113,8 +121,9 @@ function registerAiIpc(registerHandler, ai, host) {
   });
 
   registerHandler(AI_CHANNELS.TOKENS_LIST, async () => { await requireAdmin(); return ai.listTokens(); });
-  registerHandler(AI_CHANNELS.TOKENS_CREATE, async (input) => {
-    const m = await requireAdmin();
+  // Shared by ai:tokens-create and the one-click connect: the token acts as the chosen member, who
+  // must be the creator or someone the creator manages, and full scope is Owner only.
+  const mintToken = async (m, input) => {
     const src = (input && typeof input === 'object') ? input : {};
     // The token acts as the chosen member, who must be the creator or someone the creator manages:
     // an Admin cannot mint a token that acts as the Owner.
@@ -127,6 +136,10 @@ function registerAiIpc(registerHandler, ai, host) {
     if (m && memberId == null && m.role === 'ADMIN') throw forbidden('Only the Owner can create a token that acts as the workspace owner.');
     if (src.scope === 'full' && !isOwner(m)) throw forbidden('Only the Owner can create full-scope tokens.');
     return ai.createToken({ ...src, memberId }, { createdById: m ? m.id : null, callerIsOwner: isOwner(m) });
+  };
+  registerHandler(AI_CHANNELS.TOKENS_CREATE, async (input) => {
+    const m = await requireAdmin();
+    return mintToken(m, input);
   });
   registerHandler(AI_CHANNELS.TOKENS_REVOKE, async (payload) => {
     await requireAdmin();
@@ -163,6 +176,17 @@ function registerAiIpc(registerHandler, ai, host) {
   registerHandler(AI_CHANNELS.PROMPTS_LIST, async () => { await requireAdmin(); return ai.listPrompts(); });
   registerHandler(AI_CHANNELS.SNIPPETS, async () => { await requireAdmin(); return ai.getSnippets(); });
   registerHandler(AI_CHANNELS.BRIDGE_INFO, async () => { await requireAdmin(); return ai.bridgeInfo(); });
+  // One-click connect: files on this PC, written by main only. Owner or Admin (requireAdmin).
+  const clientKey = (payload) => String((payload && typeof payload === 'object' ? payload.client : payload) || '');
+  registerHandler(AI_CHANNELS.CLIENTS_STATUS, async () => { await requireAdmin(); return ai.clientsStatus(); });
+  registerHandler(AI_CHANNELS.CLIENT_PREVIEW, async (payload) => { await requireAdmin(); return ai.clientPreview(clientKey(payload)); });
+  registerHandler(AI_CHANNELS.CLIENT_CONNECT, async (payload) => {
+    const m = await requireAdmin();
+    const p = (payload && typeof payload === 'object') ? payload : {};
+    return ai.clientConnect({ client: clientKey(p), scope: p.scope }, { mintToken: (input) => mintToken(m, input) });
+  });
+  registerHandler(AI_CHANNELS.CLIENT_DISCONNECT, async (payload) => { await requireAdmin(); return ai.clientDisconnect(clientKey(payload)); });
+  registerHandler(AI_CHANNELS.MCPB_SAVE, async () => { await requireAdmin(); return ai.mcpbSave(); });
   registerHandler(AI_CHANNELS.PREAPPROVABLE_TOOLS, async () => { await requireAdmin(); return ai.preApprovableTools(); });
 
   // A person hands a running profile to an outside debugger. Independent of Expert mode (which

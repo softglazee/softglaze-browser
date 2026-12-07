@@ -1,14 +1,26 @@
 'use strict';
 // Connect snippets for the AI page and the website guide, generated with the real port and a
-// <YOUR_TOKEN> placeholder. Formats checked against each client's official docs on 7 Nov 2026:
+// <YOUR_TOKEN> placeholder. Formats checked against each client's official docs on 7 Nov 2026 and
+// re-checked on 7 Dec 2026 (the lines below carry the 7 Dec result):
 //   Claude Code   code.claude.com/docs/en/mcp           claude mcp add --transport http ... --header
 //   Claude Desktop (stdio only in claude_desktop_config.json; remote HTTP needs a bridge)
-//   Cursor        cursor.com/docs/mcp                    ~/.cursor/mcp.json  mcpServers.url + headers
+//                 modelcontextprotocol.io/docs/develop/connect-local-servers: %APPDATA%Claudeclaude_desktop_config.json
+//                 .mcpb: manifest_version 0.3, github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md (see mcpbPack.js)
+//   Cursor        cursor.com/docs/mcp (now redirects to docs.grok.com/build/agents-window/mcp)
+//                                                        ~/.cursor/mcp.json  mcpServers.url + headers, ${env:NAME} allowed
 //   VS Code       code.visualstudio.com/docs/copilot/reference/mcp-configuration
 //                                                        .vscode/mcp.json servers.type "http" + inputs
 //   Gemini CLI    geminicli.com/docs/tools/mcp-server     ~/.gemini/settings.json mcpServers.httpUrl
+//                 (page banner: Gemini CLI was replaced by Antigravity CLI on 18 Jun 2026; keys unchanged)
+//   Antigravity   antigravity.google/docs/mcp (CLI + IDE)  ~/.gemini/config/mcp_config.json, workspace .agents/mcp_config.json
+//                 antigravity.google/docs/cli/mcp          remote: serverUrl (alias url; httpUrl/sseUrl NOT supported) + headers,
+//                                                          stdio: command/args/env/cwd, optional disabled + timeoutSeconds.
+//                 Docs are silent on plain http://127.0.0.1 (all examples https), so the stdio bridge is the
+//                 primary form on the card and the remote form is the alternative.
 //   Codex / ChatGPT desktop  learn.chatgpt.com/docs/extend/mcp  ~/.codex/config.toml (shared)
-//   Windsurf      ~/.codeium/windsurf/mcp_config.json serverUrl + headers (Devin Desktop: url + transport)
+//   Windsurf      ~/.codeium/windsurf/mcp_config.json serverUrl + headers. docs.windsurf.com now redirects to
+//                 docs.devin.ai/desktop/cascade/mcp: user file %APPDATA%devinmcp_config.json (~/.config/devin/
+//                 on macOS/Linux), keys url + transport "http" + headers (docs.devin.ai/cli/extensibility/mcp/configuration)
 //   Cline         docs.cline.bot/mcp/configuring-mcp-servers  type "streamableHttp"
 //   n8n           docs.n8n.io MCP Client Tool node: "SSE Endpoint" + Bearer credential
 
@@ -87,10 +99,28 @@ function buildSnippets({ port, bridge }) {
     client: 'gemini-cli',
     title: 'Gemini CLI',
     kind: 'json',
-    where: '~/.gemini/settings.json (merge into the file), or run: gemini mcp add --transport http -s user --header "Authorization: Bearer <YOUR_TOKEN>" softglaze ' + u.mcp,
+    where: '~/.gemini/settings.json (merge into the file; Google now ships this CLI as Antigravity CLI, see the Google Antigravity card), or run: gemini mcp add --transport http -s user --header "Authorization: Bearer <YOUR_TOKEN>" softglaze ' + u.mcp,
     whereVars: { mcp: u.mcp },
     text: json({ mcpServers: { softglaze: { httpUrl: u.mcp, headers: auth } } }),
     docsUrl: 'https://geminicli.com/docs/tools/mcp-server/'
+  });
+
+  // Antigravity (Google): the stdio bridge is the primary form because the docs show only https remote
+  // URLs; the remote form (serverUrl + headers) is offered as the alternative to try.
+  const bridgeEntry = {
+    command: bridge && bridge.command ? bridge.command : 'node',
+    args: bridge && Array.isArray(bridge.args) ? bridge.args : ['softglaze-mcp-bridge.js'],
+    env: desktopEnv
+  };
+  out.push({
+    client: 'antigravity',
+    title: 'Google Antigravity',
+    kind: 'json',
+    where: '~/.gemini/config/mcp_config.json (all projects) or .agents/mcp_config.json in a workspace, then reload MCP servers. The Antigravity docs show only https:// addresses for remote servers, so this uses the SoftGlaze bridge, which starts a local command and works either way. Alternative below: the remote form with serverUrl.',
+    text: json({ mcpServers: { softglaze: bridgeEntry } }),
+    altTitle: 'Remote form (serverUrl)',
+    altText: json({ mcpServers: { softglaze: { serverUrl: u.mcp, headers: auth, timeoutSeconds: 180 } } }),
+    docsUrl: 'https://antigravity.google/docs/mcp'
   });
 
   out.push({
@@ -106,7 +136,7 @@ function buildSnippets({ port, bridge }) {
     client: 'windsurf',
     title: 'Windsurf',
     kind: 'json',
-    where: '~/.codeium/windsurf/mcp_config.json, then refresh MCP servers. Devin Desktop (Windsurf\'s new name) uses ~/.config/devin/mcp_config.json with "url" and "transport": "http" instead of "serverUrl".',
+    where: '~/.codeium/windsurf/mcp_config.json, then refresh MCP servers. Windsurf\'s docs have moved to Devin Desktop, which uses %APPDATA%\\devin\\mcp_config.json (Windows) or ~/.config/devin/mcp_config.json with "url" and "transport": "http" instead of "serverUrl".',
     text: json({ mcpServers: { softglaze: { serverUrl: u.mcp, headers: auth } } }),
     docsUrl: 'https://docs.devin.ai/cli/extensibility/mcp/configuration'
   });
