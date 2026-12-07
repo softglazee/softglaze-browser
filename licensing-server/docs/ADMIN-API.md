@@ -503,7 +503,7 @@ Migration `20261120120000_free_plan_partner_deals` seeds a plan `free` (tier `fr
 | `auditExport` | boolean | no | no | yes |
 | `profiles` | integer >= 0 or null | 25 | null | null |
 | `devices` | 1-1000 | 1 | 3 | 10 |
-| `aiActionsPerDay` | integer >= 0 or null | 25 | null | null |
+| `aiActionsPerDay` | integer >= 0 or null | null | null | null |
 | `sync` | boolean | no | yes | yes |
 | `phoneControl` | boolean | no | yes | yes |
 | `partnerDeals` | boolean | yes | no | no |
@@ -521,7 +521,7 @@ Migration `20261120120000_free_plan_partner_deals` seeds a plan `free` (tier `fr
   `{ lease: null, status, trialEndsAt?, free: false, lockReason: "revoked" | "refunded" }`.
 
 The app may send `usage: { aiActionsToday, profiles, running }` (integers 0 or more; anything else is
-ignored). On Free, `aiActionsToday` above `limits.aiActionsPerDay` adds `usageFlags: ["ai_over_limit"]` and
+ignored). No built-in plan has an AI action cap (null = unlimited). Only if an admin sets `limits.aiActionsPerDay` on a plan, `aiActionsToday` above it adds `usageFlags: ["ai_over_limit"]` and
 records one customer event `free_limit_exceeded` (`{ installId, limit, allowed, reported, day }`) per install
 per UTC day. The phone and web account (`GET /v1/account/me`, `/v1/account/licence`) also report
 `plan` (`trial` | `pro` | `enterprise` | `free`); `tier` keeps its old values.

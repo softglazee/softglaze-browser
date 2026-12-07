@@ -38,6 +38,6 @@
   },
   "free_plan_launch": {
     "subject": "好消息：SoftGlaze 現在有免費方案了",
-    "html": "<p>{{greeting}}</p>\n<p>你的 {{appName}} 試用結束時，應用程式無法再開啟設定檔。現在情況不同了：SoftGlaze 推出了 Free 方案，只要更新應用程式就能使用。</p>\n<p>在 Free 方案中，你可以：</p>\n<ul>\n<li>保留 25 個瀏覽器設定檔，一次執行 1 個</li>\n<li>使用所有指紋設定和你自己的代理</li>\n<li>透過手機和網頁應用程式查看設定檔並核准 AI 請求</li>\n<li>每天執行 25 次 AI 操作</li>\n</ul>\n<p>你的設定檔、代理和設定仍保存在你的電腦上。在這裡取得最新版本：<a href=\"{{downloadUrl}}\">{{downloadUrl}}</a></p>\n<p>如果你需要更多，Pro 提供無限設定檔、同時執行 3 個、團隊席位、雲同步和無限 AI 操作，每月 US$5 起。</p>\n<p>SoftGlaze 團隊</p>"
+    "html": "<p>{{greeting}}</p>\n<p>你的 {{appName}} 試用結束時，應用程式無法再開啟設定檔。現在情況不同了：SoftGlaze 推出了 Free 方案，只要更新應用程式就能使用。</p>\n<p>在 Free 方案中，你可以：</p>\n<ul>\n<li>保留 25 個瀏覽器設定檔，一次執行 1 個</li>\n<li>使用所有指紋設定和你自己的代理</li>\n<li>透過手機和網頁應用程式查看設定檔並核准 AI 請求</li>\n</ul>\n<p>你的設定檔、代理和設定仍保存在你的電腦上。在這裡取得最新版本：<a href=\"{{downloadUrl}}\">{{downloadUrl}}</a></p>\n<p>如果你需要更多，Pro 提供無限設定檔、同時執行 3 個、團隊席位、雲同步和無限 AI 操作，每月 US$5 起。</p>\n<p>SoftGlaze 團隊</p>"
   }
 }

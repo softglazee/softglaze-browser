@@ -3,7 +3,7 @@
 //   limitsForLicence  the effective limits of a paid licence (its plan row, else its tier)
 //   lockReasonFor     'revoked' | 'refunded' | null: the only cases where an install gets NO Free plan
 //   parseUsage        the optional { aiActionsToday, profiles, running } the app reports (junk ignored)
-//   checkFreeUsage    flags a Free install over its daily AI actions and records one customer event per
+//   checkFreeUsage    flags an install over a daily AI cap, if a plan sets one (none does by default: null = unlimited), and records one customer event per
 //                     install per UTC day (type free_limit_exceeded): the "checked by the server daily" part
 const { TIER_LIMITS, limitsOf } = require('./service');
 const { addEvent } = require('../customers/sync');
