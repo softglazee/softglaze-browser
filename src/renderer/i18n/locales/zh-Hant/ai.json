@@ -1,6 +1,5 @@
 {
   "title": "SoftGlaze AI",
-  "beta": "Beta",
   "description": "讓 Claude、Cursor 和 ChatGPT 等 AI 應用程式操作你的設定檔。由你決定更改需要核准的頻率，所有操作都有記錄。",
   "loading": "正在載入 SoftGlaze AI…",
   "refresh": "重新整理",

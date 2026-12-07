@@ -49,10 +49,6 @@ export function TonePill({ tone = 'muted', className = '', children, ...rest }) 
   );
 }
 
-export function BetaPill({ className = '' }) {
-  const { t } = useTranslation('ai');
-  return <TonePill tone="accent" className={cn('uppercase tracking-wider text-[10px]', className)}>{t('beta')}</TonePill>;
-}
 
 export function StatusDot({ tone = 'muted', pulse = false }) {
   return (

@@ -60,8 +60,8 @@ const SECTIONS = [
     labelKey: 'nav.sectionWorkspace',
     items: [
       { path: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, featureKey: 'dashboard' },
-      // SoftGlaze AI: Owner/Admin only (spec §10). The pill marks the beta; the badge counts requests waiting.
-      { path: '/ai', labelKey: 'nav.ai', icon: Sparkles, aiOnly: true, pillKey: 'nav.beta', badgeKey: 'aiApprovals', badgeTone: 'warning' },
+      // SoftGlaze AI: Owner/Admin only (spec §10). The badge counts requests waiting.
+      { path: '/ai', labelKey: 'nav.ai', icon: Sparkles, aiOnly: true, badgeKey: 'aiApprovals', badgeTone: 'warning' },
       { path: '/start-links', labelKey: 'nav.startLinks', icon: Link2 },
       { path: '/profiles', labelKey: 'nav.profiles', icon: Fingerprint, badgeKey: 'profiles', featureKey: 'profiles' },
       { path: '/groups', labelKey: 'nav.groups', icon: Layers, featureKey: 'groups' },
@@ -133,7 +133,7 @@ function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, r
           {collapsed && attention && <span className="absolute inset-s-7 top-2 h-2 w-2 rounded-full" style={{ background: 'var(--warning)' }} aria-hidden="true" />}
           {/* Long labels (ru, de, uk...) wrap to a second line instead of being cut off. */}
           {!collapsed && <span className="flex-1 min-w-0 leading-tight [overflow-wrap:anywhere]">{label}</span>}
-          {/* With requests waiting, the count matters more than the Beta pill (and both do not fit). */}
+          {/* With requests waiting, the count replaces any pill (both do not fit). */}
           {!collapsed && pill && !attention && (
             <span className="text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--chart-2) 14%, transparent)', color: 'color-mix(in srgb, var(--chart-2) 72%, var(--foreground))' }}>{pill}</span>
           )}

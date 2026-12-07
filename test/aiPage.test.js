@@ -406,7 +406,7 @@ test('permissions: the page is Owner/Admin only, Owner-only parts stay with the 
   }
 
   const shell = read('src', 'renderer', 'components', 'AppShell.jsx');
-  assert.match(shell, /\{ path: '\/ai', labelKey: 'nav\.ai', icon: Sparkles, aiOnly: true, pillKey: 'nav\.beta', badgeKey: 'aiApprovals', badgeTone: 'warning' \}/);
+  assert.match(shell, /\{ path: '\/ai', labelKey: 'nav\.ai', icon: Sparkles, aiOnly: true, badgeKey: 'aiApprovals', badgeTone: 'warning' \}/);
   assert.match(shell, /\.filter\(\(item\) => !item\.aiOnly \|\| !meLoaded \|\| canManageAi\(me\)\)/, 'Owner/Admin only once the member is known');
   // (1.0.26: the Owner-only Data Vault item is reserved the same way; test/permissionsFollowup.test.js.)
   assert.match(shell, /reserved=\{\(item\.aiOnly \|\| item\.vaultOnly\) && !meLoaded\}/, 'until then its slot is kept but invisible (no layout shift for owners)');
@@ -539,7 +539,7 @@ test('strings: en and es carry the same keys, and every literal t() key used by 
   }
   assert.deepEqual(missing, []);
 
-  for (const k of ['nav.ai', 'nav.beta']) {
+  for (const k of ['nav.ai']) {
     for (const lang of ['en', 'es']) {
       const common = JSON.parse(read('src', 'renderer', 'i18n', 'locales', lang, 'common.json'));
       assert.ok(k.split('.').reduce((o, p) => o && o[p], common), `${lang} common ${k}`);
@@ -560,5 +560,19 @@ test('no fake data in the shipped page: no demo tokens, ports or approvals hard-
     const src = read(file);
     assert.doesNotMatch(src, /sgai_[A-Za-z0-9]{8,}/, `${file} has a token-like literal`);
     assert.doesNotMatch(src, /127\.0\.0\.1:\d{2,5}/, `${file} has a hard-coded port`);
+  }
+});
+
+test('SoftGlaze AI is out of Beta: no badge in the sidebar, the page header or any locale', () => {
+  assert.doesNotMatch(read('src', 'renderer', 'components', 'AppShell.jsx'), /pillKey: 'nav\.beta'/);
+  assert.doesNotMatch(read('src', 'renderer', 'components', 'ai', 'AiShared.jsx'), /BetaPill/);
+  assert.doesNotMatch(read('src', 'renderer', 'pages', 'AiPage.jsx'), /BetaPill|Beta/);
+  const LOC = path.join(ROOT, 'src', 'renderer', 'i18n', 'locales');
+  for (const lang of fs.readdirSync(LOC)) {
+    const ai = JSON.parse(read('src', 'renderer', 'i18n', 'locales', lang, 'ai.json'));
+    assert.equal(ai.beta, undefined, `${lang} ai.json has no beta key`);
+    assert.doesNotMatch(JSON.stringify(ai), /\bbeta\b/i, `${lang} ai.json has no Beta wording`);
+    const common = JSON.parse(read('src', 'renderer', 'i18n', 'locales', lang, 'common.json'));
+    assert.equal(common.nav && common.nav.beta, undefined, `${lang} common.json has no nav.beta`);
   }
 });
