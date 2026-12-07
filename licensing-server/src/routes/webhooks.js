@@ -13,6 +13,8 @@ const { ACCOUNT_SOURCE, provisionFromPaymentRef, claimPendingPayment, setSubscri
 const { recomputeCustomer } = require('../customers/sync');
 const { handleOnce } = require('../webhookOnce');
 const { termMs } = require('../util/time');
+const { isoCountry, setCountryIfMissing } = require('../util/country');
+const { parseEmail } = require('../customers/emailAddress');
 
 const router = express.Router();
 
@@ -26,9 +28,37 @@ async function tenantAndSecrets(tenantId, provider) {
 
 const idOf = (v) => (v && typeof v === 'object' ? v.id : v) || null;
 
+// Stripe gives the billing country of a paid Checkout Session (customer_details.address.country). It fills
+// Customer.country only when that is empty. The customer: the Payment's, else its install's, else by email.
+async function stripeCountryFill(tx, tenant, s) {
+  const country = isoCountry(s && s.customer_details && s.customer_details.address && s.customer_details.address.country);
+  if (!country) return;
+  const payment = await tx.payment.findFirst({ where: { tenantId: tenant.id, provider: 'stripe', providerRef: String(s.id) }, orderBy: { createdAt: 'desc' } });
+  let customerId = payment && payment.customerId;
+  if (!customerId && payment && payment.installId) {
+    const inst = await tx.install.findUnique({ where: { id: payment.installId } });
+    customerId = inst && inst.tenantId === tenant.id ? inst.customerId : null;
+  }
+  if (!customerId) {
+    const parsed = parseEmail((payment && payment.account) || (s.customer_details && s.customer_details.email));
+    const c = parsed ? await tx.customer.findUnique({ where: { tenantId_emailKey: { tenantId: tenant.id, emailKey: parsed.emailKey } } }) : null;
+    customerId = c && c.id;
+  }
+  await setCountryIfMissing(tx, tenant.id, customerId, country);
+}
+
 // Only a paid Stripe checkout session counts: delayed methods complete unpaid and arrive later as
 // checkout.session.async_payment_succeeded.
 function stripeSessionApply(tenant, s) {
+  const apply = stripeSessionApplyInner(tenant, s);
+  if (!apply) return null;
+  return async (tx) => {
+    const r = await apply(tx);
+    await stripeCountryFill(tx, tenant, s).catch((e) => console.warn('[webhook:stripe] country not saved:', e && e.message));
+    return r;
+  };
+}
+function stripeSessionApplyInner(tenant, s) {
   if (!s || s.payment_status !== 'paid') return null;
   const md = s.metadata || {};
   if (s.mode === 'subscription' && s.subscription) {
@@ -78,6 +108,9 @@ router.post('/stripe/:tenantId', express.raw({ type: '*/*' }), async (req, res) 
           return stripeSessionApply(tenant, obj);
         case 'checkout.session.async_payment_failed':
           return (tx) => tx.payment.updateMany({ where: { tenantId: tenant.id, provider: 'stripe', providerRef: String(obj.id), status: 'pending' }, data: { status: 'failed' } });
+        case 'checkout.session.expired':
+          // The buyer opened Checkout and never paid; Stripe ended the session (24 h at most).
+          return (tx) => tx.payment.updateMany({ where: { tenantId: tenant.id, provider: 'stripe', providerRef: String(obj.id), status: 'pending' }, data: { status: 'expired' } });
         case 'invoice.paid':
         case 'invoice.payment_succeeded': {
           // Subscription renewal (and first charge): set the period end precisely.

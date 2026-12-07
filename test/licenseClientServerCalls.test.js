@@ -139,3 +139,26 @@ test('checkout methods are read from the public endpoint, no credentials sent', 
   assert.equal(requests[0].body, null);
   assert.equal(r.providers[0].id, 'stripe');
 });
+
+test('osCountry: a valid two-letter OS region, upper-cased; anything else is left out', () => {
+  const app = (v) => ({ getLocaleCountryCode: () => v });
+  assert.equal(client.osCountry(app('pk')), 'PK');
+  assert.equal(client.osCountry(app('GB')), 'GB');
+  for (const v of ['', 'USA', '1A', null, undefined]) assert.equal(client.osCountry(app(v)), undefined);
+  assert.equal(client.osCountry({}), undefined);
+  assert.equal(client.osCountry({ getLocaleCountryCode() { throw new Error('before ready'); } }), undefined);
+});
+
+test('sign-up, email sign-in and web sign-in calls carry the OS country when there is one', async () => {
+  reply = () => [200, {}];
+  // Under plain node `electron` is the path to the binary: fake the app object the client reads.
+  const Module = require('node:module');
+  const orig = Module._load;
+  Module._load = function (request, ...rest) { return request === 'electron' ? { app: { getLocaleCountryCode: () => 'pk' } } : orig.call(this, request, ...rest); };
+  try {
+    await client.api.verifyStart({ installId: 'i1', installSecret: 's1', email: 'a@b.co' });
+    await client.api.authEmailStart({ installId: 'i1', installSecret: 's1', email: 'a@b.co' });
+    await client.api.authExchange({ installId: 'i1', installSecret: 's1', code: 'c', codeVerifier: 'v' });
+  } finally { Module._load = orig; }
+  assert.deepEqual(requests.map((r) => r.body.country), ['PK', 'PK', 'PK']);
+});

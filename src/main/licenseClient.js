@@ -37,6 +37,17 @@ function readOsMachineId() {
   return ['fallback', os.hostname(), process.platform, os.arch(), cpu ? cpu.model : '', os.totalmem()].join('|');
 }
 
+// The OS region (Electron app.getLocaleCountryCode(): "PK", "GB"), sent with sign-up and sign-in so the owner's
+// admin can show where customers are. It is the system setting, not a lookup of the IP address. undefined
+// when unavailable (before ready, a test run) or not a two-letter code; the server then keeps what it has.
+function osCountry(electronApp) {
+  try {
+    const a = electronApp || require('electron').app;
+    const c = a && typeof a.getLocaleCountryCode === 'function' ? String(a.getLocaleCountryCode() || '').trim().toUpperCase() : '';
+    return /^[A-Z]{2}$/.test(c) ? c : undefined;
+  } catch (_) { return undefined; }
+}
+
 let cachedMachineHash = null;
 function machineHash() {
   if (!cachedMachineHash) {
@@ -199,7 +210,7 @@ const api = {
   // (never shown in-app) and refuses invalid_email, disposable_email, no_mx and rate_limited.
   // From 1.0.23 also the lead details (phone, useCase, useCaseOther, company), each only when filled.
   verifyStart: ({ installId, installSecret, email, name, consentMarketing, lang, phone, useCase, useCaseOther, company }) => postJson('/v1/account/verify/start', {
-    tenantId: tenantConfig().tenantId, installId, installSecret, email, name: name || undefined, consentMarketing: consentMarketing === true, lang: lang || 'en',
+    tenantId: tenantConfig().tenantId, installId, installSecret, email, name: name || undefined, consentMarketing: consentMarketing === true, lang: lang || 'en', country: osCountry(),
     phone: phone || undefined, useCase: useCase || undefined, useCaseOther: useCaseOther || undefined, company: company || undefined,
     appVersion: appVersion(), channel: installChannel()
   }),
@@ -226,12 +237,12 @@ const api = {
   authProviders: () => requestJson('GET', `/auth/providers?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
   // The one-time code from softglaze://auth (or the loopback listener) and the PKCE verifier -> the sign-in.
   authExchange: ({ installId, installSecret, code, codeVerifier, expectCustomerId }) => postJson('/auth/exchange', {
-    tenantId: tenantConfig().tenantId, installId, installSecret, code, codeVerifier, expectCustomerId: expectCustomerId || undefined,
+    tenantId: tenantConfig().tenantId, installId, installSecret, code, codeVerifier, expectCustomerId: expectCustomerId || undefined, country: osCountry(),
     appVersion: appVersion(), channel: installChannel()
   }),
   // "Continue with email": the same 6-digit code as verify/start, which then IS the sign-in.
   authEmailStart: ({ installId, installSecret, email, lang }) => postJson('/auth/email/start', {
-    tenantId: tenantConfig().tenantId, installId, installSecret, email, lang: lang || 'en', appVersion: appVersion(), channel: installChannel()
+    tenantId: tenantConfig().tenantId, installId, installSecret, email, lang: lang || 'en', country: osCountry(), appVersion: appVersion(), channel: installChannel()
   }),
   authEmailVerify: ({ installId, installSecret, email, code, expectCustomerId }) => postJson('/auth/email/verify', {
     tenantId: tenantConfig().tenantId, installId, installSecret, email, code, expectCustomerId: expectCustomerId || undefined
@@ -247,4 +258,4 @@ const api = {
   relayEntitlement: ({ session, mailbox }) => requestJson('POST', '/v1/mobile/entitlement', { mailbox }, { timeoutMs: 5000, bearer: session })
 };
 
-module.exports = { verifyLease, api, postJson, machineHash, appVersion, licenseIssue, clearLicenseIssue };
+module.exports = { verifyLease, osCountry, api, postJson, machineHash, appVersion, licenseIssue, clearLicenseIssue };

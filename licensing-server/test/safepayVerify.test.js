@@ -241,3 +241,12 @@ test('trackerPays needs TRACKER_ENDED, the same tracker and a matching quote or 
   assert.equal(safepay.isTrackerToken(TRACK), true);
   assert.equal(safepay.isTrackerToken('track_../x'), false);
 });
+
+test('a Safepay payment the sweep already expired is still provisioned when Safepay confirms it later', async () => {
+  const tr = newTracker();
+  const inst = await pending(tr, { status: 'expired' });
+  answer({ [tr]: reporter(tr) });
+  assert.equal((await verifySafepayTracker(tr)).status, 'provisioned');
+  assert.equal((await paymentOf(tr)).status, 'paid');
+  assert.equal((await licencesOf(inst)).length, 1);
+});
