@@ -15,7 +15,7 @@ const TOKEN = 'sgai_' + 'a'.repeat(40);
 const BRIDGE = { command: 'C:\\SG\\SoftGlaze Browser.exe', args: ['C:\\SG\\bridge.js'], env: { ELECTRON_RUN_AS_NODE: '1' } };
 
 function tmpHome() { return fs.mkdtempSync(path.join(os.tmpdir(), 'sg-cc-')); }
-const paths = (home, extra = {}) => ({ home, platform: 'win32', env: { APPDATA: path.join(home, 'AppData', 'Roaming'), ...extra } });
+const paths = (home, extra = {}) => ({ home, platform: process.platform, env: { APPDATA: path.join(home, 'AppData', 'Roaming'), ...extra } });
 
 test('config paths per OS for every auto-connect app', () => {
   const win = { platform: 'win32', home: 'C:\\Users\\Ann', env: { APPDATA: 'C:\\Users\\Ann\\AppData\\Roaming' } };
