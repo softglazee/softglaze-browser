@@ -139,6 +139,10 @@ export const PROVIDERS = [
   // ProxyHat: sub-user proxy username + password on gate.proxyhat.com (HTTP 8080, SOCKS5 1080); country,
   // region, city, mobile and a sticky session (own hex sid per row, up to 24 h) ride in the username.
   { key: 'proxyhat', name: 'ProxyHat', initials: 'PH', color: '#f97316', referral: 'https://proxyhat.com/', gateway: { host: 'gate.proxyhat.com', port: 8080, type: 'HTTP', socksPort: 1080 }, geoSync: { creds: ['username', 'password'], poolType: [['residential', 'Residential'], ['mobile', 'Mobile']], count: true, geo: true, cityPlaceholder: 'new_york_city', session: true, life: true, maxLife: 1440, proto: true, gateway: true } },
+  // ScraperAPI proxy port: the API key is the password on proxy-server.scraperapi.com:8001 (HTTP only).
+  // Country (us/eu on Hobby and Startup), Premium and a sticky session_number ride in the username.
+  // Sessions last 15 minutes after last use and cannot be combined with Premium. HTTPS sites need Disable TLS on the profile.
+  { key: 'scraperapi', name: 'ScraperAPI', initials: 'SA', color: '#2563eb', referral: 'https://www.scraperapi.com/', gateway: { host: 'proxy-server.scraperapi.com', port: 8001, type: 'HTTP' }, geoSync: { creds: ['password'], labels: { password: 'apiTokenPasswordLabel' }, poolType: [['standard', 'Standard'], ['premium', 'Premium (residential and mobile)']], count: true, session: true, gateway: true } },
   // 2extract: the proxy username + password from Connection Details on proxy.2extract.net:5555;
   // country, state, city, ZIP or an ASN and a sticky session ride in the username. Built from the
   // docs, no API call. Countries: docs.2extract.com/data/countries, less "en" (England, not ISO; GB covers it).

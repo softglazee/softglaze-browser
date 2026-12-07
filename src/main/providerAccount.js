@@ -1086,6 +1086,7 @@ const DASHBOARD_URLS = Object.freeze({
   novada: 'https://dashboard.novada.com/',
   databay: 'https://app.databay.com/',
   proxyhat: 'https://dashboard.proxyhat.com/',
+  scraperapi: 'https://dashboard.scraperapi.com/',
   weproxy: 'https://my.weproxy.io/'
 });
 

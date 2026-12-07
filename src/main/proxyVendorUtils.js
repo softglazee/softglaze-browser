@@ -1373,6 +1373,21 @@ function proxyHatUsername(base, { country, region, city, mobile, sid, lifeMin, f
   return u;
 }
 
+// ScraperAPI proxy port (docs.scraperapi.com/synchronous-apis/proxy-port-method): proxy-server.scraperapi.com:8001,
+// HTTP only. Username is "scraperapi" plus dot-separated key=value options, the password is the API key:
+// scraperapi[.country_code=us][.premium=true][.session_number=123]. Documented: render, country_code,
+// premium, session_number, keep_headers. session_number cannot be combined with premium (parameter table).
+// UNVERIFIED: ultra_premium and device_type in proxy mode (only shown on the API-endpoint form), so not built.
+function scraperApiUsername({ country, premium, session } = {}) {
+  let u = 'scraperapi';
+  const cc = String(country || '').trim().toLowerCase().replace(/[^a-z]/g, '');
+  if (/^[a-z]{2}$/.test(cc)) u += `.country_code=${cc}`;
+  if (premium === true) u += '.premium=true';
+  const sn = Number.parseInt(String(session == null ? '' : session), 10);
+  if (Number.isFinite(sn) && sn >= 0 && premium !== true) u += `.session_number=${sn}`;
+  return u;
+}
+
 // IPFoxy rotating residential: gate.ipfoxy.io and the gate-us/-sg/-de routes, port 58688 (HTTP and
 // SOCKS5). Username: customer-<user>-cc-US-st-Florida-city-Miami-sessid-<id>-ttl-<min>; -ttl- goes
 // last, sticky only, and takes 30 (the default) or 60 (ipfoxy.com/help/docs/session-time), so other
@@ -3122,7 +3137,7 @@ module.exports = {
   proxidizePerGbUsername,
   proxmintUsername, proxmintPickProduct,
   databayUsername, databayZone,
-  proxyHatUsername, proxyHatTtl,
+  proxyHatUsername, proxyHatTtl, scraperApiUsername,
   ipfoxyUsername, mangoProxyRows,
   mangoProxyPlace, mangoProxyAsn, mangoProxyCollect, MANGOPROXY_BATCH_MAX, mangoProxyCountryPage,
   twoExtractBaseUser, twoExtractCountry, twoExtractUsername,

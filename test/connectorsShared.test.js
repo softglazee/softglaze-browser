@@ -45,7 +45,7 @@ const SECTIONS = [
   between('// ---- 2extract (residential', '// ---- Coronium (dedicated mobile')
 ].join('\n');
 const FETCHERS = ['gatewayPullPlan', 'mintGatewayRows', 'fetchAnyIpPool', 'fetchNodeMavenPool', 'fetchCatProxiesPool', 'fetchRapidProxyPool',
-  'fetchNovadaPool', 'fetchProxmintPool', 'fetchIpBurgerPool', 'fetchDatabayPool', 'fetchProxyHatPool', 'fetchIpfoxyPool', 'fetchMangoProxyPool',
+  'fetchNovadaPool', 'fetchProxmintPool', 'fetchIpBurgerPool', 'fetchDatabayPool', 'fetchProxyHatPool', 'fetchScraperApiPool', 'fetchIpfoxyPool', 'fetchMangoProxyPool',
   'fetchTwoExtractPool', 'fetchGonzoProxyPool', 'fetchSimplyProxiesPool'];
 
 function load() {
@@ -418,4 +418,27 @@ test('"SoftGlaze" is spelled with a capital G in the connector texts', () => {
     assert.doesNotMatch(raw, /Softglaze/, lang);
     assert.match(LOCALES[lang].proxyProviders.result.syncedInto, /SoftGlaze Provider Core/);
   }
+});
+
+test('ScraperAPI: rotating by default, sticky rows carry their own session_number, Premium refuses sticky', async () => {
+  const a = load();
+  const base = { password: 'KEY0123456789abcdef', country: 'US' };
+  const one = await a.fetchScraperApiPool({ ...base, count: '1' });
+  assert.equal(one.length, 1);
+  assert.equal(one[0].username, 'scraperapi.country_code=us');
+  assert.equal(one[0].password, 'KEY0123456789abcdef');
+  assert.equal(one[0].host, 'proxy-server.scraperapi.com');
+  assert.equal(one[0].port, 8001);
+  assert.equal(one[0].type, 'HTTP');
+  const many = await a.fetchScraperApiPool({ ...base, count: '3' });
+  assert.equal(new Set(many.map((r) => r.username)).size, 3);
+  for (const r of many) assert.match(r.username, /^scraperapi\.country_code=us\.session_number=\d+$/);
+  const named = await a.fetchScraperApiPool({ ...base, count: '2', session: '500' });
+  assert.deepEqual(named.map((r) => r.username), ['scraperapi.country_code=us.session_number=500', 'scraperapi.country_code=us.session_number=501']);
+  const word = await a.fetchScraperApiPool({ ...base, session: 'work' });
+  assert.equal(word[0].username, (await a.fetchScraperApiPool({ ...base, session: 'work' }))[0].username, 'a name maps to a stable integer');
+  const prem = await a.fetchScraperApiPool({ password: 'KEY0123456789abcdef', poolType: 'premium', count: '1' });
+  assert.equal(prem[0].username, 'scraperapi.premium=true');
+  await assert.rejects(a.fetchScraperApiPool({ password: 'k1', poolType: 'premium', count: '2' }), /cannot be used with Premium/);
+  await assert.rejects(a.fetchScraperApiPool({ password: '' }), /API key/);
 });
