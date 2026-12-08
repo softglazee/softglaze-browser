@@ -414,5 +414,27 @@
       "warmFailedHidden": "Um perfil que você não pode ver falhou ao aquecer.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Aquecer e rolar",
+      "description": "Visita dois sites populares e rola a página como um leitor: atividade orgânica rápida. Roda como está."
+    },
+    "signup": {
+      "name": "Preenchimento de cadastro",
+      "description": "Modelo para um formulário de cadastro: edite a URL, os seletores e os valores para o seu site."
+    },
+    "login": {
+      "name": "Entrar e aguardar",
+      "description": "Modelo para um formulário de login: troque os seletores e as credenciais pelos do seu site."
+    },
+    "search": {
+      "name": "Buscar e abrir resultado",
+      "description": "Busca um termo na Wikipédia e abre o primeiro resultado. Edite o termo na etapa de digitar texto."
+    },
+    "read": {
+      "name": "Ler e permanecer",
+      "description": "Abre um artigo, rola e faz pausas como um leitor de verdade: bom para um aquecimento discreto. Roda como está."
+    }
   }
 }

@@ -325,6 +325,7 @@
     "fullNoticeTop": "All {{total}} team seats on your plan are in use, so no one new can be added. Suspend a member to free a seat.",
     "overNotice": "This team has {{used}} members and your plan includes {{total}}. Everyone keeps access; new members can be added once the team is under the limit.",
     "seeBilling": "See Billing",
-    "limitError": "All team seats on your plan are in use. Suspend a member to free a seat, or see Billing for your plan options."
+    "limitError": "All team seats on your plan are in use. Suspend a member to free a seat, or see Billing for your plan options.",
+    "unlimited": "Unlimited team members"
   }
 }

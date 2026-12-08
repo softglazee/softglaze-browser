@@ -51,7 +51,8 @@
   "seats": {
     "label": "Ekip koltukları",
     "usage": "{{used}} / {{total}} kullanılıyor",
-    "upgradeToAddMore": "· daha fazlası için yükseltin"
+    "upgradeToAddMore": "· daha fazlası için yükseltin",
+    "unlimited": "{{used}} kullanımda, sınırsız"
   },
   "exempt": {
     "note": "Kaynak sahibi olduğunuz için abonelik sisteminden muafsınız. Tüm özellikler dahildir."
@@ -340,5 +341,15 @@
       "network": "Microsoft Store'a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.",
       "error": "Satın alma tamamlanamadı: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Ücretsiz deneme",
+    "week": "hafta",
+    "month": "ay",
+    "year": "yıl",
+    "days_one": "{{count}} gün",
+    "days_other": "{{count}} gün",
+    "months_one": "{{count}} ay",
+    "months_other": "{{count}} ay"
   }
 }

@@ -410,5 +410,27 @@
       "warmFailedHidden": "Göremediğiniz bir profil ısındırılamadı.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Isıt ve kaydır",
+      "description": "İki popüler siteyi ziyaret eder ve okuyucu gibi kaydırır: hızlı, doğal etkinlik. Olduğu gibi çalışır."
+    },
+    "signup": {
+      "name": "Hesap kaydı doldurucu",
+      "description": "Kayıt formu şablonu: hedef siteniz için URL, seçicileri ve değerleri düzenleyin."
+    },
+    "login": {
+      "name": "Giriş yap ve bekle",
+      "description": "Giriş formu şablonu: seçicileri ve kimlik bilgilerini kendi sitenize göre değiştirin."
+    },
+    "search": {
+      "name": "Ara ve sonucu aç",
+      "description": "Wikipedia'da bir sorgu arar ve ilk sonucu açar. Sorguyu metin yazma adımında düzenleyin."
+    },
+    "read": {
+      "name": "Oku ve bekle",
+      "description": "Bir makaleyi açar, gerçek bir okuyucu gibi kaydırır ve duraklar: sakin ısınma için uygundur. Olduğu gibi çalışır."
+    }
   }
 }

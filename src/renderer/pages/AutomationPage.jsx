@@ -1,6 +1,8 @@
 import Select from '@/components/ui/Select.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import automationEn from '@/i18n/locales/en/automation.json';
+import { macroNameText, macroDescriptionText } from '@/lib/planLabels.mjs';
 import {
   Wand2, Bot, Flame, History, Plus, Loader2, Play, Pause, Square, X, Search,
   Trash2, Clock, CheckCircle2, Workflow, GripVertical, Pencil, MousePointer2,
@@ -13,6 +15,9 @@ import NameDialog from '@/components/NameDialog.jsx';
 import NumberInput from '@/components/ui/NumberInput.jsx';
 import WarmAutopilotCard from '@/components/WarmAutopilotCard.jsx';
 import { fmtDateTime, fmtTime } from '@/lib/intl.mjs';
+
+// The seeded English starter macros: a macro shows translated only while it is still as seeded.
+const EN_STARTERS = automationEn.starterMacros;
 
 const TABS = [
   { key: 'macros', label: 'My Macros', icon: Workflow },
@@ -202,7 +207,7 @@ function MacrosPanel() {
 
   async function remove(m) {
     // A deleted macro (and its steps) cannot be recovered, so confirm first.
-    if (!window.confirm(t('macros.deleteConfirm', { name: m.name }))) return;
+    if (!window.confirm(t('macros.deleteConfirm', { name: macroNameText(t, m, EN_STARTERS) }))) return;
     const id = m.id;
     setErr('');
     try { await softglazeApi.automation.deleteMacro(id); setMacros((m) => m.filter((x) => x.id !== id)); }
@@ -310,10 +315,10 @@ function MacrosPanel() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-[13.5px] font-semibold text-foreground truncate">{m.name}</span>
+                  <span className="text-[13.5px] font-semibold text-foreground truncate">{macroNameText(t, m, EN_STARTERS)}</span>
                   <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-secondary text-muted-foreground">{t('macros.stepsBadge', { count: m.stepCount })}</span>
                 </div>
-                {m.description && <p className="text-[12px] text-muted-foreground mt-0.5 line-clamp-2">{m.description}</p>}
+                {m.description && <p className="text-[12px] text-muted-foreground mt-0.5 line-clamp-2">{macroDescriptionText(t, m, EN_STARTERS)}</p>}
                 <p className="text-[10.5px] text-muted-foreground/70 mt-1.5">{t('macros.updated', { date: fmt(m.updatedAt) })}</p>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
@@ -460,7 +465,7 @@ function ScheduleModal({ macros, profiles, onClose }) {
               <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('scheduleModal.macroLabel')}</label>
               <Select value={macroId} onChange={(e) => setMacroId(e.target.value)} className="w-full h-9 bg-input-background border border-border rounded-lg px-2 text-[13px] text-foreground">
                 <option value="">{t('scheduleModal.selectMacro')}</option>
-                {macros.map((m) => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
+                {macros.map((m) => <option key={m.id} value={String(m.id)}>{macroNameText(t, m, EN_STARTERS)}</option>)}
               </Select>
             </div>
             <div>
@@ -725,12 +730,12 @@ function MacroRunModal({ macro, profileId, profileName, onClose }) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 backdrop-blur-sm p-4" onMouseDown={phase === 'done' ? onClose : undefined}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('runModal.ariaLabel', { name: macro.name })} tabIndex={-1} className="w-full max-w-2xl rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col max-h-[88vh]" onMouseDown={(e) => e.stopPropagation()}>
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t('runModal.ariaLabel', { name: macroNameText(t, macro, EN_STARTERS) })} tabIndex={-1} className="w-full max-w-2xl rounded-2xl bg-card border border-border shadow-2xl overflow-hidden flex flex-col max-h-[88vh]" onMouseDown={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-border">
           <div className="flex items-center gap-2.5">
             <span className="w-8 h-8 rounded-lg grid place-items-center bg-emerald-500/12 border border-emerald-500/20"><MousePointer2 className="w-4 h-4 text-emerald-400" /></span>
             <div>
-              <h3 className="text-sm font-semibold text-foreground">{macro.name}</h3>
+              <h3 className="text-sm font-semibold text-foreground">{macroNameText(t, macro, EN_STARTERS)}</h3>
               <p className="text-[11px] text-muted-foreground">{t('runModal.runningOn', { profile: profileName })}</p>
             </div>
           </div>
@@ -986,7 +991,7 @@ function ParallelPanel() {
               className="w-full h-9 rounded-lg border border-border bg-card px-2 text-[12.5px] text-foreground"
             >
               {macros.length === 0 && <option value="">{t('parallel.noMacros')}</option>}
-              {macros.map((m) => <option key={m.id} value={String(m.id)}>{t('parallel.macroOption', { name: m.name, count: m.stepCount })}</option>)}
+              {macros.map((m) => <option key={m.id} value={String(m.id)}>{t('parallel.macroOption', { name: macroNameText(t, m, EN_STARTERS), count: m.stepCount })}</option>)}
             </Select>
           </div>
           <div className="w-24 shrink-0">

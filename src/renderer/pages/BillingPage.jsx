@@ -15,6 +15,7 @@ import { isStoreMethod, storeOutcome, storePrice, storeDowngradeBlocked, methods
 import { BILLING_PERIODS, hasBothPeriods, plansForPeriod, yearlyDeal, isCurrentPlan, initialPeriod, isLifetimeTerm } from '@/lib/planPeriods.mjs';
 import { FreePlanBillingSection } from '@/components/FreePlan.jsx';
 import { fmtDate } from '@/lib/intl.mjs';
+import { planNameText, planPeriodText } from '@/lib/planLabels.mjs';
 
 // The built-in plan catalog (main's DEFAULT_BILLING_PLANS) is English data. Its taglines and features
 // show in the UI language through billing.planText, matched on the exact English text; anything the
@@ -264,7 +265,7 @@ export default function BillingPage() {
     if (plan.tier === 'enterprise' && currentTier === 'pro') return { label: t('cta.upgradeEnterprise'), disabled: false, icon: ArrowUpRight };
     if (storeDowngradeBlocked({ storeOnly, isPaid, currentTier, planTier: plan.tier })) return { label: t('cta.downgradePro'), disabled: true, icon: Wallet, note: t('store.downgradeNote') };
     if (plan.tier === 'pro' && currentTier === 'enterprise' && isPaid) return { label: t('cta.downgradePro'), disabled: false, icon: Wallet };
-    return { label: t('cta.choosePlan', { name: plan.name }), disabled: false, icon: Wallet };
+    return { label: t('cta.choosePlan', { name: planNameText(t, plan.name) }), disabled: false, icon: Wallet };
   }
 
   return (
@@ -322,6 +323,13 @@ export default function BillingPage() {
         )}
         {license?.isTrial && !license?.isGrace && (
           <p className="mt-4 text-[12px] text-muted-foreground flex items-center gap-1.5"><Sparkles className="w-3.5 h-3.5 text-amber-400" /> {t('trialRemaining.message', { count: license.daysLeftTrial })}</p>
+        )}
+
+        {seats && seats.unlimited === true && (
+          <div className="mt-4 flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg bg-elevated/50 border border-border">
+            <div className="flex items-center gap-2 text-[12.5px] text-foreground"><Users className="w-4 h-4 text-muted-foreground" /><span>{t('seats.label')}</span></div>
+            <span className="text-[12.5px] font-semibold text-foreground">{t('seats.unlimited', { used: seats.used })}</span>
+          </div>
         )}
 
         {seats && seats.total >= 0 && (
@@ -422,13 +430,13 @@ export default function BillingPage() {
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-1.5">
                       {plan.tier === 'enterprise' ? <Crown className="w-4 h-4 text-violet-400" /> : <ShieldCheck className="w-4 h-4 text-blue-400" />}
-                      {plan.name}
+                      {planNameText(t, plan.name)}
                     </h3>
                     {isCurrent && <span className="text-[10.5px] font-semibold text-primary inline-flex items-center gap-1"><Check className="w-3 h-3" /> {t('plans.current')}</span>}
                   </div>
                   <div className="mt-2 flex items-baseline gap-1">
                     <span className="text-[26px] font-display font-semibold text-foreground">{storeText || money(plan.amount, plan.currency)}</span>
-                    <span className="text-[12px] text-muted-foreground">/ {plan.period}</span>
+                    <span className="text-[12px] text-muted-foreground">/ {planPeriodText(t, plan.period)}</span>
                   </div>
                   {storeText && <p className="text-[11px] text-muted-foreground">{t('store.priceFrom')}</p>}
                   {deal && (
@@ -499,11 +507,11 @@ export default function BillingPage() {
         const sel = payMethods.find((m) => m.id === selMethod) || null;
         return (
           <div className="fixed inset-0 z-[100] bg-black/50 grid place-items-center p-4" onClick={() => setPayFor(null)}>
-            <div role="dialog" aria-modal="true" aria-label={t('payModal.title', { name: payFor.name })} tabIndex={-1} className="w-full max-w-[460px] rounded-xl bg-card border border-border p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div role="dialog" aria-modal="true" aria-label={t('payModal.title', { name: planNameText(t, payFor.name) })} tabIndex={-1} className="w-full max-w-[460px] rounded-xl bg-card border border-border p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-start justify-between gap-3 mb-4">
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground">{t('payModal.title', { name: payFor.name })}</h3>
-                  <p className="text-[12px] text-muted-foreground">{(sel && isStoreMethod(sel) && storePrice(storeInfo, payFor)) || money(payFor.amount, payFor.currency)} / {payFor.period}</p>
+                  <h3 className="text-sm font-semibold text-foreground">{t('payModal.title', { name: planNameText(t, payFor.name) })}</h3>
+                  <p className="text-[12px] text-muted-foreground">{(sel && isStoreMethod(sel) && storePrice(storeInfo, payFor)) || money(payFor.amount, payFor.currency)} / {planPeriodText(t, payFor.period)}</p>
                 </div>
                 <button onClick={() => setPayFor(null)} className="text-muted-foreground hover:text-foreground"><X className="w-4 h-4" /></button>
               </div>

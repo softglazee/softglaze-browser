@@ -406,5 +406,27 @@
       "warmFailedHidden": "Sebuah profil yang tidak bisa Anda lihat gagal dipanaskan.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Pemanasan dan gulir",
+      "description": "Mengunjungi dua situs populer dan menggulir seperti pembaca: aktivitas alami yang cepat. Berjalan apa adanya."
+    },
+    "signup": {
+      "name": "Pengisi pendaftaran akun",
+      "description": "Templat formulir pendaftaran: ubah URL, selektor, dan nilai sesuai situs target Anda."
+    },
+    "login": {
+      "name": "Masuk dan tunggu",
+      "description": "Templat formulir masuk: ganti selektor dan kredensial dengan milik situs Anda."
+    },
+    "search": {
+      "name": "Cari dan buka hasil",
+      "description": "Mencari kata kunci di Wikipedia lalu membuka hasil pertama. Ubah kata kunci di langkah mengetik teks."
+    },
+    "read": {
+      "name": "Baca dan berlama-lama",
+      "description": "Membuka artikel, menggulir, dan berhenti sejenak seperti pembaca sungguhan: cocok untuk pemanasan yang tenang. Berjalan apa adanya."
+    }
   }
 }

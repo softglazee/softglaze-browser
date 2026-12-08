@@ -331,6 +331,7 @@
     "fullNoticeTop": "Todas as {{total}} vagas da equipe no seu plano estão em uso, então ninguém novo pode ser adicionado. Suspenda um membro para liberar uma vaga.",
     "overNotice": "Esta equipe tem {{used}} membros e seu plano inclui {{total}}. Todos mantêm o acesso; novos membros podem ser adicionados quando a equipe ficar abaixo do limite.",
     "seeBilling": "Ver Cobrança",
-    "limitError": "Todas as vagas da equipe no seu plano estão em uso. Suspenda um membro para liberar uma vaga ou veja as opções de plano em Cobrança."
+    "limitError": "Todas as vagas da equipe no seu plano estão em uso. Suspenda um membro para liberar uma vaga ou veja as opções de plano em Cobrança.",
+    "unlimited": "Membros da equipe ilimitados"
   }
 }

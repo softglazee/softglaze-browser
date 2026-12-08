@@ -49,7 +49,8 @@
   "seats": {
     "label": "Kursi tim",
     "usage": "{{used}} / {{total}} terpakai",
-    "upgradeToAddMore": "· tingkatkan untuk menambah"
+    "upgradeToAddMore": "· tingkatkan untuk menambah",
+    "unlimited": "{{used}} terpakai, tanpa batas"
   },
   "exempt": {
     "note": "Anda pemilik kode sumber: dikecualikan dari sistem langganan. Semua fitur termasuk."
@@ -335,5 +336,13 @@
       "network": "Microsoft Store tidak bisa dijangkau. Periksa koneksi internet Anda dan coba lagi.",
       "error": "Pembelian tidak bisa diselesaikan: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Uji coba gratis",
+    "week": "minggu",
+    "month": "bulan",
+    "year": "tahun",
+    "days_other": "{{count}} hari",
+    "months_other": "{{count}} bulan"
   }
 }

@@ -410,5 +410,27 @@
       "warmFailedHidden": "Một hồ sơ bạn không xem được đã làm nóng thất bại.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Làm nóng và cuộn",
+      "description": "Truy cập hai trang phổ biến và cuộn như người đọc: hoạt động tự nhiên, nhanh. Chạy nguyên trạng."
+    },
+    "signup": {
+      "name": "Điền đăng ký tài khoản",
+      "description": "Mẫu cho biểu mẫu đăng ký: chỉnh URL, bộ chọn và giá trị cho trang đích của bạn."
+    },
+    "login": {
+      "name": "Đăng nhập và chờ",
+      "description": "Mẫu cho biểu mẫu đăng nhập: thay bộ chọn và thông tin đăng nhập bằng của trang bạn."
+    },
+    "search": {
+      "name": "Tìm và mở kết quả",
+      "description": "Tìm một từ khóa trên Wikipedia và mở kết quả đầu tiên. Sửa từ khóa ở bước nhập văn bản."
+    },
+    "read": {
+      "name": "Đọc và lưu lại",
+      "description": "Mở một bài viết, cuộn và dừng như người đọc thật: phù hợp để làm nóng nhẹ nhàng. Chạy nguyên trạng."
+    }
   }
 }

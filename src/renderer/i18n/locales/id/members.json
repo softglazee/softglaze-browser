@@ -319,6 +319,7 @@
     "fullNoticeTop": "Semua {{total}} kursi tim di paket Anda sudah terpakai, jadi tidak bisa menambah orang baru. Tangguhkan anggota untuk mengosongkan kursi.",
     "overNotice": "Tim ini punya {{used}} anggota dan paket Anda mencakup {{total}}. Semua tetap punya akses; anggota baru bisa ditambahkan setelah tim di bawah batas.",
     "seeBilling": "Lihat Tagihan",
-    "limitError": "Semua kursi tim di paket Anda sudah terpakai. Tangguhkan anggota untuk mengosongkan kursi, atau lihat opsi paket di Tagihan."
+    "limitError": "Semua kursi tim di paket Anda sudah terpakai. Tangguhkan anggota untuk mengosongkan kursi, atau lihat opsi paket di Tagihan.",
+    "unlimited": "Anggota tim tanpa batas"
   }
 }
