@@ -10,7 +10,8 @@ const path = require('node:path');
 const { chooseAntidetectEngine, buildAntidetectFlags, engineHangsWithCanvasNoise } = require('../src/main/browserEngine');
 const { generateFingerprint } = require('../src/main/fingerprintGenerator');
 
-const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+// Line endings normalised: a Windows checkout (core.autocrlf) has CRLF; the patterns below use LF.
+const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8').split(String.fromCharCode(13)).join('');
 const V150 = '150.0.7871.186';
 const V148 = '148.0.7778.215';
 const both = [{ version: V150, exe: 'C:/e150/chrome.exe' }, { version: V148, exe: 'C:/e148/chrome.exe' }];
