@@ -12,6 +12,8 @@
 // Free (1.0.27) also caps saved profiles, profiles running at once and AI actions a day, and leaves out
 // cloud sync and phone control: freePlan.js. Pro and Enterprise have none of those caps (null = unlimited).
 //
+// Enterprise Lifetime has no member cap (seats null, set from the signed lease claim unlimitedSeats).
+//
 // The owner counts as one member. Limits follow the licence's type and tier, not its state: a lapsed
 // licence keeps its limits through the grace days, and after that the existing licence ban locks the
 // workspace (profile launches are refused in main) exactly as before. A missing or unknown licence
@@ -62,7 +64,10 @@ function limitsForLicense(license) {
   }
   if (type === 'paid') {
     const tier = normalizeTier(lic.tier);
-    return { tier, ...TIER_LIMITS[tier], ...PAID_EXTRAS, exempt: false };
+    // Enterprise Lifetime (1.0.32): the server's signed lease says unlimitedSeats, and seats null = no cap, like profiles.
+    // Only an enterprise licence can have it; monthly and yearly Enterprise stay at 25.
+    const seats = tier === 'enterprise' && lic.unlimitedSeats === true ? null : TIER_LIMITS[tier].seats;
+    return { tier, ...TIER_LIMITS[tier], ...PAID_EXTRAS, seats, exempt: false };
   }
   return { tier: 'pro', ...TIER_LIMITS.pro, ...PAID_EXTRAS, exempt: false };
 }

@@ -291,3 +291,27 @@ test('the parallel runner input is capped by the plan', () => {
   assert.match(AUTOMATION_PAGE, /concurrency: clampConcurrency\(concurrency\),/);
   assert.doesNotMatch(AUTOMATION_PAGE, /max=\{10\} value=\{concurrency\}/);
 });
+
+test('Enterprise Lifetime (signed unlimitedSeats claim) has no seat cap; monthly and yearly Enterprise keep 25', () => {
+  const unlimited = { type: 'paid', tier: 'enterprise', unlimitedSeats: true };
+  assert.equal(tierPolicy.limitsForLicense(unlimited).seats, null);
+  assert.equal(tierPolicy.limitsForLicense({ type: 'paid', tier: 'enterprise' }).seats, 25);
+  assert.equal(tierPolicy.limitsForLicense({ type: 'paid', tier: 'enterprise', unlimitedSeats: 'true' }).seats, 25);
+  // The claim never lifts Pro, a trial or Free.
+  assert.equal(tierPolicy.limitsForLicense({ type: 'paid', tier: 'pro', unlimitedSeats: true }).seats, 3);
+  assert.equal(tierPolicy.limitsForLicense({ type: 'trial', tier: 'enterprise', unlimitedSeats: true }).seats, 3);
+  assert.equal(tierPolicy.limitsForLicense({ type: 'free', unlimitedSeats: true }).seats, 1);
+});
+
+test('an unlimited team can always take a seat, including reactivating a suspended member', () => {
+  const members = Array.from({ length: 60 }, (_, i) => ({ id: i + 1, status: i === 59 ? 'suspended' : 'active', parentMemberId: i === 0 ? null : 1 }));
+  const lic = { type: 'paid', tier: 'enterprise', unlimitedSeats: true };
+  const usage = teamPolicy.seatUsage(members, 1, lic);
+  assert.equal(usage.full, false);
+  assert.equal(usage.total, -1);
+  assert.equal(usage.unlimited, true);
+  assert.equal(teamPolicy.canTakeSeat(members, 1, lic).ok, true);
+  assert.equal(teamPolicy.canTakeSeat(members, 1, lic, { reactivateId: 60 }).ok, true);
+  // The same 59 active members on plain Enterprise are over the 25 cap and refused.
+  assert.equal(teamPolicy.canTakeSeat(members, 1, { type: 'paid', tier: 'enterprise' }).ok, false);
+});

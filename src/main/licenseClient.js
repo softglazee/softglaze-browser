@@ -129,6 +129,8 @@ function verifyLease(token, opts = {}) {
     iat: payload.iat || null,
     account: payload.account || null,
     plan: payload.plan || null,
+    // Signed claim, Enterprise Lifetime only (1.0.32): the team has no member cap.
+    unlimitedSeats: payload.unlimitedSeats === true,
     sub: payload.sub || null,
     mid: payload.mid || null,
     legacy

@@ -27,6 +27,9 @@ function issueLease(tenant, license, nowMs, opts = {}) {
     account: license.account || null,
     tier: license.tier || 'pro',
     plan: license.plan || null,
+    // Enterprise Lifetime only (src/plans/entitlement.js seatsUnlimited): no team-member cap. Omitted otherwise, so
+    // every other lease is byte-for-byte what it was; apps before 1.0.32 ignore the claim and keep the tier's 25.
+    ...(opts.unlimitedSeats === true ? { unlimitedSeats: true } : {}),
     ...(opts.mid ? { mid: String(opts.mid) } : {}),
     iat: Math.floor(now / 1000),
     exp: Math.floor(exp / 1000),

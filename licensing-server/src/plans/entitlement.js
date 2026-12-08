@@ -7,6 +7,7 @@
 //                     install per UTC day (type free_limit_exceeded): the "checked by the server daily" part
 const { TIER_LIMITS, limitsOf } = require('./service');
 const { addEvent } = require('../customers/sync');
+const lifetimeGuard = require('./lifetimeGuard');
 
 const DAY = 86400000;
 const USAGE_KEYS = ['aiActionsToday', 'profiles', 'running'];
@@ -19,6 +20,16 @@ async function limitsForLicence(db, tenantId, lic) {
     if (plan && plan.tier === tier) return limitsOf(plan);
   }
   return { ...(TIER_LIMITS[tier] || TIER_LIMITS.pro) };
+}
+
+// True for an active Enterprise Lifetime licence: tier enterprise and a lifetime term (the lifetime plan, or an end date
+// more than 50 years away: a redeemed lifetime code or an admin grant has no plan key). Its team has no member cap.
+// Same lifetime test as the lifetime guard and MRR. Monthly and yearly Enterprise keep their 25.
+async function seatsUnlimited(db, tenantId, lic, now = Date.now()) {
+  if (!lic || lic.tier !== 'enterprise') return false;
+  let plan = null;
+  if (lic.plan) plan = await db.plan.findUnique({ where: { tenantId_key: { tenantId, key: String(lic.plan) } } }).catch(() => null);
+  return lifetimeGuard.isLifetimeLicence(lic, plan, now);
 }
 
 // lic: the install's most relevant licence (pickLeaseLicence: none is active, so the most recently updated).
@@ -72,4 +83,4 @@ async function checkFreeUsage(db, tenantId, install, usage, limits, now = Date.n
   return flags;
 }
 
-module.exports = { limitsForLicence, lockReasonFor, parseUsage, checkFreeUsage, USAGE_KEYS };
+module.exports = { limitsForLicence, seatsUnlimited, lockReasonFor, parseUsage, checkFreeUsage, USAGE_KEYS };

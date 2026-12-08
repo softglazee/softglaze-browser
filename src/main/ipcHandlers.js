@@ -15122,7 +15122,7 @@ async function getBackendEntitlement() {
   const ent = licenseClient.verifyLease(cached.token, { nowMs: effectiveNow });
   if (!ent) return null;
   const type = ent.type === 'trial' || cached.type === 'trial' ? 'trial' : 'paid';
-  return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: cached.currentPeriodEnd || null, plan: ent.plan || null };
+  return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: cached.currentPeriodEnd || null, plan: ent.plan || null, unlimitedSeats: type === 'paid' && ent.unlimitedSeats === true };
 }
 
 // Render a "paid" license view from a verified backend entitlement. endsAt is the
@@ -15135,7 +15135,8 @@ function licenseViewFromLease(ent) {
     state: 'paid', status: 'active', endsAt,
     daysLeft: null, daysLeftTrial: null, daysLeftGrace: null,
     isExpired: false, isTrial: false, isPaid: true, isGrace: false, isBanned: false,
-    isExempt: false, clockTamper: false, purchaseCode: null, plan: PLAN, source: 'backend'
+    isExempt: false, clockTamper: false, purchaseCode: null, plan: PLAN, source: 'backend',
+    unlimitedSeats: ent.unlimitedSeats === true
   };
 }
 
