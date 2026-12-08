@@ -24,7 +24,9 @@
     "installing": "Kuruluyor",
     "verifying": "Doğrulanıyor",
     "downloading": "İndiriliyor",
-    "download": "İndir (~180 MB)"
+    "download": "İndir (~180 MB)",
+    "defaultBadge": "Varsayılan",
+    "versionsNote": "Motor sürümleri yan yana kurulur. Otomatik modundaki profiller en yenisini kullanır; canvas gürültüsü açık profiller 148 kullanır, çünkü 150'nin canvas gürültüsü sayfaları dondurur."
   },
   "firefox": {
     "heading": "Firefox",

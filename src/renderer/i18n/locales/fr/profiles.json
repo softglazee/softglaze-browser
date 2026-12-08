@@ -232,7 +232,7 @@
     "hardwareNoise": "Bruit matériel et graphismes",
     "hardwareNoiseSub": "Bruit canvas, WebGL, audio et métadonnées GPU",
     "canvasNoise": "Bruit canvas",
-    "canvasNoiseDesc": "Avec le moteur standard, cet interrupteur ne modifie pas les dessins canvas 2D. Avec le moteur fingerprint-chromium, il active ou désactive le bruit canvas ; désactivé, le canvas réel de cet ordinateur est affiché, et les scanners d'empreinte ne le signalent pas comme masqué.",
+    "canvasNoiseDesc": "Sur le moteur standard, ce commutateur ne modifie pas les dessins canvas 2D. Sur le moteur fingerprint-chromium, il active ou désactive le bruit canvas. Désactivé est recommandé : les scanners signalent le bruit canvas comme un masquage, alors que désactivé montre le vrai canvas de cet ordinateur.",
     "webglImageNoise": "Bruit d'image WebGL",
     "audioContextNoise": "Bruit AudioContext",
     "clientRectsNoise": "Bruit ClientRects",
@@ -349,7 +349,10 @@
     "loadExtensions": "Charger les extensions SoftGlaze (utilise Chrome for Testing)",
     "searchEngine": "Moteur de recherche par défaut",
     "searchEngineDefault": "Par défaut (DuckDuckGo)",
-    "searchEngineHint": "Utilisé par la barre d'adresse. Les mots saisis sont recherchés avec ce moteur, les domaines saisis s'ouvrent comme des sites."
+    "searchEngineHint": "Utilisé par la barre d'adresse. Les mots saisis sont recherchés avec ce moteur, les domaines saisis s'ouvrent comme des sites.",
+    "engineVersion": "Version du moteur",
+    "engineVersionAuto": "Auto (recommandé)",
+    "engineVersionHint": "Auto utilise le moteur le plus récent ; les profils avec bruit canvas activé utilisent 148, car le bruit canvas de 150 fige les pages."
   },
   "opt": {
     "forward": "Transférer",

@@ -24,7 +24,9 @@
     "installing": "Wird installiert",
     "verifying": "Wird geprüft",
     "downloading": "Wird geladen",
-    "download": "Herunterladen (~180 MB)"
+    "download": "Herunterladen (~180 MB)",
+    "defaultBadge": "Standard",
+    "versionsNote": "Engine-Versionen werden nebeneinander installiert. Profile mit Auto nutzen die neueste; Profile mit aktivem Canvas-Rauschen nutzen 148, weil das Canvas-Rauschen von 150 Seiten einfrieren lässt."
   },
   "firefox": {
     "heading": "Firefox",

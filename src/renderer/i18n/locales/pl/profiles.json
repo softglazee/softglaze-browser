@@ -236,7 +236,7 @@
     "hardwareNoise": "Szum sprzętowy i grafika",
     "hardwareNoiseSub": "Canvas, WebGL, szum audio i metadane GPU",
     "canvasNoise": "Szum Canvas",
-    "canvasNoiseDesc": "W standardowym silniku ten przełącznik nie zmienia rysunków canvas 2D. W silniku fingerprint-chromium włącza lub wyłącza szum canvas; po wyłączeniu widać prawdziwy canvas tego komputera, którego skanery odcisku nie oznaczają jako maskowany.",
+    "canvasNoiseDesc": "W silniku standardowym ten przełącznik nie zmienia rysunków canvas 2D. W silniku fingerprint-chromium włącza lub wyłącza szum canvas. Zalecane jest wyłączenie: skanery uznają szum canvas za maskowanie, a po wyłączeniu widać prawdziwy canvas tego komputera.",
     "webglImageNoise": "Szum obrazu WebGL",
     "audioContextNoise": "Szum AudioContext",
     "clientRectsNoise": "Szum ClientRects",
@@ -355,7 +355,10 @@
     "loadExtensions": "Ładuj rozszerzenia SoftGlaze (używa Chrome for Testing)",
     "searchEngine": "Domyślna wyszukiwarka",
     "searchEngineDefault": "Domyślna (DuckDuckGo)",
-    "searchEngineHint": "Używana przez pasek adresu. Wpisane słowa są wyszukiwane w tej wyszukiwarce, a wpisane domeny otwierają się jako strony."
+    "searchEngineHint": "Używana przez pasek adresu. Wpisane słowa są wyszukiwane w tej wyszukiwarce, a wpisane domeny otwierają się jako strony.",
+    "engineVersion": "Wersja silnika",
+    "engineVersionAuto": "Auto (zalecane)",
+    "engineVersionHint": "Auto używa najnowszego silnika; profile z włączonym szumem canvas używają 148, ponieważ szum canvas w 150 zawiesza strony."
   },
   "opt": {
     "forward": "Forward",

@@ -228,7 +228,7 @@
     "hardwareNoise": "ہارڈ ویئر نوائز اور گرافکس",
     "hardwareNoiseSub": "Canvas، WebGL، آڈیو نوائز اور GPU میٹا ڈیٹا",
     "canvasNoise": "Canvas نوائز",
-    "canvasNoiseDesc": "اسٹینڈرڈ انجن پر یہ سوئچ 2D canvas ڈرائنگ نہیں بدلتا۔ fingerprint-chromium انجن پر یہ canvas noise کو آن یا آف کرتا ہے؛ آف ہونے پر اس کمپیوٹر کا اصل canvas دکھتا ہے، جسے فنگر پرنٹ اسکینر چھپا ہوا نہیں سمجھتے۔",
+    "canvasNoiseDesc": "معیاری انجن پر یہ سوئچ 2D کینوس ڈرائنگ نہیں بدلتا۔ fingerprint-chromium انجن پر یہ کینوس نوائز آن یا آف کرتا ہے۔ آف رکھنا تجویز کیا جاتا ہے: اسکینر کینوس نوائز کو چھپاؤ قرار دیتے ہیں، جبکہ آف ہونے پر اس کمپیوٹر کا اصل کینوس نظر آتا ہے۔",
     "webglImageNoise": "WebGL امیج نوائز",
     "audioContextNoise": "AudioContext نوائز",
     "clientRectsNoise": "ClientRects نوائز",
@@ -343,7 +343,10 @@
     "loadExtensions": "SoftGlaze ایکسٹینشنز لوڈ کریں (Chrome-for-Testing استعمال کرتا ہے)",
     "searchEngine": "ڈیفالٹ سرچ انجن",
     "searchEngineDefault": "ڈیفالٹ (DuckDuckGo)",
-    "searchEngineHint": "ایڈریس بار اسے استعمال کرتا ہے۔ ٹائپ کیے گئے الفاظ اسی انجن سے تلاش ہوتے ہیں اور ٹائپ کیے گئے ڈومین ویب سائٹ کے طور پر کھلتے ہیں۔"
+    "searchEngineHint": "ایڈریس بار اسے استعمال کرتا ہے۔ ٹائپ کیے گئے الفاظ اسی انجن سے تلاش ہوتے ہیں اور ٹائپ کیے گئے ڈومین ویب سائٹ کے طور پر کھلتے ہیں۔",
+    "engineVersion": "انجن ورژن",
+    "engineVersionAuto": "آٹو (تجویز کردہ)",
+    "engineVersionHint": "آٹو سب سے نیا انجن استعمال کرتا ہے؛ کینوس نوائز آن والے پروفائل 148 استعمال کرتے ہیں، کیونکہ 150 کا کینوس نوائز صفحات کو منجمد کر دیتا ہے۔"
   },
   "opt": {
     "forward": "فارورڈ",

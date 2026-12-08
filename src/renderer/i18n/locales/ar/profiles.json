@@ -244,7 +244,7 @@
     "hardwareNoise": "ضوضاء العتاد والرسوميات",
     "hardwareNoiseSub": "ضوضاء Canvas وWebGL والصوت وبيانات GPU",
     "canvasNoise": "ضوضاء Canvas",
-    "canvasNoiseDesc": "في المحرك القياسي لا يغيّر هذا المفتاح رسومات canvas ثنائية الأبعاد. في محرك fingerprint-chromium يشغّل ضوضاء canvas أو يوقفها؛ عند الإيقاف يظهر canvas الحقيقي لهذا الكمبيوتر، ولا تعتبره أدوات فحص البصمة مُقنّعًا.",
+    "canvasNoiseDesc": "في المحرك القياسي لا يغيّر هذا المفتاح رسومات canvas ثنائية الأبعاد. وفي محرك fingerprint-chromium يشغّل ضجيج canvas أو يوقفه. يُوصى بإيقافه: تعدّ أدوات الفحص ضجيج canvas تمويهًا، بينما يُظهر الإيقاف canvas الحقيقي لهذا الكمبيوتر.",
     "webglImageNoise": "ضوضاء صورة WebGL",
     "audioContextNoise": "ضوضاء AudioContext",
     "clientRectsNoise": "ضوضاء ClientRects",
@@ -367,7 +367,10 @@
     "loadExtensions": "تحميل إضافات SoftGlaze (يستخدم Chrome-for-Testing)",
     "searchEngine": "محرك البحث الافتراضي",
     "searchEngineDefault": "الافتراضي (DuckDuckGo)",
-    "searchEngineHint": "يستخدمه شريط العنوان. الكلمات المكتوبة يتم البحث عنها بهذا المحرك، والنطاقات المكتوبة تُفتح كمواقع."
+    "searchEngineHint": "يستخدمه شريط العنوان. الكلمات المكتوبة يتم البحث عنها بهذا المحرك، والنطاقات المكتوبة تُفتح كمواقع.",
+    "engineVersion": "إصدار المحرك",
+    "engineVersionAuto": "تلقائي (موصى به)",
+    "engineVersionHint": "يستخدم الخيار التلقائي أحدث محرك؛ والملفات التي يكون فيها ضجيج canvas مفعّلًا تستخدم 148، لأن ضجيج canvas في 150 يجمّد الصفحات."
   },
   "opt": {
     "forward": "تمرير",

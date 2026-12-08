@@ -24,7 +24,9 @@
     "installing": "Đang cài",
     "verifying": "Đang xác minh",
     "downloading": "Đang tải",
-    "download": "Tải xuống (~180 MB)"
+    "download": "Tải xuống (~180 MB)",
+    "defaultBadge": "Mặc định",
+    "versionsNote": "Các phiên bản engine được cài song song. Hồ sơ ở chế độ Tự động dùng bản mới nhất; hồ sơ bật nhiễu canvas dùng 148, vì nhiễu canvas của 150 làm trang bị treo."
   },
   "firefox": {
     "heading": "Firefox",

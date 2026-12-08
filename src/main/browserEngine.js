@@ -17,7 +17,7 @@ const platform = require('./platform');
 const { launchChrome, describeLaunchError } = require('./launchEndpoint');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
 // (userData when packaged, project root in dev). browserDownloader does not require this module.
-const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT, FP_CHROMIUM_VERSION } = require('./browserDownloader');
+const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT, FP_CHROMIUM_VERSION, fpChromiumCatalog, pinnedFpChromiumBinary } = require('./browserDownloader');
 const { buildAutofillRunSource } = require('./personaAutofill');
 const { attachPageBridge, attachIsolatedWorld } = require('./pageBridge');
 const { attachBrowserLocks } = require('./browserLocks');
@@ -589,21 +589,71 @@ function chooseBrowserBinary(profile, opts = {}, deps = {}) {
 // Spoofs canvas/WebGL/audio/UA/platform/timezone natively from a seed, hides webdriver and blocks the
 // WebRTC IP leak. Same puppeteer path, but our JS layer is skipped so the identities cannot conflict.
 const FP_CHROMIUM_ROOT = path.join(path.dirname(DOWNLOAD_CHROME_ROOT), 'fp-chromium');
-function resolveAntidetectBinary() {
-  // Packaged (userData/../fp-chromium) first, then the dev checkout's <repo>/fp-chromium.
-  const roots = [FP_CHROMIUM_ROOT, path.resolve(__dirname, '../../fp-chromium')];
-  for (const root of roots) {
-    // per-OS scan of root + one level; the pinned version wins over an older engine still on disk
+// Engine roots to search: packaged (userData/../fp-chromium) first, then the dev checkout's <repo>/fp-chromium.
+const fpChromiumSearchRoots = () => [FP_CHROMIUM_ROOT, path.resolve(__dirname, '../../fp-chromium')];
+
+// Binary of one engine version, or any install when none is wanted. With a version, only that exact
+// version counts (the engines sit side by side in versioned folders); without one, the default
+// (newest) version wins and any other install is the fallback, as before.
+function resolveAntidetectBinary(wantedVersion = null) {
+  for (const root of fpChromiumSearchRoots()) {
+    if (wantedVersion) {
+      const exact = pinnedFpChromiumBinary(root, String(wantedVersion));
+      if (exact) return exact;
+      continue;
+    }
+    // per-OS scan of root + one level; the default version wins over another engine still on disk
     const bin = platform.findFpChromiumBinary(root, process.platform, FP_CHROMIUM_VERSION);
     if (bin) return bin;
   }
   return null;
 }
 
+// Installed engines of the catalog for this OS, newest first: [{ version, exe }].
+function listInstalledAntidetect() {
+  const out = [];
+  for (const a of fpChromiumCatalog()) {
+    const exe = resolveAntidetectBinary(a.version);
+    if (exe) out.push({ version: a.version, exe });
+  }
+  return out;
+}
+
+// Engines from this major on cannot run fingerprint-chromium's canvas spoofing: it hangs page main
+// threads ~15 s after load (measured 9 Dec 2026 on 150.0.7871.186; fine with --disable-spoofing=canvas).
+const CANVAS_HANG_MIN_MAJOR = 150;
+function engineHangsWithCanvasNoise(version) { return (parseInt(String(version), 10) || 0) >= CANVAS_HANG_MIN_MAJOR; }
+
+// Which installed engine a profile launches on. Pure: `installed` is [{ version, exe }] newest first.
+//   explicit version, installed          -> that version
+//   'auto' (or not installed)            -> the newest installed one that is safe for the profile: a
+//                                           150+ engine only when canvas noise is off for it
+//   nothing safe installed               -> the newest installed one anyway
+// A 150+ engine never runs with canvas noise on: it gets disableCanvas (--disable-spoofing=canvas)
+// and a warning, instead of hanging pages. Returns { version, exe, disableCanvas, warning, reason } or null.
+function chooseAntidetectEngine(profile, wantedVersion, installed) {
+  const list = Array.isArray(installed) ? installed : [];
+  if (!list.length) return null;
+  const canvasOn = !profile || profile.canvasNoise !== false;
+  const wanted = wantedVersion && wantedVersion !== 'auto' ? String(wantedVersion) : null;
+  let picked = null;
+  let reason = 'auto';
+  if (wanted) {
+    picked = list.find((e) => e.version === wanted) || null;
+    reason = picked ? 'chosen' : 'chosen-not-installed';
+  }
+  if (!picked) picked = list.find((e) => !canvasOn || !engineHangsWithCanvasNoise(e.version)) || list[0];
+  const disableCanvas = canvasOn && engineHangsWithCanvasNoise(picked.version);
+  const warning = disableCanvas
+    ? `Canvas noise was not applied: engine ${picked.version} freezes pages with it. Use engine 148 (Browsers page) or turn canvas noise off.`
+    : null;
+  return { version: picked.version, exe: picked.exe, disableCanvas, warning, reason };
+}
+
 // Maps the profile onto fingerprint-chromium's flags. Only coherently mappable axes are passed; the
 // binary derives canvas, WebGL, audio and the exact UA from the seed. --disable-non-proxied-udp
 // blocks the WebRTC IP leak when a proxy is set.
-function buildAntidetectFlags(profile, fpConfig, seed, timezoneId, hasProxy) {
+function buildAntidetectFlags(profile, fpConfig, seed, timezoneId, hasProxy, opts) {
   const flags = [`--fingerprint=${(seed >>> 0) || 1}`];
   const os = String(profile.os || '').toLowerCase();
   flags.push(`--fingerprint-platform=${os.includes('mac') ? 'macos' : os.includes('linux') ? 'linux' : 'windows'}`);
@@ -627,7 +677,7 @@ function buildAntidetectFlags(profile, fpConfig, seed, timezoneId, hasProxy) {
   // is exactly what BrowserScan ("Anti-detect browser -5%") and Pixelscan ("Masking detected") flag;
   // with canvas off both report a consistent, unmasked browser (the canvas is then the computer's own).
   const off = [];
-  if (profile.canvasNoise === false) off.push('canvas');
+  if (profile.canvasNoise === false || (opts && opts.disableCanvas)) off.push('canvas');
   if (profile.audioContextNoise === false) off.push('audio');
   if (profile.clientRectsNoise === false) off.push('clientrects');
   if (off.length) flags.push(`--disable-spoofing=${off.join(',')}`);
@@ -3606,8 +3656,11 @@ async function launchProfileSessionNow(options = {}) {
   let antidetectExe = null;
   // Enabled EITHER globally (Settings toggle) OR per-profile (Profile.antidetectEngine),
   // so some profiles can use it while others stay on standard Chrome.
+  let engineChoice = null;
   if (browserSettings.antidetectEngine === true || profile.antidetectEngine === true) {
-    antidetectExe = resolveAntidetectBinary();
+    // The engine version: this profile's choice (editor Advanced tab) or Auto, see chooseAntidetectEngine.
+    engineChoice = chooseAntidetectEngine(profile, browserSettings.profileEngineVersion, listInstalledAntidetect());
+    antidetectExe = engineChoice ? engineChoice.exe : resolveAntidetectBinary(); // any other install as a last resort
     if (antidetectExe) usingAntidetect = true;
     else console.warn('[SG] anti-detect engine requested but fingerprint-chromium binary not found - using stock Chrome.');
   }
@@ -3740,7 +3793,7 @@ async function launchProfileSessionNow(options = {}) {
   // fingerprint-chromium flags replace the JS/CDP layer: the binary derives canvas/webgl/audio/UA from
   // --fingerprint and handles platform, cores, locale, timezone and WebRTC natively, with no race.
   if (usingAntidetect) {
-    args.push(...buildAntidetectFlags(profile, fpConfig, seed, timezoneId, Boolean(resolvedProxy)));
+    args.push(...buildAntidetectFlags(profile, fpConfig, seed, timezoneId, Boolean(resolvedProxy), { disableCanvas: Boolean(engineChoice && engineChoice.disableCanvas) }));
   }
 
   // Chromium keeps only the last --enable-features / --disable-features switch (no merge),
@@ -4215,7 +4268,8 @@ async function launchProfileSessionNow(options = {}) {
   }
   // One log line naming the engine and binary, to confirm the anti-detect engine engaged rather than
   // falling back to stock Chrome (which happens when its binary isn't downloaded yet).
-  console.log(`[SG][launch] antidetect=${usingAntidetect} cft=${usingCft} realChrome=${Boolean(chosenBrowser && chosenBrowser.isReal)} minCdp=${browserSettings.minimizeCdpFootprint === true} binary=${String((chosenBrowser && chosenBrowser.exePath) || '').split(/[\\/]/).pop()}`);
+  console.log(`[SG][launch] antidetect=${usingAntidetect} cft=${usingCft} realChrome=${Boolean(chosenBrowser && chosenBrowser.isReal)} minCdp=${browserSettings.minimizeCdpFootprint === true} binary=${String((chosenBrowser && chosenBrowser.exePath) || '').split(/[\\/]/).pop()}${engineChoice ? ` engine=${engineChoice.version} (${engineChoice.reason}${engineChoice.disableCanvas ? ', canvas spoofing off' : ''})` : ''}`);
+  if (engineChoice && engineChoice.warning) console.warn(`[SG][launch] ${engineChoice.warning}`);
   await page.goto(startUrl, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
   // A start URL given for this launch then opens in the main tab (Back returns to the start page).
   if (launchUrl) await openLaunchUrl(page, launchUrl, proxyCreds);
@@ -4281,7 +4335,7 @@ async function launchProfileSessionNow(options = {}) {
 
   // Emit and return inside the guard try: sessionId, wsEndpoint and the rest are block-scoped to it.
   emitSessionEvent({ type: 'launched', sessionId, profileId: (profileId != null ? Number(profileId) : null), engine: 'chrome', pid: sessionPid });
-  return { sessionId, userDataDir, wsEndpoint, injectionOk: !injectionDegraded, geoDegraded: Boolean(geoWarning), geoWarning };
+  return { sessionId, userDataDir, wsEndpoint, engineVersion: engineChoice ? engineChoice.version : null, engineWarning: (engineChoice && engineChoice.warning) || null, injectionOk: !injectionDegraded, geoDegraded: Boolean(geoWarning), geoWarning };
 
   } catch (launchErr) {
     // Setup failed before registration: close the orphaned browser and relay, then rethrow.
@@ -5548,6 +5602,10 @@ module.exports = {
   writeFingerprintExtension,
   // Exported for tests: the anti-detect engine's launch flags for a profile.
   buildAntidetectFlags,
+  chooseAntidetectEngine,
+  listInstalledAntidetect,
+  resolveAntidetectBinary,
+  engineHangsWithCanvasNoise,
   // Exported for tests: the profile's default search engine as its own signed setting.
   ensureDefaultSearchPref,
   // Shared with the Firefox engine: maps the proxy's geo to an IANA timezone and country locale.

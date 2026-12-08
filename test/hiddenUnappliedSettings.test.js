@@ -196,7 +196,7 @@ test('main applies no per-profile switch but loadExtensions (and no MAC address:
   assert.doesNotMatch(read('src', 'main', 'browserEngine.js'), /\bdeviceName\b/, 'Chromium has no setting for the device name');
   assert.match(read('src', 'main', 'firefoxEngine.js'), /network\.generic-ntlm-auth\.workstation/);
   const reads = [...IPC.matchAll(/perProfileBrowser\.(\w+)/g)].map((m) => m[1]);
-  assert.deepEqual([...new Set(reads)], ['loadExtensions', 'searchEngine'], 'launch reads only loadExtensions and the default search engine from the per-profile switches');
+  assert.deepEqual([...new Set(reads)], ['loadExtensions', 'searchEngine', 'engineVersion'], 'launch reads only loadExtensions, the default search engine and the engine version from the per-profile switches');
 });
 
 test('main never reads advancedExt and never saves the editor IP checker', () => {

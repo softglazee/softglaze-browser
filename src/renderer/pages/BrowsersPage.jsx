@@ -92,7 +92,8 @@ export default function BrowsersPage() {
   const [items, setItems] = useState([]);          // Chrome versions
   const [ffItems, setFfItems] = useState([]);      // Firefox versions
   const [firefox, setFirefox] = useState(null);    // Firefox detection status { installed, path }
-  const [antidetect, setAntidetect] = useState(null); // fingerprint-chromium engine status
+  const [antidetect, setAntidetect] = useState(null); // fingerprint-chromium engine status (the default version)
+  const [engines, setEngines] = useState([]);      // fingerprint-chromium catalog: every version this OS has
   const [loading, setLoading] = useState(true);
   const [ffLoading, setFfLoading] = useState(true);
   const [err, setErr] = useState('');
@@ -103,13 +104,15 @@ export default function BrowsersPage() {
   const load = useCallback(async () => {
     setErr('');
     try {
-      const [res, ff, ad, ffList] = await Promise.all([
+      const [res, ff, ad, ffList, engineList] = await Promise.all([
         softglazeApi.browsers.listAvailable(),
         softglazeApi.browsers.firefoxStatus().catch(() => ({ installed: false })),
         softglazeApi.browsers.antidetectEngineStatus().catch(() => null),
-        softglazeApi.browsers.firefoxList().catch(() => ({ items: [] }))
+        softglazeApi.browsers.firefoxList().catch(() => ({ items: [] })),
+        softglazeApi.browsers.antidetectEngineList().catch(() => null)
       ]);
       if (!mounted.current) return;
+      if (Array.isArray(engineList)) setEngines(engineList.filter((e) => e.available));
       setItems(Array.isArray(res?.items) ? res.items : []);
       setFirefox(ff);
       setAntidetect(ad);
@@ -127,12 +130,14 @@ export default function BrowsersPage() {
   useEffect(() => {
     const id = setInterval(async () => {
       try {
-        const [chromeRes, ffRes, adRes] = await Promise.all([
+        const [chromeRes, ffRes, adRes, engineRes] = await Promise.all([
           softglazeApi.browsers.downloadStatus().catch(() => ({ downloads: [] })),
           softglazeApi.browsers.firefoxDownloadStatus().catch(() => ({ downloads: [] })),
-          softglazeApi.browsers.antidetectEngineStatus().catch(() => null)
+          softglazeApi.browsers.antidetectEngineStatus().catch(() => null),
+          softglazeApi.browsers.antidetectEngineList().catch(() => null)
         ]);
         if (adRes) setAntidetect(adRes);
+        if (Array.isArray(engineRes)) setEngines(engineRes.filter((e) => e.available));
         let anyDone = false;
 
         const cList = chromeRes?.downloads || [];
@@ -177,10 +182,10 @@ export default function BrowsersPage() {
     catch (e) { setErr(e.message || t('errors.downloadFailed')); }
   }
 
-  async function startAntidetectDownload() {
+  async function startAntidetectDownload(version) {
     setErr('');
-    setAntidetect((prev) => ({ ...(prev || {}), installed: false, state: 'resolving', percent: 0 }));
-    try { await softglazeApi.browsers.antidetectEngineDownload(); }
+    setEngines((prev) => prev.map((e) => (e.version === version ? { ...e, status: { ...e.status, state: 'resolving', percent: 0, error: null } } : e)));
+    try { await softglazeApi.browsers.antidetectEngineDownloadVersion(version); }
     catch (e) { setErr(e.message || t('errors.downloadFailed', 'Download failed.')); }
   }
 
@@ -255,7 +260,7 @@ export default function BrowsersPage() {
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-sm font-semibold text-foreground">{t('engine.heading')}</h3>
-              {antidetect?.installed
+              {(engines.some((e) => e.installed) || antidetect?.installed)
                 ? <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"><Check className="w-3 h-3" /> {t('engine.installed')}</span>
                 : <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">{t('engine.notInstalled')}</span>}
             </div>
@@ -263,35 +268,45 @@ export default function BrowsersPage() {
           </div>
         </div>
         <div className="p-4">
-          <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-elevated border border-border">
-            <div className="w-9 h-9 rounded-lg grid place-items-center shrink-0" style={{ background: antidetect?.installed ? 'color-mix(in srgb, #10b981 12%, transparent)' : 'color-mix(in srgb, #06b6d4 12%, transparent)', border: `1px solid ${antidetect?.installed ? 'color-mix(in srgb, #10b981 22%, transparent)' : 'color-mix(in srgb, #06b6d4 22%, transparent)'}` }}>
-              {antidetect?.installed ? <HardDrive className="w-[18px] h-[18px] text-emerald-400" /> : <Cloud className="w-[18px] h-[18px] text-cyan-400" />}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-foreground">fingerprint-chromium</span>
-                <span className="text-[11px] font-mono text-muted-foreground">{antidetect?.version || '148.0.7778.215'}</span>
-              </div>
-              {antidetect && !antidetect.installed && ['resolving', 'downloading', 'verifying', 'extracting'].includes(antidetect.state) && (
-                <div className="mt-1.5 flex items-center gap-2">
-                  <div className="flex-1 h-1.5 rounded-full bg-card overflow-hidden max-w-[280px]">
-                    <div className="h-full rounded-full transition-all duration-300" style={{ width: `${antidetect.percent || 0}%`, background: 'var(--primary)' }} />
+          <ul className="space-y-2">
+            {engines.map((en) => {
+              const st = en.status || {};
+              const busy = ['resolving', 'downloading', 'verifying', 'extracting'].includes(st.state);
+              return (
+                <li key={en.version} className="flex items-center gap-3 px-4 py-3 rounded-lg bg-elevated border border-border">
+                  <div className="w-9 h-9 rounded-lg grid place-items-center shrink-0" style={{ background: en.installed ? 'color-mix(in srgb, #10b981 12%, transparent)' : 'color-mix(in srgb, #06b6d4 12%, transparent)', border: `1px solid ${en.installed ? 'color-mix(in srgb, #10b981 22%, transparent)' : 'color-mix(in srgb, #06b6d4 22%, transparent)'}` }}>
+                    {en.installed ? <HardDrive className="w-[18px] h-[18px] text-emerald-400" /> : <Cloud className="w-[18px] h-[18px] text-cyan-400" />}
                   </div>
-                  <span className="text-[11px] text-muted-foreground">{antidetect.state === 'extracting' ? t('engine.progressInstalling') : antidetect.state === 'verifying' ? t('engine.progressVerifying') : `${antidetect.percent || 0}%`}</span>
-                </div>
-              )}
-              {antidetect?.state === 'error' && <p className="text-[11px] text-red-400 mt-1 truncate">{antidetect.error}</p>}
-            </div>
-            {antidetect?.installed ? (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0"><Check className="w-3.5 h-3.5" /> {t('row.ready')}</span>
-            ) : antidetect && ['resolving', 'downloading', 'verifying', 'extracting'].includes(antidetect.state) ? (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] text-muted-foreground shrink-0"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {antidetect.state === 'extracting' ? t('engine.installing') : antidetect.state === 'verifying' ? t('engine.verifying') : t('engine.downloading')}</span>
-            ) : (
-              <button onClick={startAntidetectDownload} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-white shadow-lg shrink-0" style={{ background: 'linear-gradient(135deg, #06b6d4, color-mix(in srgb, #06b6d4 70%, #000))', boxShadow: '0 8px 20px -8px #06b6d4' }}>
-                <Download className="w-3.5 h-3.5" /> {t('engine.download')}
-              </button>
-            )}
-          </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold text-foreground">fingerprint-chromium</span>
+                      <span className="text-[11px] font-mono text-muted-foreground">{en.version}</span>
+                      {en.isDefault && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">{t('engine.defaultBadge')}</span>}
+                    </div>
+                    {!en.installed && busy && (
+                      <div className="mt-1.5 flex items-center gap-2">
+                        <div className="flex-1 h-1.5 rounded-full bg-card overflow-hidden max-w-[280px]">
+                          <div className="h-full rounded-full transition-all duration-300" style={{ width: `${st.percent || 0}%`, background: 'var(--primary)' }} />
+                        </div>
+                        <span className="text-[11px] text-muted-foreground">{st.state === 'extracting' ? t('engine.progressInstalling') : st.state === 'verifying' ? t('engine.progressVerifying') : `${st.percent || 0}%`}</span>
+                      </div>
+                    )}
+                    {st.state === 'error' && !en.installed && <p className="text-[11px] text-red-400 mt-1 truncate">{st.error}</p>}
+                  </div>
+                  {en.installed ? (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0"><Check className="w-3.5 h-3.5" /> {t('row.ready')}</span>
+                  ) : busy ? (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] text-muted-foreground shrink-0"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {st.state === 'extracting' ? t('engine.installing') : st.state === 'verifying' ? t('engine.verifying') : t('engine.downloading')}</span>
+                  ) : (
+                    <button onClick={() => startAntidetectDownload(en.version)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-white shadow-lg shrink-0" style={{ background: 'linear-gradient(135deg, #06b6d4, color-mix(in srgb, #06b6d4 70%, #000))', boxShadow: '0 8px 20px -8px #06b6d4' }}>
+                      <Download className="w-3.5 h-3.5" /> {t('engine.download')}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="text-xs text-muted-foreground mt-3 leading-relaxed">{t('engine.versionsNote')}</p>
         </div>
       </div>
 

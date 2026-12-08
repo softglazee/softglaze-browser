@@ -228,7 +228,7 @@
     "hardwareNoise": "Ruido de hardware y gráficos",
     "hardwareNoiseSub": "Canvas, WebGL, ruido de audio y metadatos de GPU",
     "canvasNoise": "Ruido de Canvas",
-    "canvasNoiseDesc": "En el motor estándar este interruptor no cambia los dibujos de canvas 2D. En el motor fingerprint-chromium activa o desactiva el ruido de canvas; desactivado muestra el canvas real de este equipo, que los escáneres de huella no marcan como enmascarado.",
+    "canvasNoiseDesc": "En el motor estándar este interruptor no cambia los dibujos de canvas 2D. En el motor fingerprint-chromium activa o desactiva el ruido de canvas. Se recomienda desactivado: los escáneres marcan el ruido de canvas como enmascaramiento, mientras que desactivado muestra el canvas real de este equipo.",
     "webglImageNoise": "Ruido de imagen WebGL",
     "audioContextNoise": "Ruido de AudioContext",
     "clientRectsNoise": "Ruido de ClientRects",
@@ -343,7 +343,10 @@
     "loadExtensions": "Cargar extensiones de SoftGlaze (usa Chrome-for-Testing)",
     "searchEngine": "Motor de búsqueda predeterminado",
     "searchEngineDefault": "Predeterminado (DuckDuckGo)",
-    "searchEngineHint": "Lo usa la barra de direcciones. Las palabras escritas se buscan con este motor y los dominios escritos se abren como sitios."
+    "searchEngineHint": "Lo usa la barra de direcciones. Las palabras escritas se buscan con este motor y los dominios escritos se abren como sitios.",
+    "engineVersion": "Versión del motor",
+    "engineVersionAuto": "Auto (recomendado)",
+    "engineVersionHint": "Auto usa el motor más reciente; los perfiles con ruido de canvas activado usan 148, porque el ruido de canvas de 150 congela las páginas."
   },
   "opt": {
     "forward": "Reenviar",

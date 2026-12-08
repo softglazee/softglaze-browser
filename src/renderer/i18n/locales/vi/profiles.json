@@ -228,7 +228,7 @@
     "hardwareNoise": "Nhiễu phần cứng và đồ họa",
     "hardwareNoiseSub": "Nhiễu canvas, WebGL, âm thanh và thông tin GPU",
     "canvasNoise": "Nhiễu Canvas",
-    "canvasNoiseDesc": "Với engine tiêu chuẩn, công tắc này không thay đổi hình vẽ canvas 2D. Với engine fingerprint-chromium, công tắc này bật hoặc tắt nhiễu canvas; khi tắt sẽ hiện canvas thật của máy tính này, và các trình quét vân tay không đánh dấu là bị che giấu.",
+    "canvasNoiseDesc": "Trên engine tiêu chuẩn, công tắc này không thay đổi hình vẽ canvas 2D. Trên engine fingerprint-chromium, nó bật hoặc tắt nhiễu canvas. Nên tắt: các trình quét đánh dấu nhiễu canvas là che giấu, còn khi tắt sẽ hiển thị canvas thật của máy này.",
     "webglImageNoise": "Nhiễu hình ảnh WebGL",
     "audioContextNoise": "Nhiễu AudioContext",
     "clientRectsNoise": "Nhiễu ClientRects",
@@ -343,7 +343,10 @@
     "loadExtensions": "Tải tiện ích SoftGlaze (dùng Chrome-for-Testing)",
     "searchEngine": "Công cụ tìm kiếm mặc định",
     "searchEngineDefault": "Mặc định (DuckDuckGo)",
-    "searchEngineHint": "Thanh địa chỉ dùng công cụ này. Từ gõ vào sẽ được tìm bằng công cụ này, tên miền gõ vào sẽ mở như trang web."
+    "searchEngineHint": "Thanh địa chỉ dùng công cụ này. Từ gõ vào sẽ được tìm bằng công cụ này, tên miền gõ vào sẽ mở như trang web.",
+    "engineVersion": "Phiên bản engine",
+    "engineVersionAuto": "Tự động (khuyến nghị)",
+    "engineVersionHint": "Tự động dùng engine mới nhất; hồ sơ bật nhiễu canvas dùng 148, vì nhiễu canvas của 150 làm trang bị treo."
   },
   "opt": {
     "forward": "Chuyển tiếp",

@@ -403,7 +403,7 @@ model Profile {
   fontsList         String? // JSON array: the fonts websites may see with fontsType "Custom"
 
   // Fingerprint noise toggles (real booleans)
-  canvasNoise       Boolean @default(true)
+  canvasNoise       Boolean @default(false) // new profiles: off (scanners flag the engine's canvas noise); existing rows keep their value
   webglImageNoise   Boolean @default(true)
   audioContextNoise Boolean @default(true)
   clientRectsNoise  Boolean @default(true)

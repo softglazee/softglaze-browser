@@ -236,7 +236,7 @@
     "hardwareNoise": "Аппаратный шум и графика",
     "hardwareNoiseSub": "Шум canvas, WebGL, аудио и данные GPU",
     "canvasNoise": "Шум canvas",
-    "canvasNoiseDesc": "В стандартном движке этот переключатель не меняет 2D-рисунки canvas. В движке fingerprint-chromium он включает или выключает шум canvas; когда выключен, виден настоящий canvas этого компьютера, и сканеры отпечатков не считают его замаскированным.",
+    "canvasNoiseDesc": "На стандартном движке этот переключатель не меняет 2D-рисунки canvas. На движке fingerprint-chromium он включает или выключает шум canvas. Рекомендуется выключить: сканеры считают шум canvas маскировкой, а при выключенном шуме виден настоящий canvas этого компьютера.",
     "webglImageNoise": "Шум изображения WebGL",
     "audioContextNoise": "Шум AudioContext",
     "clientRectsNoise": "Шум ClientRects",
@@ -355,7 +355,10 @@
     "loadExtensions": "Загружать расширения SoftGlaze (использует Chrome for Testing)",
     "searchEngine": "Поисковая система по умолчанию",
     "searchEngineDefault": "По умолчанию (DuckDuckGo)",
-    "searchEngineHint": "Используется в адресной строке. Введённые слова ищутся в этой системе, введённые домены открываются как сайты."
+    "searchEngineHint": "Используется в адресной строке. Введённые слова ищутся в этой системе, введённые домены открываются как сайты.",
+    "engineVersion": "Версия движка",
+    "engineVersionAuto": "Авто (рекомендуется)",
+    "engineVersionHint": "Авто использует самый новый движок; профили с включённым шумом canvas используют 148, потому что шум canvas в 150 подвешивает страницы."
   },
   "opt": {
     "forward": "Пересылка",
