@@ -414,6 +414,7 @@
     "crashed": "{{profile}} se detuvo de forma inesperada.",
     "crashedRestarting": "{{profile}} se detuvo de forma inesperada. Reiniciando…",
     "lowMemory_one": "Poca memoria: se cerró {{count}} perfil (memoria libre {{free}}%).",
-    "lowMemory_other": "Poca memoria: se cerraron {{count}} perfiles (memoria libre {{free}}%)."
+    "lowMemory_other": "Poca memoria: se cerraron {{count}} perfiles (memoria libre {{free}}%).",
+    "providerBlock": "Tu proveedor de proxy bloquea {{host}} ({{reason}}). Usa otro proxy u otro proveedor para este sitio."
   }
 }

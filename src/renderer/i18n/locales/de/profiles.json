@@ -342,7 +342,7 @@
     "randomFingerprintDesc": "Nur neue Profile: Beim Speichern wird das Profil auf einem frisch erzeugten Fingerprint aufgebaut, dann werden die Werte dieser Tabs darübergelegt. Starts und spätere Änderungen behalten denselben Fingerprint.",
     "loadExtensions": "SoftGlaze-Erweiterungen laden (nutzt Chrome for Testing)",
     "searchEngine": "Standardsuchmaschine",
-    "searchEngineDefault": "Standard (Google)",
+    "searchEngineDefault": "Standard (DuckDuckGo)",
     "searchEngineHint": "Wird von der Adressleiste verwendet. Eingegebene Wörter werden mit dieser Suchmaschine gesucht, eingegebene Domains als Websites geöffnet."
   },
   "opt": {

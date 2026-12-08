@@ -348,7 +348,7 @@
     "randomFingerprintDesc": "Nouveaux profils uniquement : l'enregistrement crée le profil sur une empreinte nouvellement générée, puis applique par-dessus les valeurs de ces onglets. Les lancements et modifications ultérieures conservent la même empreinte.",
     "loadExtensions": "Charger les extensions SoftGlaze (utilise Chrome for Testing)",
     "searchEngine": "Moteur de recherche par défaut",
-    "searchEngineDefault": "Par défaut (Google)",
+    "searchEngineDefault": "Par défaut (DuckDuckGo)",
     "searchEngineHint": "Utilisé par la barre d'adresse. Les mots saisis sont recherchés avec ce moteur, les domaines saisis s'ouvrent comme des sites."
   },
   "opt": {

@@ -8,7 +8,8 @@ const puppeteer = require('puppeteer-extra');
 const StealthPlugin = require('puppeteer-extra-plugin-stealth');
 const { generateMediaDevices, buildBrandIdentity } = require('./fingerprintGenerator');
 const { doNotTrackFlag, dntPrefToWrite } = require('./doNotTrack');
-const { resolveSearchEngine, chromiumSearchProvider, rewriteChromeOmniboxSearch } = require('./searchEngines');
+const { resolveSearchEngine, rewriteChromeOmniboxSearch, templateUrlData, noSearchRescueUrl, sameEngineData } = require('./searchEngines');
+const { setProtectedPref } = require('./chromiumSecurePrefs');
 const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
 const platform = require('./platform');
@@ -1260,6 +1261,40 @@ async function ensureCookiePolicyPref(userDataDir, browserSettings) {
   } catch (e) { /* best-effort - a cookie preference is not worth failing a launch over */ }
 }
 
+// The profile's default search engine as its own protected setting (see chromiumSecurePrefs.js and
+// searchEngines.js). Anti-detect Chromium only. Returns true when the setting is in place.
+async function ensureDefaultSearchPref(userDataDir, engine) {
+  try {
+    const data = templateUrlData(engine);
+    const res = await setProtectedPref(userDataDir, 'default_search_provider_data.template_url_data', data,
+      { keepIf: (current) => sameEngineData(current, engine) });
+    // Chromium also keeps an unprotected mirror of the engine in Preferences, and treats a protected value
+    // that differs from that mirror as tampering (it resets to "No Search" and sets
+    // default_search_provider.reset_occurred). A new engine therefore goes into the mirror as well.
+    if (res === 'written') await writeSearchMirror(userDataDir, data);
+    return Boolean(res);
+  } catch (e) {
+    console.warn('[SG][launch] default search setting not written:', e && e.message);
+    return false;
+  }
+}
+
+async function writeSearchMirror(userDataDir, data) {
+  const prefsPath = path.join(userDataDir, 'Default', 'Preferences');
+  let prefs = {};
+  try { prefs = JSON.parse(await fs.readFile(prefsPath, 'utf8')); } catch (e) {
+    if (e && e.code !== 'ENOENT') return; // never overwrite a Preferences file that did not parse
+  }
+  if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) return;
+  const dsp = (prefs.default_search_provider_data && typeof prefs.default_search_provider_data === 'object') ? prefs.default_search_provider_data : {};
+  prefs.default_search_provider_data = { ...dsp, mirrored_template_url_data: data };
+  const guid = (prefs.default_search_provider && typeof prefs.default_search_provider === 'object') ? prefs.default_search_provider : {};
+  const { reset_occurred: _r, reset_time: _t, ...rest } = guid; // eslint-disable-line no-unused-vars
+  prefs.default_search_provider = { ...rest, guid: data.synced_guid };
+  await fs.mkdir(path.dirname(prefsPath), { recursive: true });
+  await fs.writeFile(prefsPath, JSON.stringify(prefs));
+}
+
 // WebRTC's UDP must not bypass the proxy: STUN would reach the site's server from the real IP. Chrome
 // stopped reading the --force-webrtc-ip-handling-policy switch (Chrome 157 no longer has it), so the
 // policy goes into the profile's own setting, webrtc.ip_handling_policy (not a protected pref), before
@@ -2317,19 +2352,23 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// Omnibox: the default engine itself comes from the profile extension (see searchEngines.js), which
-// works on the bundled anti-detect Chromium and Chrome for Testing. Real Chrome ignores an unpacked
-// extension's engine, so for a non-Google choice only, its omnibox's Google search is sent on to the
-// chosen engine. Passive: it listens, it never intercepts or edits requests.
+// Address bar guard. Two jobs, both passive (it listens; it never intercepts or edits requests):
+// - anti-detect Chromium (opts.noSearchRescue): if the engine setting could not be written, "No Search"
+//   sends what was typed to http://<typed>/; that is sent on to the chosen engine instead. With the
+//   setting in place nothing is ever typed into such a URL, so it stays idle.
+// - real Chrome / Chrome for Testing: they default to Google; for another choice, the omnibox's own
+//   Google search (sourceid=chrome) is sent on to the chosen engine.
 // targetcreated can fire more than once per tab, so track guarded pages or they would redirect twice.
 const omniboxGuarded = new WeakSet();
 
-function attachOmniboxSearchGuard(page, engine) {
+function attachOmniboxSearchGuard(page, engine, opts = {}) {
   try {
-    if (!page || !engine || engine.id === 'google' || omniboxGuarded.has(page)) return;
+    const rescue = Boolean(opts.noSearchRescue);
+    if (!page || !engine || omniboxGuarded.has(page)) return;
+    if (!rescue && engine.id === 'google') return;
     omniboxGuarded.add(page);
     const redirect = async (raw) => {
-      const target = rewriteChromeOmniboxSearch(raw, engine);
+      const target = rescue ? noSearchRescueUrl(raw, engine) : rewriteChromeOmniboxSearch(raw, engine);
       if (!target) return;
       await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
     };
@@ -2340,6 +2379,16 @@ function attachOmniboxSearchGuard(page, engine) {
         redirect(req.url());
       } catch (e) { /* a guard must never break the session */ }
     });
+    // "No Search" phrases (http://test%20keyword/) may never become a network request; the failed
+    // navigation still reports the URL here.
+    if (rescue) {
+      page.on('framenavigated', (frame) => {
+        try {
+          if (frame !== page.mainFrame()) return;
+          redirect(frame.url());
+        } catch (e) { /* ignore */ }
+      });
+    }
   } catch (e) { /* best-effort */ }
 }
 
@@ -3489,8 +3538,46 @@ function holdNewTabDocuments(session, preparedTargets, { waitMs = 1500, onHeld =
 }
 
 // Writes the MAIN-world content-script extension into the profile; returns its --load-extension path.
+// The profile extension's folder. Chromium remembers a disabled extension by its folder (an unpacked
+// extension's id comes from its path), and 1.0.33's search prompt let a click on "Change it back"
+// disable it, which switched the fingerprint script off for good. A folder Chromium has marked
+// disabled is never reused: the next free name gets a fresh, enabled extension.
+const CORE_EXT_DIR_NAMES = ['sg-fp-ext', 'sg-fp-ext-2', 'sg-fp-ext-3', 'sg-fp-ext-4', 'sg-fp-ext-5', 'sg-fp-ext-6', 'sg-fp-ext-7', 'sg-fp-ext-8'];
+
+async function disabledCoreExtDirNames(userDataDir) {
+  const disabled = new Set();
+  for (const file of ['Secure Preferences', 'Preferences']) {
+    let prefs;
+    try { prefs = JSON.parse(await fs.readFile(path.join(userDataDir, 'Default', file), 'utf8')); } catch (e) { continue; }
+    const settings = prefs && prefs.extensions && prefs.extensions.settings;
+    if (!settings || typeof settings !== 'object') continue;
+    for (const entry of Object.values(settings)) {
+      if (!entry || typeof entry !== 'object' || typeof entry.path !== 'string') continue;
+      const base = path.basename(entry.path.replace(/\\/g, '/'));
+      if (!CORE_EXT_DIR_NAMES.includes(base)) continue;
+      const reasons = entry.disable_reasons;
+      const off = (Array.isArray(reasons) && reasons.length > 0) || (typeof reasons === 'number' && reasons > 0) || entry.state === 0;
+      if (off) disabled.add(base);
+    }
+  }
+  return disabled;
+}
+
+async function coreExtensionDir(userDataDir) {
+  const disabled = await disabledCoreExtDirNames(userDataDir).catch(() => new Set());
+  const name = CORE_EXT_DIR_NAMES.find((n) => !disabled.has(n)) || CORE_EXT_DIR_NAMES[0];
+  if (name !== CORE_EXT_DIR_NAMES[0] || disabled.size) {
+    console.log(`[SG][launch] profile extension: disabled folder(s) ${[...disabled].join(', ') || '-'}; using ${name}`);
+  }
+  // Only the folder in use stays on disk.
+  for (const other of CORE_EXT_DIR_NAMES) {
+    if (other !== name) await fs.rm(path.join(userDataDir, other), { recursive: true, force: true }).catch(() => {});
+  }
+  return path.join(userDataDir, name);
+}
+
 async function writeFingerprintExtension(userDataDir, fpConfig, opts = {}) {
-  const extDir = path.join(userDataDir, 'sg-fp-ext');
+  const extDir = await coreExtensionDir(userDataDir);
   await fs.mkdir(extDir, { recursive: true });
   const manifest = {
     manifest_version: 3,
@@ -3505,8 +3592,10 @@ async function writeFingerprintExtension(userDataDir, fpConfig, opts = {}) {
       world: 'MAIN'
     }]
   };
-  // Default search engine (anti-detect Chromium ships "No Search"; see searchEngines.js).
-  if (opts.searchProvider) manifest.chrome_settings_overrides = opts.searchProvider;
+  // No chrome_settings_overrides here, ever: an extension that sets the search engine triggers
+  // Chromium's "Did you mean to change your search settings?" prompt, and "Change it back" disables
+  // this extension (and with it the fingerprint script). The engine is a profile setting instead
+  // (ensureDefaultSearchPref).
   // Override the NTP only for Chrome-for-Testing: CfT's chrome://newtab crashes the browser (0xC0000005)
   // on 151+. Real Chrome's NTP works, and overriding it trips the "changed by extension" bubble.
   if (opts.ntpOverride) {
@@ -3750,20 +3839,20 @@ async function launchProfileSessionNow(options = {}) {
   // override (its own NTP crashes); on fingerprint-chromium it shows a "changed by extension" prompt
   // on every new tab, itself an anti-detect tell.
   const isChromeForTesting = usingCft && !(chosenBrowser && chosenBrowser.antidetect);
-  // Default search engine: this profile's choice, else the app-wide one, else Google. Chrome for Testing
-  // and the anti-detect Chromium take it from the profile extension; real Chrome (no extension) is
-  // already Google, and a different choice there goes through the omnibox guard below.
+  // Default search engine: this profile's choice, else the app-wide one, else DuckDuckGo. The anti-detect
+  // Chromium gets it as the profile's own (signed) setting, as if picked in Settings; when that cannot be
+  // written, the address bar guard below turns its "No Search" http://<typed> into a search. Real Chrome
+  // and Chrome for Testing already default to Google: a different choice there goes through the guard.
   const searchEngine = resolveSearchEngine(
     browserSettings && browserSettings.profileSearchEngine,
     browserSettings && browserSettings.searchEngine,
     browserSettings && browserSettings.searchUrl
   );
-  const isRealChrome = Boolean(chosenBrowser && chosenBrowser.isReal);
-  const extensionSetsEngine = !isRealChrome && (usingAntidetect || searchEngine.id !== 'google');
+  const searchPrefWritten = usingAntidetect ? await ensureDefaultSearchPref(userDataDir, searchEngine) : false;
+  if (usingAntidetect) console.log(`[SG][launch] default search ${searchEngine.id}: ${searchPrefWritten ? 'profile setting written' : 'setting not written, address bar guard only'}`);
   const fpExtDir = await writeFingerprintExtension(userDataDir, fpConfig, {
     ntpOverride: isChromeForTesting,
-    searchUrl: searchEngine.searchUrl,
-    searchProvider: extensionSetsEngine ? chromiumSearchProvider(searchEngine) : null
+    searchUrl: searchEngine.searchUrl
   });
 
   // Chromium takes several unpacked extensions as a comma list; --disable-extensions-except and
@@ -3877,16 +3966,19 @@ async function launchProfileSessionNow(options = {}) {
   // so session teardown closes either.
   let socksRelay = null;
   let proxyForArg = resolvedProxy;
+  // The proxy provider itself refused a site (e.g. 403 SITE_PERMANENTLY_BLOCKED): tell the app so the user
+  // is not left with a bare Chrome error. Once per host per relay.
+  const reportProviderBlock = (b) => emitSessionEvent({ type: 'providerBlock', sessionId: profileId != null ? String(profileId) : null, profileId: profileId != null ? Number(profileId) : null, host: b.host, status: b.status, reason: b.reason });
   if (socksNeedsAuth) {
     try {
-      socksRelay = await startSocksAuthRelay(resolvedProxy);
+      socksRelay = await startSocksAuthRelay({ ...resolvedProxy, onBlocked: reportProviderBlock });
     } catch (e) {
       throw new Error(`Could not start the local SOCKS5 authentication relay for this proxy: ${(e && e.message) || e}`);
     }
     proxyForArg = { type: 'SOCKS5', host: '127.0.0.1', port: socksRelay.port, username: null, password: null };
   } else if (httpNeedsAuth) {
     try {
-      socksRelay = await startHttpAuthRelay(resolvedProxy);
+      socksRelay = await startHttpAuthRelay({ ...resolvedProxy, onBlocked: reportProviderBlock });
       proxyForArg = { type: 'HTTP', host: '127.0.0.1', port: socksRelay.port, username: null, password: null };
     } catch (e) {
       // Relay failed to start: fall back to per-page page.authenticate() rather than failing the launch.
@@ -4077,7 +4169,7 @@ async function launchProfileSessionNow(options = {}) {
   const pages = await browser.pages();
   const page = pages[0] || await browser.newPage();
   // Rescue omnibox searches on the first tab; new tabs get the guard in the targetcreated handler.
-  attachOmniboxSearchGuard(page, isRealChrome ? searchEngine : null);
+  attachOmniboxSearchGuard(page, searchEngine, { noSearchRescue: usingAntidetect });
 
   const manualLat = profile.locationType === 'Custom' ? Number.parseFloat(profile.locationLat) : NaN;
   const manualLng = profile.locationType === 'Custom' ? Number.parseFloat(profile.locationLng) : NaN;
@@ -4144,7 +4236,7 @@ async function launchProfileSessionNow(options = {}) {
     // Attach the omnibox guard before the early returns: a "+" tab is blank at targetcreated and returns
     // early, yet it is the tab users type into. Safe: it only adds a listener (no CDP, auth or
     // interception, which crash transient internal tabs).
-    attachOmniboxSearchGuard(targetPage, isRealChrome ? searchEngine : null);
+    attachOmniboxSearchGuard(targetPage, searchEngine, { noSearchRescue: usingAntidetect });
 
     let pageUrl = '';
     try { pageUrl = targetPage.url(); } catch (e) {}
@@ -5615,6 +5707,8 @@ module.exports = {
   generateStartPage,
   // Exported for tests: is a navigation a broken "No Search" query to rewrite, or a real destination?
   writeFingerprintExtension,
+  // Exported for tests: the profile's default search engine as its own signed setting.
+  ensureDefaultSearchPref,
   // Shared with the Firefox engine: maps the proxy's geo to an IANA timezone and country locale.
   lookupProxyGeoNodeCached,
   // Shared with the Firefox engine's geo fallback.

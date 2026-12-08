@@ -106,4 +106,78 @@ function preLaunchIssues(profile, ctx = {}) {
   return issues;
 }
 
-module.exports = { preLaunchIssues, socks4DnsLeak, uaOsFamily, profileOsFamily, screenMismatch, screenDprMismatch };
+// ---- Live proxy check before launch ----
+// The stored status only says how the proxy did at its last check; one that died since passes silently.
+// So profiles with a proxy get a quick live check: identical proxies once, a few at a time, each
+// bounded, and the whole round bounded too, so a bulk launch never waits long. A proxy whose check
+// did not finish within the round is left out of the result (unknown, never a reason to stop a launch).
+const LIVE_CONCURRENCY = 6;
+const LIVE_PER_CHECK_MS = 8000;
+const LIVE_TOTAL_MS = 10000;
+const LIVE_SKIP_FRESH_MS = 60 * 1000; // checked a minute ago: no new check
+
+function proxyKey(p) {
+  return [String(p.type || '').toUpperCase(), p.host, p.port, p.username || '', p.password || ''].join('|');
+}
+
+// rows: profiles with .proxy. check(proxyRow) -> Promise<{ success, error }> (may throw).
+// Returns Map(profileId -> { ok, error, timedOut?, result }) for the profiles that were decided.
+async function liveProxyChecks(rows, check, opts = {}) {
+  const concurrency = opts.concurrency || LIVE_CONCURRENCY;
+  const perCheckMs = opts.perCheckMs || LIVE_PER_CHECK_MS;
+  const totalMs = opts.totalMs || LIVE_TOTAL_MS;
+  const now = opts.now || Date.now();
+  const byKey = new Map(); // proxy key -> { proxy, profileIds, outcome }
+  for (const r of rows || []) {
+    const p = r && r.proxy;
+    if (!p || !p.host || !p.port) continue;
+    if (socks4DnsLeak({ proxyType: p.type, browserCore: r.browserCore })) continue; // refused anyway
+    const at = p.lastCheckedAt ? new Date(p.lastCheckedAt).getTime() : 0;
+    if (p.lastStatus === 'ok' && Number.isFinite(at) && now - at < LIVE_SKIP_FRESH_MS) continue;
+    const key = proxyKey(p);
+    if (!byKey.has(key)) byKey.set(key, { proxy: p, profileIds: [], outcome: null });
+    byKey.get(key).profileIds.push(r.id);
+  }
+  const queue = [...byKey.values()];
+  let stopped = false;
+  const worker = async () => {
+    while (!stopped && queue.length) {
+      const item = queue.shift();
+      let timer;
+      const timeout = new Promise((resolve) => { timer = setTimeout(() => resolve({ timedOut: true }), perCheckMs); });
+      try {
+        const result = await Promise.race([Promise.resolve().then(() => check(item.proxy)), timeout]);
+        if (stopped) return;
+        if (result && result.timedOut) item.outcome = { ok: false, error: 'Timed out', timedOut: true };
+        else item.outcome = { ok: Boolean(result && result.success), error: String((result && result.error) || '').slice(0, 200), result };
+      } catch (e) {
+        if (!stopped) item.outcome = { ok: false, error: String((e && e.message) || e).slice(0, 200) };
+      } finally { clearTimeout(timer); }
+    }
+  };
+  let totalTimer;
+  const cap = new Promise((resolve) => { totalTimer = setTimeout(() => { stopped = true; resolve(); }, totalMs); });
+  await Promise.race([Promise.all(Array.from({ length: Math.min(concurrency, queue.length) }, worker)), cap]);
+  clearTimeout(totalTimer);
+  stopped = true;
+  const out = new Map();
+  for (const item of byKey.values()) {
+    if (!item.outcome) continue;
+    for (const id of item.profileIds) out.set(id, item.outcome);
+  }
+  return out;
+}
+
+// Folds a live outcome into a profile's issue list: a failure replaces the stale-status issue with
+// 'proxyFailed' (with the error); a pass drops a stale 'proxyDead'; no outcome leaves the list as is.
+function applyLiveProxy(issues, profile, outcome) {
+  if (!outcome) return issues || [];
+  const list = (issues || []).filter((i) => i.key !== 'proxyDead');
+  if (!outcome.ok) {
+    const p = (profile && profile.proxy) || {};
+    list.push({ key: 'proxyFailed', severity: 'fail', fix: 'swap-proxy', params: { proxy: p.name || `${p.host}:${p.port}`, error: outcome.error || 'Failed' } });
+  }
+  return list;
+}
+
+module.exports = { liveProxyChecks, applyLiveProxy, LIVE_CONCURRENCY, LIVE_PER_CHECK_MS, LIVE_TOTAL_MS, preLaunchIssues, socks4DnsLeak, uaOsFamily, profileOsFamily, screenMismatch, screenDprMismatch };

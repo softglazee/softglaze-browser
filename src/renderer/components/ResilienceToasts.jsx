@@ -36,6 +36,8 @@ export default function ResilienceToasts() {
     }));
     if (softglazeApi.sessions.onBlocked) offs.push(softglazeApi.sessions.onBlocked((d) => {
       if (!d) return;
+      // The proxy provider itself refuses this site (the relay saw a 403 at CONNECT).
+      if (d.providerBlock) { add('blocked', txRef.current('resilienceToasts.providerBlock', { host: d.host || '?', reason: d.reason || d.status || '' }), 12000); return; }
       add('blocked', blockedToastText(txRef.current, d), 10000);
     }));
     if (softglazeApi.sessions.onMemoryPressure) offs.push(softglazeApi.sessions.onMemoryPressure((d) => {
