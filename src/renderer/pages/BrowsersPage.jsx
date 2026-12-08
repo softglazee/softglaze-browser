@@ -308,7 +308,6 @@ export default function BrowsersPage() {
           </ul>
           <p className="text-xs text-muted-foreground mt-3 leading-relaxed">{t('engine.versionsNote')}</p>
         </div>
-        </div>
       </div>
 
       <div className="rounded-xl bg-card border border-border overflow-hidden animate-fade-up">
