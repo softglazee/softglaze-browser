@@ -29,14 +29,26 @@ function addrSpecLength(buf, off) {
   return 0; // unsupported ATYP
 }
 
+// Host name (or IP text) of an ATYP+ADDR+PORT block, lower-cased.
+function targetHostName(spec) {
+  const atyp = spec[0];
+  if (atyp === 0x03) return spec.slice(2, 2 + spec[1]).toString('latin1').toLowerCase();
+  if (atyp === 0x01) return Array.from(spec.slice(1, 5)).join('.');
+  if (atyp === 0x04) { const parts = []; for (let i = 0; i < 16; i += 2) parts.push(spec.readUInt16BE(1 + i).toString(16)); return parts.join(':'); }
+  return '';
+}
+
 // Start the relay for one upstream proxy. Resolves with { port, close }.
-function startSocksAuthRelay({ host, port, username, password }) {
+// options.onBlocked({ host, status, reason }): the upstream answered a CONNECT with reply 0x02
+// (connection not allowed by ruleset), the SOCKS way of saying the provider refuses this site; once per host.
+function startSocksAuthRelay({ host, port, username, password, onBlocked }) {
   return new Promise((resolve, reject) => {
     const upstreamHost = String(host);
     const upstreamPort = Number(port);
     const user = Buffer.from(String(username || ''), 'utf8');
     const pass = Buffer.from(String(password || ''), 'utf8');
     const open = new Set(); // every live socket, destroyed on close()
+    const blockedHosts = new Set();
 
     const server = net.createServer((client) => {
       open.add(client);
@@ -145,6 +157,13 @@ function startSocksAuthRelay({ host, port, username, password }) {
             const extra = ubuf.slice(end);
             ustage = 'piping';
             upstream.removeListener('data', onUData);
+            if (reply[1] === 0x02 && typeof onBlocked === 'function') {
+              const name = targetHostName(targetSpec);
+              if (name && !blockedHosts.has(name)) {
+                blockedHosts.add(name);
+                try { onBlocked({ host: name, status: 0x02, reason: 'connection not allowed by ruleset' }); } catch (e) {}
+              }
+            }
             // Forward the upstream's reply verbatim, then splice the two sockets.
             try { client.write(reply); } catch (e) {}
             if (extra.length) { try { client.write(extra); } catch (e) {} }

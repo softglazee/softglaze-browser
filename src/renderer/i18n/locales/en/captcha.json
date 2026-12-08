@@ -151,6 +151,7 @@
       "timezone": "The timezone comes from this computer, not from the proxy.",
       "webrtc": "WebRTC is set to Real, which shows your real IP behind the proxy.",
       "proxyDead": "The proxy failed its last check.",
+      "proxyFailed": "Proxy check failed: {{error}}. Change the proxy {{proxy}} before launching.",
       "socks4Dns": "Uses the SOCKS4 proxy {{proxy}}. Chromium cannot send DNS lookups through SOCKS4, so every site would be looked up outside the proxy (a DNS leak), and the profile will not open. Open it in Firefox, or give it a SOCKS5 or HTTP proxy."
     },
     "os": {

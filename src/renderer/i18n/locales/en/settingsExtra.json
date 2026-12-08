@@ -414,6 +414,7 @@
     "crashed": "{{profile}} stopped unexpectedly.",
     "crashedRestarting": "{{profile}} stopped unexpectedly. Restarting…",
     "lowMemory_one": "Low memory: closed {{count}} profile (free memory {{free}}%).",
-    "lowMemory_other": "Low memory: closed {{count}} profiles (free memory {{free}}%)."
+    "lowMemory_other": "Low memory: closed {{count}} profiles (free memory {{free}}%).",
+    "providerBlock": "Your proxy provider blocks {{host}} ({{reason}}). Use a different proxy or provider for this site."
   }
 }
