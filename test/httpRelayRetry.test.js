@@ -65,12 +65,12 @@ test('tunnel dropped right after 200 is rebuilt and the ClientHello replayed', a
   relay.close(); up.server.close();
 });
 
-test('upstream connect failures before the 200 are retried, at most twice', async () => {
+test('upstream connect failures before the 200 are retried, at most five times', async () => {
   const up = await fakeUpstream((n, sock) => { sock.write('HTTP/1.1 502 Bad Gateway\r\n\r\n'); sock.destroy(); });
   const relay = await startHttpAuthRelay({ host: '127.0.0.1', port: up.port, username: 'u', password: 'p' });
   const r = await connectViaRelay(relay.port, 'example.com:443', 'X');
   assert.match(r.buf, /^HTTP\/1\.1 502/);
-  assert.equal(up.count(), 3, '1 try + 2 retries');
+  assert.equal(up.count(), 6, '1 try + 5 retries');
   relay.close(); up.server.close();
 });
 

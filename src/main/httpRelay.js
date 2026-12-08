@@ -9,10 +9,10 @@ const tls = require('node:tls');
 const http = require('node:http');
 const https = require('node:https');
 
-const MAX_RETRIES = 2;        // fresh upstream tunnels tried after the first one fails before any destination byte
+const MAX_RETRIES = 5;        // fresh upstream tunnels tried after the first one fails before any destination byte (measured 9 Dec on DataImpulse UK: some exits reset up to 6 tunnels in a row right after the TLS ClientHello)
 const MAX_CAPTURE = 65536;    // client bytes kept for replay (a TLS ClientHello is ~0.5-2 KB)
-const RETRY_BASE_MS = 300;
-const RETRY_JITTER_MS = 300;
+const RETRY_BASE_MS = 150;
+const RETRY_JITTER_MS = 250;
 
 // options.onBlocked({ host, status, reason }): the upstream refused a CONNECT with a definitive 4xx
 // (e.g. 403 SITE_PERMANENTLY_BLOCKED): once per host.
