@@ -184,6 +184,10 @@ const CHANNELS = Object.freeze({
   PAYMENT_MANUAL_LIST: 'payment:manual-list',
   PAYMENT_MANUAL_RESOLVE: 'payment:manual-resolve',
   BILLING_GET_PLANS: 'billing:get-plans',
+  BILLING_GET_OFFERS: 'billing:get-offers',
+  TOOLS_PROFILE_TEST: 'tools:profile-test',
+  TOOLS_OPEN_IN_PROFILE: 'tools:open-in-profile',
+  TOOLS_APPLY_PROFILE_LOCALE: 'tools:apply-profile-locale',
   BILLING_PLANS_ADMIN: 'billing:plans-admin',
   BILLING_PLAN_SAVE: 'billing:plan-save',
   BILLING_PLAN_DELETE: 'billing:plan-delete',
@@ -264,6 +268,7 @@ const CHANNELS = Object.freeze({
   MEMORY_PRESSURE: 'system:memory-pressure',
 
   BATCH_PREVIEW_PROFILES_DIALOG: 'batch:preview-profiles-dialog',
+  BATCH_PREVIEW_PROFILES_TEXT: 'batch:preview-profiles-text',
   BATCH_COMMIT_PROFILE_IMPORT: 'batch:commit-profile-import',
   BATCH_IMPORT_PROGRESS: 'batch:import-progress',
   BATCH_EXPORT_PROFILES: 'batch:export-profiles',
@@ -473,6 +478,7 @@ const api = Object.freeze({
     create: (payload) => invoke(CHANNELS.PROXY_CREATE, payload),
     update: (payload) => invoke(CHANNELS.PROXY_UPDATE, payload),
     delete: (id) => invoke(CHANNELS.PROXY_DELETE, { id }),
+    // { raw, type, namePrefix, provider } (text lines) or { items: [{ type, host, port, username, password }] } (Tools page).
     batchAdd: (payload) => invoke(CHANNELS.PROXY_BATCH_ADD, payload),
     check: (payload) => invoke(CHANNELS.PROXY_CHECK, payload),
     bulkDelete: (ids) => invoke(CHANNELS.PROXY_BULK_DELETE, { ids }),
@@ -717,6 +723,8 @@ const api = Object.freeze({
   }),
   billing: Object.freeze({
     getPlans: () => invoke(CHANNELS.BILLING_GET_PLANS),
+    // Public sale offers for the Holiday Sale banner: { offers: [...] | null }.
+    getOffers: () => invoke(CHANNELS.BILLING_GET_OFFERS),
     plansAdmin: () => invoke(CHANNELS.BILLING_PLANS_ADMIN),
     savePlan: (payload) => invoke(CHANNELS.BILLING_PLAN_SAVE, payload),
     deletePlan: (payload) => invoke(CHANNELS.BILLING_PLAN_DELETE, payload),
@@ -816,6 +824,8 @@ const api = Object.freeze({
   }),
   batch: Object.freeze({
     previewProfilesFromSpreadsheet: () => invoke(CHANNELS.BATCH_PREVIEW_PROFILES_DIALOG),
+    // Tools > Bulk profile CSV builder: the CSV text from the window instead of a chosen file.
+    previewProfilesFromText: (text) => invoke(CHANNELS.BATCH_PREVIEW_PROFILES_TEXT, { text }),
     commitProfileImport: (token, options = {}) => invoke(CHANNELS.BATCH_COMMIT_PROFILE_IMPORT, {
       token,
       autoBindByCountry: Boolean(options.autoBindByCountry),
@@ -828,6 +838,12 @@ const api = Object.freeze({
       ipcRenderer.on(CHANNELS.BATCH_IMPORT_PROGRESS, listener);
       return () => ipcRenderer.removeListener(CHANNELS.BATCH_IMPORT_PROGRESS, listener);
     }
+  }),
+  // Tools page (Test this profile, Fix buttons).
+  tools: Object.freeze({
+    testProfile: (id, options = {}) => invoke(CHANNELS.TOOLS_PROFILE_TEST, { id, launch: options.launch === true }),
+    openTestPage: (id, url) => invoke(CHANNELS.TOOLS_OPEN_IN_PROFILE, { id, url }),
+    applyProfileLocale: (payload) => invoke(CHANNELS.TOOLS_APPLY_PROFILE_LOCALE, payload)
   }),
   migration: Object.freeze({
     startTransfer: (payload) => invoke(CHANNELS.MIGRATION_START_TRANSFER, payload),

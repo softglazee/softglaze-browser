@@ -322,8 +322,15 @@ export const softglazeApi = {
     choose: (choice) => getSoftglazeApi().storeRating.choose(choice),
     rate: () => getSoftglazeApi().storeRating.rate()
   },
+  // Tools page: Test this profile and its Fix buttons.
+  tools: {
+    testProfile: (id, options) => getSoftglazeApi().tools.testProfile(id, options),
+    openTestPage: (id, url) => getSoftglazeApi().tools.openTestPage(id, url),
+    applyProfileLocale: (payload) => getSoftglazeApi().tools.applyProfileLocale(payload)
+  },
   billing: {
     getPlans: () => getSoftglazeApi().billing.getPlans(),
+    getOffers: () => getSoftglazeApi().billing.getOffers(),
     plansAdmin: () => getSoftglazeApi().billing.plansAdmin(),
     savePlan: (payload) => getSoftglazeApi().billing.savePlan(payload),
     deletePlan: (payload) => getSoftglazeApi().billing.deletePlan(payload),
@@ -409,6 +416,7 @@ export const softglazeApi = {
   },
   batch: {
     previewProfilesFromSpreadsheet: () => getSoftglazeApi().batch.previewProfilesFromSpreadsheet(),
+    previewProfilesFromText: (text) => getSoftglazeApi().batch.previewProfilesFromText(text),
     commitProfileImport: (token, options) => getSoftglazeApi().batch.commitProfileImport(token, options),
     exportProfiles: () => getSoftglazeApi().batch.exportProfiles(),
     exportProfilesToFile: (options) => getSoftglazeApi().batch.exportProfilesToFile(options),

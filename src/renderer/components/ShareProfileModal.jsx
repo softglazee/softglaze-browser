@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Share2, Check } from 'lucide-react';
@@ -62,7 +63,7 @@ export default function ShareProfileModal({ profileIds = [], onClose }) {
         ) : (
           <>
             <label htmlFor="share-member" className="mt-4 block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('shareProfile.member')}</label>
-            <select
+            <Select
               id="share-member"
               value={memberId}
               onChange={(e) => setMemberId(e.target.value)}
@@ -71,7 +72,7 @@ export default function ShareProfileModal({ profileIds = [], onClose }) {
               {members.map((m) => (
                 <option key={m.id} value={m.id}>{m.name}{m.role ? ` · ${ROLE_KEY[m.role] ? t(ROLE_KEY[m.role]) : m.role}` : ''}</option>
               ))}
-            </select>
+            </Select>
 
             <span className="mt-4 block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('shareProfile.accessLevel')}</span>
             <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t('shareProfile.accessLevel')}>

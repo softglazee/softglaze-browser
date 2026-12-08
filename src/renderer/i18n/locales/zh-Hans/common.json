@@ -16,6 +16,7 @@
     "providerStatus": "服务商状态",
     "browsers": "浏览器",
     "extensions": "扩展程序",
+    "tools": "工具",
     "dataVault": "数据保险库",
     "batchImport": "批量导入",
     "trash": "回收站",
@@ -315,11 +316,10 @@
     "profilesHidden": "管理员已为你的账号关闭“配置文件”。"
   },
   "promo": {
-    "bf2026": {
-      "text": "黑色星期五：Pro 终身版 {{pro}} 或 Enterprise 终身版 {{enterprise}}，一次付清。12 月 1 日 23:59 UTC 截止。"
-    },
-    "xmas2026": {
-      "text": "圣诞特惠：Pro 终身版 {{pro}} 或 Enterprise 终身版 {{enterprise}}，一次付清。12 月 31 日 23:59 UTC 截止。"
+    "holiday2026": {
+      "text": "假日促销：Pro 终身版 {{pro}} 或 Enterprise 终身版 {{enterprise}}，一次付清。{{end}} 截止。",
+      "textOne": "假日促销：{{plan}} {{price}}，一次付清。{{end}} 截止。",
+      "textNoPrice": "假日促销：Pro 和 Enterprise 终身版限时降价，一次付清。{{end}} 截止。"
     },
     "cta": "查看优惠",
     "dismiss": "隐藏此优惠"

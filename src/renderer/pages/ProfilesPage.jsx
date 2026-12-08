@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw } from 'lucide-react';
@@ -58,7 +59,7 @@ function relTime(iso) {
 
 const CustomSelect = ({ value, onChange, className = '', children, disabled, ariaLabel }) => (
   <div className={`relative flex items-center ${className}`}>
-    <select
+    <Select
       value={value}
       onChange={onChange}
       disabled={disabled}
@@ -66,10 +67,7 @@ const CustomSelect = ({ value, onChange, className = '', children, disabled, ari
       className="w-full appearance-none bg-background border border-border rounded ps-3 pe-9 py-2 text-foreground text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition disabled:opacity-50 text-ellipsis overflow-hidden whitespace-nowrap cursor-pointer hover:border-muted-dark"
     >
       {children}
-    </select>
-    <div className="absolute inset-e-3 pointer-events-none text-muted">
-      <ChevronDown className="w-4 h-4" />
-    </div>
+    </Select>
   </div>
 );
 
@@ -493,32 +491,32 @@ function ProxyReassignModal({ onClose, count, allProxies, proxyGroups, bulkBusy,
         <p className="text-xs text-muted-foreground mt-1">{t('reassignModal.subtitle')}</p>
 
         <label className="block mt-4 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">{t('reassignModal.modeLabel')}</label>
-        <select value={mode} onChange={(e) => setMode(e.target.value)} className="mt-1.5 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
+        <Select value={mode} onChange={(e) => setMode(e.target.value)} className="mt-1.5 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
           {MODES.map((m) => <option key={m} value={m}>{t(`reassignModal.modes.${m}`)}</option>)}
-        </select>
+        </Select>
 
         {needsSource && (
           <>
             <label className="block mt-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">{t('reassignModal.sourceLabel')}</label>
-            <select value={source} onChange={(e) => setSource(e.target.value)} className="mt-1.5 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
+            <Select value={source} onChange={(e) => setSource(e.target.value)} className="mt-1.5 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
               <option value="all">{t('reassignModal.sources.all')}</option>
               <option value="unassigned">{t('reassignModal.sources.unassigned')}</option>
               <option value="group">{t('reassignModal.sources.group')}</option>
               <option value="paste">{t('reassignModal.sources.paste')}</option>
-            </select>
+            </Select>
             {source === 'group' && (
-              <select value={groupId} onChange={(e) => setGroupId(e.target.value)} className="mt-2 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
+              <Select value={groupId} onChange={(e) => setGroupId(e.target.value)} className="mt-2 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
                 <option value="">{t('reassignModal.pickGroup')}</option>
                 {proxyGroups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
-              </select>
+              </Select>
             )}
             {source === 'paste' && (
               <div className="mt-2 space-y-2">
                 <textarea value={proxyList} onChange={(e) => setProxyList(e.target.value)} rows={4} placeholder={t('reassignModal.pastePlaceholder')} className="w-full bg-input-background border border-border rounded px-3 py-2 text-xs font-mono text-foreground outline-none focus:border-primary resize-y" />
-                <select value={proxyType} onChange={(e) => setProxyType(e.target.value)} className="w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
+                <Select value={proxyType} onChange={(e) => setProxyType(e.target.value)} className="w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
                   <option value="HTTP">HTTP</option>
                   <option value="SOCKS5">SOCKS5</option>
-                </select>
+                </Select>
               </div>
             )}
             <label className="mt-3 flex items-center gap-2 text-xs text-muted-foreground cursor-pointer">
@@ -530,10 +528,10 @@ function ProxyReassignModal({ onClose, count, allProxies, proxyGroups, bulkBusy,
         {mode === 'single' && (
           <>
             <label className="block mt-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">{t('reassignModal.proxyLabel')}</label>
-            <select value={proxyId} onChange={(e) => setProxyId(e.target.value)} className="mt-1.5 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
+            <Select value={proxyId} onChange={(e) => setProxyId(e.target.value)} className="mt-1.5 w-full bg-input-background border border-border rounded px-3 py-2 text-sm text-foreground outline-none focus:border-primary">
               <option value="">{t('reassignModal.pickProxy')}</option>
               {allProxies.map((p) => <option key={p.id} value={p.id}>{p.name || `${p.host}:${p.port}`}</option>)}
-            </select>
+            </Select>
           </>
         )}
 
@@ -1669,10 +1667,9 @@ export default function ProfilesPage() {
                             </button>
                             <div className="w-px h-6 bg-border"></div>
                             <div className="relative">
-                              <select value={isSelected ? pd.osVersion : os.versions[0]} onChange={e => { updatePd('os', os.id); updatePd('osVersion', e.target.value); }} className="appearance-none bg-transparent outline-none text-muted hover:text-foreground px-3 pe-8 py-2 text-sm cursor-pointer">
+                              <Select value={isSelected ? pd.osVersion : os.versions[0]} onChange={e => { updatePd('os', os.id); updatePd('osVersion', e.target.value); }} className="appearance-none bg-transparent outline-none text-muted hover:text-foreground px-3 pe-8 py-2 text-sm cursor-pointer">
                                 {os.versions.map(v => <option key={v} value={v} className="bg-surface text-foreground">{osVersionLabel(t, os.id, v)}</option>)}
-                              </select>
-                              <ChevronDown className="absolute inset-e-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
+                              </Select>
                             </div>
                           </div>
                         );
@@ -2708,7 +2705,7 @@ export default function ProfilesPage() {
             {/* Slots the queue keeps open; each frees when its browser closes. */}
             {launchQueue && (
               <label className="inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground me-1 select-none" title={t('bulk.queueWidthTitle', 'How many profiles stay open at the same time. The next one opens as soon as you close one.')}>
-                <select
+                <Select
                   value={launchQueueWidth}
                   onChange={(e) => setLaunchQueueWidth(Number(e.target.value) || 1)}
                   disabled={bulkBusy}
@@ -2716,7 +2713,7 @@ export default function ProfilesPage() {
                   className="bg-card border border-border rounded-md px-1.5 py-0.5 text-[11.5px] text-foreground focus:border-primary outline-none cursor-pointer"
                 >
                   {[1, 2, 3, 4, 5, 6, 8, 10].map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
+                </Select>
                 {t('bulk.queueWidth', 'at a time')}
               </label>
             )}

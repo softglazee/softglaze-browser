@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Smartphone, Globe, Loader2, QrCode, Copy, Check, X, ShieldCheck, Trash2, Pencil, RefreshCw, Wifi, WifiOff, FolderSync, AlertTriangle } from 'lucide-react';
@@ -224,9 +225,9 @@ function ConfirmPairing({ t, pairing, members, me, secondsLeft, busy, onConfirm,
         {members.length > 0 && (
           <label className="text-[12px] text-muted-foreground space-y-1">
             <span>{t('confirm.member')}</span>
-            <select value={memberId ?? ''} onChange={(e) => setMemberId(e.target.value ? Number(e.target.value) : null)} className="w-full h-10 bg-input-background border border-border rounded-lg px-2 text-[13px] text-foreground outline-none focus:border-primary">
+            <Select value={memberId ?? ''} onChange={(e) => setMemberId(e.target.value ? Number(e.target.value) : null)} className="w-full h-10 bg-input-background border border-border rounded-lg px-2 text-[13px] text-foreground outline-none focus:border-primary">
               {members.map((m) => <option key={m.id} value={m.id}>{m.name} ({t(`roles.${m.role}`, { defaultValue: m.role })})</option>)}
-            </select>
+            </Select>
           </label>
         )}
       </div>

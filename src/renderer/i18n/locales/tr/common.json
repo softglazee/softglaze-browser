@@ -16,6 +16,7 @@
     "providerStatus": "Sağlayıcı durumu",
     "browsers": "Tarayıcılar",
     "extensions": "Uzantılar",
+    "tools": "Araçlar",
     "dataVault": "Veri Kasası",
     "batchImport": "Toplu içe aktarma",
     "trash": "Çöp kutusu",
@@ -315,11 +316,10 @@
     "profilesHidden": "Profiller hesabınız için bir yönetici tarafından kapatıldı."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro Ömür Boyu {{pro}} veya Enterprise Ömür Boyu {{enterprise}}, tek ödeme. 1 Aralık 23:59 UTC'de sona erer."
-    },
-    "xmas2026": {
-      "text": "Yılbaşı kampanyası: Pro Ömür Boyu {{pro}} veya Enterprise Ömür Boyu {{enterprise}}, tek ödeme. 31 Aralık 23:59 UTC'de sona erer."
+    "holiday2026": {
+      "text": "Tatil kampanyası: Pro Ömür Boyu {{pro}} veya Enterprise Ömür Boyu {{enterprise}}, tek ödeme. Bitiş: {{end}}.",
+      "textOne": "Tatil kampanyası: {{plan}} {{price}}, tek ödeme. Bitiş: {{end}}.",
+      "textNoPrice": "Tatil kampanyası: Pro ve Enterprise Ömür Boyu, indirimli tek seferlik fiyatla. Bitiş: {{end}}."
     },
     "cta": "Teklifi gör",
     "dismiss": "Bu teklifi gizle"

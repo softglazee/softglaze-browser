@@ -28,6 +28,13 @@ const ProxyProvidersPage = lazy(() => import('@/pages/ProxyProvidersPage.jsx'));
 const FreeProxiesPage = lazy(() => import('@/pages/FreeProxiesPage.jsx'));
 const ProviderStatusPage = lazy(() => import('@/pages/ProviderStatusPage.jsx'));
 const AiPage = lazy(() => import('@/pages/AiPage.jsx'));
+const ToolsHubPage = lazy(() => import('@/pages/tools/ToolsHubPage.jsx'));
+const ProfileTestPage = lazy(() => import('@/pages/tools/ProfileTestPage.jsx'));
+const ProxyConverterPage = lazy(() => import('@/pages/tools/ProxyConverterPage.jsx'));
+const CookieConverterPage = lazy(() => import('@/pages/tools/CookieConverterPage.jsx'));
+const TimezoneMatcherPage = lazy(() => import('@/pages/tools/TimezoneMatcherPage.jsx'));
+const UsernameBuilderPage = lazy(() => import('@/pages/tools/UsernameBuilderPage.jsx'));
+const ProfileCsvPage = lazy(() => import('@/pages/tools/ProfileCsvPage.jsx'));
 
 function PageFallback() {
   return (
@@ -64,6 +71,13 @@ export default function App() {
                   <Route path="/browsers" element={<FeatureRoute feature="browsers"><BrowsersPage /></FeatureRoute>} />
                   <Route path="/trash" element={<FeatureRoute feature="trash"><TrashPage /></FeatureRoute>} />
                   <Route path="/batch-import" element={<FeatureRoute feature="batchImport"><BatchImportPage /></FeatureRoute>} />
+                  <Route path="/tools" element={<ToolsHubPage />} />
+                  <Route path="/tools/profile-test" element={<ProfileTestPage />} />
+                  <Route path="/tools/proxy-converter" element={<ProxyConverterPage />} />
+                  <Route path="/tools/cookie-converter" element={<CookieConverterPage />} />
+                  <Route path="/tools/timezone-matcher" element={<TimezoneMatcherPage />} />
+                  <Route path="/tools/username-builder" element={<UsernameBuilderPage />} />
+                  <Route path="/tools/profile-csv" element={<ProfileCsvPage />} />
                   <Route path="/automation" element={<AutomationPage />} />
                   <Route path="/members" element={<FeatureRoute feature="members"><MembersPage /></FeatureRoute>} />
                   <Route path="/account" element={<AccountSettingsPage />} />

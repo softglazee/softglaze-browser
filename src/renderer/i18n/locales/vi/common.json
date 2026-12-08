@@ -16,6 +16,7 @@
     "providerStatus": "Trạng thái nhà cung cấp",
     "browsers": "Trình duyệt",
     "extensions": "Tiện ích",
+    "tools": "Công cụ",
     "dataVault": "Kho dữ liệu",
     "batchImport": "Nhập hàng loạt",
     "trash": "Thùng rác",
@@ -315,11 +316,10 @@
     "profilesHidden": "Quản trị viên đã tắt Hồ sơ cho tài khoản của bạn."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro Trọn đời {{pro}} hoặc Enterprise Trọn đời {{enterprise}}, thanh toán một lần. Kết thúc lúc 23:59 UTC ngày 1/12."
-    },
-    "xmas2026": {
-      "text": "Đợt Giáng sinh: Pro Trọn đời {{pro}} hoặc Enterprise Trọn đời {{enterprise}}, thanh toán một lần. Kết thúc lúc 23:59 UTC ngày 31/12."
+    "holiday2026": {
+      "text": "Khuyến mãi dịp lễ: Pro Trọn đời {{pro}} hoặc Enterprise Trọn đời {{enterprise}}, thanh toán một lần. Kết thúc: {{end}}.",
+      "textOne": "Khuyến mãi dịp lễ: {{plan}} {{price}}, thanh toán một lần. Kết thúc: {{end}}.",
+      "textNoPrice": "Khuyến mãi dịp lễ: Pro và Enterprise Trọn đời với giá một lần được giảm. Kết thúc: {{end}}."
     },
     "cta": "Xem ưu đãi",
     "dismiss": "Ẩn ưu đãi này"

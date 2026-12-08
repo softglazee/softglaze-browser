@@ -16,6 +16,7 @@
     "providerStatus": "Status dos provedores",
     "browsers": "Navegadores",
     "extensions": "Extensões",
+    "tools": "Ferramentas",
     "dataVault": "Cofre de dados",
     "batchImport": "Importação em lote",
     "trash": "Lixeira",
@@ -328,11 +329,10 @@
     "profilesHidden": "Perfis foi desativado para sua conta por um administrador."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro Vitalício {{pro}} ou Enterprise Vitalício {{enterprise}}, pagamento único. Termina em 1º de dez., às 23:59 UTC."
-    },
-    "xmas2026": {
-      "text": "Oferta de Natal: Pro Vitalício {{pro}} ou Enterprise Vitalício {{enterprise}}, pagamento único. Termina em 31 de dez., às 23:59 UTC."
+    "holiday2026": {
+      "text": "Promoção de fim de ano: Pro Vitalício {{pro}} ou Enterprise Vitalício {{enterprise}}, pagamento único. Termina em {{end}}.",
+      "textOne": "Promoção de fim de ano: {{plan}} {{price}}, pagamento único. Termina em {{end}}.",
+      "textNoPrice": "Promoção de fim de ano: Pro e Enterprise Vitalício por um preço único reduzido. Termina em {{end}}."
     },
     "cta": "Ver a oferta",
     "dismiss": "Ocultar esta oferta"

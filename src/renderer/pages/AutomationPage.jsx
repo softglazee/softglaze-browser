@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -257,7 +258,7 @@ function MacrosPanel() {
           {t('macros.intro')}
         </p>
         <div className="flex items-center gap-2">
-          <select
+          <Select
             value={targetProfile}
             onChange={(e) => setTargetProfile(e.target.value)}
             className="h-9 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground max-w-[180px]"
@@ -265,7 +266,7 @@ function MacrosPanel() {
           >
             {profiles.length === 0 && <option value="">{t('macros.noProfiles')}</option>}
             {profiles.map((p) => <option key={p.id} value={String(p.id)}>{p.title || t('macros.profileFallback', { id: p.id })}</option>)}
-          </select>
+          </Select>
           <button
             onClick={toggleRecording}
             disabled={busyRec || (!recording && !targetProfile)}
@@ -457,10 +458,10 @@ function ScheduleModal({ macros, profiles, onClose }) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('scheduleModal.macroLabel')}</label>
-              <select value={macroId} onChange={(e) => setMacroId(e.target.value)} className="w-full h-9 bg-input-background border border-border rounded-lg px-2 text-[13px] text-foreground">
+              <Select value={macroId} onChange={(e) => setMacroId(e.target.value)} className="w-full h-9 bg-input-background border border-border rounded-lg px-2 text-[13px] text-foreground">
                 <option value="">{t('scheduleModal.selectMacro')}</option>
                 {macros.map((m) => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('scheduleModal.everyMinutes')}</label>
@@ -561,9 +562,9 @@ function MacroEditorModal({ macro, onClose, onSaved }) {
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">{t('editorModal.stepsLabel', { count: steps.length })}</label>
               <div className="flex items-center gap-1.5">
-                <select value={addType} onChange={(e) => setAddType(e.target.value)} className="h-8 bg-input-background border border-border rounded-lg px-2 text-[12px] text-foreground">
+                <Select value={addType} onChange={(e) => setAddType(e.target.value)} className="h-8 bg-input-background border border-border rounded-lg px-2 text-[12px] text-foreground">
                   {MACRO_STEP_TYPES.map((s) => <option key={s.type} value={s.type}>{t(`stepTypes.${s.type}`)}</option>)}
-                </select>
+                </Select>
                 <button onClick={addStep} className="h-8 px-2.5 rounded-lg border border-border text-[12px] text-foreground hover:bg-secondary inline-flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> {t('editorModal.addStep')}</button>
               </div>
             </div>
@@ -586,16 +587,16 @@ function MacroEditorModal({ macro, onClose, onSaved }) {
                       <span className="mt-1 text-muted-foreground cursor-grab active:cursor-grabbing" title={t('editorModal.dragToReorder')}><GripVertical className="w-4 h-4" /></span>
                       <span className="mt-1 text-[10px] font-mono text-muted-foreground w-5 text-center">{i + 1}</span>
                       <div className="min-w-0 flex-1 space-y-1.5">
-                        <select value={s.type} onChange={(e) => changeType(i, e.target.value)} className="h-7 bg-input-background border border-border rounded px-1.5 text-[12px] text-foreground">
+                        <Select value={s.type} onChange={(e) => changeType(i, e.target.value)} className="h-7 bg-input-background border border-border rounded px-1.5 text-[12px] text-foreground">
                           {MACRO_STEP_TYPES.map((d) => <option key={d.type} value={d.type}>{t(`stepTypes.${d.type}`)}</option>)}
-                        </select>
+                        </Select>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                           {def.fields.map((f) => {
                             const fieldLabel = t(`stepFields.${s.type}.${f.key}`);
                             const fieldPlaceholder = f.placeholder ? t(`stepFields.${s.type}.${f.key}Placeholder`) : fieldLabel;
                             if (f.kind === 'choice') {
                               return (
-                                <select
+                                <Select
                                   key={f.key}
                                   value={s[f.key] ?? f.options[0]}
                                   onChange={(e) => updateStep(i, { [f.key]: e.target.value })}
@@ -605,7 +606,7 @@ function MacroEditorModal({ macro, onClose, onSaved }) {
                                   {f.options.map((o) => (
                                     <option key={o} value={o}>{t(`stepFieldOptions.${o}`, { defaultValue: o })}</option>
                                   ))}
-                                </select>
+                                </Select>
                               );
                             }
                             return (
@@ -979,14 +980,14 @@ function ParallelPanel() {
         <div className="flex items-end gap-3">
           <div className="flex-1 min-w-0">
             <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('parallel.macroLabel')}</label>
-            <select
+            <Select
               value={macroId}
               onChange={(e) => setMacroId(e.target.value)}
               className="w-full h-9 rounded-lg border border-border bg-card px-2 text-[12.5px] text-foreground"
             >
               {macros.length === 0 && <option value="">{t('parallel.noMacros')}</option>}
               {macros.map((m) => <option key={m.id} value={String(m.id)}>{t('parallel.macroOption', { name: m.name, count: m.stepCount })}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="w-24 shrink-0">
             <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground mb-1.5">{t('parallel.concurrency')}</label>
@@ -1430,19 +1431,19 @@ function WarmerPanel() {
           <label className="block text-[10px] uppercase tracking-wider font-semibold text-muted-foreground">{t('warmer.sitesLabel', { count: sites.length })}</label>
 
           <div className="flex items-center gap-2">
-            <select value={presetPick} onChange={(e) => setPresetPick(e.target.value)} className="h-8 flex-1 min-w-0 bg-input-background border border-border rounded-lg px-2 text-[12px] text-foreground outline-none focus:border-primary">
+            <Select value={presetPick} onChange={(e) => setPresetPick(e.target.value)} className="h-8 flex-1 min-w-0 bg-input-background border border-border rounded-lg px-2 text-[12px] text-foreground outline-none focus:border-primary">
               <option value="">{t('warmer.addSuggested')}</option>
               {PRESET_SITES.map((p) => <option key={p.url} value={p.url}>{p.label}</option>)}
-            </select>
+            </Select>
             <button onClick={addPreset} disabled={!presetPick} className="h-8 px-2.5 rounded-lg border border-border text-[12px] text-foreground hover:bg-secondary disabled:opacity-50 inline-flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> {t('warmer.add')}</button>
           </div>
           {/* The seconds and behaviour here apply to every link added */}
           <div className="flex items-center gap-2">
             <input value={customUrl} onChange={(e) => setCustomUrl(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') addCustom(); }} placeholder={t('warmer.customPlaceholder')} className="h-8 flex-1 min-w-0 bg-input-background border border-border rounded-lg px-3 text-[12px] text-foreground outline-none focus:border-primary" />
             <NumberInput min={3} max={600} fallback={30} value={addSeconds} onCommit={setAddSeconds} title={t('warmer.addSecondsTitle')} className="w-14 h-8 bg-input-background border border-border rounded-lg px-1.5 text-[11.5px] text-center text-foreground outline-none focus:border-primary" />
-            <select value={addBehavior} onChange={(e) => setAddBehavior(e.target.value)} title={t('warmer.addBehaviorTitle')} className="h-8 shrink-0 bg-input-background border border-border rounded-lg px-1.5 text-[11.5px] text-foreground outline-none focus:border-primary">
+            <Select value={addBehavior} onChange={(e) => setAddBehavior(e.target.value)} title={t('warmer.addBehaviorTitle')} className="h-8 shrink-0 bg-input-background border border-border rounded-lg px-1.5 text-[11.5px] text-foreground outline-none focus:border-primary">
               {Object.keys(CLICK_LABELS).map((k) => <option key={k} value={k}>{t(`clickLabels.${k}`)}</option>)}
-            </select>
+            </Select>
             <button onClick={addCustom} disabled={!customUrl.trim()} className="h-8 px-2.5 rounded-lg border border-border text-[12px] text-foreground hover:bg-secondary disabled:opacity-50 inline-flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> {t('warmer.add')}</button>
           </div>
 
@@ -1484,10 +1485,10 @@ function WarmerPanel() {
                 <>
                   <input type="number" min={3} max={600} defaultValue={addSeconds} onChange={(e) => bulkSetSeconds(e.target.value)} title={t('warmer.bulkSetSeconds')} className="w-14 h-7 bg-input-background border border-border rounded px-1.5 text-center text-foreground outline-none focus:border-primary" />
                   <span className="text-muted-foreground">{t('warmer.secondsUnit')}</span>
-                  <select value="" onChange={(e) => { if (e.target.value) bulkSetBehavior(e.target.value); }} title={t('warmer.bulkSetBehavior')} className="h-7 bg-input-background border border-border rounded px-1.5 text-foreground outline-none focus:border-primary">
+                  <Select value="" onChange={(e) => { if (e.target.value) bulkSetBehavior(e.target.value); }} title={t('warmer.bulkSetBehavior')} className="h-7 bg-input-background border border-border rounded px-1.5 text-foreground outline-none focus:border-primary">
                     <option value="">{t('warmer.setBehavior')}</option>
                     {Object.keys(CLICK_LABELS).map((k) => <option key={k} value={k}>{t(`clickLabels.${k}`)}</option>)}
-                  </select>
+                  </Select>
                   <button onClick={bulkDeleteSites} className="h-7 px-2 rounded border border-border text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" /> {t('warmer.deleteSelected')}</button>
                 </>
               )}
@@ -1508,9 +1509,9 @@ function WarmerPanel() {
                   <input type="number" min={3} max={600} value={s.seconds} onChange={(e) => updateSite(i, { seconds: e.target.value })} title={t('warmer.secondsTitle')} className="w-14 h-7 bg-input-background border border-border rounded px-1.5 text-[11.5px] text-center text-foreground outline-none focus:border-primary" />
                   <span className="text-[10px] text-muted-foreground">{t('warmer.secondsUnit')}</span>
                 </div>
-                <select value={s.clickMode} onChange={(e) => updateSite(i, { clickMode: e.target.value })} title={t('warmer.behaviourTitle')} className="h-7 shrink-0 bg-input-background border border-border rounded px-1.5 text-[11.5px] text-foreground outline-none focus:border-primary">
+                <Select value={s.clickMode} onChange={(e) => updateSite(i, { clickMode: e.target.value })} title={t('warmer.behaviourTitle')} className="h-7 shrink-0 bg-input-background border border-border rounded px-1.5 text-[11.5px] text-foreground outline-none focus:border-primary">
                   {Object.keys(CLICK_LABELS).map((k) => <option key={k} value={k}>{t(`clickLabels.${k}`)}</option>)}
-                </select>
+                </Select>
                 <button onClick={() => removeSite(i)} title={t('warmer.remove')} className="shrink-0 w-7 h-7 grid place-items-center rounded text-muted-foreground hover:text-red-400 hover:bg-red-500/10"><X className="w-3.5 h-3.5" /></button>
               </div>
             ))}
@@ -1568,16 +1569,16 @@ function WarmerPanel() {
             <button onClick={selectNone} className="h-7 px-2 rounded-md border border-border text-[11px] text-foreground hover:bg-secondary">{t('warmer.selectNone')}</button>
             <button onClick={invertSel} className="h-7 px-2 rounded-md border border-border text-[11px] text-foreground hover:bg-secondary">{t('warmer.invert')}</button>
             {groupList.length > 0 && (
-              <select value="" onChange={(e) => addByGroup(e.target.value)} className="h-7 rounded-md border border-border bg-input-background text-[11px] text-foreground px-1.5 outline-none focus:border-primary">
+              <Select value="" onChange={(e) => addByGroup(e.target.value)} className="h-7 rounded-md border border-border bg-input-background text-[11px] text-foreground px-1.5 outline-none focus:border-primary">
                 <option value="">{t('warmer.addGroup')}</option>
                 {groupList.map(([gid, gname]) => <option key={gid} value={gid}>{gname}</option>)}
-              </select>
+              </Select>
             )}
             {tagList.length > 0 && (
-              <select value="" onChange={(e) => addByTag(e.target.value)} className="h-7 rounded-md border border-border bg-input-background text-[11px] text-foreground px-1.5 outline-none focus:border-primary">
+              <Select value="" onChange={(e) => addByTag(e.target.value)} className="h-7 rounded-md border border-border bg-input-background text-[11px] text-foreground px-1.5 outline-none focus:border-primary">
                 <option value="">{t('warmer.addTag')}</option>
                 {tagList.map((tg) => <option key={tg} value={tg}>{tg}</option>)}
-              </select>
+              </Select>
             )}
           </div>
           <div className="flex items-center gap-2 mb-2">

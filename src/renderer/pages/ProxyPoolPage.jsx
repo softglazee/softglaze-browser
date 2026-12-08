@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -125,17 +126,14 @@ function Field({ label, children }) {
 
 const CustomSelect = ({ value, onChange, className = '', children, disabled }) => (
   <div className={`relative flex items-center ${className}`}>
-    <select
+    <Select
       value={value}
       onChange={onChange}
       disabled={disabled}
       className="w-full appearance-none bg-background border border-border rounded ps-3 pe-9 py-2 text-foreground text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition disabled:opacity-50 text-ellipsis overflow-hidden whitespace-nowrap cursor-pointer hover:border-muted-dark"
     >
       {children}
-    </select>
-    <div className="absolute inset-e-3 pointer-events-none text-muted">
-      <ChevronDown className="w-4 h-4" />
-    </div>
+    </Select>
   </div>
 );
 
@@ -836,7 +834,7 @@ export default function ProxyPoolPage() {
               <div className="flex items-center gap-2 me-1">
                 <span className="text-[11px] font-medium text-muted-foreground">{t('rotation.label')}</span>
                 <DenyTip deny={denyPolicy}>
-                <select
+                <Select
                   value={proxyPolicy}
                   onChange={(e) => applyProxyPolicy(e.target.value)}
                   disabled={Boolean(denyPolicy)}
@@ -847,7 +845,7 @@ export default function ProxyPoolPage() {
                   <option value="sticky">{t('rotation.sticky')}</option>
                   <option value="failover">{t('rotation.failover')}</option>
                   <option value="latency-optimized">{t('rotation.latencyOptimized')}</option>
-                </select>
+                </Select>
                 </DenyTip>
                 {proxyPolicy === 'failover' && (
                   <DenyTip deny={denyPolicy}>
@@ -1119,11 +1117,11 @@ export default function ProxyPoolPage() {
             <div className="flex items-center justify-between mb-3 gap-3 flex-wrap">
               <span className="text-sm font-semibold text-foreground">{t('groupsPage.groupsTitle', 'Groups and countries')}</span>
               <div className="flex items-center gap-2 flex-wrap">
-                <select value={autoGroupLevel} onChange={(e) => setAutoGroupLevel(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('autoGroup.granularityTooltip')}>
+                <Select value={autoGroupLevel} onChange={(e) => setAutoGroupLevel(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('autoGroup.granularityTooltip')}>
                   <option value="country">{t('autoGroup.country')}</option>
                   <option value="state">{t('autoGroup.state')}</option>
                   <option value="city">{t('autoGroup.city')}</option>
-                </select>
+                </Select>
                 <DenyTip deny={denyManage}>
                   <button onClick={handleAutoGroup} disabled={autoGrouping || proxies.length === 0 || Boolean(denyManage)} title={denyManage ? undefined : t('autoGroup.buttonTooltip')} className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[12px] font-medium border border-dashed border-border text-muted-foreground hover:text-foreground hover:border-primary transition-colors disabled:opacity-50">
                     {autoGrouping ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Boxes className="w-3.5 h-3.5" />} {t('autoGroup.button')}
@@ -1221,37 +1219,37 @@ export default function ProxyPoolPage() {
         <div className="relative max-w-sm flex-1 min-w-[220px]">
           <Input icon={Search} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('search.placeholder')} />
         </div>
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('filterBar.statusTip', 'Check status')}>
+        <Select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('filterBar.statusTip', 'Check status')}>
           <option value="all">{t('filterBar.statusAll', 'Any status')}</option>
           <option value="verified">{t('stats.verified')} ({verifiedCount})</option>
           <option value="failed">{t('stats.nonVerified')} ({failedCount})</option>
-        </select>
-        <select value={blacklistFilter} onChange={(e) => setBlacklistFilter(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('blacklistFilter.cleanTip')}>
+        </Select>
+        <Select value={blacklistFilter} onChange={(e) => setBlacklistFilter(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('blacklistFilter.cleanTip')}>
           <option value="all">{t('filterBar.blocklistAll', 'Any blocklist')}</option>
           <option value="clean">{t('blacklistFilter.clean')} ({blCounts.clean})</option>
           <option value="blacklisted">{t('blacklistFilter.blacklisted')} ({blCounts.listed})</option>
-        </select>
-        <select value={speedFilter} onChange={(e) => setSpeedFilter(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('speedFilter.fastTip')}>
+        </Select>
+        <Select value={speedFilter} onChange={(e) => setSpeedFilter(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('speedFilter.fastTip')}>
           <option value="all">{t('filterBar.speedAll', 'Any speed')}</option>
           <option value="fast">{t('speedFilter.fast')} ({spdCounts.fast})</option>
           <option value="slow">{t('speedFilter.slow')} ({spdCounts.slow})</option>
-        </select>
-        <select value={String(activeGroup).startsWith('provider:') ? 'all' : String(activeGroup)} onChange={(e) => setActiveGroup(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground max-w-[220px]" title={t('filterBar.groupTip', 'Group or country')}>
+        </Select>
+        <Select value={String(activeGroup).startsWith('provider:') ? 'all' : String(activeGroup)} onChange={(e) => setActiveGroup(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground max-w-[220px]" title={t('filterBar.groupTip', 'Group or country')}>
           <option value="all">{t('filterBar.groupAll', 'All groups')} ({proxies.length})</option>
           <option value="none">{t('filters.ungrouped')} ({proxies.filter((p) => !p.proxyGroupId).length})</option>
           {groups.map((g) => <option key={g.id} value={String(g.id)}>{g.name} ({g.proxyCount ?? 0})</option>)}
-        </select>
+        </Select>
         {Object.keys(providerCounts).length > 0 && (
-          <select value={String(activeGroup).startsWith('provider:') ? String(activeGroup) : ''} onChange={(e) => setActiveGroup(e.target.value || 'all')} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground max-w-[200px]" title={t('filters.byProvider')}>
+          <Select value={String(activeGroup).startsWith('provider:') ? String(activeGroup) : ''} onChange={(e) => setActiveGroup(e.target.value || 'all')} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground max-w-[200px]" title={t('filters.byProvider')}>
             <option value="">{t('filterBar.providerAll', 'All providers')}</option>
             {Object.entries(providerCounts).map(([prov, cnt]) => <option key={prov} value={`provider:${prov}`}>{providerLabel(prov)} ({cnt})</option>)}
-          </select>
+          </Select>
         )}
-        <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('sort.tooltip')}>
+        <Select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="h-8 rounded-lg border border-border bg-card px-2 text-[12px] text-foreground" title={t('sort.tooltip')}>
           <option value="default">{t('sort.default')}</option>
           <option value="fastest">{t('sort.fastest')}</option>
           <option value="slowest">{t('sort.slowest')}</option>
-        </select>
+        </Select>
         {(statusFilter !== 'all' || activeGroup !== 'all' || blacklistFilter !== 'all' || speedFilter !== 'all' || search.trim()) && (
           <button type="button" onClick={() => { setStatusFilter('all'); setActiveGroup('all'); setBlacklistFilter('all'); setSpeedFilter('all'); setSearch(''); }} className="h-8 px-2.5 rounded-lg text-[12px] text-muted-foreground hover:text-foreground border border-transparent hover:border-border">
             {t('filterBar.reset', 'Reset filters')}

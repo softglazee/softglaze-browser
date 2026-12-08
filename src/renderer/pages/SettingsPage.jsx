@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCcw, StopCircle, Loader2, Database, Clock, Zap, Settings2, ChevronDown, Mail, Send, CheckCircle2, ShieldCheck, Users, Globe2, Layers, Network, FolderSync, SlidersHorizontal, Power, KeyRound, Languages, Search, FlaskConical, AlertCircle, Star, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -45,7 +46,7 @@ const numCls = 'w-20 bg-input-background border border-border rounded px-2 py-1 
 function CustomSelect({ value, onChange, className = '', children, disabled, id }) {
   return (
     <div className={`relative flex items-center ${className}`}>
-      <select
+      <Select
         id={id}
         value={value}
         onChange={onChange}
@@ -53,10 +54,7 @@ function CustomSelect({ value, onChange, className = '', children, disabled, id 
         className="w-full appearance-none bg-input-background border border-border rounded ps-3 pe-9 py-1.5 text-foreground text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition disabled:opacity-50 text-ellipsis overflow-hidden whitespace-nowrap cursor-pointer hover:border-muted-dark"
       >
         {children}
-      </select>
-      <div className="absolute end-3 pointer-events-none text-muted-foreground">
-        <ChevronDown className="w-4 h-4" />
-      </div>
+      </Select>
     </div>
   );
 }

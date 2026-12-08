@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Wand2, X, Loader2, Server, ListPlus, Ban, Link2, AlertTriangle, CheckCircle2, Zap, Turtle, ShieldCheck, ShieldAlert, Gift, Square } from 'lucide-react';
@@ -192,17 +193,17 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className={labelCls}>{t('quickGenerate.group')}</label>
-              <select className={selectCls} style={chevronStyle} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+              <Select className={selectCls} style={chevronStyle} value={groupId} onChange={(e) => setGroupId(e.target.value)}>
                 <option value="ungrouped">{t('quickGenerate.ungrouped')}</option>
                 {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
                 <option value="__new__">{t('quickGenerate.createNewGroup')}</option>
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{t('quickGenerate.operatingSystem')}</label>
-              <select className={selectCls} style={chevronStyle} value={os} onChange={(e) => setOs(e.target.value)}>
+              <Select className={selectCls} style={chevronStyle} value={os} onChange={(e) => setOs(e.target.value)}>
                 {osPlatforms.map((o) => <option key={o.id} value={o.id}>{o.id}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
 
@@ -252,7 +253,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           {proxyMode === 'pool' && (proxyGroups.length > 0 || providers.length > 0) && (
             <div>
               <label className={labelCls}>{t('quickGenerate.proxySource')}</label>
-              <select className={selectCls} style={chevronStyle} value={proxySource} onChange={(e) => setProxySource(e.target.value)}>
+              <Select className={selectCls} style={chevronStyle} value={proxySource} onChange={(e) => setProxySource(e.target.value)}>
                 <option value="">{t('quickGenerate.allProxies', { count: proxies.length })}</option>
                 {proxyGroups.length > 0 && (
                   <optgroup label={t('quickGenerate.optgroupGroups')}>
@@ -264,7 +265,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
                     {providers.map(([k, c]) => <option key={`p${k}`} value={`provider:${k}`}>{providerTagLabel(k, PROVIDER_NAMES, pulledNames)} ({c})</option>)}
                   </optgroup>
                 )}
-              </select>
+              </Select>
             </div>
           )}
 

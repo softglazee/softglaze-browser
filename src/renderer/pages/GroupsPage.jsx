@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,17 +17,14 @@ const GROUP_COLORS = ['#3b82f6', '#22c55e', '#eab308', '#ef4444', '#a855f7', '#e
 
 const CustomSelect = ({ value, onChange, className = '', children, disabled }) => (
   <div className={`relative flex items-center ${className}`}>
-    <select
+    <Select
       value={value}
       onChange={onChange}
       disabled={disabled}
       className="w-full appearance-none bg-background border border-border rounded ps-3 pe-8 py-1.5 text-foreground text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary transition disabled:opacity-50 text-ellipsis overflow-hidden whitespace-nowrap cursor-pointer hover:border-muted-dark shadow-sm"
     >
       {children}
-    </select>
-    <div className="absolute inset-e-2.5 pointer-events-none text-muted">
-      <ChevronDown className="w-3.5 h-3.5" />
-    </div>
+    </Select>
   </div>
 );
 

@@ -231,6 +231,8 @@ const api = {
   // Public price list (no auth): the active plans and their prices.
   // include=free (1.0.27): the server also lists the Free plan, first; older apps never ask for it.
   plans: () => requestJson('GET', `/v1/plans/public?tenantId=${encodeURIComponent(tenantConfig().tenantId)}&include=free`, null, { timeoutMs: 8000 }),
+  // Public sale offers (no auth): [{ key, tier, amount (cents), currency, lifetime, state, endsAt, ... }] for the Holiday Sale banner.
+  offers: () => requestJson('GET', `/v1/plans/offers?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
   // The Free plan's partner deals card (public, our own server only) and its click counter (no personal data).
   partnerDeals: () => requestJson('GET', `/v1/partner-deals?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 8000 }),
   partnerDealClick: (id) => requestJson('POST', `/v1/partner-deals/${encodeURIComponent(String(id))}/click`, { tenantId: tenantConfig().tenantId }, { timeoutMs: 6000 }),

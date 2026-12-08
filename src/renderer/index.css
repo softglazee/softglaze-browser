@@ -399,3 +399,23 @@
   unicode-bidi: isolate;
 }
 [dir="rtl"] .font-mono { unicode-bidi: plaintext; }
+
+/* Drop-down lists (every single-choice <select>). The native arrow sat flush against the right border, so it is
+   replaced by one chevron 0.75rem from the edge with room reserved for it (the text never runs under it). It is
+   unlayered on purpose: utilities such as px-2 live in a layer and would otherwise cut the reserved space.
+   RTL puts the chevron on the left. The chevron colour follows the theme through two data URIs. */
+:root, .dark { --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238b94a7' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); }
+.light { --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23475569' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E"); }
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+  padding-inline-end: 2.25rem;
+  text-overflow: ellipsis;
+}
+[dir="rtl"] select:not([multiple]):not([size]) { background-position: left 0.75rem center; }
+select:not([multiple]):not([size]):disabled { opacity: 0.55; }
+select option { background-color: var(--popover); color: var(--popover-foreground); }

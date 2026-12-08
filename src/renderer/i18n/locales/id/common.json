@@ -16,6 +16,7 @@
     "providerStatus": "Status penyedia",
     "browsers": "Browser",
     "extensions": "Ekstensi",
+    "tools": "Alat",
     "dataVault": "Brankas Data",
     "batchImport": "Impor massal",
     "trash": "Sampah",
@@ -302,11 +303,10 @@
     "profilesHidden": "Profil dimatikan untuk akun Anda oleh administrator."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro Seumur Hidup {{pro}} atau Enterprise Seumur Hidup {{enterprise}}, sekali bayar. Berakhir 1 Des, pukul 23.59 UTC."
-    },
-    "xmas2026": {
-      "text": "Gelombang Natal: Pro Seumur Hidup {{pro}} atau Enterprise Seumur Hidup {{enterprise}}, sekali bayar. Berakhir 31 Des, pukul 23.59 UTC."
+    "holiday2026": {
+      "text": "Promo Liburan: Pro Seumur Hidup {{pro}} atau Enterprise Seumur Hidup {{enterprise}}, sekali bayar. Berakhir {{end}}.",
+      "textOne": "Promo Liburan: {{plan}} {{price}}, sekali bayar. Berakhir {{end}}.",
+      "textNoPrice": "Promo Liburan: Pro dan Enterprise Seumur Hidup dengan harga sekali bayar yang lebih murah. Berakhir {{end}}."
     },
     "cta": "Lihat penawaran",
     "dismiss": "Sembunyikan penawaran ini"

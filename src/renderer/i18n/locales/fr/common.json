@@ -16,6 +16,7 @@
     "providerStatus": "État des fournisseurs",
     "browsers": "Navigateurs",
     "extensions": "Extensions",
+    "tools": "Outils",
     "dataVault": "Coffre de données",
     "batchImport": "Import en lot",
     "trash": "Corbeille",
@@ -328,11 +329,10 @@
     "profilesHidden": "Les profils sont désactivés pour votre compte par un administrateur."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday : Pro à vie {{pro}} ou Enterprise à vie {{enterprise}}, en un seul paiement. Fin le 1er déc. à 23 h 59 UTC."
-    },
-    "xmas2026": {
-      "text": "Offre de Noël : Pro à vie {{pro}} ou Enterprise à vie {{enterprise}}, en un seul paiement. Fin le 31 déc. à 23 h 59 UTC."
+    "holiday2026": {
+      "text": "Offre de fin d’année : Pro à vie {{pro}} ou Enterprise à vie {{enterprise}}, en un seul paiement. Fin le {{end}}.",
+      "textOne": "Offre de fin d’année : {{plan}} {{price}}, en un seul paiement. Fin le {{end}}.",
+      "textNoPrice": "Offre de fin d’année : Pro et Enterprise à vie à prix réduit, en un seul paiement. Fin le {{end}}."
     },
     "cta": "Voir l'offre",
     "dismiss": "Masquer cette offre"

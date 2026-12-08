@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -782,12 +783,12 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-end">
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.diProductLabel', 'Product')}</label>
-              <select value={form.plan} onChange={(e) => set('plan', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.plan} onChange={(e) => set('plan', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="residential">{t('proxyProviders.geo.diResidential', 'Residential')}</option>
                 <option value="residential_premium">{t('proxyProviders.geo.diResidentialPremium', 'Premium Residential')}</option>
                 <option value="mobile">{t('proxyProviders.geo.diMobile', 'Mobile')}</option>
                 <option value="datacenter">{t('proxyProviders.geo.diDatacenter', 'Datacenter')}</option>
-              </select>
+              </Select>
             </div>
             <button type="button" onClick={() => handleLookup('')} disabled={Boolean(lookingUp)} className={secondaryBtnCls}>
               {spin('account') || <Gauge className="w-4 h-4" />} {t('proxyProviders.account.checkPlan', 'Check plan')}
@@ -816,17 +817,17 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
             </div>
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.diTtlLabel', 'Keep each IP for')}</label>
-              <select value={form.life} disabled={!sticky} onChange={(e) => set('life', e.target.value)} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
+              <Select value={form.life} disabled={!sticky} onChange={(e) => set('life', e.target.value)} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
                 <option value="">{t('proxyProviders.geo.diTtlDefault', 'Default (30 minutes)')}</option>
                 {DI_TTL_OPTIONS.map((m) => <option key={m} value={m}>{t('proxyProviders.geo.diTtlMinutes', { count: Number(m), defaultValue: '{{count}} minutes' })}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.diProtocolLabel', 'Protocol')}</label>
-              <select value={form.proxyType} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.proxyType} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="http">HTTP</option>
                 <option value="socks5">SOCKS5</option>
-              </select>
+              </Select>
             </div>
           </div>
         </section>
@@ -835,10 +836,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           <div className={sectionTitleCls}><MapPin className="w-4 h-4 text-sky-400" /> {t('proxyProviders.geo.locationTitle', 'Location')}</div>
           <div>
             <label className={labelCls}><Globe2 className="w-3.5 h-3.5 text-sky-400" /> {t('proxyProviders.geo.country')}</label>
-            <select value={form.country} title={countryTitle} onChange={(e) => { set('country', e.target.value); set('state', ''); set('city', ''); setGeoOptions((o) => ({ ...o, state: [], city: [] })); }} className={selectCls} style={chevronStyle}>
+            <Select value={form.country} title={countryTitle} onChange={(e) => { set('country', e.target.value); set('state', ''); set('city', ''); setGeoOptions((o) => ({ ...o, state: [], city: [] })); }} className={selectCls} style={chevronStyle}>
               <option value="">{t('proxyProviders.countries.any', 'Any / Random')}</option>
               {countryOptions(provider, i18n.language, diCountries).map(([code, name]) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
@@ -930,24 +931,24 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           <div className={sectionTitleCls}><Layers className="w-4 h-4 text-sky-400" /> {t('proxyProviders.ps.whatTitle', 'What to pull')}</div>
           <div className="sm:max-w-[320px]">
             <label className={labelCls}>{t('proxyProviders.ps.productLabel', 'Product')}</label>
-            <select value={form.plan} onChange={(e) => { set('plan', e.target.value); set('orderId', ''); }} className={selectCls} style={chevronStyle}>
+            <Select value={form.plan} onChange={(e) => { set('plan', e.target.value); set('orderId', ''); }} className={selectCls} style={chevronStyle}>
               {PS_PRODUCTS.map(([key, label]) => {
                 const p = products.find((x) => x.key === key);
                 return <option key={key} value={key}>{p ? `${label} (${p.active})` : label}</option>;
               })}
-            </select>
+            </Select>
           </div>
 
           {!residential && (
             <>
               <div>
                 <label className={labelCls}>{t('proxyProviders.ps.orderLabel', 'Order')}</label>
-                <select value={form.orderId} onChange={(e) => set('orderId', e.target.value)} className={selectCls} style={chevronStyle}>
+                <Select value={form.orderId} onChange={(e) => set('orderId', e.target.value)} className={selectCls} style={chevronStyle}>
                   <option value="">{productInfo
                     ? t('proxyProviders.ps.allOrders', { count: productInfo.active, defaultValue: 'All orders ({{count}} IPs)' })
                     : t('proxyProviders.ps.checkForOrders', 'All orders')}</option>
                   {(productInfo ? productInfo.orders : []).map((o) => <option key={o.id} value={o.id}>{`${o.number} · ${o.count} IPs${o.country ? ` · ${o.country}` : ''}${o.expires ? ` · ${o.expires}` : ''}`}</option>)}
-                </select>
+                </Select>
                 <p className={hintCls + ' mt-1.5'}>{t('proxyProviders.ps.orderHint', 'Adds every active IP in the order, each on its own port. Pulling again only adds IPs the pool does not have yet. Check account lists each order with its IPs.')}</p>
               </div>
               {form.plan === 'ipv6' && (
@@ -966,10 +967,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           {existing ? (
             <div>
               <label className={labelCls}>{t('proxyProviders.ps.savedList', 'Saved list')}</label>
-              <select value={form.listId} onChange={(e) => set('listId', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.listId} onChange={(e) => set('listId', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="">{lists.length ? t('proxyProviders.ps.pickListOption', 'Pick a list') : t('proxyProviders.ps.noListsYet', 'Check account to load your lists')}</option>
                 {lists.map((l) => <option key={l.id} value={String(l.id)}>{`${l.title} · ${[l.country, l.region, l.city].filter(Boolean).join(' ') || 'Global'} · ${l.rotation}`}</option>)}
-              </select>
+              </Select>
               <p className={hintCls + ' mt-1.5'}>{t('proxyProviders.ps.existingHint', 'Downloads every port of that list. Pulling the same list again only adds ports the pool does not have yet.')}</p>
             </div>
           ) : (
@@ -977,10 +978,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
               <div className="grid grid-cols-1 sm:grid-cols-[1fr_120px] gap-4">
                 <div>
                   <label className={labelCls}><Globe2 className="w-3.5 h-3.5 text-sky-400" /> {t('proxyProviders.geo.country')}</label>
-                  <select value={form.country} title={countryTitle} onChange={(e) => { set('country', e.target.value); set('state', ''); set('city', ''); setGeoOptions((o) => ({ ...o, region: [] })); }} className={selectCls} style={chevronStyle}>
+                  <Select value={form.country} title={countryTitle} onChange={(e) => { set('country', e.target.value); set('state', ''); set('city', ''); setGeoOptions((o) => ({ ...o, region: [] })); }} className={selectCls} style={chevronStyle}>
                     <option value="">{t('proxyProviders.countries.any')}</option>
                     {countries.map(([code, name]) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelCls}>{t('proxyProviders.geo.howMany')}</label>
@@ -991,10 +992,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                 <div>
                   <label className={labelCls}>{t('proxyProviders.ps.regionLabel', 'Region')} {optMarker}</label>
                   {regions.length ? (
-                    <select value={form.state} onChange={(e) => { set('state', e.target.value); set('city', ''); }} className={selectCls} style={chevronStyle}>
+                    <Select value={form.state} onChange={(e) => { set('state', e.target.value); set('city', ''); }} className={selectCls} style={chevronStyle}>
                       <option value="">{t('proxyProviders.ps.anyRegion', 'Any region')}</option>
                       {regions.map((r) => <option key={r.key} value={r.key}>{r.label}</option>)}
-                    </select>
+                    </Select>
                   ) : (
                     <input value={form.state} onChange={(e) => set('state', e.target.value)} disabled={!form.country} className={inputCls + ' disabled:opacity-60'} placeholder={t('proxyProviders.ps.anyRegion', 'Any region')} />
                   )}
@@ -1002,10 +1003,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                 <div>
                   <label className={labelCls}>{t('proxyProviders.geo.cityLabel')} {optMarker}</label>
                   {cities.length ? (
-                    <select value={form.city} onChange={(e) => set('city', e.target.value)} className={selectCls} style={chevronStyle}>
+                    <Select value={form.city} onChange={(e) => set('city', e.target.value)} className={selectCls} style={chevronStyle}>
                       <option value="">{t('proxyProviders.geo.anyCity', 'Any city')}</option>
                       {cities.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
-                    </select>
+                    </Select>
                   ) : (
                     <input value={form.city} onChange={(e) => set('city', e.target.value)} disabled={!form.state} className={inputCls + ' disabled:opacity-60'} placeholder={t('proxyProviders.geo.anyCity', 'Any city')} />
                   )}
@@ -1024,9 +1025,9 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                   <button type="button" onClick={() => { set('poolType', 'interval'); if (!form.life) set('life', '300'); }} className={segCls(mode === 'interval')}>{t('proxyProviders.ps.interval', 'On a timer')}</button>
                 </div>
                 {mode === 'interval' && (
-                  <select value={form.life || '300'} onChange={(e) => set('life', e.target.value)} className={selectCls + ' mt-2 sm:max-w-[240px]'} style={chevronStyle}>
+                  <Select value={form.life || '300'} onChange={(e) => set('life', e.target.value)} className={selectCls + ' mt-2 sm:max-w-[240px]'} style={chevronStyle}>
                     {PS_INTERVAL_OPTIONS.map((s) => <option key={s} value={s}>{t('proxyProviders.ps.everySeconds', { count: Number(s), defaultValue: 'Every {{count}} seconds' })}</option>)}
-                  </select>
+                  </Select>
                 )}
                 <p className={hintCls + ' mt-1.5'}>{mode === 'sticky'
                   ? t('proxyProviders.ps.stickyHelp', 'Each port keeps its exit IP for as long as that device stays online. Best for logged-in profiles.')
@@ -1041,17 +1042,17 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.diProtocolLabel', 'Protocol')}</label>
-              <select value={form.proxyType} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.proxyType} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="http">HTTP</option>
                 <option value="socks5">SOCKS5</option>
-              </select>
+              </Select>
             </div>
             {residential && (
               <div>
                 <label className={labelCls}>{t('proxyProviders.ps.hostLabel', 'Entry server')}</label>
-                <select value={PS_RESIDENT_HOSTS.some(([h]) => h === form.host) ? form.host : ''} onChange={(e) => set('host', e.target.value)} className={selectCls} style={chevronStyle}>
+                <Select value={PS_RESIDENT_HOSTS.some(([h]) => h === form.host) ? form.host : ''} onChange={(e) => set('host', e.target.value)} className={selectCls} style={chevronStyle}>
                   {PS_RESIDENT_HOSTS.map(([h, key]) => <option key={key} value={h}>{t(`proxyProviders.ps.${key}`)}</option>)}
-                </select>
+                </Select>
               </div>
             )}
           </div>
@@ -1107,10 +1108,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           <div className={sectionTitleCls}><ShieldCheck className="w-4 h-4 text-emerald-400" /> {t('proxyProviders.ipr.credsTitle', 'Proxy credentials')}</div>
           <div>
             <label className={labelCls}>{t('proxyProviders.ipr.subuserLabel', 'Sub-user')}</label>
-            <select value={form.subuserHash} onChange={(e) => set('subuserHash', e.target.value)} className={selectCls} style={chevronStyle}>
+            <Select value={form.subuserHash} onChange={(e) => set('subuserHash', e.target.value)} className={selectCls} style={chevronStyle}>
               <option value="">{t('proxyProviders.ipr.useOwnCreds', 'No sub-user')}</option>
               {subusers.map((s) => <option key={s.hash} value={s.hash}>{`${s.username} · ${s.trafficGb.toFixed(2)} GB${s.shared ? ' (shared)' : ''}`}</option>)}
-            </select>
+            </Select>
             <p className={hintCls + ' mt-1.5'}>{subusers.length
               ? t('proxyProviders.ipr.subuserHint', 'A sub-user draws traffic from its own balance. Its password stays on IPRoyal; the app only sends its id.')
               : t('proxyProviders.ipr.noSubusers', 'Check account to list your sub-users, or enter the proxy username and password below.')}</p>
@@ -1148,21 +1149,21 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
             </div>
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.diTtlLabel', 'Keep each IP for')}</label>
-              <select value={form.life} disabled={!sticky} onChange={(e) => set('life', e.target.value)} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
+              <Select value={form.life} disabled={!sticky} onChange={(e) => set('life', e.target.value)} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
                 <option value="">{t('proxyProviders.ipr.lifetimeDefault', 'Default (24 hours)')}</option>
                 {IPR_LIFETIME_OPTIONS.map(([value, n, unit]) => (
                   <option key={value} value={value}>{unit === 'hours'
                     ? t('proxyProviders.ipr.lifetimeHours', { count: n, defaultValue: '{{count}} hours' })
                     : t('proxyProviders.geo.diTtlMinutes', { count: n, defaultValue: '{{count}} minutes' })}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.diProtocolLabel', 'Protocol')}</label>
-              <select value={form.proxyType} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.proxyType} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="http">HTTP</option>
                 <option value="socks5">SOCKS5</option>
-              </select>
+              </Select>
             </div>
           </div>
         </section>
@@ -1171,25 +1172,25 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           <div className={sectionTitleCls}><MapPin className="w-4 h-4 text-sky-400" /> {t('proxyProviders.geo.locationTitle', 'Location')}</div>
           <div>
             <label className={labelCls}><Globe2 className="w-3.5 h-3.5 text-sky-400" /> {t('proxyProviders.geo.country')}</label>
-            <select value={form.country} title={countryTitle} onChange={(e) => { set('country', e.target.value); set('state', ''); set('city', ''); setGeoOptions((o) => ({ ...o, region: [], city: [] })); }} className={selectCls} style={chevronStyle}>
+            <Select value={form.country} title={countryTitle} onChange={(e) => { set('country', e.target.value); set('state', ''); set('city', ''); setGeoOptions((o) => ({ ...o, region: [], city: [] })); }} className={selectCls} style={chevronStyle}>
               <option value="">{t('proxyProviders.countries.any')}</option>
               {countries.map(([code, name]) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
-            </select>
+            </Select>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.stateLabel')} {optMarker}</label>
-              <select value={form.state} disabled={!states.length} onChange={(e) => { set('state', e.target.value); set('city', ''); }} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
+              <Select value={form.state} disabled={!states.length} onChange={(e) => { set('state', e.target.value); set('city', ''); }} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
                 <option value="">{t('proxyProviders.geo.anyState', 'Any state')}</option>
                 {states.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
-              </select>
+              </Select>
             </div>
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.cityLabel')} {optMarker}</label>
-              <select value={form.city} disabled={!cities.length} onChange={(e) => set('city', e.target.value)} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
+              <Select value={form.city} disabled={!cities.length} onChange={(e) => set('city', e.target.value)} className={selectCls + ' disabled:opacity-60'} style={chevronStyle}>
                 <option value="">{t('proxyProviders.geo.anyCity', 'Any city')}</option>
                 {cities.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
-              </select>
+              </Select>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -1234,10 +1235,10 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="sm:col-span-2">
             <label className={labelCls}><Globe2 className="w-3.5 h-3.5 text-sky-400" /> {t('proxyProviders.geo.country')}</label>
-            <select value={form.country} title={countryTitle} onChange={(e) => set('country', e.target.value)} className={selectCls} style={chevronStyle}>
+            <Select value={form.country} title={countryTitle} onChange={(e) => set('country', e.target.value)} className={selectCls} style={chevronStyle}>
               <option value="">{t('proxyProviders.countries.any', 'Any / Random')}</option>
               {countryOptions(provider, i18n.language).map(([code, name]) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
-            </select>
+            </Select>
           </div>
           {minted && (
             <div>
@@ -1261,19 +1262,19 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
           {mode === 'sticky' && m.life && (
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.keepSameIpLabel')}</label>
-              <select value={form.life} onChange={(e) => set('life', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.life} onChange={(e) => set('life', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="">{t('proxyProviders.apiSync.lifeDefault')}</option>
                 {API_MINT_LIFE_OPTIONS.map((v) => <option key={v} value={v}>{t(`proxyProviders.geo.life${v}`)}</option>)}
-              </select>
+              </Select>
             </div>
           )}
           {minted && m.proto && (
             <div>
               <label className={labelCls}>{t('proxyProviders.geo.protocolLabel', 'Protocol')}</label>
-              <select value={form.proxyType === 'socks5' ? 'socks5' : 'http'} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
+              <Select value={form.proxyType === 'socks5' ? 'socks5' : 'http'} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
                 <option value="http">HTTP</option>
                 <option value="socks5">SOCKS5</option>
-              </select>
+              </Select>
             </div>
           )}
         </div>
@@ -1452,11 +1453,11 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                   {countryOn && (
                     <div className="sm:col-span-2">
                       <label className={labelCls}><Globe2 className="w-3.5 h-3.5 text-sky-400" /> {t('proxyProviders.geo.country')}</label>
-                      <select value={form.country} title={countryTitle} onChange={(e) => set('country', e.target.value)} className={selectCls} style={chevronStyle}>
+                      <Select value={form.country} title={countryTitle} onChange={(e) => set('country', e.target.value)} className={selectCls} style={chevronStyle}>
                         {/* A vendor whose every proxy carries a country (countryRequired) has no Any / Random. */}
                         {!provider.geoSync.countryRequired && <option value="">{t('proxyProviders.countries.any', 'Any / Random')}</option>}
 {countryOptions(provider, i18n.language, geoOptions.country).map(([code, name]) => <option key={code} value={code}>{`${name} (${code})`}</option>)}
-                      </select>
+                      </Select>
                       {provider.geoSync.countryLookup && (
                         <button type="button" onClick={() => handleLookup('country')} disabled={Boolean(lookingUp) || !form.token.trim()} className="mt-1.5 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-primary hover:underline disabled:opacity-60 disabled:no-underline">
                           {spin('country') || <Globe2 className="w-3.5 h-3.5" />} {geoOptions.country.length ? t('proxyProviders.geo.countriesLoaded', { count: geoOptions.country.length, defaultValue: '{{count}} countries for this pool' }) : t('proxyProviders.ps.loadCountries', 'Load all countries')}
@@ -1499,32 +1500,32 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                   {provider.geoSync.proto && (
                     <div>
                       <label className={labelCls}>{t('proxyProviders.geo.protocolLabel', 'Protocol')}</label>
-                      <select value={protocolValue(provider.geoSync, form.proxyType)} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
+                      <Select value={protocolValue(provider.geoSync, form.proxyType)} onChange={(e) => set('proxyType', e.target.value)} className={selectCls} style={chevronStyle}>
                         <option value="http">HTTP</option>
                         {provider.geoSync.protoHttps && <option value="https">HTTPS</option>}
                         <option value="socks5">SOCKS5</option>
-                      </select>
+                      </Select>
                     </div>
                   )}
                   {provider.geoSync.poolType && (
                     <div>
                       <label className={labelCls}>{t('proxyProviders.geo.poolTypeLabel')}</label>
-                      <select value={form.poolType} onChange={(e) => choosePool(e.target.value)} className={selectCls} style={chevronStyle}>
+                      <Select value={form.poolType} onChange={(e) => choosePool(e.target.value)} className={selectCls} style={chevronStyle}>
                         {(Array.isArray(provider.geoSync.poolType)
                           ? provider.geoSync.poolType
                           : [['residential', t('proxyProviders.geo.poolResidential')], ['mobile', t('proxyProviders.geo.poolMobile')]]
                         ).map(([val, lbl]) => <option key={val} value={val}>{lbl}</option>)}
-                      </select>
+                      </Select>
                     </div>
                   )}
                   {regionForPool(provider.geoSync, form.poolType) && (
                     <div>
                       <label className={labelCls}>{t('proxyProviders.geo.gatewayRegionLabel')}</label>
-                      <select value={['eu', 'asia'].includes(form.zone) ? form.zone : ''} onChange={(e) => set('zone', e.target.value)} className={selectCls} style={chevronStyle}>
+                      <Select value={['eu', 'asia'].includes(form.zone) ? form.zone : ''} onChange={(e) => set('zone', e.target.value)} className={selectCls} style={chevronStyle}>
                         <option value="">{t('proxyProviders.geo.regionUs')}</option>
                         <option value="eu">{t('proxyProviders.geo.regionEu')}</option>
                         <option value="asia">{t('proxyProviders.geo.regionAsia')}</option>
-                      </select>
+                      </Select>
                     </div>
                   )}
                   {showSession && (() => {
@@ -1543,13 +1544,13 @@ export default function ProxyProviders({ onSynced, onCredsChanged, selectedKey: 
                   {provider.geoSync.life && stickyOn && (
                     <div>
                       <label className={labelCls}>{t('proxyProviders.geo.keepSameIpLabel')} <span className="normal-case font-normal text-muted-foreground/70">{t('proxyProviders.geo.timeMarker')}</span></label>
-                      <select value={form.life} onChange={(e) => set('life', e.target.value)} className={selectCls} style={chevronStyle}>
+                      <Select value={form.life} onChange={(e) => set('life', e.target.value)} className={selectCls} style={chevronStyle}>
                         <option value="">{lifeBlankText}</option>
                         {/* Only offer lifetimes the vendor (and the chosen pool) accepts, so a pick is never silently clamped. */}
                         {lifeValuesFor(form.poolType).map((m) => (
                           <option key={m} value={m}>{lifeOptionLabel(m)}</option>
                         ))}
-                      </select>
+                      </Select>
                     </div>
                   )}
                 </div>

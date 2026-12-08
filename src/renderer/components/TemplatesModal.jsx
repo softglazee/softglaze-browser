@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LayoutTemplate, X, Loader2, Trash2, Plus, Save } from 'lucide-react';
@@ -103,14 +104,14 @@ export default function TemplatesModal({ onClose, onProfilesChanged }) {
           <div className="rounded-lg border border-border bg-card p-4">
             <h3 className="text-[13px] font-medium text-foreground mb-3 flex items-center gap-2"><Save className="w-4 h-4 text-muted-foreground" /> {t('templates.saveSectionTitle')}</h3>
             <div className="flex flex-col sm:flex-row gap-2">
-              <select
+              <Select
                 value={saveSrcId}
                 onChange={(e) => setSaveSrcId(e.target.value)}
                 className="flex-1 bg-secondary border border-border rounded-md px-2 py-2 text-[13px] text-foreground outline-none focus:border-blue-500"
               >
                 <option value="">{t('templates.selectProfile')}</option>
                 {profiles.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-              </select>
+              </Select>
               <input
                 type="text"
                 placeholder={t('templates.templateNamePlaceholder')}

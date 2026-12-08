@@ -16,6 +16,7 @@
     "providerStatus": "プロバイダーの状態",
     "browsers": "ブラウザ",
     "extensions": "拡張機能",
+    "tools": "ツール",
     "dataVault": "データ保管庫",
     "batchImport": "一括インポート",
     "trash": "ゴミ箱",
@@ -302,11 +303,10 @@
     "profilesHidden": "プロファイルは管理者によってあなたのアカウントで無効にされています。"
   },
   "promo": {
-    "bf2026": {
-      "text": "ブラックフライデー：Pro 永久ライセンス {{pro}}、または Enterprise 永久ライセンス {{enterprise}}。お支払いは1回のみです。12月1日 23:59 UTC まで。"
-    },
-    "xmas2026": {
-      "text": "クリスマス限定枠：Pro 永久ライセンス {{pro}}、または Enterprise 永久ライセンス {{enterprise}}。お支払いは1回のみです。12月31日 23:59 UTC まで。"
+    "holiday2026": {
+      "text": "ホリデーセール：Pro 永久ライセンス {{pro}}、または Enterprise 永久ライセンス {{enterprise}}。お支払いは1回のみです。{{end}} まで。",
+      "textOne": "ホリデーセール：{{plan}} {{price}}。お支払いは1回のみです。{{end}} まで。",
+      "textNoPrice": "ホリデーセール：Pro と Enterprise の永久ライセンスを、割引価格の一括払いで。{{end}} まで。"
     },
     "cta": "オファーを見る",
     "dismiss": "このオファーを非表示"

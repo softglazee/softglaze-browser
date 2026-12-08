@@ -16,6 +16,7 @@
     "providerStatus": "供應商狀態",
     "browsers": "瀏覽器",
     "extensions": "擴充功能",
+    "tools": "工具",
     "dataVault": "資料保險庫",
     "batchImport": "批次匯入",
     "trash": "垃圾桶",
@@ -315,11 +316,10 @@
     "profilesHidden": "管理員已為你的帳號關閉「設定檔」。"
   },
   "promo": {
-    "bf2026": {
-      "text": "黑色星期五：Pro 終身版 {{pro}} 或 Enterprise 終身版 {{enterprise}}，一次付清。12 月 1 日 23:59 UTC 截止。"
-    },
-    "xmas2026": {
-      "text": "聖誕特惠：Pro 終身版 {{pro}} 或 Enterprise 終身版 {{enterprise}}，一次付清。12 月 31 日 23:59 UTC 截止。"
+    "holiday2026": {
+      "text": "假期促銷：Pro 終身版 {{pro}} 或 Enterprise 終身版 {{enterprise}}，一次付清。{{end}} 截止。",
+      "textOne": "假期促銷：{{plan}} {{price}}，一次付清。{{end}} 截止。",
+      "textNoPrice": "假期促銷：Pro 和 Enterprise 終身版限時降價，一次付清。{{end}} 截止。"
     },
     "cta": "查看優惠",
     "dismiss": "隱藏此優惠"

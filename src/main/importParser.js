@@ -321,15 +321,26 @@ function assertImportFileSane(filePath) {
   }
 }
 
-function parseWorkbookFile(filePath) {
-  assertImportFileSane(filePath);
-  const workbook = XLSX.readFile(filePath, { cellDates: false, raw: false, sheetRows: MAX_IMPORT_ROWS + 5 });
+// opts.text: CSV text held in memory (the Tools page "Bulk profile CSV builder > Import now"); filePath is then only
+// the name shown in the preview and nothing is read from disk. opts.minRows: the fewest sheet rows, header
+// included (4 for a file, the importer's template rule; the in-memory builder allows 2 = one profile).
+function parseWorkbookFile(filePath, opts = {}) {
+  const fromText = typeof opts.text === 'string';
+  const minRows = Number.isInteger(opts.minRows) && opts.minRows >= 2 ? opts.minRows : 4;
+  let workbook;
+  if (fromText) {
+    if (opts.text.length > MAX_IMPORT_FILE_BYTES) throw new Error('Softglaze importer: that file is too large to import (max 25 MB).');
+    workbook = XLSX.read(opts.text, { type: 'string', cellDates: false, raw: false, sheetRows: MAX_IMPORT_ROWS + 5 });
+  } else {
+    assertImportFileSane(filePath);
+    workbook = XLSX.readFile(filePath, { cellDates: false, raw: false, sheetRows: MAX_IMPORT_ROWS + 5 });
+  }
   const sheetName = workbook.SheetNames[0];
   if (!sheetName) throw new Error('Softglaze importer: the workbook contains no sheets.');
 
   const sheet = workbook.Sheets[sheetName];
   const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '', blankrows: false });
-  if (rows.length < 4) throw new Error('The selected file does not contain enough rows for the Softglaze template.');
+  if (rows.length < minRows) throw new Error('The selected file does not contain enough rows for the Softglaze template.');
 
   const headerRowIndex = detectHeaderRowIndex(rows);
   const headers = rows[headerRowIndex] || [];
@@ -487,7 +498,7 @@ function parseWorkbookFile(filePath) {
 
   return {
     fileName: path.basename(filePath),
-    filePath,
+    filePath: fromText ? null : filePath,
     sheetName,
     headerRow: headerRowIndex + 1,
     totalRows: items.length + errors.length,
