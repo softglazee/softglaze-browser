@@ -336,7 +336,7 @@
     "randomFingerprintDesc": "Hanya profil baru: saat disimpan, profil dibuat dengan fingerprint yang baru dibuat, lalu nilai di tab ini diterapkan di atasnya. Pembukaan dan pengeditan berikutnya mempertahankan fingerprint yang sama.",
     "loadExtensions": "Muat ekstensi SoftGlaze (memakai Chrome for Testing)",
     "searchEngine": "Mesin pencari default",
-    "searchEngineDefault": "Default (Google)",
+    "searchEngineDefault": "Default (DuckDuckGo)",
     "searchEngineHint": "Dipakai oleh bilah alamat. Kata yang diketik dicari dengan mesin ini, domain yang diketik dibuka sebagai situs."
   },
   "opt": {

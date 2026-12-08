@@ -342,7 +342,7 @@
     "randomFingerprintDesc": "Yalnızca yeni profiller: kaydetmek profili yeni oluşturulmuş bir parmak izi üzerine kurar, sonra bu sekmelerdeki değerleri üstüne uygular. Başlatmalar ve sonraki düzenlemeler aynı parmak izini korur.",
     "loadExtensions": "SoftGlaze uzantılarını yükle (Chrome for Testing kullanır)",
     "searchEngine": "Varsayılan arama motoru",
-    "searchEngineDefault": "Varsayılan (Google)",
+    "searchEngineDefault": "Varsayılan (DuckDuckGo)",
     "searchEngineHint": "Adres çubuğu tarafından kullanılır. Yazılan sözcükler bu motorla aranır, yazılan alan adları site olarak açılır."
   },
   "opt": {

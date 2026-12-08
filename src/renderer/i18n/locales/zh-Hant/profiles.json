@@ -342,7 +342,7 @@
     "randomFingerprintDesc": "僅限新設定檔：儲存時會基於新產生的指紋建立設定檔，然後再套用這些分頁中的值。之後的啟動和編輯會保持同一個指紋。",
     "loadExtensions": "載入 SoftGlaze 擴充功能（使用 Chrome for Testing）",
     "searchEngine": "預設搜尋引擎",
-    "searchEngineDefault": "預設 (Google)",
+    "searchEngineDefault": "預設 (DuckDuckGo)",
     "searchEngineHint": "網址列使用此引擎。輸入的字詞會以它搜尋，輸入的網域會作為網站開啟。"
   },
   "opt": {

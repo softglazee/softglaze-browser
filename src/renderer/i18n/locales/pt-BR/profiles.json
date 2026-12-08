@@ -348,7 +348,7 @@
     "randomFingerprintDesc": "Só perfis novos: ao salvar, o perfil é criado com uma impressão digital recém-gerada e depois os valores destas abas são aplicados por cima. Aberturas e edições posteriores mantêm a mesma impressão digital.",
     "loadExtensions": "Carregar extensões do SoftGlaze (usa Chrome for Testing)",
     "searchEngine": "Mecanismo de busca padrão",
-    "searchEngineDefault": "Padrão (Google)",
+    "searchEngineDefault": "Padrão (DuckDuckGo)",
     "searchEngineHint": "Usado pela barra de endereços. Palavras digitadas são pesquisadas com este mecanismo e domínios digitados abrem como sites."
   },
   "opt": {

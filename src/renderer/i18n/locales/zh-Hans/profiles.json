@@ -342,7 +342,7 @@
     "randomFingerprintDesc": "仅限新配置文件：保存时会基于新生成的指纹创建配置文件，然后再应用这些标签页中的值。之后的启动和编辑会保持同一个指纹。",
     "loadExtensions": "加载 SoftGlaze 扩展程序（使用 Chrome for Testing）",
     "searchEngine": "默认搜索引擎",
-    "searchEngineDefault": "默认 (Google)",
+    "searchEngineDefault": "默认 (DuckDuckGo)",
     "searchEngineHint": "地址栏使用此引擎。输入的词语会用它搜索，输入的域名会作为网站打开。"
   },
   "opt": {
