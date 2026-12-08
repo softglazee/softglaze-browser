@@ -29,6 +29,7 @@ const { isPurchasable } = require('../plans/service');
 const { saleBlock, invalidateOffers, isLifetime } = require('../plans/sales');
 const lifetimeGuard = require('../plans/lifetimeGuard');
 const { provisionFromPaymentRef } = require('../licensing');
+const { recordConsent } = require('../lifetimeTerms');
 const { handleOnce } = require('../webhookOnce');
 
 const router = express.Router();
@@ -202,7 +203,7 @@ async function stripeWebStatus(tenantId, sessionId) {
         const md = s.metadata || {};
         await handleOnce(tenantId, 'stripe', `verify:${sessionId}`, 'checkout.session.verified', async () => (tx) => provisionFromPaymentRef({ id: tenantId }, 'stripe', sessionId, {
           account: md.account || (s.customer_details && s.customer_details.email) || null, planKey: md.planKey || null, tier: md.tier, months: Number(md.months) || undefined
-        }, tx));
+        }, tx).then(async (r) => { await recordConsent(tx, tenantId, s).catch(() => {}); return r; }));
       }
     } catch (e) {
       console.warn('[checkout:status] Stripe check failed:', e && e.message ? e.message : e);
