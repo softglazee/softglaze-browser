@@ -2611,7 +2611,7 @@ document.querySelectorAll('.g-recaptcha[data-sitekey],[data-sitekey],.cf-turnsti
 // through the browser's own proxied connection. Never throws.
 async function lookupProxyGeo(page) {
   if (!page) return null;
-  const url = 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,timezone,lat,lon,isp,query';
+  const url = 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,timezone,lat,lon,isp,query';
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: GEO_LOOKUP_TIMEOUT_MS });
     const txt = await page.evaluate(() => (document.body ? document.body.innerText : '')).catch(() => '');
@@ -2706,7 +2706,7 @@ function lookupProxyGeoNode(proxy) {
       // and the profile's timezone and language follow the result. geojs also answers IPv6-only exits.
       Promise.all([
         attempt(targetUrl, mapResponse),
-        attemptHttp('http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,timezone,lat,lon,isp,query'),
+        attemptHttp('http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,timezone,lat,lon,isp,query'),
         attempt(GEOJS_URL, (j) => {
           const g = normalizeGeoJs(j);
           return g ? { status: 'success', query: g.ip, countryCode: g.country, timezone: g.timezone, city: g.city, regionName: g.region, isp: g.isp, lat: g.lat, lon: g.lon } : null;
@@ -2720,7 +2720,7 @@ function lookupProxyGeoNode(proxy) {
     // Fallback when proxy-agent is missing (plain HTTP to the proxy only).
     if (schemeLc.startsWith('socks') || schemeLc === 'https') return resolve(null);
     
-    const fallbackUrl = 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,timezone,lat,lon,isp,query';
+    const fallbackUrl = 'http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,timezone,lat,lon,isp,query';
     const headers = { Host: 'ip-api.com', 'User-Agent': 'Mozilla/5.0', Accept: 'application/json', Connection: 'close' };
     
     if (proxy.username || proxy.password) {
