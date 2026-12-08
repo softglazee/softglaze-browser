@@ -398,21 +398,24 @@ async function reconcileStrayZips() {
 // versioned subdir, which the launcher's resolver searches one level deep.
 const FP_CHROMIUM_ROOT = path.join(path.dirname(CHROME_ROOT), 'fp-chromium');
 const FP_CHROMIUM_REPO = 'adryfish/fingerprint-chromium';
-// Pinned to the empirically-validated build (coherent platform/UA/GPU, no WebRTC leak).
-// Bump deliberately after re-validating a newer release rather than tracking "latest".
-const FP_CHROMIUM_VERSION = '148.0.7778.215';
-// Pinned release asset per platform, by name, size and SHA-256 as GitHub reports them. A tag can have
-// its assets replaced after publication, so a download that does not match is deleted, never run.
-// Bumping FP_CHROMIUM_VERSION means re-validating each build and updating these.
+// Pinned release asset per platform, by version, name, size and SHA-256 as GitHub reports them. A tag
+// can have its assets replaced after publication, so a download that does not match is deleted, never
+// run. Bump deliberately after re-validating a newer release rather than tracking "latest".
+// 150 (Windows, Linux): measured 9 Dec 2026 through DataImpulse UK residential exits, 148 had 24-38
+// TLS tunnels reset per 5 sites (pages failing) while 150 and real Chrome 158 had none. 150 has no
+// macOS build, so macOS stays on 148.
 const FP_CHROMIUM_ASSETS = Object.freeze({
-  'win64': { name: 'ungoogled-chromium_148.0.7778.215-1.1_windows_x64.zip', size: 189767686, sha256: '9ef3f471b7a6641b4224532522b29141ce3746e27d55788d88e2fd951f362579' },
-  'mac-x64': { name: 'ungoogled-chromium_148.0.7778.215-1.1_macos.dmg', size: 140187500, sha256: 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679' },
-  'mac-arm64': { name: 'ungoogled-chromium_148.0.7778.215-1.1_macos.dmg', size: 140187500, sha256: 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679' },
-  'linux64': { name: 'ungoogled-chromium-148.0.7778.215-1-x86_64_linux.tar.xz', size: 141269020, sha256: '70d239830332e5820aa34dfcb284161cac0429eee25da642830afe04bda717f4' }
+  'win64': { version: '150.0.7871.186', name: 'ungoogled-chromium_150.0.7871.186-1.1_windows_x64.zip', size: 193743241, sha256: '4d549c326e51ebbabf562fd365eb5380d9d4a81200da2c60f075c688d9a77e03' },
+  'mac-x64': { version: '148.0.7778.215', name: 'ungoogled-chromium_148.0.7778.215-1.1_macos.dmg', size: 140187500, sha256: 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679' },
+  'mac-arm64': { version: '148.0.7778.215', name: 'ungoogled-chromium_148.0.7778.215-1.1_macos.dmg', size: 140187500, sha256: 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679' },
+  'linux64': { version: '150.0.7871.186', name: 'ungoogled-chromium-150.0.7871.186-1-x86_64_linux.tar.xz', size: 145806232, sha256: '48eff860053efd9ad498d51370f0a1f59f983df39c02a72ad2a8682cdead4055' }
 });
 // The asset for this machine. The macOS .dmg serves both arches (an x64 build runs under Rosetta
 // on Apple Silicon if it is not universal).
 const FP_CHROMIUM_ASSET = FP_CHROMIUM_ASSETS[CFT_PLATFORM] || FP_CHROMIUM_ASSETS['win64'];
+const FP_CHROMIUM_VERSION = FP_CHROMIUM_ASSET.version;
+// macOS installs are .app bundles with no version in the folder name: any install counts there.
+const FP_VERSIONED_DIRS = !String(CFT_PLATFORM).startsWith('mac');
 
 function sha256File(file) {
   return new Promise((resolve, reject) => {
@@ -453,10 +456,50 @@ async function verifyFpChromiumArchive(file, pinned = FP_CHROMIUM_ASSET) {
   return true;
 }
 
+// The pinned engine's binary, or null. Windows/Linux releases extract to a folder named after the
+// version, so an older engine left in the same root does not count as installed.
+function pinnedFpChromiumBinary(root = FP_CHROMIUM_ROOT) {
+  if (!FP_VERSIONED_DIRS) return platform.findFpChromiumBinary(root);
+  let dirs = [];
+  try { dirs = fs.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory() && d.name.includes(FP_CHROMIUM_VERSION)); } catch (e) { return null; }
+  for (const d of dirs) {
+    const bin = platform.findFpChromiumBinary(path.join(root, d.name));
+    if (bin) return bin;
+  }
+  return null;
+}
+
 function fpChromiumInstalled() {
-  // Scans root + one level for the chromium binary, per OS (win chrome.exe, mac
-  // *.app/Contents/MacOS/*, linux chrome/chromium).
-  return !!platform.findFpChromiumBinary(FP_CHROMIUM_ROOT);
+  return !!pinnedFpChromiumBinary();
+}
+
+// Older engine folders next to the pinned one. Removed only once the pinned engine is in place; a
+// folder still in use by an open profile cannot be deleted on Windows and is simply retried next start.
+async function pruneOldFpChromium(root = FP_CHROMIUM_ROOT) {
+  if (!FP_VERSIONED_DIRS || !pinnedFpChromiumBinary(root)) return [];
+  let dirs = [];
+  try { dirs = fs.readdirSync(root, { withFileTypes: true }); } catch (e) { return []; }
+  const removed = [];
+  for (const d of dirs) {
+    if (!d.isDirectory() || d.name.includes(FP_CHROMIUM_VERSION) || !/^ungoogled-chromium/i.test(d.name)) continue;
+    try { await fsp.rm(path.join(root, d.name), { recursive: true, force: true, maxRetries: 2 }); removed.push(d.name); } catch (e) { /* in use: next start */ }
+  }
+  return removed;
+}
+
+// At app start: an install with an older engine fetches the pinned one in the background (same pinned
+// download as the Browsers page). Profiles keep launching on the old engine until the new one is ready.
+async function upgradeFpChromiumIfOutdated() {
+  try {
+    const removed = await pruneOldFpChromium();
+    if (removed.length) console.log(`[SG][engine] removed old anti-detect engine(s): ${removed.join(', ')}`);
+    const anyInstalled = !!platform.findFpChromiumBinary(FP_CHROMIUM_ROOT);
+    if (anyInstalled && !fpChromiumInstalled()) {
+      console.log(`[SG][engine] updating the anti-detect engine to ${FP_CHROMIUM_VERSION}`);
+      return startFpChromiumDownload();
+    }
+  } catch (e) { /* never blocks start-up */ }
+  return null;
 }
 
 async function resolveFpChromiumAsset() {
@@ -506,7 +549,7 @@ function startFpChromiumDownload() {
       fpStatus.percent = 92;
       await extractFpChromium(archive, FP_CHROMIUM_ROOT);
       await fsp.unlink(archive).catch(() => {});
-      const fpBin = platform.findFpChromiumBinary(FP_CHROMIUM_ROOT);
+      const fpBin = pinnedFpChromiumBinary();
       if (!fpBin) throw Object.assign(new Error('Extracted but the fingerprint-chromium binary was not found.'), { fatal: true });
       ensureExecutable(fpBin); // no-op on Windows
       fpStatus.state = 'done';
@@ -533,6 +576,11 @@ module.exports = {
   FP_CHROMIUM_ROOT,
   startFpChromiumDownload,
   getFpChromiumStatus,
+  upgradeFpChromiumIfOutdated,
+  pruneOldFpChromium,
+  pinnedFpChromiumBinary,
+  FP_CHROMIUM_VERSION,
+  FP_CHROMIUM_ASSETS,
   FP_CHROMIUM_ASSET,
   pickFpChromiumAsset,
   verifyFpChromiumArchive,

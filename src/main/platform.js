@@ -73,7 +73,10 @@ function realChromeCandidates(platform = process.platform) {
 
 // fingerprint-chromium's layout and binary name vary by OS and build, so scan <root> and one level
 // of subdirs for the launchable binary. Returns its path or null; `plat` is injectable for tests.
-function findFpChromiumBinary(root, plat = process.platform) {
+// preferVersion: a versioned install folder (e.g. ungoogled-chromium_150.0.7871.186-1.1_windows_x64)
+// whose name contains it is searched first, so a newer pinned engine wins over an older one left
+// next to it. Without a match, the old order applies (any install found).
+function findFpChromiumBinary(root, plat = process.platform, preferVersion = null) {
   const macBinaries = (base) => {
     let apps = [];
     try { apps = fs.readdirSync(base).filter((n) => n.endsWith('.app')); } catch (_) { return []; }
@@ -98,6 +101,10 @@ function findFpChromiumBinary(root, plat = process.platform) {
       if (ent.isDirectory() && !ent.name.endsWith('.app')) bases.push(path.join(root, ent.name));
     }
   } catch (_) { return null; }
+  if (preferVersion) {
+    const v = String(preferVersion);
+    bases.sort((a, b) => Number(path.basename(b).includes(v)) - Number(path.basename(a).includes(v)));
+  }
   for (const base of bases) {
     for (const c of candidatesFor(base)) {
       try { if (fs.existsSync(c)) return c; } catch (_) { /* keep scanning */ }

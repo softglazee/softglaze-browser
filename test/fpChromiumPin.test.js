@@ -13,10 +13,15 @@ const path = require('node:path');
 
 const {
   FP_CHROMIUM_ASSET,
+  FP_CHROMIUM_ASSETS,
+  FP_CHROMIUM_VERSION,
   pickFpChromiumAsset,
   verifyFpChromiumArchive,
+  pinnedFpChromiumBinary,
+  pruneOldFpChromium,
   sha256File
 } = require('../src/main/browserDownloader');
+const platform = require('../src/main/platform');
 
 // A decoy asset for a DIFFERENT platform, proving the picker selects by name rather
 // than taking the first entry. It must never collide with THIS platform's pinned name.
@@ -89,4 +94,28 @@ test('the download flow verifies before extracting and deletes a mismatched arch
   const extractAt = body.indexOf('extractFpChromium(archive');
   assert.ok(verifyAt > 0 && extractAt > verifyAt, 'verification must run before extraction');
   assert.match(body.slice(verifyAt, extractAt), /unlink\(archive\)/, 'a failed verification must delete the archive');
+});
+
+test('Windows and Linux are pinned to engine 150 (148 had TLS tunnels reset on residential proxies); macOS stays 148 (no 150 build)', () => {
+  assert.equal(FP_CHROMIUM_ASSETS.win64.version, '150.0.7871.186');
+  assert.equal(FP_CHROMIUM_ASSETS.linux64.version, '150.0.7871.186');
+  assert.equal(FP_CHROMIUM_ASSETS['mac-arm64'].version, '148.0.7778.215');
+  for (const a of Object.values(FP_CHROMIUM_ASSETS)) assert.ok(a.name.includes(a.version), a.name);
+  assert.equal(FP_CHROMIUM_VERSION, FP_CHROMIUM_ASSET.version);
+});
+
+test('an older engine folder is not the pinned install; the pinned one wins and the old one is pruned', { skip: process.platform !== 'win32' && 'Windows folder layout' }, async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sg-fp-'));
+  try {
+    const mk = (dir) => { fs.mkdirSync(path.join(root, dir), { recursive: true }); fs.writeFileSync(path.join(root, dir, 'chrome.exe'), 'x'); };
+    mk('ungoogled-chromium_148.0.7778.215-1.1_windows_x64');
+    assert.equal(pinnedFpChromiumBinary(root), null, 'only 148 on disk: the pinned engine is missing');
+    assert.deepEqual(await pruneOldFpChromium(root), [], 'nothing is removed before the new engine is in place');
+    mk(`ungoogled-chromium_${FP_CHROMIUM_VERSION}-1.1_windows_x64`);
+    assert.match(pinnedFpChromiumBinary(root), new RegExp(FP_CHROMIUM_VERSION.replace(/\./g, '\.')));
+    // The launcher's scan prefers the pinned version when both are on disk.
+    assert.match(platform.findFpChromiumBinary(root, 'win32', FP_CHROMIUM_VERSION), new RegExp(FP_CHROMIUM_VERSION.replace(/\./g, '\.')));
+    assert.deepEqual(await pruneOldFpChromium(root), ['ungoogled-chromium_148.0.7778.215-1.1_windows_x64']);
+    assert.equal(fs.existsSync(path.join(root, 'ungoogled-chromium_148.0.7778.215-1.1_windows_x64')), false);
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });

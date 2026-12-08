@@ -16,7 +16,7 @@ const platform = require('./platform');
 const { launchChrome, describeLaunchError } = require('./launchEndpoint');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
 // (userData when packaged, project root in dev). browserDownloader does not require this module.
-const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT } = require('./browserDownloader');
+const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT, FP_CHROMIUM_VERSION } = require('./browserDownloader');
 const { buildAutofillRunSource } = require('./personaAutofill');
 const { attachPageBridge, attachIsolatedWorld } = require('./pageBridge');
 const { attachBrowserLocks } = require('./browserLocks');
@@ -592,7 +592,8 @@ function resolveAntidetectBinary() {
   // Packaged (userData/../fp-chromium) first, then the dev checkout's <repo>/fp-chromium.
   const roots = [FP_CHROMIUM_ROOT, path.resolve(__dirname, '../../fp-chromium')];
   for (const root of roots) {
-    const bin = platform.findFpChromiumBinary(root); // per-OS scan of root + one level
+    // per-OS scan of root + one level; the pinned version wins over an older engine still on disk
+    const bin = platform.findFpChromiumBinary(root, process.platform, FP_CHROMIUM_VERSION);
     if (bin) return bin;
   }
   return null;
