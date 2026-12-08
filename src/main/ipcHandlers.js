@@ -169,6 +169,8 @@ const CHANNELS = Object.freeze({
   BROWSER_DOWNLOAD_RESUME: 'browser:download-resume',
   ANTIDETECT_ENGINE_STATUS: 'browser:antidetect-status',
   ANTIDETECT_ENGINE_DOWNLOAD: 'browser:antidetect-download',
+  ANTIDETECT_ENGINE_LIST: 'browser:antidetect-list',
+  ANTIDETECT_ENGINE_DOWNLOAD_VERSION: 'browser:antidetect-download-version',
   BROWSER_FIREFOX_STATUS: 'browser:firefox-status',
   BROWSER_FIREFOX_LIST: 'browser:firefox-list',
   BROWSER_FIREFOX_DOWNLOAD: 'browser:firefox-download',
@@ -1166,7 +1168,8 @@ function extractFingerprintData(input) {
       return list.length ? JSON.stringify(list) : null;
     })(),
     
-    canvasNoise: input.canvasNoise !== false,
+    // Off unless asked for: the engine's canvas noise is what BrowserScan and Pixelscan flag.
+    canvasNoise: input.canvasNoise === true,
     webglImageNoise: input.webglImageNoise !== false,
     audioContextNoise: input.audioContextNoise !== false,
     clientRectsNoise: input.clientRectsNoise !== false,
@@ -7251,6 +7254,8 @@ async function cloneProfile(payload) {
   // kept) so copies never share one; otherwise only the hardware identity is regenerated.
   const isMobile = src.deviceClass === 'mobile';
   const fingerprint = reroll ? generateFingerprint({ deviceClass: src.deviceClass }) : {};
+  // A reroll swaps the hardware identity, never the noise switches the source was set up with.
+  if (reroll) for (const k of ['canvasNoise', 'webglImageNoise', 'audioContextNoise', 'clientRectsNoise', 'speechVoicesNoise']) fingerprint[k] = src[k];
   // The copy belongs to the current member, not the source's owner or assignee.
   const cloneStampId = ownerStampId();
   const data = { ...fields, ...fingerprint, title, dataDirName, ownerMemberId: cloneStampId, assignedMemberId: cloneStampId };
@@ -9154,6 +9159,8 @@ async function launchProfileNow(payload) {
     const loadExtensions = perProfileBrowser.loadExtensions === true;
     // This profile's default search engine (editor Advanced tab); 'default' or unset follows the app-wide choice.
     browserSettings.profileSearchEngine = perProfileBrowser.searchEngine;
+    // This profile's anti-detect engine version (editor Advanced tab): 'auto' or unset picks the newest safe one.
+    browserSettings.profileEngineVersion = perProfileBrowser.engineVersion;
     const globalExtensionDirs = loadExtensions ? await extensionManager.resolveGlobalExtensionDirs() : [];
 
     undoLauncher = recordSessionLauncher(profile.id, launchedBy);
@@ -11866,6 +11873,18 @@ async function antidetectEngineStatus() {
 
 async function downloadAntidetectEngine() {
   return browserDownloader.startFpChromiumDownload();
+}
+
+// The engine catalog for this OS (installed, in-flight download, default), and a download of one version.
+async function antidetectEngineList() {
+  return browserDownloader.listFpChromiumVersions();
+}
+
+async function downloadAntidetectEngineVersion(payload) {
+  const input = requireObject(payload);
+  const version = requiredString(input.version, 'version');
+  if (!browserDownloader.fpChromiumAssetFor(version)) throw new Error('That anti-detect engine version is not available for this system.');
+  return browserDownloader.startFpChromiumDownload(version);
 }
 
 async function firefoxStatus() {
@@ -17928,6 +17947,8 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.BROWSER_DOWNLOAD_RESUME, resumeBrowserDownload);
   registerHandler(CHANNELS.ANTIDETECT_ENGINE_STATUS, antidetectEngineStatus);
   registerHandler(CHANNELS.ANTIDETECT_ENGINE_DOWNLOAD, downloadAntidetectEngine);
+  registerHandler(CHANNELS.ANTIDETECT_ENGINE_LIST, antidetectEngineList);
+  registerHandler(CHANNELS.ANTIDETECT_ENGINE_DOWNLOAD_VERSION, downloadAntidetectEngineVersion);
   registerHandler(CHANNELS.BROWSER_FIREFOX_STATUS, firefoxStatus);
   registerHandler(CHANNELS.BROWSER_FIREFOX_LIST, firefoxListDownloadable);
   registerHandler(CHANNELS.BROWSER_FIREFOX_DOWNLOAD, downloadFirefox);
