@@ -621,6 +621,15 @@ function buildAntidetectFlags(profile, fpConfig, seed, timezoneId, hasProxy) {
   if (langs) flags.push(`--accept-lang=${langs.join(',')}`);
   if (timezoneId) flags.push(`--timezone=${timezoneId}`);
   if (hasProxy) flags.push('--disable-non-proxied-udp');
+  // The editor's noise switches. The engine adds canvas/audio/ClientRects noise natively unless told
+  // not to; without this a switched-off noise stayed on. Measured 9 Dec 2026: the engine's canvas noise
+  // is exactly what BrowserScan ("Anti-detect browser -5%") and Pixelscan ("Masking detected") flag;
+  // with canvas off both report a consistent, unmasked browser (the canvas is then the computer's own).
+  const off = [];
+  if (profile.canvasNoise === false) off.push('canvas');
+  if (profile.audioContextNoise === false) off.push('audio');
+  if (profile.clientRectsNoise === false) off.push('clientrects');
+  if (off.length) flags.push(`--disable-spoofing=${off.join(',')}`);
   return flags;
 }
 
@@ -5708,6 +5717,8 @@ module.exports = {
   generateStartPage,
   // Exported for tests: is a navigation a broken "No Search" query to rewrite, or a real destination?
   writeFingerprintExtension,
+  // Exported for tests: the anti-detect engine's launch flags for a profile.
+  buildAntidetectFlags,
   // Exported for tests: the profile's default search engine as its own signed setting.
   ensureDefaultSearchPref,
   // Shared with the Firefox engine: maps the proxy's geo to an IANA timezone and country locale.

@@ -228,7 +228,7 @@
     "hardwareNoise": "हार्डवेयर नॉइज़ और ग्राफ़िक्स",
     "hardwareNoiseSub": "Canvas, WebGL, ऑडियो नॉइज़ और GPU जानकारी",
     "canvasNoise": "Canvas नॉइज़",
-    "canvasNoiseDesc": "स्टैंडर्ड इंजन पर यह स्विच 2D canvas ड्रॉइंग नहीं बदलता। सिर्फ़ fingerprint-chromium इंजन canvas बदलता है, और यह स्विच चालू हो या बंद, वह बदलता है।",
+    "canvasNoiseDesc": "स्टैंडर्ड इंजन पर यह स्विच 2D canvas ड्रॉइंग नहीं बदलता। fingerprint-chromium इंजन पर यह canvas noise को चालू या बंद करता है; बंद होने पर इस कंप्यूटर का असली canvas दिखता है, जिसे फ़िंगरप्रिंट स्कैनर छिपाया हुआ नहीं मानते।",
     "webglImageNoise": "WebGL इमेज नॉइज़",
     "audioContextNoise": "AudioContext नॉइज़",
     "clientRectsNoise": "ClientRects नॉइज़",

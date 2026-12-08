@@ -228,7 +228,7 @@
     "hardwareNoise": "Hardware-Rauschen & Grafik",
     "hardwareNoiseSub": "Canvas-, WebGL-, Audio-Rauschen & GPU-Metadaten",
     "canvasNoise": "Canvas-Rauschen",
-    "canvasNoiseDesc": "Auf der Standard-Engine ändert dieser Schalter keine 2D-Canvas-Zeichnungen. Nur die fingerprint-chromium-Engine ändert Canvas, und zwar unabhängig davon, ob dieser Schalter an oder aus ist.",
+    "canvasNoiseDesc": "In der Standard-Engine ändert dieser Schalter 2D-Canvas-Zeichnungen nicht. In der fingerprint-chromium-Engine schaltet er das Canvas-Rauschen ein oder aus; aus zeigt das echte Canvas dieses Computers, das Fingerprint-Scanner nicht als maskiert melden.",
     "webglImageNoise": "WebGL-Bildrauschen",
     "audioContextNoise": "AudioContext-Rauschen",
     "clientRectsNoise": "ClientRects-Rauschen",

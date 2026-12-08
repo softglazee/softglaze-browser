@@ -228,7 +228,7 @@
     "hardwareNoise": "硬件噪声和图形",
     "hardwareNoiseSub": "Canvas、WebGL、音频噪声和 GPU 元数据",
     "canvasNoise": "Canvas 噪声",
-    "canvasNoiseDesc": "在标准引擎上，此开关不会更改 2D canvas 绘图。只有 fingerprint-chromium 引擎会更改 canvas，无论此开关是否开启。",
+    "canvasNoiseDesc": "在标准引擎上，此开关不会改变 2D canvas 绘图。在 fingerprint-chromium 引擎上，它开启或关闭 canvas 噪声；关闭时显示本机真实的 canvas，指纹检测工具不会将其标记为伪装。",
     "webglImageNoise": "WebGL 图像噪声",
     "audioContextNoise": "AudioContext 噪声",
     "clientRectsNoise": "ClientRects 噪声",

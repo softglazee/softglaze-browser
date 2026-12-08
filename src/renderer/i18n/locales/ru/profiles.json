@@ -236,7 +236,7 @@
     "hardwareNoise": "Аппаратный шум и графика",
     "hardwareNoiseSub": "Шум canvas, WebGL, аудио и данные GPU",
     "canvasNoise": "Шум canvas",
-    "canvasNoiseDesc": "На стандартном движке этот переключатель не меняет 2D-рисунки canvas. Canvas меняет только движок fingerprint-chromium, и делает это независимо от положения переключателя.",
+    "canvasNoiseDesc": "В стандартном движке этот переключатель не меняет 2D-рисунки canvas. В движке fingerprint-chromium он включает или выключает шум canvas; когда выключен, виден настоящий canvas этого компьютера, и сканеры отпечатков не считают его замаскированным.",
     "webglImageNoise": "Шум изображения WebGL",
     "audioContextNoise": "Шум AudioContext",
     "clientRectsNoise": "Шум ClientRects",

@@ -228,7 +228,7 @@
     "hardwareNoise": "Donanım Gürültüsü ve Grafik",
     "hardwareNoiseSub": "Canvas, WebGL, ses gürültüsü ve GPU meta verileri",
     "canvasNoise": "Canvas gürültüsü",
-    "canvasNoiseDesc": "Standart motorda bu anahtar 2D canvas çizimlerini değiştirmez. Canvas'ı yalnızca fingerprint-chromium motoru değiştirir ve bunu anahtar açık da olsa kapalı da olsa yapar.",
+    "canvasNoiseDesc": "Standart motorda bu anahtar 2D canvas çizimlerini değiştirmez. fingerprint-chromium motorunda canvas gürültüsünü açar veya kapatır; kapalıyken bu bilgisayarın gerçek canvas'ı görünür ve parmak izi tarayıcıları bunu maskelenmiş olarak işaretlemez.",
     "webglImageNoise": "WebGL görüntü gürültüsü",
     "audioContextNoise": "AudioContext gürültüsü",
     "clientRectsNoise": "ClientRects gürültüsü",

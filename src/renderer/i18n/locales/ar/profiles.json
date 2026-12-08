@@ -244,7 +244,7 @@
     "hardwareNoise": "ضوضاء العتاد والرسوميات",
     "hardwareNoiseSub": "ضوضاء Canvas وWebGL والصوت وبيانات GPU",
     "canvasNoise": "ضوضاء Canvas",
-    "canvasNoiseDesc": "على المحرك القياسي لا يغيّر هذا المفتاح رسومات canvas ثنائية الأبعاد. محرك fingerprint-chromium وحده يغيّر canvas، ويفعل ذلك سواء كان هذا المفتاح مفعّلًا أم لا.",
+    "canvasNoiseDesc": "في المحرك القياسي لا يغيّر هذا المفتاح رسومات canvas ثنائية الأبعاد. في محرك fingerprint-chromium يشغّل ضوضاء canvas أو يوقفها؛ عند الإيقاف يظهر canvas الحقيقي لهذا الكمبيوتر، ولا تعتبره أدوات فحص البصمة مُقنّعًا.",
     "webglImageNoise": "ضوضاء صورة WebGL",
     "audioContextNoise": "ضوضاء AudioContext",
     "clientRectsNoise": "ضوضاء ClientRects",
