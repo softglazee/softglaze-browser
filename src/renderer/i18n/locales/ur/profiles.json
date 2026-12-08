@@ -228,7 +228,7 @@
     "hardwareNoise": "ہارڈ ویئر نوائز اور گرافکس",
     "hardwareNoiseSub": "Canvas، WebGL، آڈیو نوائز اور GPU میٹا ڈیٹا",
     "canvasNoise": "Canvas نوائز",
-    "canvasNoiseDesc": "عام انجن پر یہ سوئچ 2D canvas ڈرائنگز نہیں بدلتا۔ صرف fingerprint-chromium انجن canvas بدلتا ہے، اور یہ سوئچ آن ہو یا آف، وہ بدلتا ہے۔",
+    "canvasNoiseDesc": "اسٹینڈرڈ انجن پر یہ سوئچ 2D canvas ڈرائنگ نہیں بدلتا۔ fingerprint-chromium انجن پر یہ canvas noise کو آن یا آف کرتا ہے؛ آف ہونے پر اس کمپیوٹر کا اصل canvas دکھتا ہے، جسے فنگر پرنٹ اسکینر چھپا ہوا نہیں سمجھتے۔",
     "webglImageNoise": "WebGL امیج نوائز",
     "audioContextNoise": "AudioContext نوائز",
     "clientRectsNoise": "ClientRects نوائز",

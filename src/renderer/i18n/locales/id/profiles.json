@@ -224,7 +224,7 @@
     "hardwareNoise": "Noise perangkat keras & grafis",
     "hardwareNoiseSub": "Canvas, WebGL, noise audio & metadata GPU",
     "canvasNoise": "Noise canvas",
-    "canvasNoiseDesc": "Di mesin standar, tombol ini tidak mengubah gambar canvas 2D. Hanya mesin fingerprint-chromium yang mengubah canvas, dan itu terjadi baik tombol ini aktif maupun mati.",
+    "canvasNoiseDesc": "Pada mesin standar, sakelar ini tidak mengubah gambar canvas 2D. Pada mesin fingerprint-chromium, sakelar ini menyalakan atau mematikan noise canvas; jika mati, canvas asli komputer ini yang tampil, dan pemindai sidik jari tidak menandainya sebagai disamarkan.",
     "webglImageNoise": "Noise gambar WebGL",
     "audioContextNoise": "Noise AudioContext",
     "clientRectsNoise": "Noise ClientRects",

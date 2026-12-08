@@ -224,7 +224,7 @@
     "hardwareNoise": "ハードウェアのノイズとグラフィックス",
     "hardwareNoiseSub": "Canvas、WebGL、オーディオのノイズと GPU のメタデータ",
     "canvasNoise": "Canvas ノイズ",
-    "canvasNoiseDesc": "標準エンジンでは、このスイッチで 2D canvas の描画は変わりません。canvas を変更するのは fingerprint-chromium エンジンだけで、このスイッチのオン / オフに関係なく変更します。",
+    "canvasNoiseDesc": "標準エンジンでは、このスイッチは 2D canvas の描画を変更しません。fingerprint-chromium エンジンでは canvas ノイズのオン／オフを切り替えます。オフにするとこのコンピューター本来の canvas になり、フィンガープリントスキャナーに偽装と判定されません。",
     "webglImageNoise": "WebGL 画像ノイズ",
     "audioContextNoise": "AudioContext ノイズ",
     "clientRectsNoise": "ClientRects ノイズ",

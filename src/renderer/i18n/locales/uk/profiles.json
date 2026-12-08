@@ -236,7 +236,7 @@
     "hardwareNoise": "Апаратний шум і графіка",
     "hardwareNoiseSub": "Шум Canvas, WebGL, аудіо та метадані GPU",
     "canvasNoise": "Шум Canvas",
-    "canvasNoiseDesc": "На стандартному рушії цей перемикач не змінює 2D-малюнки canvas. Canvas змінює лише рушій fingerprint-chromium, і робить це незалежно від того, увімкнено перемикач чи ні.",
+    "canvasNoiseDesc": "У стандартному рушії цей перемикач не змінює 2D-малюнки canvas. У рушії fingerprint-chromium він вмикає або вимикає шум canvas; коли вимкнено, видно справжній canvas цього комп'ютера, і сканери відбитків не вважають його замаскованим.",
     "webglImageNoise": "Шум зображення WebGL",
     "audioContextNoise": "Шум AudioContext",
     "clientRectsNoise": "Шум ClientRects",

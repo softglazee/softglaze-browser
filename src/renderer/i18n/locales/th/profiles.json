@@ -224,7 +224,7 @@
     "hardwareNoise": "สัญญาณรบกวนฮาร์ดแวร์และกราฟิก",
     "hardwareNoiseSub": "สัญญาณรบกวน Canvas, WebGL, เสียง และข้อมูล GPU",
     "canvasNoise": "สัญญาณรบกวน Canvas",
-    "canvasNoiseDesc": "บนเอนจินมาตรฐาน สวิตช์นี้ไม่เปลี่ยนภาพวาด canvas 2D มีเพียงเอนจิน fingerprint-chromium ที่เปลี่ยน canvas และจะเปลี่ยนไม่ว่าสวิตช์นี้จะเปิดหรือปิด",
+    "canvasNoiseDesc": "ในเอนจินมาตรฐาน สวิตช์นี้ไม่เปลี่ยนภาพวาด canvas 2D ในเอนจิน fingerprint-chromium สวิตช์นี้เปิดหรือปิด noise ของ canvas เมื่อปิดจะแสดง canvas จริงของคอมพิวเตอร์เครื่องนี้ ซึ่งตัวสแกนลายนิ้วมือไม่ระบุว่าถูกปิดบัง",
     "webglImageNoise": "สัญญาณรบกวนภาพ WebGL",
     "audioContextNoise": "สัญญาณรบกวน AudioContext",
     "clientRectsNoise": "สัญญาณรบกวน ClientRects",

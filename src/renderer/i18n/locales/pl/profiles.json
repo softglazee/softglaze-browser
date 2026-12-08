@@ -236,7 +236,7 @@
     "hardwareNoise": "Szum sprzętowy i grafika",
     "hardwareNoiseSub": "Canvas, WebGL, szum audio i metadane GPU",
     "canvasNoise": "Szum Canvas",
-    "canvasNoiseDesc": "Na standardowym silniku ten przełącznik nie zmienia rysunków canvas 2D. Canvas zmienia tylko silnik fingerprint-chromium, niezależnie od tego, czy przełącznik jest włączony.",
+    "canvasNoiseDesc": "W standardowym silniku ten przełącznik nie zmienia rysunków canvas 2D. W silniku fingerprint-chromium włącza lub wyłącza szum canvas; po wyłączeniu widać prawdziwy canvas tego komputera, którego skanery odcisku nie oznaczają jako maskowany.",
     "webglImageNoise": "Szum obrazu WebGL",
     "audioContextNoise": "Szum AudioContext",
     "clientRectsNoise": "Szum ClientRects",

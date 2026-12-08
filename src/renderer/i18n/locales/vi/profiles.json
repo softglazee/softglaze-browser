@@ -228,7 +228,7 @@
     "hardwareNoise": "Nhiễu phần cứng và đồ họa",
     "hardwareNoiseSub": "Nhiễu canvas, WebGL, âm thanh và thông tin GPU",
     "canvasNoise": "Nhiễu Canvas",
-    "canvasNoiseDesc": "Trên bộ máy tiêu chuẩn, công tắc này không thay đổi hình vẽ canvas 2D. Chỉ bộ máy fingerprint-chromium mới thay đổi canvas, dù công tắc này bật hay tắt.",
+    "canvasNoiseDesc": "Với engine tiêu chuẩn, công tắc này không thay đổi hình vẽ canvas 2D. Với engine fingerprint-chromium, công tắc này bật hoặc tắt nhiễu canvas; khi tắt sẽ hiện canvas thật của máy tính này, và các trình quét vân tay không đánh dấu là bị che giấu.",
     "webglImageNoise": "Nhiễu hình ảnh WebGL",
     "audioContextNoise": "Nhiễu AudioContext",
     "clientRectsNoise": "Nhiễu ClientRects",

@@ -232,7 +232,7 @@
     "hardwareNoise": "Ruído de hardware e gráficos",
     "hardwareNoiseSub": "Canvas, WebGL, ruído de áudio e metadados da GPU",
     "canvasNoise": "Ruído no canvas",
-    "canvasNoiseDesc": "No motor padrão, esta opção não altera os desenhos do canvas 2D. Só o motor fingerprint-chromium altera o canvas, e faz isso com esta opção ligada ou desligada.",
+    "canvasNoiseDesc": "No mecanismo padrão, esta opção não altera desenhos de canvas 2D. No mecanismo fingerprint-chromium, ela liga ou desliga o ruído de canvas; desligada, mostra o canvas real deste computador, que os scanners de impressão digital não marcam como mascarado.",
     "webglImageNoise": "Ruído na imagem WebGL",
     "audioContextNoise": "Ruído no AudioContext",
     "clientRectsNoise": "Ruído no ClientRects",

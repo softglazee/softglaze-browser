@@ -228,7 +228,7 @@
     "hardwareNoise": "Ruido de hardware y gráficos",
     "hardwareNoiseSub": "Canvas, WebGL, ruido de audio y metadatos de GPU",
     "canvasNoise": "Ruido de Canvas",
-    "canvasNoiseDesc": "En el motor estándar este interruptor no cambia los dibujos de canvas 2D. Solo el motor fingerprint-chromium cambia el canvas, y lo hace tanto si este interruptor está activado como desactivado.",
+    "canvasNoiseDesc": "En el motor estándar este interruptor no cambia los dibujos de canvas 2D. En el motor fingerprint-chromium activa o desactiva el ruido de canvas; desactivado muestra el canvas real de este equipo, que los escáneres de huella no marcan como enmascarado.",
     "webglImageNoise": "Ruido de imagen WebGL",
     "audioContextNoise": "Ruido de AudioContext",
     "clientRectsNoise": "Ruido de ClientRects",
