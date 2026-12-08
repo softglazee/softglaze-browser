@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Download, FileUp, Save, Trash2, Upload, Wand2 } from 'lucide-react';
 import ToolFrame, { Panel, Field, fieldCls, areaCls, CopyButton, Chip, downloadText, readTextFile } from '@/components/tools/ToolFrame.jsx';
 import ReportBar from '@/components/tools/ReportBar.jsx';
+import ProviderBuilder from '@/components/tools/ProviderBuilder.jsx';
+import { PROVIDERS, PROVIDER_BY_ID } from '../../../shared/tools/username-providers.mjs';
 import Combobox from '@/components/ui/Combobox.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { countryName } from '@/lib/countries.mjs';
@@ -21,6 +23,7 @@ export default function UsernameBuilderPage() {
   const { t, i18n } = useTranslation('tools');
   const tEn = i18n.getFixedT('en', 'tools');
   const lang = i18n.language;
+  const [prov, setProv] = useState('custom');
   const [saved, setSaved] = useState(load);
   const [pick, setPick] = useState('');
   const [name, setName] = useState('');
@@ -75,8 +78,15 @@ export default function UsernameBuilderPage() {
     } catch (err) { setNote(t('common.fileUnreadable')); }
   };
 
+  const providerOptions = [{ value: 'custom', label: t('username.customProvider') }, ...PROVIDERS.map((p) => ({ value: p.id, label: p.name }))];
   return (
     <ToolFrame title={t('username.title')} description={t('username.description')} privacy={t('username.privacy')}>
+      <Panel title={t('username.providerLabel')} className="mb-5">
+        <div className="max-w-md">
+          <Combobox value={prov} onChange={setProv} options={providerOptions} label={t('username.providerLabel')} placeholder={t('username.customProvider')} />
+        </div>
+      </Panel>
+      {prov !== 'custom' ? <ProviderBuilder key={prov} spec={PROVIDER_BY_ID[prov]} /> : (<>
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title={t('username.templateTitle')} hint={t('username.templateHint')}>
           <div className="space-y-4">
@@ -177,6 +187,7 @@ export default function UsernameBuilderPage() {
           problems: problems.map((p) => tEn(`username.problem.${p.code}`, { name: p.name || '' }))
         }, { revealIp: reveal })}
       />
+      </>)}
     </ToolFrame>
   );
 }
