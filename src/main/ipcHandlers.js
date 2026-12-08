@@ -10465,8 +10465,10 @@ async function prelaunchCheck(payload) {
     return result;
   }).catch(() => new Map());
   const issues = {};
+  // The screen's real devicePixelRatio shows through next to the profile's screen (see screenDprMismatch).
+  const hostDpr = require('./hostDisplay').hostDpr();
   for (const r of rows) {
-    const found = launchCheck.applyLiveProxy(launchCheck.preLaunchIssues(r, contexts.get(r.id)), r, live.get(r.id));
+    const found = launchCheck.applyLiveProxy(launchCheck.preLaunchIssues(r, { ...contexts.get(r.id), hostDpr }), r, live.get(r.id));
     if (found.length) issues[r.id] = found;
   }
   return { enabled: true, issues };

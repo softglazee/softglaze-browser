@@ -137,6 +137,7 @@
     "subtitle": "プロファイルを開いた瞬間から、サイトはこれらの不一致を検知できます。",
     "issue": {
       "uaOs": "ユーザーエージェントは{{ua}}ですが、プロファイルは{{os}}に設定されています。",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "グラフィックカード（WebGL）が{{os}}に合いません。",
       "screen": {
         "mobile": "画面が{{width}}x{{height}}のスマートフォンです。スマートフォンの画面は幅が狭い縦長です。",

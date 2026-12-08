@@ -142,6 +142,7 @@
     "subtitle": "配置文件一打开，网站就能发现这些不一致之处。",
     "issue": {
       "uaOs": "User Agent 显示为 {{ua}}，但配置文件设置为 {{os}}。",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "显卡（WebGL）与 {{os}} 不匹配。",
       "screen": {
         "mobile": "手机的屏幕为 {{width}}x{{height}}；手机屏幕应为窄长的竖屏。",

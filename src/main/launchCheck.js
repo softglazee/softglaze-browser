@@ -5,6 +5,7 @@
 const { scoreProfile } = require('./captchaScore');
 const { deviceGpuCoherence } = require('./fingerprintGenerator');
 const { BROWSER_CORE, normalizeBrowserCore } = require('./importParser');
+const { plausibleForDpr } = require('./hostDisplay');
 
 function uaOsFamily(ua) {
   const s = String(ua || '');
@@ -38,6 +39,21 @@ function screenMismatch(profile) {
   return null;
 }
 
+// The engine cannot change devicePixelRatio, so the host's real ratio shows next to the profile's
+// screen. A desktop screen whose size x that ratio is no physical panel that exists (1366x768 at ratio
+// 2, a 4K screen at ratio 2 = 8K) reads as a masked browser. A warning only: the chosen size is kept.
+function screenDprMismatch(profile, hostDpr) {
+  const dpr = Number(hostDpr);
+  if (!Number.isFinite(dpr) || dpr <= 0) return null;
+  if (!profile.resolutionType || profile.resolutionType === 'Real') return null;
+  if (profile.deviceClass === 'mobile' || profileOsFamily(profile.os) === 'android') return null;
+  const w = Number.parseInt(profile.resolutionW, 10);
+  const h = Number.parseInt(profile.resolutionH, 10);
+  if (!Number.isFinite(w) || !Number.isFinite(h) || w <= 0 || h <= 0) return null;
+  if (plausibleForDpr(w, h, dpr)) return null;
+  return { width: w, height: h, dpr, physicalWidth: Math.round(w * dpr), physicalHeight: Math.round(h * dpr) };
+}
+
 // Chromium's SOCKS4 client resolves every hostname with the computer's own DNS, so sites would be
 // looked up outside the proxy; the Chromium launch refuses it. Firefox sends DNS through SOCKS4
 // (SOCKS4a) and launches normally. Shared by the pre-launch check and bulk proxy assignment.
@@ -69,6 +85,12 @@ function preLaunchIssues(profile, ctx = {}) {
 
   const screen = screenMismatch(p);
   if (screen) issues.push({ key: 'screen', severity: 'fail', params: screen, fix: null });
+
+  // Skipped when screenMismatch already failed (a phone or a tiny desktop screen): one finding is enough.
+  if (!screen && ctx.hostDpr != null) {
+    const dprIssue = screenDprMismatch(p, ctx.hostDpr);
+    if (dprIssue) issues.push({ key: 'screenDpr', severity: 'warn', params: dprIssue, fix: null });
+  }
 
   const score = scoreProfile(p, ctx);
   const factor = (key) => score.factors.find((f) => f.key === key);
@@ -158,4 +180,4 @@ function applyLiveProxy(issues, profile, outcome) {
   return list;
 }
 
-module.exports = { liveProxyChecks, applyLiveProxy, LIVE_CONCURRENCY, LIVE_PER_CHECK_MS, LIVE_TOTAL_MS, preLaunchIssues, socks4DnsLeak, uaOsFamily, profileOsFamily, screenMismatch };
+module.exports = { liveProxyChecks, applyLiveProxy, LIVE_CONCURRENCY, LIVE_PER_CHECK_MS, LIVE_TOTAL_MS, preLaunchIssues, socks4DnsLeak, uaOsFamily, profileOsFamily, screenMismatch, screenDprMismatch };

@@ -142,6 +142,7 @@
     "subtitle": "Websites sehen diese Unstimmigkeiten, sobald ein Profil geöffnet wird.",
     "issue": {
       "uaOs": "Der User-Agent sagt {{ua}}, aber das Profil ist auf {{os}} eingestellt.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "Die Grafikkarte (WebGL) passt nicht zu {{os}}.",
       "screen": {
         "mobile": "Ein Handy mit {{width}}x{{height}}-Bildschirm; Handy-Bildschirme sind schmal und hochkant.",

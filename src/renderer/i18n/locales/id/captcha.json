@@ -137,6 +137,7 @@
     "subtitle": "Situs bisa melihat ketidakcocokan ini begitu profil dibuka.",
     "issue": {
       "uaOs": "User agent menyebut {{ua}}, tetapi profil diatur ke {{os}}.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "Kartu grafis (WebGL) tidak cocok dengan {{os}}.",
       "screen": {
         "mobile": "Ponsel dengan layar {{width}}x{{height}}; layar ponsel sempit dan tegak.",
