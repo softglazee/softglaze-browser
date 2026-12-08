@@ -9321,6 +9321,8 @@ function handleSessionEvent(evt) {
   try { mobile.onSessionEvent(evt, pid); } catch (e) { /* phones must never break session handling */ }
   if (evt.type === 'launched') { markSessionLaunched(pid, evt.engine).catch(() => {}); return; }
   if (evt.type === 'blocked') { onSessionBlocked(evt).catch(() => {}); return; }
+  // The proxy provider refused a site at CONNECT (e.g. 403 SITE_PERMANENTLY_BLOCKED): a toast says so.
+  if (evt.type === 'providerBlock') { emitSessionBlocked({ providerBlock: true, profileId: pid, host: evt.host, status: evt.status, reason: evt.reason }); return; }
   // A script or AI app that drives a profile over its DevTools endpoint can close the browser
   // itself; that ending is a close, not a crash (no crash toast, no auto-restart).
   if (evt.type === 'crashed' && pid != null && apiDrivenProfiles.has(pid)) evt = { ...evt, type: 'closed', reason: 'api-client' };
@@ -10455,9 +10457,16 @@ async function prelaunchCheck(payload) {
   const db = getPrisma();
   const rows = await db.profile.findMany({ where: { id: { in: allowed } }, include: { proxy: true } });
   const contexts = await captchaContexts(db, rows);
+  // Live quick check of each distinct proxy (the stored status can be hours old); a result that
+  // finished is saved like a normal check, one that hit the quick budget is not (the full check may pass).
+  const live = await launchCheck.liveProxyChecks(rows, async (p) => {
+    const result = await testProxyConnectivity({ type: p.type, host: p.host, port: p.port, username: p.username, password: p.password }, proxyGate.QUICK_CHECK_TIMEOUTS);
+    if (!proxyGate.isGateTimeout(result) && p.id != null) await persistProxyHealth(db, p.id, result).catch(() => {});
+    return result;
+  }).catch(() => new Map());
   const issues = {};
   for (const r of rows) {
-    const found = launchCheck.preLaunchIssues(r, contexts.get(r.id));
+    const found = launchCheck.applyLiveProxy(launchCheck.preLaunchIssues(r, contexts.get(r.id)), r, live.get(r.id));
     if (found.length) issues[r.id] = found;
   }
   return { enabled: true, issues };

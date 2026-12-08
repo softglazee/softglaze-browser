@@ -3800,16 +3800,19 @@ async function launchProfileSessionNow(options = {}) {
   // so session teardown closes either.
   let socksRelay = null;
   let proxyForArg = resolvedProxy;
+  // The proxy provider itself refused a site (e.g. 403 SITE_PERMANENTLY_BLOCKED): tell the app so the user
+  // is not left with a bare Chrome error. Once per host per relay.
+  const reportProviderBlock = (b) => emitSessionEvent({ type: 'providerBlock', sessionId: profileId != null ? String(profileId) : null, profileId: profileId != null ? Number(profileId) : null, host: b.host, status: b.status, reason: b.reason });
   if (socksNeedsAuth) {
     try {
-      socksRelay = await startSocksAuthRelay(resolvedProxy);
+      socksRelay = await startSocksAuthRelay({ ...resolvedProxy, onBlocked: reportProviderBlock });
     } catch (e) {
       throw new Error(`Could not start the local SOCKS5 authentication relay for this proxy: ${(e && e.message) || e}`);
     }
     proxyForArg = { type: 'SOCKS5', host: '127.0.0.1', port: socksRelay.port, username: null, password: null };
   } else if (httpNeedsAuth) {
     try {
-      socksRelay = await startHttpAuthRelay(resolvedProxy);
+      socksRelay = await startHttpAuthRelay({ ...resolvedProxy, onBlocked: reportProviderBlock });
       proxyForArg = { type: 'HTTP', host: '127.0.0.1', port: socksRelay.port, username: null, password: null };
     } catch (e) {
       // Relay failed to start: fall back to per-page page.authenticate() rather than failing the launch.
