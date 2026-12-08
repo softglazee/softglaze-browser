@@ -10,6 +10,7 @@
 // A recurring Price opens a subscription, a one-time Price a single payment.
 const Stripe = require('stripe');
 const { publicBaseUrl } = require('../env');
+const { CONSENT_PARAMS } = require('../lifetimeTerms');
 
 const API_VERSION = '2025-08-27.basil';
 
@@ -162,6 +163,11 @@ async function createCheckout({ secretKey, tenantId, plan, installId, account, w
   };
   if (recurring) params.subscription_data = { metadata };
   else params.payment_intent_data = { metadata };
+  // Lifetime plans: required checkbox for the 7 day refund + withdrawal waiver (src/lifetimeTerms.js). Never dropped.
+  if (isLifetimePlan(plan)) {
+    params.consent_collection = { ...CONSENT_PARAMS.consent_collection };
+    params.custom_text = { terms_of_service_acceptance: { ...CONSENT_PARAMS.custom_text.terms_of_service_acceptance } };
+  }
   if ((web || customerId) && account) params.customer_email = account;
 
   const session = await createWithRecovery(stripe, params);
@@ -179,7 +185,7 @@ async function createCheckout({ secretKey, tenantId, plan, installId, account, w
 // process and the checkout is created without it: a buyer is never blocked by a recovery feature. CHECKOUT_RECOVERY=off
 // turns all three off.
 const RECOVERY_FIELDS = {
-  consent: { name: 'consent_collection', apply: (p) => { p.consent_collection = { promotions: 'auto' }; } },
+  consent: { name: 'consent_collection', apply: (p) => { p.consent_collection = { ...(p.consent_collection || {}), promotions: 'auto' }; } },
   recovery: { name: 'after_expiration', apply: (p) => { p.after_expiration = { recovery: { enabled: true, allow_promotion_codes: true } }; } }
 };
 const refused = new Set();
@@ -189,6 +195,7 @@ const recoveryOff = () => String(process.env.CHECKOUT_RECOVERY || '').toLowerCas
 function refusedField(err) {
   if (!err || err.type !== 'StripeInvalidRequestError') return null;
   const text = `${err.param || ''} ${err.message || ''}`;
+  if (/terms_of_service|terms of service/i.test(text)) return null; // the required lifetime consent: never dropped
   if (/consent_collection|promotions/i.test(text)) return 'consent';
   if (/after_expiration|recovery|allow_promotion_codes/i.test(text)) return 'recovery';
   return null;
@@ -201,6 +208,10 @@ async function createWithRecovery(stripe, params) {
     try {
       return await stripe.checkout.sessions.create(p);
     } catch (e) {
+      if (params.consent_collection && params.consent_collection.terms_of_service && e && e.type === 'StripeInvalidRequestError'
+        && /terms_of_service|terms of service|custom_text/i.test(`${e.param || ''} ${e.message || ''}`)) {
+        throw new StripeCheckoutError('terms_consent_unavailable', `Stripe refused the terms checkbox needed for a lifetime plan: ${e.message}`, 503);
+      }
       const k = refusedField(e);
       if (!k || refused.has(k) || recoveryOff()) throw e;
       refused.add(k);

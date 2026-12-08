@@ -17,6 +17,7 @@ const affiliateCommissions = require('../affiliate/commissions');
 const { isoCountry, setCountryIfMissing } = require('../util/country');
 const { parseEmail } = require('../customers/emailAddress');
 const { captureExpired } = require('../checkoutRecovery');
+const { recordConsent } = require('../lifetimeTerms');
 
 const router = express.Router();
 
@@ -56,6 +57,7 @@ function stripeSessionApply(tenant, s) {
   if (!apply) return null;
   return async (tx) => {
     const r = await apply(tx);
+    await recordConsent(tx, tenant.id, s).catch((e) => console.warn('[webhook:stripe] consent not saved:', e && e.message));
     await stripeCountryFill(tx, tenant, s).catch((e) => console.warn('[webhook:stripe] country not saved:', e && e.message));
     return r;
   };

@@ -10,6 +10,8 @@ const crypto = require('node:crypto');
 const { getSettings } = require('./settings');
 const { renderFor, enqueue, deliverQueued } = require('./email/outbox');
 const transport = require('./email/transport');
+const { appendToBody } = require('./email/render');
+const { isLifetimeMonths, REFUND_LINE_HTML, REFUND_LINE_TEXT } = require('./lifetimeTerms');
 
 const WEB_METHOD = 'web';
 const TEMPLATE_KEY = 'activation_code';
@@ -36,7 +38,7 @@ function termText(months, lang = 'en') {
 // linked, so consent rules for other categories never apply to it. Returns the outbox row id.
 async function queueCodeEmail(db, tenantId, { payment, code, plan, months, dedupeKey, createdBy }) {
   const settings = await getSettings(db, tenantId);
-  const rendered = await renderFor(db, tenantId, {
+  let rendered = await renderFor(db, tenantId, {
     customer: { email: payment.account },
     templateKey: TEMPLATE_KEY,
     category: 'essential',
@@ -44,6 +46,8 @@ async function queueCodeEmail(db, tenantId, { payment, code, plan, months, dedup
     lang: 'en',
     extraVars: { code, plan: (plan && plan.name) || (plan && plan.tier) || 'Pro', term: termText(months, 'en') }
   });
+  // A lifetime licence has a 7 day refund: one line in the email, whatever the stored template says.
+  if (isLifetimeMonths(months)) rendered = appendToBody(rendered, { html: REFUND_LINE_HTML, text: REFUND_LINE_TEXT });
   const row = await enqueue(db, tenantId, {
     toEmail: payment.account, templateKey: TEMPLATE_KEY, category: 'essential', dedupeKey,
     subject: rendered.subject, html: rendered.html, text: rendered.text, createdBy: createdBy || null

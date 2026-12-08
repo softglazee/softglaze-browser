@@ -121,6 +121,19 @@ function renderEmail(template, vars) {
   return { subject, html, text };
 }
 
+// Adds a paragraph to the end of a rendered email's body (above the footer), whatever the stored template says.
+function appendToBody(rendered, { html, text }) {
+  const h = String(rendered.html);
+  const hi = h.indexOf('\n</td></tr></table>');
+  const t = String(rendered.text);
+  const ti = t.lastIndexOf('\n\n--\n');
+  return {
+    ...rendered,
+    html: hi >= 0 ? `${h.slice(0, hi)}\n${html}${h.slice(hi)}` : h,
+    text: ti >= 0 ? `${t.slice(0, ti)}\n\n${text}${t.slice(ti)}` : `${t}\n\n${text}`
+  };
+}
+
 // Placeholder values for a customer. ctx: { customer, settings, unsubscribeUrl, now, plan, code, codeMinutes, lang }
 function varsFor({ customer = {}, settings, unsubscribeUrl = '', now = Date.now(), plan = '', code, codeMinutes, lang } = {}) {
   const email = settings && settings.email ? settings.email : {};
@@ -145,4 +158,4 @@ function varsFor({ customer = {}, settings, unsubscribeUrl = '', now = Date.now(
   };
 }
 
-module.exports = { PLACEHOLDERS, renderEmail, varsFor, unknownPlaceholders, unsafeHtml, escapeHtml, formatDate, greetingFor };
+module.exports = { appendToBody, PLACEHOLDERS, renderEmail, varsFor, unknownPlaceholders, unsafeHtml, escapeHtml, formatDate, greetingFor };
