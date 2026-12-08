@@ -4790,6 +4790,32 @@ async function liveLeakTest(sessionId) {
     doNotTrack: navigator.doNotTrack
   })).catch(() => ({}));
 
+  // Tools > Test this profile: Client Hints, the main language, the graphics driver strings and the
+  // automation flags, read the way a website would. Each part is optional; a failure leaves it out.
+  const extra = await page.evaluate(async () => {
+    const out = { language: navigator.language, webdriver: navigator.webdriver === true, pluginsLength: navigator.plugins ? navigator.plugins.length : 0, hasChromeObject: typeof window.chrome === 'object' && window.chrome !== null };
+    try {
+      const d = navigator.userAgentData;
+      if (d) {
+        out.hints = { mobile: d.mobile, platform: d.platform, brands: (d.brands || []).map((b) => ({ brand: b.brand, version: b.version })) };
+        try {
+          const h = await d.getHighEntropyValues(['platformVersion', 'architecture', 'bitness', 'model']);
+          out.hints.platformVersion = h.platformVersion || ''; out.hints.architecture = h.architecture || ''; out.hints.bitness = h.bitness || '';
+        } catch (e) { /* low-entropy values only */ }
+      }
+    } catch (e) { /* no Client Hints */ }
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+      if (gl) {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        out.webgl = { vendor: ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR), renderer: ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) };
+      }
+    } catch (e) { /* no WebGL */ }
+    return out;
+  }).catch(() => ({}));
+  Object.assign(env, extra);
+
   const webrtcIps = await page.evaluate(() => new Promise((resolve) => {
     const ips = new Set();
     let pc;
@@ -4815,6 +4841,18 @@ async function liveLeakTest(sessionId) {
   } catch (e) { exit = null; }
 
   return { env, webrtcIps, exit };
+}
+
+// Opens a page in a new tab of a running session (Tools > Test this profile > "Open the full test page").
+// Returns false when the profile is not running.
+async function openUrlInSession(sessionId, url) {
+  const id = String(sessionId || '').trim();
+  const session = activeSessions.get(id);
+  if (!session || !session.browser) return false;
+  const tab = await session.browser.newPage();
+  await tab.goto(String(url), { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
+  try { await tab.bringToFront(); } catch (e) { /* not fatal */ }
+  return true;
 }
 
 // Pick a live page target: the stored session.page goes stale after a cross-origin navigation or a
@@ -5545,6 +5583,7 @@ module.exports = {
   exportSessionCookies,
   importSessionCookies,
   liveLeakTest,
+  openUrlInSession,
   exportStoredCookies,
   importStoredCookies,
   replaceSessionCookies,

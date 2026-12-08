@@ -1,0 +1,560 @@
+{
+  "frame": {
+    "eyebrow": "Outils",
+    "back": "Tous les outils",
+    "privacy": "S'exécute sur cet ordinateur. Rien de ce que vous saisissez ou collez ici n'est envoyé."
+  },
+  "common": {
+    "copy": "Copier",
+    "copied": "Copié",
+    "clear": "Effacer",
+    "example": "Exemple",
+    "chooseFile": "Choisir un fichier",
+    "saveFile": "Enregistrer le fichier",
+    "cancel": "Annuler",
+    "loading": "Chargement...",
+    "failed": "Cela n'a pas fonctionné. Réessayez.",
+    "unknown": "Inconnu",
+    "line": "Ligne {{n}}",
+    "profile": "Profil",
+    "chooseProfile": "Choisissez un profil",
+    "noProfiles": "Il n'y a pas encore de profil. Créez-en un d'abord sur la page Profils.",
+    "running": "en cours",
+    "firefoxNo": "Firefox, non pris en charge ici",
+    "fileTooLarge": "Ce fichier dépasse 8 Mo.",
+    "fileUnreadable": "Ce fichier n'a pas pu être lu comme du texte.",
+    "search": "Rechercher...",
+    "noMatches": "Aucun résultat"
+  },
+  "report": {
+    "title": "Partager ce résultat",
+    "hint": "Copiez-le pour un assistant IA ou enregistrez-le comme rapport.",
+    "copyAi": "Copier pour l'IA",
+    "copyReport": "Copier le rapport",
+    "download": "Télécharger",
+    "downloadAs": "Télécharger le rapport en {{ext}}",
+    "fullIps": "Inclure les adresses IP complètes, les hôtes de proxy et les noms d'utilisateur (abrégés par défaut)",
+    "redaction": "Les mots de passe, les valeurs de cookies et les secrets 2FA ne sont jamais inclus. Le rapport se termine par la version de l'application et la date."
+  },
+  "hub": {
+    "title": "Outils",
+    "description": "Petits assistants pour le travail autour de vos profils : en vérifier un, convertir une liste de proxys ou de cookies, faire correspondre un fuseau horaire, créer un fichier d'import en lot.",
+    "privacy": "Ils s'exécutent sur cet ordinateur et fonctionnent hors ligne. Seul Tester ce profil accède à Internet, et uniquement via le profil que vous choisissez.",
+    "tools": {
+      "profileTest": {
+        "name": "Tester ce profil",
+        "blurb": "Ouvre un profil, lit de l'intérieur son IP, son fuseau horaire, ses langues, WebRTC et les détails système, et montre ce qui ne correspond pas au pays de son proxy.",
+        "cta": "Tester un profil"
+      },
+      "proxyConverter": {
+        "name": "Convertisseur de liste de proxys",
+        "blurb": "Transformez n'importe quelle liste de proxys collée au format voulu, supprimez les doublons, puis ajoutez-la à votre pool de proxys.",
+        "cta": "Convertir des proxys"
+      },
+      "cookieConverter": {
+        "name": "Convertisseur de cookies",
+        "blurb": "Convertissez des cookies entre Netscape, JSON et d'autres formats, puis importez-les dans un profil Chromium.",
+        "cta": "Convertir des cookies"
+      },
+      "timezone": {
+        "name": "Correspondance fuseau horaire et langue",
+        "blurb": "Choisissez un pays et obtenez son fuseau horaire, sa liste de langues et ses formats, puis appliquez-les à un profil.",
+        "cta": "Choisir un pays"
+      },
+      "usernameBuilder": {
+        "name": "Générateur de noms d'utilisateur proxy",
+        "blurb": "Créez des identifiants proxy à partir de votre propre modèle, avec sessions, pays et ville, ou collez un exemple et laissez l'outil en déduire le modèle.",
+        "cta": "Créer des noms d'utilisateur"
+      },
+      "profileCsv": {
+        "name": "Créateur de CSV de profils",
+        "blurb": "Remplissez un tableau de profils avec des noms, des proxys et des options, puis envoyez-le directement à Import en lot.",
+        "cta": "Créer un fichier"
+      }
+    },
+    "moreTitle": "Autres outils gratuits",
+    "moreHint": "Ils s'ouvrent sur le site web, dans votre navigateur habituel.",
+    "onWebsite": "Ouvrir sur le site web",
+    "more": {
+      "proxyCost": {
+        "name": "Calculateur de coût de proxys",
+        "blurb": "Comparez ce que coûte réellement une offre de proxys par gigaoctet, par IP et par mois."
+      },
+      "userAgent": {
+        "name": "Analyseur de user agent",
+        "blurb": "Lisez une chaîne user agent et vérifiez-la par rapport à ses Client Hints."
+      },
+      "mcp": {
+        "name": "Configuration MCP pour les applications IA",
+        "blurb": "SoftGlaze AI écrit pour vous les paramètres de connexion de vos applications IA.",
+        "cta": "Ouvrir SoftGlaze AI"
+      }
+    }
+  },
+  "profileTest": {
+    "title": "Tester ce profil",
+    "description": "Ouvre l'un de vos profils, lit de l'intérieur ce qu'un site web verrait et le compare avec le pays de son proxy.",
+    "privacy": "Les valeurs sont lues dans le profil lui-même. La seule requête est une recherche d'IP que le profil effectue via son propre proxy. Rien n'est enregistré ni envoyé, et rien ne change tant que vous ne confirmez pas une correction.",
+    "pickTitle": "Choisissez un profil",
+    "pickHint": "Profils Chromium uniquement.",
+    "willOpen": "Ce profil n'est pas ouvert. Lancer le test l'ouvre d'abord, comme le bouton Ouvrir.",
+    "runLaunch": "Ouvrir et tester",
+    "runRunning": "Lancer le test",
+    "again": "Tester à nouveau",
+    "working": "Lecture du profil...",
+    "howTitle": "Comment ça marche",
+    "how1": "Le profil s'ouvre (ou est utilisé s'il est déjà ouvert) et le test s'exécute à l'intérieur, vous voyez donc ce que voient ses sites web.",
+    "how2": "Son IP de sortie et son pays passent par le proxy du profil lui-même. Le fuseau horaire, les langues, WebRTC et les détails système viennent du navigateur.",
+    "how3": "Chaque valeur est comparée au pays de sortie. Quand quelque chose ne correspond pas, un bouton Corriger peut modifier le profil enregistré, après votre confirmation.",
+    "resultTitle": "Résultat pour {{profile}}",
+    "summary": "{{warn}} vérifications sur {{judged}} ont trouvé un écart",
+    "errFirefox": "Le test en direct lit les profils Chromium. Les profils Firefox ne peuvent pas encore être testés ici.",
+    "openFull": "Ouvrir la page de test complète dans ce profil",
+    "reportsTitle": "Ce que ce profil déclare",
+    "reportsHint": "Les valeurs qu'un site web peut lire.",
+    "noFixNote": "Les constats WebRTC, système et automatisation ne sont pas modifiés d'ici. Ouvrez les paramètres du profil pour les examiner.",
+    "fixTimezone": "Définir le fuseau horaire sur {{zone}}",
+    "fixLanguages": "Aligner les langues sur l'IP",
+    "applied": "Enregistré. Ouvrez le profil et relancez le test pour voir le changement.",
+    "appliedRestart": "Enregistré. Le profil est ouvert : fermez-le et rouvrez-le pour que le changement prenne effet, puis testez à nouveau.",
+    "status": {
+      "ok": "Correspond",
+      "warn": "Écart",
+      "skip": "Non évalué"
+    },
+    "mode": {
+      "ip": "Selon l'IP",
+      "real": "Réel (cet ordinateur)",
+      "custom": "Personnalisé"
+    },
+    "groups": {
+      "network": "Réseau",
+      "timeLanguage": "Heure et langue",
+      "system": "Système",
+      "graphics": "Graphismes"
+    },
+    "facts": {
+      "ip": "IP de sortie",
+      "country": "Pays",
+      "place": "Lieu",
+      "org": "Réseau",
+      "webrtc": "Adresses WebRTC",
+      "none": "Aucune exposée",
+      "timezone": "Fuseau horaire",
+      "languages": "Langues",
+      "ua": "User agent",
+      "platform": "Plateforme",
+      "hints": "Client Hints",
+      "noHints": "Non disponible",
+      "screen": "Écran",
+      "cpu": "Cœurs CPU / mémoire",
+      "webglVendor": "Fournisseur WebGL",
+      "webglRenderer": "Moteur de rendu WebGL"
+    },
+    "checks": {
+      "timezone": {
+        "name": "Fuseau horaire par rapport à l'IP",
+        "ok": "Le fuseau horaire du profil ({{zone}}) correspond à son IP.",
+        "warn": "Le profil indique {{browser}} mais son IP se trouve en {{ip}}.",
+        "skip": "Le fuseau horaire de l'IP est inconnu, impossible d'évaluer."
+      },
+      "language": {
+        "name": "Langues par rapport au pays de l'IP",
+        "ok": "Les langues ({{languages}}) conviennent à {{country}}.",
+        "warn": "Aucune des langues ({{languages}}) n'est couramment utilisée en {{country}}.",
+        "skip": "Le pays ne figure pas dans la table des langues, impossible d'évaluer."
+      },
+      "webrtc": {
+        "name": "WebRTC",
+        "ok": "WebRTC n'expose aucune adresse publique autre que l'IP de sortie.",
+        "warn": "WebRTC expose une autre adresse publique : {{ips}}.",
+        "skip": "WebRTC n'a rien renvoyé à évaluer."
+      },
+      "os": {
+        "name": "Les détails système concordent",
+        "ok": "Le user agent, la plateforme et les Client Hints indiquent tous {{os}}.",
+        "warn": "Ils ne concordent pas : user agent {{os}}, plateforme {{platform}}, Client Hints {{hints}}.",
+        "skip": "Il n'y avait pas assez d'éléments à comparer."
+      },
+      "headless": {
+        "name": "Signes d'automatisation",
+        "ok": "Aucun signe de navigateur automatisé.",
+        "warn": "Signes relevés : {{hints}}.",
+        "skip": "Non évalué."
+      }
+    },
+    "confirm": {
+      "titleTimezone": "Modifier le fuseau horaire de ce profil ?",
+      "titleLanguages": "Modifier les langues de ce profil ?",
+      "description": "Cela modifie les paramètres enregistrés du profil.",
+      "profile": "Profil",
+      "now": "Maintenant",
+      "after": "Après",
+      "note": "Le profil conserve désormais une valeur fixe au lieu de suivre son IP. Un profil ouvert doit être fermé puis rouvert.",
+      "apply": "Appliquer le changement"
+    },
+    "report": {
+      "title": "Test de profil SoftGlaze : {{profile}}"
+    }
+  },
+  "proxyConverter": {
+    "title": "Convertisseur de liste de proxys",
+    "description": "Collez des proxys dans presque n'importe quel format, choisissez le format voulu et ajoutez le résultat à votre pool de proxys.",
+    "inputTitle": "Votre liste",
+    "inputHint": "Un proxy par ligne. Les formats mélangés sont acceptés.",
+    "placeholder": "203.0.113.10:8080\n203.0.113.11:8080:user:pass\nsocks5://user:pass@203.0.113.12:1080",
+    "outputTitle": "Liste convertie",
+    "outputEmpty": "La liste convertie apparaît ici.",
+    "format": "Format de sortie",
+    "formats": {
+      "hostport": "host:port",
+      "hostportuserpass": "host:port:user:pass",
+      "userpasshostport": "user:pass:host:port",
+      "userpass@hostport": "user:pass@host:port",
+      "hostport@userpass": "host:port@user:pass",
+      "url": "URL (scheme://user:pass@host:port)",
+      "tsv": "Séparé par des tabulations",
+      "csv": "CSV",
+      "json": "JSON"
+    },
+    "defaultProtocol": "Protocole quand une ligne n'en a pas",
+    "defaultProtocolHint": "Utilisé pour les lignes sans schéma.",
+    "forceProtocol": "Définir un seul protocole pour toutes les lignes",
+    "keepOwn": "Conserver celui de chaque ligne",
+    "sort": "Trier par",
+    "sortNone": "Conserver l'ordre",
+    "sortHost": "Hôte",
+    "sortPort": "Port",
+    "sortProtocol": "Protocole",
+    "dedupe": "Supprimer les doublons",
+    "prefixScheme": "Écrire le protocole devant chaque ligne",
+    "counts": {
+      "output": "Sortie : {{count}}",
+      "read": "Lignes lues : {{count}}",
+      "duplicates": "Doublons trouvés : {{count}}",
+      "skipped": "Illisibles : {{count}}",
+      "noLogin": "Sans identifiants : {{count}}"
+    },
+    "unreadable": "Lignes illisibles : {{count}}",
+    "reason": {
+      "empty": "Vide",
+      "too_long": "Trop longue",
+      "scheme": "Protocole inconnu",
+      "host": "Hôte invalide",
+      "port": "Port invalide",
+      "ipv6": "Adresse IPv6 invalide",
+      "ambiguous": "Format peu clair",
+      "format": "Pas une ligne de proxy"
+    },
+    "poolTitle": "Ajouter au pool de proxys",
+    "poolHint": "Enregistre les proxys convertis dans votre pool, prêts à être attribués aux profils.",
+    "openPool": "Ouvrir le pool de proxys",
+    "poolEmpty": "Collez une liste ci-dessus et les proxys pouvant être ajoutés s'affichent ici en aperçu.",
+    "col": {
+      "type": "Type",
+      "address": "Adresse",
+      "login": "Identifiants"
+    },
+    "noLogin": "sans identifiants",
+    "more": "et {{count}} de plus",
+    "willAdd": "Prêts à ajouter : {{count}}",
+    "alreadyIn": "Semblent déjà dans le pool : {{count}}",
+    "skipInPool": "Ignorer les lignes qui correspondent à un proxy du pool par type, adresse et nom d'utilisateur",
+    "poolNote": "Les mots de passe ne sont pas comparés dans cette fenêtre. L'application elle-même ignore toujours un doublon exact lors de l'ajout.",
+    "addButton": "Ajouter {{count}} au pool",
+    "confirmTitle": "Ajouter ces proxys à votre pool ?",
+    "confirmBody": "{{count}} proxys seront enregistrés dans votre pool de proxys. Vous pourrez les supprimer plus tard.",
+    "confirmButton": "Ajouter au pool",
+    "done": "Ajoutés : {{created}}. Déjà dans le pool : {{duplicates}}. Non ajoutés : {{errors}}."
+  },
+  "cookieConverter": {
+    "title": "Convertisseur de cookies",
+    "description": "Convertissez des cookies entre Netscape cookies.txt, JSON et d'autres formats, et importez-les dans un profil Chromium.",
+    "inputTitle": "Vos cookies",
+    "inputHint": "Netscape cookies.txt ou une liste JSON. Le format est détecté automatiquement.",
+    "placeholder": "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t1893456000\tsession_id\tabc123",
+    "outputTitle": "Cookies convertis",
+    "outputEmpty": "Les cookies convertis apparaissent ici.",
+    "output": "Format de sortie",
+    "formats": {
+      "netscape": "Netscape cookies.txt",
+      "json": "JSON pour Puppeteer et Playwright",
+      "softglaze": "JSON pour SoftGlaze",
+      "editthiscookie": "JSON pour EditThisCookie",
+      "header": "En-tête Cookie"
+    },
+    "inputFormats": {
+      "netscape": "Netscape",
+      "json": "JSON",
+      "header": "En-tête"
+    },
+    "domain": "Uniquement ces domaines",
+    "domainHint": "Facultatif. Séparez-les par des virgules.",
+    "dropExpired": "Exclure les cookies déjà expirés",
+    "stats": {
+      "output": "Cookies en sortie : {{count}}",
+      "format": "Lu comme {{format}}",
+      "domains": "Domaines : {{count}}",
+      "invalid": "Illisibles : {{count}}",
+      "expired": "Déjà expirés : {{count}}"
+    },
+    "problems": "Remarques et problèmes : {{count}}",
+    "item": "Élément {{n}}",
+    "msg": {
+      "netscape-fields": "Une ligne de cookie nécessite 7 champs séparés par des tabulations, {{found}} trouvés.",
+      "netscape-flag": "Le champ {{field}} doit être TRUE ou FALSE, {{got}} trouvé.",
+      "netscape-expiry": "L'expiration doit être un nombre, {{got}} trouvé.",
+      "netscape-spaces": "Les champs sont séparés par des espaces et non par des tabulations. Ils ont été lus quand même.",
+      "json-syntax": "Ce n'est pas du JSON valide : {{detail}}",
+      "json-shape": "Le JSON doit être une liste de cookies.",
+      "json-item": "Cet élément n'est pas un objet cookie.",
+      "json-url": "Le cookie {{name}} n'a pas de domaine et son URL n'a pas pu être utilisée.",
+      "json-value": "Le cookie {{name}} a une valeur qui n'est pas du texte.",
+      "no-name": "Un cookie n'a pas de nom.",
+      "bad-name": "Le nom {{name}} contient des caractères interdits dans un nom de cookie.",
+      "line-break-in-value": "La valeur de {{name}} contient un saut de ligne.",
+      "no-domain": "Le cookie {{name}} n'a pas de domaine.",
+      "bad-domain": "Le domaine {{domain}} de {{name}} n'est pas valide.",
+      "header-input": "Ceci est un en-tête Cookie. Collez plutôt cookies.txt ou du JSON.",
+      "path-fixed": "Le chemin de {{name}} ne commençait pas par une barre oblique et a été défini sur /.",
+      "tab-in-value": "La valeur de {{name}} contient une tabulation.",
+      "samesite-none-needs-secure": "{{name}} a SameSite None sans Secure, ce que les navigateurs rejettent.",
+      "host-prefix": "{{name}} utilise le préfixe __Host- mais n'est pas secure, n'est pas sur le chemin / et a un point de domaine.",
+      "secure-prefix": "{{name}} utilise le préfixe __Secure- mais n'est pas marqué secure.",
+      "expiry-ms": "L'expiration de {{name}} était en millisecondes et a été convertie.",
+      "samesite-unknown": "{{name}} a une valeur SameSite inconnue {{got}}.",
+      "header-many-domains": "Les cookies appartiennent à {{count}} domaines, mais un en-tête Cookie est prévu pour un seul site.",
+      "header-duplicates": "{{count}} noms de cookie se répètent."
+    },
+    "importTitle": "Importer dans un profil",
+    "importHint": "Écrit les cookies convertis dans le navigateur du profil.",
+    "importButton": "Importer dans un profil...",
+    "readyCount": "Cookies prêts : {{count}}",
+    "nothingToImport": "Convertissez d'abord des cookies.",
+    "imported": "{{count}} cookies importés dans {{profile}}.",
+    "firefoxTitle": "Profils Chromium uniquement",
+    "firefoxBody": "Firefox conserve les cookies dans sa propre base de données et ne peut pas encore recevoir de cookies importés, les profils Firefox ne figurent donc pas dans la liste. Vous pouvez quand même convertir et copier les cookies ici.",
+    "runningNote": "Un profil ouvert reçoit les cookies immédiatement. Pour un profil fermé, ils sont écrits dans ses données enregistrées.",
+    "confirmTitle": "Importer {{count}} cookies ?",
+    "confirmBody": "Les cookies sont ajoutés à {{profile}}. Un cookie ayant les mêmes nom, domaine et chemin est écrasé.",
+    "confirmButton": "Importer les cookies"
+  },
+  "timezone": {
+    "title": "Correspondance fuseau horaire et langue",
+    "description": "Choisissez le pays d'un proxy et obtenez le fuseau horaire, les langues et les formats d'un vrai navigateur sur place.",
+    "pickTitle": "Pays",
+    "pickHint": "Utilisez le pays de l'IP du proxy.",
+    "country": "Pays",
+    "chooseCountry": "Choisissez un pays",
+    "zone": "Fuseau horaire",
+    "zoneHint": "Ce pays compte {{count}} fuseaux. Le premier est le plus courant.",
+    "addEnglish": "Ajouter l'anglais comme seconde langue",
+    "empty": "Choisissez un pays pour voir ses paramètres.",
+    "cards": {
+      "zone": "Fuseau horaire",
+      "language": "Langues",
+      "formats": "Formats locaux",
+      "automation": "Pour l'automatisation"
+    },
+    "rows": {
+      "zone": "Fuseau",
+      "offset": "Décalage",
+      "dst": "Heure d'été",
+      "coords": "Coordonnées",
+      "header": "Accept-Language",
+      "main": "Langues principales",
+      "keyboard": "Clavier",
+      "date": "Date",
+      "time": "Heure",
+      "number": "Nombres",
+      "currency": "Devise",
+      "week": "La semaine commence le"
+    },
+    "dstYes": "Appliquée, actuellement {{on}} (standard {{standard}}, été {{summer}})",
+    "dstOn": "active",
+    "dstOff": "inactive",
+    "dstNo": "Non appliquée",
+    "h12": "Horloge 12 heures",
+    "h24": "Horloge 24 heures",
+    "noHint": "Aucune indication pour ce pays",
+    "days": {
+      "1": "Lundi",
+      "2": "Mardi",
+      "3": "Mercredi",
+      "4": "Jeudi",
+      "5": "Vendredi",
+      "6": "Samedi",
+      "7": "Dimanche"
+    },
+    "automationNote": "Copie les paramètres en JSON avec les noms que Playwright et Puppeteer utilisent pour un contexte de navigateur.",
+    "applyTitle": "Appliquer à un profil",
+    "applyHint": "Définit le fuseau horaire et les langues du profil selon les valeurs de ce pays.",
+    "applyZone": "Définir le fuseau horaire",
+    "applyLanguages": "Définir les langues",
+    "applyButton": "Appliquer au profil...",
+    "applyNote": "Rien ne change tant que vous ne confirmez pas. La position (latitude et longitude) n'est pas modifiée ici.",
+    "confirmTitle": "Appliquer ces paramètres au profil ?"
+  },
+  "profileCsv": {
+    "title": "Créateur de CSV de profils",
+    "description": "Remplissez un tableau de profils, puis importez-le directement dans Import en lot ou enregistrez-le comme fichier CSV.",
+    "cols": {
+      "title": "Titre du profil",
+      "group": "Groupe",
+      "notes": "Notes",
+      "os": "Système",
+      "browser": "Navigateur",
+      "proxy": "Proxy",
+      "protocol": "Protocole",
+      "url": "URL de départ",
+      "user": "Utilisateur du compte",
+      "pass": "Mot de passe du compte"
+    },
+    "namesTitle": "Noms",
+    "namesHint": "Crée une liste numérotée de titres.",
+    "prefix": "Préfixe",
+    "start": "Commencer à",
+    "count": "Combien",
+    "makeNames": "Créer les noms",
+    "namesMade": "Titres créés : {{count}}.",
+    "fillTitle": "Remplir une colonne",
+    "fillHint": "Définit une colonne sur chaque ligne qui contient des données.",
+    "fillColumn": "Colonne",
+    "fillValue": "Valeur",
+    "onlyEmpty": "Cellules vides uniquement",
+    "fillApply": "Remplir",
+    "filled": "Cellules modifiées : {{count}}.",
+    "proxiesTitle": "Proxys",
+    "proxiesHint": "Collez une liste. Chaque ligne reçoit le proxy suivant, en recommençant à la fin.",
+    "defaultProtocol": "Protocole",
+    "attach": "Attribuer",
+    "noProxies": "Aucun proxy n'a pu être lu dans cette liste.",
+    "proxiesAttached": "Lignes avec proxy : {{rows}} sur {{proxies}} proxys. Lignes non lues : {{bad}}.",
+    "gridTitle": "Profils",
+    "gridHint": "Saisissez dans les cellules ou collez un bloc copié depuis un tableur.",
+    "rowsCount": "Lignes avec données : {{count}}",
+    "addRows": "Ajouter des lignes",
+    "removeRow": "Supprimer la ligne",
+    "removeRowN": "Supprimer la ligne {{n}}",
+    "pasted": "Lignes collées : {{count}}.",
+    "pasteCut": "Le tableau s'arrête à {{max}} lignes. Le reste du contenu collé a été ignoré.",
+    "checkTitle": "Vérifier",
+    "issuesCount": "Remarques : {{count}}",
+    "allGood": "Prêt",
+    "allGoodBody": "Rien à corriger. Importer maintenant ouvre Import en lot avec cette liste prête à valider.",
+    "nothingYet": "Vide",
+    "nothingYetBody": "Ajoutez au moins un titre de profil pour commencer.",
+    "rowN": "Ligne {{n}}",
+    "finishTitle": "Terminer",
+    "finishHint": "Import en lot affiche d'abord un aperçu. Rien n'est créé tant que vous ne validez pas là-bas.",
+    "importNow": "Importer maintenant",
+    "saveCsv": "Enregistrer le CSV",
+    "finishNote": "Un fichier enregistré nécessite au moins {{min}} profils, c'est la règle de l'import de fichier. Importer maintenant accepte n'importe quel nombre.",
+    "issue": {
+      "min_rows": "Ajoutez au moins {{min}} titres de profil. {{have}} trouvés.",
+      "max_rows": "Le tableau est limité à {{max}} lignes.",
+      "title_required": "Un titre de profil est nécessaire.",
+      "title_instruction": "Ce titre ressemble à une note de modèle et l'import l'ignorerait.",
+      "title_chars": "Le titre contient des caractères non autorisés dans un nom de dossier.",
+      "title_duplicate": "Le même titre est déjà utilisé à la ligne {{first}}.",
+      "os_unknown": "{{value}} n'est pas un système connu.",
+      "browser_unknown": "{{value}} n'est pas un navigateur connu.",
+      "protocol_unknown": "{{value}} n'est pas un protocole connu.",
+      "protocol_without_proxy": "Un protocole est défini mais il n'y a pas de proxy.",
+      "url_invalid": "{{value}} n'est pas une adresse web.",
+      "url_many": "Seules les {{max}} premières adresses de départ sont ouvertes.",
+      "user_missing": "Un mot de passe est défini sans utilisateur.",
+      "proxy": {
+        "empty": "Le proxy est vide.",
+        "scheme": "Le protocole du proxy n'est pas pris en charge.",
+        "format": "Le proxy n'est pas dans un format que l'import sait lire.",
+        "host": "L'hôte du proxy n'est pas valide.",
+        "port": "Le port du proxy n'est pas valide."
+      }
+    }
+  },
+  "username": {
+    "title": "Générateur de noms d'utilisateur proxy",
+    "description": "Pour tout fournisseur de proxy : écrivez un modèle de nom d'utilisateur, renseignez les valeurs et générez autant d'identifiants de session que nécessaire.",
+    "privacy": "S'exécute sur cet ordinateur. Les modèles enregistrés restent dans cette application, sur cet ordinateur, et ne contiennent jamais de mot de passe.",
+    "templateTitle": "Modèle",
+    "templateHint": "Écrivez le nom d'utilisateur comme le documente votre fournisseur, avec un espace réservé à la place de chaque valeur.",
+    "template": "Modèle de nom d'utilisateur",
+    "insert": "Insérer un espace réservé",
+    "problem": {
+      "empty": "Écrivez d'abord un modèle.",
+      "no_user": "Le modèle a besoin de {user}, le nom du compte.",
+      "unknown_placeholder": "{{name}} n'est pas un espace réservé connu.",
+      "too_long": "Le modèle dépasse 300 caractères.",
+      "space": "Un nom d'utilisateur ne peut pas contenir d'espaces."
+    },
+    "example": "Coller un nom d'utilisateur d'exemple",
+    "exampleHint": "Copiez un nom d'utilisateur fonctionnel de votre fournisseur et le modèle est déduit pour vous.",
+    "nothingDetected": "Aucun motif trouvé. Cherchez un nom d'utilisateur contenant des mots comme country, city, session ou lifetime.",
+    "useDetected": "Utiliser ce modèle",
+    "detectedApplied": "Modèle et valeurs renseignés à partir de votre exemple.",
+    "savedTitle": "Modèles enregistrés",
+    "savedPick": "Modèle enregistré",
+    "chooseSaved": "Choisissez un modèle enregistré",
+    "noneSaved": "Rien d'enregistré pour l'instant",
+    "saveAs": "Nom",
+    "untitled": "Mon fournisseur",
+    "save": "Enregistrer",
+    "saved": "Enregistré sous {{name}}.",
+    "remove": "Supprimer",
+    "removed": "Modèle supprimé.",
+    "export": "Exporter",
+    "import": "Importer",
+    "imported": "Importés : {{count}}. Ignorés : {{skipped}}.",
+    "importError": {
+      "json": "Ce fichier n'est pas un JSON valide.",
+      "kind": "Ce fichier n'est pas un export de modèles de noms d'utilisateur SoftGlaze.",
+      "shape": "Ce fichier ne contient pas de liste de modèles."
+    },
+    "savedNote": "Les modèles restent sur cet ordinateur. Un export contient uniquement le modèle et les options, jamais de mot de passe.",
+    "valuesTitle": "Valeurs",
+    "valuesHint": "Seuls les espaces réservés utilisés dans le modèle sont renseignés.",
+    "fields": {
+      "user": "Nom du compte",
+      "country": "Pays",
+      "state": "État ou région",
+      "city": "Ville",
+      "zone": "Zone",
+      "minutes": "Minutes de session",
+      "codeCase": "Casse des codes",
+      "count": "Combien",
+      "sessionLength": "Longueur de session",
+      "charset": "Caractères de session",
+      "host": "Hôte",
+      "port": "Port",
+      "protocol": "Protocole",
+      "password": "Mot de passe"
+    },
+    "case": {
+      "lower": "minuscules",
+      "upper": "MAJUSCULES",
+      "asis": "Tel que saisi"
+    },
+    "charset": {
+      "alnum": "Lettres et chiffres",
+      "alpha": "Lettres",
+      "digits": "Chiffres",
+      "hex": "Hex"
+    },
+    "passwordHint": "Utilisé uniquement dans le résultat ci-dessous. Jamais enregistré ni inclus dans un rapport.",
+    "outputTitle": "Noms d'utilisateur",
+    "outputHint": "Aperçu en direct. Chaque ligne a sa propre session.",
+    "outputEmpty": "Les noms d'utilisateur apparaissent ici.",
+    "format": "Format de sortie",
+    "formats": {
+      "hostportuserpass": "host:port:user:pass",
+      "userpass@hostport": "user:pass@host:port",
+      "url": "URL",
+      "usernames": "Noms d'utilisateur uniquement"
+    },
+    "counts": {
+      "rows": "Noms d'utilisateur : {{count}}",
+      "length": "Longueur : {{count}}"
+    }
+  }
+}

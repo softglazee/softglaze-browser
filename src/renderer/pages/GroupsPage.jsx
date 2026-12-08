@@ -24,9 +24,6 @@ const CustomSelect = ({ value, onChange, className = '', children, disabled }) =
     >
       {children}
     </select>
-    <div className="absolute inset-e-2.5 pointer-events-none text-muted">
-      <ChevronDown className="w-3.5 h-3.5" />
-    </div>
   </div>
 );
 

@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard,
   Trash2, Settings, Users, ChevronsUpDown, Sun, Moon,
   ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2,
-  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles } from 'lucide-react';
+  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { renderFooterNodes, footerTextFor } from '@/lib/footerText.jsx';
@@ -17,7 +17,7 @@ import { PROVIDERS } from '@/components/ProxyProviders.jsx';
 import { LicenseNoticeBanner, LicenseTrialChip } from '@/components/LicenseNotice.jsx';
 import { pickLicenseNotice } from '@/lib/licenseNotice.mjs';
 import PromoBanner from '@/components/PromoBanner.jsx';
-import { pickPromo, isPromoDismissed, dismissPromo } from '@/lib/promoBanner.mjs';
+import { pickPromo, isPromoDismissed, dismissPromo, isPromoAudience, activePromo } from '@/lib/promoBanner.mjs';
 import AiApprovalDialog from '@/components/ai/AiApprovalDialog.jsx';
 import { PlanLimitPrompt, FreeWelcomeDialog, ChooseOpenableDialog } from '@/components/FreePlan.jsx';
 import { useAiApprovals } from '@/components/ai/AiApprovalsProvider.jsx';
@@ -69,7 +69,8 @@ const SECTIONS = [
       { path: '/proxies', labelKey: 'nav.proxies', icon: Globe, featureKey: 'proxies' },
       { path: '/free-proxies', labelKey: 'nav.freeProxies', icon: Gift, featureKey: 'proxies' },
       { path: '/browsers', labelKey: 'nav.browsers', icon: MonitorDown, featureKey: 'browsers' },
-      { path: '/extensions', labelKey: 'nav.extensions', icon: Puzzle, featureKey: 'extensions' }
+      { path: '/extensions', labelKey: 'nav.extensions', icon: Puzzle, featureKey: 'extensions' },
+      { path: '/tools', labelKey: 'nav.tools', icon: Wrench }
     ]
   },
   {
@@ -150,7 +151,7 @@ function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, r
 export default function AppShell({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   // Falls back to the English label, then the raw role (SUPER_ADMIN or roles missing from locales).
   const roleLabel = (r) => (r ? t(`roles.${r}`, { defaultValue: ROLE_LABEL[r] || r }) : t('shell.noMember'));
   const [open, setOpen] = useState(false);
@@ -182,7 +183,17 @@ export default function AppShell({ children }) {
   // Seasonal offer (lib/promoBanner.mjs): unpaid licences only, inside the offer's UTC window. It takes the
   // place of the dismissible "trial ends soon" banner (the offer already says how to keep going).
   const [promoHidden, setPromoHidden] = useState(() => new Set());
-  const promo = pickPromo(license, { t, path: location.pathname, dismissed: (id) => promoHidden.has(id) || isPromoDismissed(id) });
+  // The sale's prices and state come from the licensing server (billing:get-offers); asked only while the
+  // window is open and the licence is one that would see the banner. null = not known (offline).
+  const [offers, setOffers] = useState(null);
+  const promoCandidate = Boolean(license) && isPromoAudience(license) && Boolean(activePromo());
+  useEffect(() => {
+    if (!promoCandidate) return undefined;
+    let live = true;
+    softglazeApi.billing.getOffers().then((r) => { if (live) setOffers(r && Array.isArray(r.offers) ? r.offers : null); }).catch(() => {});
+    return () => { live = false; };
+  }, [promoCandidate]);
+  const promo = pickPromo(license, { t, lang: i18n.language, offers, path: location.pathname, dismissed: (id) => promoHidden.has(id) || isPromoDismissed(id) });
   const licenseNotice = promo && rawLicenseNotice && rawLicenseNotice.kind === 'trialEnding' ? null : rawLicenseNotice;
 
   useEffect(() => {

@@ -111,7 +111,6 @@ function LeadFields({ idPrefix, phone, setPhone, useCase, setUseCase, useCaseOth
             <option value="" disabled className="bg-background text-muted-dark">{t('lead.useCasePlaceholder')}</option>
             {USE_CASES.map((k) => <option key={k} value={k} className="bg-background text-foreground">{t(`lead.useCases.${k}`)}</option>)}
           </select>
-          <ChevronDown aria-hidden className="pointer-events-none absolute inset-e-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-dark" />
         </div>
       </div>
       {useCase === 'other' && (

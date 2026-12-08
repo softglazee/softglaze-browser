@@ -1,0 +1,560 @@
+{
+  "frame": {
+    "eyebrow": "ツール",
+    "back": "すべてのツール",
+    "privacy": "このコンピューター上で動作します。ここに入力または貼り付けた内容はアップロードされません。"
+  },
+  "common": {
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "clear": "クリア",
+    "example": "例",
+    "chooseFile": "ファイルを選択",
+    "saveFile": "ファイルを保存",
+    "cancel": "キャンセル",
+    "loading": "読み込み中...",
+    "failed": "うまくいきませんでした。もう一度お試しください。",
+    "unknown": "不明",
+    "line": "{{n}} 行目",
+    "profile": "プロファイル",
+    "chooseProfile": "プロファイルを選択",
+    "noProfiles": "プロファイルがまだありません。先にプロファイルページで作成してください。",
+    "running": "実行中",
+    "firefoxNo": "Firefox は、ここでは未対応です",
+    "fileTooLarge": "このファイルは 8 MB を超えています。",
+    "fileUnreadable": "このファイルをテキストとして読み取れませんでした。",
+    "search": "検索...",
+    "noMatches": "一致する項目がありません"
+  },
+  "report": {
+    "title": "この結果を共有",
+    "hint": "AI アシスタント用にコピーするか、レポートとして保存します。",
+    "copyAi": "AI 用にコピー",
+    "copyReport": "レポートをコピー",
+    "download": "ダウンロード",
+    "downloadAs": "レポートを {{ext}} でダウンロード",
+    "fullIps": "完全な IP アドレス、プロキシのホスト、ユーザー名を含める(通常は短縮されます)",
+    "redaction": "パスワード、Cookie の値、2FA のシークレットは含まれません。レポートの末尾にアプリのバージョンと日付が入ります。"
+  },
+  "hub": {
+    "title": "ツール",
+    "description": "プロファイルまわりの作業を助ける小さなツール集です。プロファイルの確認、プロキシや Cookie のリスト変換、タイムゾーンの照合、一括インポート用ファイルの作成ができます。",
+    "privacy": "これらはこのコンピューター上でオフラインでも動作します。インターネットに接続するのは「このプロファイルをテスト」だけで、選んだプロファイルを経由します。",
+    "tools": {
+      "profileTest": {
+        "name": "このプロファイルをテスト",
+        "blurb": "プロファイルを開き、内部から IP、タイムゾーン、言語、WebRTC、システム情報を読み取って、プロキシの国と合わない点を表示します。",
+        "cta": "プロファイルをテスト"
+      },
+      "proxyConverter": {
+        "name": "プロキシリスト変換",
+        "blurb": "貼り付けたプロキシリストを必要な形式に変換し、重複を除いて、プロキシプールに追加します。",
+        "cta": "プロキシを変換"
+      },
+      "cookieConverter": {
+        "name": "Cookie 変換",
+        "blurb": "Cookie を Netscape、JSON などの形式の間で変換し、Chromium プロファイルにインポートします。",
+        "cta": "Cookie を変換"
+      },
+      "timezone": {
+        "name": "タイムゾーンと言語の照合",
+        "blurb": "国を選ぶと、そのタイムゾーン、言語リスト、表示形式がわかります。プロファイルに適用することもできます。",
+        "cta": "国を照合"
+      },
+      "usernameBuilder": {
+        "name": "プロキシユーザー名ビルダー",
+        "blurb": "独自のテンプレートから、セッション、国、都市を含むプロキシのログインを作成します。例を1つ貼り付ければ、ツールがテンプレートを割り出します。",
+        "cta": "ユーザー名を作成"
+      },
+      "profileCsv": {
+        "name": "プロファイル一括 CSV 作成",
+        "blurb": "名前、プロキシ、オプションを表に入力し、そのまま一括インポートへ送ります。",
+        "cta": "ファイルを作成"
+      }
+    },
+    "moreTitle": "その他の無料ツール",
+    "moreHint": "通常のブラウザでウェブサイト上に開きます。",
+    "onWebsite": "ウェブサイトで開く",
+    "more": {
+      "proxyCost": {
+        "name": "プロキシ費用計算",
+        "blurb": "プロキシプランの実際の費用を、1 GB あたり、1 IP あたり、月あたりで比べます。"
+      },
+      "userAgent": {
+        "name": "ユーザーエージェント解析",
+        "blurb": "ユーザーエージェント文字列を読み取り、Client Hints と照らして確認します。"
+      },
+      "mcp": {
+        "name": "AI アプリ用 MCP 設定",
+        "blurb": "SoftGlaze AI が、お使いの AI アプリ用の接続設定を自動で書き出します。",
+        "cta": "SoftGlaze AI を開く"
+      }
+    }
+  },
+  "profileTest": {
+    "title": "このプロファイルをテスト",
+    "description": "プロファイルを 1 つ開き、ウェブサイトから見える情報を内部から読み取って、プロキシの国と比べます。",
+    "privacy": "値はプロファイル自身から読み取ります。送信される通信は、プロファイルが自分のプロキシ経由で行う IP の照会だけです。何も保存・アップロードされず、修正を確定するまで何も変わりません。",
+    "pickTitle": "プロファイルを選択",
+    "pickHint": "Chromium プロファイルのみ。",
+    "willOpen": "このプロファイルは開いていません。テストを実行すると、「開く」ボタンと同じ方法で先に開きます。",
+    "runLaunch": "開いてテスト",
+    "runRunning": "テストを実行",
+    "again": "もう一度テスト",
+    "working": "プロファイルを読み取り中...",
+    "howTitle": "仕組み",
+    "how1": "プロファイルを開き(すでに開いている場合はそのまま使い)、その内部でテストを実行します。そのため、ウェブサイトから見える内容がそのまま確認できます。",
+    "how2": "出口の IP と国は、プロファイル自身のプロキシ経由で取得します。タイムゾーン、言語、WebRTC、システム情報はブラウザ自体から取得します。",
+    "how3": "各値は出口の国と照合されます。合わない項目には「修正」ボタンが表示され、確認後に保存済みのプロファイルを変更できます。",
+    "resultTitle": "{{profile}} の結果",
+    "summary": "{{judged}} 件中 {{warn}} 件のチェックで不一致が見つかりました",
+    "errFirefox": "ライブテストは Chromium プロファイルを読み取ります。Firefox プロファイルは、ここからはまだテストできません。",
+    "openFull": "このプロファイルで完全なテストページを開く",
+    "reportsTitle": "このプロファイルが報告する内容",
+    "reportsHint": "ウェブサイトが読み取れる値です。",
+    "noFixNote": "WebRTC、システム、自動化に関する結果は、ここからは変更されません。プロファイルの設定を開いて確認してください。",
+    "fixTimezone": "タイムゾーンを {{zone}} に設定",
+    "fixLanguages": "言語を IP に合わせる",
+    "applied": "保存しました。変更を確認するには、プロファイルを開いてもう一度テストしてください。",
+    "appliedRestart": "保存しました。プロファイルが開いているため、変更を反映するには一度閉じて開き直し、もう一度テストしてください。",
+    "status": {
+      "ok": "一致",
+      "warn": "不一致",
+      "skip": "判定なし"
+    },
+    "mode": {
+      "ip": "IP に基づく",
+      "real": "実際の値(このコンピューター)",
+      "custom": "カスタム"
+    },
+    "groups": {
+      "network": "ネットワーク",
+      "timeLanguage": "時刻と言語",
+      "system": "システム",
+      "graphics": "グラフィックス"
+    },
+    "facts": {
+      "ip": "出口 IP",
+      "country": "国",
+      "place": "場所",
+      "org": "ネットワーク",
+      "webrtc": "WebRTC アドレス",
+      "none": "公開なし",
+      "timezone": "タイムゾーン",
+      "languages": "言語",
+      "ua": "ユーザーエージェント",
+      "platform": "プラットフォーム",
+      "hints": "Client Hints",
+      "noHints": "利用不可",
+      "screen": "画面",
+      "cpu": "CPU コア数 / メモリ",
+      "webglVendor": "WebGL ベンダー",
+      "webglRenderer": "WebGL レンダラー"
+    },
+    "checks": {
+      "timezone": {
+        "name": "IP に対するタイムゾーン",
+        "ok": "プロファイルのタイムゾーン ({{zone}}) は IP と一致しています。",
+        "warn": "プロファイルは {{browser}} ですが、IP は {{ip}} にあります。",
+        "skip": "IP のタイムゾーンが不明なため、判定できませんでした。"
+      },
+      "language": {
+        "name": "IP の国に対する言語",
+        "ok": "言語 ({{languages}}) は {{country}} に合っています。",
+        "warn": "リスト内の言語({{languages}})のどれも、{{country}}では一般的に使われていません。",
+        "skip": "この国は言語表にないため、判定できませんでした。"
+      },
+      "webrtc": {
+        "name": "WebRTC",
+        "ok": "WebRTC は、出口 IP 以外の公開アドレスを示していません。",
+        "warn": "WebRTC が別の公開アドレスを示しています: {{ips}}。",
+        "skip": "WebRTC から判定できる値が返りませんでした。"
+      },
+      "os": {
+        "name": "システム情報の整合性",
+        "ok": "ユーザーエージェント、プラットフォーム、Client Hints はすべて {{os}} を示しています。",
+        "warn": "食い違いがあります: ユーザーエージェントは {{os}}、プラットフォームは {{platform}}、Client Hints は {{hints}} です。",
+        "skip": "比較に十分な情報がありませんでした。"
+      },
+      "headless": {
+        "name": "自動化の兆候",
+        "ok": "自動化されたブラウザの兆候はありません。",
+        "warn": "検出された兆候: {{hints}}。",
+        "skip": "判定なし。"
+      }
+    },
+    "confirm": {
+      "titleTimezone": "このプロファイルのタイムゾーンを変更しますか?",
+      "titleLanguages": "このプロファイルの言語を変更しますか?",
+      "description": "プロファイルの保存済み設定が変更されます。",
+      "profile": "プロファイル",
+      "now": "現在",
+      "after": "変更後",
+      "note": "今後、プロファイルは IP に従わず、固定の値を保持します。開いているプロファイルは、一度閉じて開き直す必要があります。",
+      "apply": "変更を適用"
+    },
+    "report": {
+      "title": "SoftGlaze プロファイルテスト: {{profile}}"
+    }
+  },
+  "proxyConverter": {
+    "title": "プロキシリスト変換",
+    "description": "ほぼどんな形式のプロキシでも貼り付けて、必要な形式を選び、結果をプロキシプールに追加できます。",
+    "inputTitle": "リスト",
+    "inputHint": "1 行に 1 件のプロキシ。形式が混在していても構いません。",
+    "placeholder": "203.0.113.10:8080\n203.0.113.11:8080:user:pass\nsocks5://user:pass@203.0.113.12:1080",
+    "outputTitle": "変換後のリスト",
+    "outputEmpty": "変換後のリストがここに表示されます。",
+    "format": "出力形式",
+    "formats": {
+      "hostport": "host:port",
+      "hostportuserpass": "host:port:user:pass",
+      "userpasshostport": "user:pass:host:port",
+      "userpass@hostport": "user:pass@host:port",
+      "hostport@userpass": "host:port@user:pass",
+      "url": "URL (scheme://user:pass@host:port)",
+      "tsv": "タブ区切り",
+      "csv": "CSV",
+      "json": "JSON"
+    },
+    "defaultProtocol": "プロトコルがない行に使うプロトコル",
+    "defaultProtocolHint": "スキームのない行に使われます。",
+    "forceProtocol": "すべての行に同じプロトコルを設定",
+    "keepOwn": "各行のプロトコルを維持",
+    "sort": "並べ替え",
+    "sortNone": "順序を維持",
+    "sortHost": "ホスト",
+    "sortPort": "ポート",
+    "sortProtocol": "プロトコル",
+    "dedupe": "重複を削除",
+    "prefixScheme": "各行の先頭にプロトコルを付ける",
+    "counts": {
+      "output": "出力: {{count}}",
+      "read": "読み取った行: {{count}}",
+      "duplicates": "重複: {{count}}",
+      "skipped": "読み取り不可: {{count}}",
+      "noLogin": "ログインなし: {{count}}"
+    },
+    "unreadable": "読み取れなかった行: {{count}}",
+    "reason": {
+      "empty": "空",
+      "too_long": "長すぎます",
+      "scheme": "不明なプロトコル",
+      "host": "ホストが不正",
+      "port": "ポートが不正",
+      "ipv6": "IPv6 アドレスが不正",
+      "ambiguous": "形式が不明確",
+      "format": "プロキシの行ではありません"
+    },
+    "poolTitle": "プロキシプールに追加",
+    "poolHint": "変換したプロキシをプールに保存し、プロファイルに割り当てられる状態にします。",
+    "openPool": "プロキシプールを開く",
+    "poolEmpty": "上にリストを貼り付けると、追加できるプロキシのプレビューがここに表示されます。",
+    "col": {
+      "type": "種類",
+      "address": "アドレス",
+      "login": "ログイン"
+    },
+    "noLogin": "ログインなし",
+    "more": "ほか {{count}} 件",
+    "willAdd": "追加可能: {{count}}",
+    "alreadyIn": "プールの項目に似ているもの: {{count}}",
+    "skipInPool": "種類、アドレス、ユーザー名がプール内のプロキシと一致する行をスキップ",
+    "poolNote": "このウィンドウではパスワードを比較しません。追加時には、アプリ自体が完全に同じ重複をスキップします。",
+    "addButton": "{{count}} 件をプールに追加",
+    "confirmTitle": "これらのプロキシをプールに追加しますか?",
+    "confirmBody": "{{count}} 件のプロキシがプロキシプールに保存されます。あとからプール内で削除できます。",
+    "confirmButton": "プールに追加",
+    "done": "追加: {{created}}。プールに登録済み: {{duplicates}}。追加できなかった: {{errors}}。"
+  },
+  "cookieConverter": {
+    "title": "Cookie 変換",
+    "description": "Cookie を Netscape cookies.txt、JSON などの形式の間で変換し、Chromium プロファイルにインポートします。",
+    "inputTitle": "Cookie",
+    "inputHint": "Netscape cookies.txt または JSON のリスト。形式は自動で判別されます。",
+    "placeholder": "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t1893456000\tsession_id\tabc123",
+    "outputTitle": "変換後の Cookie",
+    "outputEmpty": "変換後の Cookie がここに表示されます。",
+    "output": "出力形式",
+    "formats": {
+      "netscape": "Netscape cookies.txt",
+      "json": "Puppeteer と Playwright 用の JSON",
+      "softglaze": "SoftGlaze 用の JSON",
+      "editthiscookie": "EditThisCookie 用の JSON",
+      "header": "Cookie ヘッダー"
+    },
+    "inputFormats": {
+      "netscape": "Netscape",
+      "json": "JSON",
+      "header": "ヘッダー"
+    },
+    "domain": "対象ドメインのみ",
+    "domainHint": "任意。複数の場合はカンマで区切ります。",
+    "dropExpired": "すでに期限切れの Cookie を除外",
+    "stats": {
+      "output": "出力した Cookie: {{count}}",
+      "format": "{{format}} として読み取り",
+      "domains": "ドメイン: {{count}}",
+      "invalid": "読み取り不可: {{count}}",
+      "expired": "期限切れ: {{count}}"
+    },
+    "problems": "メモと問題: {{count}}",
+    "item": "項目 {{n}}",
+    "msg": {
+      "netscape-fields": "Cookie の行にはタブ区切りの 7 つのフィールドが必要ですが、{{found}} 個でした。",
+      "netscape-flag": "フィールド {{field}} は TRUE または FALSE である必要がありますが、{{got}} でした。",
+      "netscape-expiry": "有効期限は数値である必要がありますが、{{got}} でした。",
+      "netscape-spaces": "フィールドがタブではなくスペースで区切られています。そのまま読み取りました。",
+      "json-syntax": "有効な JSON ではありません: {{detail}}",
+      "json-shape": "JSON は Cookie のリストである必要があります。",
+      "json-item": "この項目は Cookie オブジェクトではありません。",
+      "json-url": "Cookie {{name}} にはドメインがなく、URL も使えませんでした。",
+      "json-value": "Cookie {{name}} の値がテキストではありません。",
+      "no-name": "名前のない Cookie があります。",
+      "bad-name": "名前 {{name}} に、Cookie 名で使えない文字が含まれています。",
+      "line-break-in-value": "{{name}} の値に改行が含まれています。",
+      "no-domain": "Cookie {{name}} にドメインがありません。",
+      "bad-domain": "{{name}} のドメイン {{domain}} が正しくありません。",
+      "header-input": "これは Cookie ヘッダーです。代わりに cookies.txt または JSON を貼り付けてください。",
+      "path-fixed": "{{name}} のパスがスラッシュで始まっていなかったため、/ に設定しました。",
+      "tab-in-value": "{{name}} の値にタブが含まれています。",
+      "samesite-none-needs-secure": "{{name}} は SameSite None ですが Secure がなく、ブラウザに拒否されます。",
+      "host-prefix": "{{name}} は __Host- プレフィックスを使っていますが、secure でない、パスが / でない、またはドメインにドットがあります。",
+      "secure-prefix": "{{name}} は __Secure- プレフィックスを使っていますが、secure に設定されていません。",
+      "expiry-ms": "{{name}} の有効期限がミリ秒だったため、変換しました。",
+      "samesite-unknown": "{{name}} に不明な SameSite の値 {{got}} があります。",
+      "header-many-domains": "Cookie は {{count}} 個のドメインのものですが、Cookie ヘッダーは 1 つのサイト用です。",
+      "header-duplicates": "{{count}} 件の Cookie 名が重複しています。"
+    },
+    "importTitle": "プロファイルにインポート",
+    "importHint": "変換した Cookie をプロファイルのブラウザに書き込みます。",
+    "importButton": "プロファイルにインポート...",
+    "readyCount": "準備できた Cookie: {{count}}",
+    "nothingToImport": "先に Cookie を変換してください。",
+    "imported": "{{count}} 件の Cookie を {{profile}} にインポートしました。",
+    "firefoxTitle": "Chromium プロファイルのみ",
+    "firefoxBody": "Firefox は Cookie を独自のデータベースに保存しており、インポートした Cookie をまだ受け取れません。そのため Firefox プロファイルは一覧に表示されません。ここで Cookie を変換してコピーすることはできます。",
+    "runningNote": "開いているプロファイルには Cookie がすぐに反映されます。閉じているプロファイルでは、保存済みデータに書き込まれます。",
+    "confirmTitle": "{{count}} 件の Cookie をインポートしますか?",
+    "confirmBody": "Cookie は {{profile}} に追加されます。名前、ドメイン、パスが同じ Cookie は上書きされます。",
+    "confirmButton": "Cookie をインポート"
+  },
+  "timezone": {
+    "title": "タイムゾーンと言語の照合",
+    "description": "プロキシの国を選ぶと、その国の実際のブラウザが持つタイムゾーン、言語、表示形式がわかります。",
+    "pickTitle": "国",
+    "pickHint": "プロキシ IP の国を選んでください。",
+    "country": "国",
+    "chooseCountry": "国を選択",
+    "zone": "タイムゾーン",
+    "zoneHint": "この国には {{count}} 個のタイムゾーンがあります。最初のものが最も一般的です。",
+    "addEnglish": "2 番目の言語として英語を追加",
+    "empty": "国を選ぶと設定が表示されます。",
+    "cards": {
+      "zone": "タイムゾーン",
+      "language": "言語",
+      "formats": "現地の表示形式",
+      "automation": "自動化用"
+    },
+    "rows": {
+      "zone": "ゾーン",
+      "offset": "オフセット",
+      "dst": "夏時間",
+      "coords": "座標",
+      "header": "Accept-Language",
+      "main": "主な言語",
+      "keyboard": "キーボード",
+      "date": "日付",
+      "time": "時刻",
+      "number": "数値",
+      "currency": "通貨",
+      "week": "週の開始日"
+    },
+    "dstYes": "採用、現在は{{on}}(標準 {{standard}}、夏 {{summer}})",
+    "dstOn": "オン",
+    "dstOff": "オフ",
+    "dstNo": "採用なし",
+    "h12": "12 時間表示",
+    "h24": "24 時間表示",
+    "noHint": "この国のヒントはありません",
+    "days": {
+      "1": "月曜日",
+      "2": "火曜日",
+      "3": "水曜日",
+      "4": "木曜日",
+      "5": "金曜日",
+      "6": "土曜日",
+      "7": "日曜日"
+    },
+    "automationNote": "設定を、Playwright と Puppeteer がブラウザコンテキストに使う名前の JSON としてコピーします。",
+    "applyTitle": "プロファイルに適用",
+    "applyHint": "プロファイルのタイムゾーンと言語を、この国の値に設定します。",
+    "applyZone": "タイムゾーンを設定",
+    "applyLanguages": "言語を設定",
+    "applyButton": "プロファイルに適用...",
+    "applyNote": "確定するまで何も変わりません。位置情報(緯度と経度)は、ここでは変更されません。",
+    "confirmTitle": "これらの設定をプロファイルに適用しますか?"
+  },
+  "profileCsv": {
+    "title": "プロファイル一括 CSV 作成",
+    "description": "プロファイルの表を入力して、そのまま一括インポートに取り込むか、CSV ファイルとして保存します。",
+    "cols": {
+      "title": "プロファイル名",
+      "group": "グループ",
+      "notes": "メモ",
+      "os": "システム",
+      "browser": "ブラウザ",
+      "proxy": "プロキシ",
+      "protocol": "プロトコル",
+      "url": "開始 URL",
+      "user": "アカウントのユーザー名",
+      "pass": "アカウントのパスワード"
+    },
+    "namesTitle": "名前",
+    "namesHint": "連番付きの名前リストを作成します。",
+    "prefix": "接頭辞",
+    "start": "開始番号",
+    "count": "作成数",
+    "makeNames": "名前を作成",
+    "namesMade": "作成した名前: {{count}} 件。",
+    "fillTitle": "列を埋める",
+    "fillHint": "データのあるすべての行に、1 つの列の値を設定します。",
+    "fillColumn": "列",
+    "fillValue": "値",
+    "onlyEmpty": "空のセルのみ",
+    "fillApply": "入力",
+    "filled": "変更したセル: {{count}} 個。",
+    "proxiesTitle": "プロキシ",
+    "proxiesHint": "リストを貼り付けます。各行に順番にプロキシが割り当てられ、末尾まで行ったら最初に戻ります。",
+    "defaultProtocol": "プロトコル",
+    "attach": "割り当て",
+    "noProxies": "そのリストからプロキシを読み取れませんでした。",
+    "proxiesAttached": "プロキシのある行: {{proxies}} 件のプロキシから {{rows}} 行。読み取れなかった行: {{bad}}。",
+    "gridTitle": "プロファイル",
+    "gridHint": "セルに入力するか、スプレッドシートからコピーしたブロックを貼り付けます。",
+    "rowsCount": "データのある行: {{count}}",
+    "addRows": "行を追加",
+    "removeRow": "行を削除",
+    "removeRowN": "{{n}} 行目を削除",
+    "pasted": "貼り付けた行: {{count}} 行。",
+    "pasteCut": "表は {{max}} 行までです。貼り付けた残りは除外しました。",
+    "checkTitle": "確認",
+    "issuesCount": "メモ: {{count}}",
+    "allGood": "準備完了",
+    "allGoodBody": "修正する点はありません。「今すぐインポート」を押すと、このリストを読み込んだ一括インポートが開き、すぐに確定できます。",
+    "nothingYet": "空",
+    "nothingYetBody": "始めるには、プロファイル名を 1 件以上追加してください。",
+    "rowN": "{{n}} 行目",
+    "finishTitle": "完了",
+    "finishHint": "一括インポートでは、先にプレビューが表示されます。そこで確定するまで、何も作成されません。",
+    "importNow": "今すぐインポート",
+    "saveCsv": "CSV を保存",
+    "finishNote": "保存するファイルには、ファイルインポートの規則により {{min}} 件以上のプロファイルが必要です。「今すぐインポート」は何件でも受け付けます。",
+    "issue": {
+      "min_rows": "プロファイル名を {{min}} 件以上追加してください。現在は {{have}} 件です。",
+      "max_rows": "表は {{max}} 行までです。",
+      "title_required": "プロファイル名が必要です。",
+      "title_instruction": "この名前はテンプレートの注意書きのように見えるため、インポート時にスキップされます。",
+      "title_chars": "名前に、フォルダ名で使えない文字が含まれています。",
+      "title_duplicate": "同じ名前が {{first}} 行目ですでに使われています。",
+      "os_unknown": "{{value}} は既知のシステムではありません。",
+      "browser_unknown": "{{value}} は既知のブラウザではありません。",
+      "protocol_unknown": "{{value}} は既知のプロトコルではありません。",
+      "protocol_without_proxy": "プロトコルが設定されていますが、プロキシがありません。",
+      "url_invalid": "{{value}} はウェブアドレスではありません。",
+      "url_many": "開かれる開始アドレスは、最初の {{max}} 件のみです。",
+      "user_missing": "パスワードが設定されていますが、ユーザーがありません。",
+      "proxy": {
+        "empty": "プロキシが空です。",
+        "scheme": "このプロキシのプロトコルには対応していません。",
+        "format": "プロキシが、インポート機能で読み取れる形式ではありません。",
+        "host": "プロキシのホストが正しくありません。",
+        "port": "プロキシのポートが正しくありません。"
+      }
+    }
+  },
+  "username": {
+    "title": "プロキシユーザー名ビルダー",
+    "description": "どのプロキシプロバイダーでも使えます。ユーザー名テンプレートを書き、値を入力して、必要な数のセッションログインを作成します。",
+    "privacy": "このコンピューター上で動作します。保存したテンプレートはこのコンピューターのこのアプリ内にとどまり、パスワードは含まれません。",
+    "templateTitle": "テンプレート",
+    "templateHint": "プロバイダーの案内どおりにユーザー名を書き、値が入る場所にプレースホルダーを置きます。",
+    "template": "ユーザー名テンプレート",
+    "insert": "プレースホルダーを挿入",
+    "problem": {
+      "empty": "先にテンプレートを書いてください。",
+      "no_user": "テンプレートにはアカウント名の {user} が必要です。",
+      "unknown_placeholder": "{{name}} は不明なプレースホルダーです。",
+      "too_long": "テンプレートが300文字を超えています。",
+      "space": "ユーザー名にスペースは使えません。"
+    },
+    "example": "ユーザー名の例を貼り付け",
+    "exampleHint": "プロバイダーの動作するユーザー名を1つコピーすると、テンプレートが自動で割り出されます。",
+    "nothingDetected": "パターンが見つかりません。country、city、session、lifetime などの語を含むユーザー名を試してください。",
+    "useDetected": "このテンプレートを使う",
+    "detectedApplied": "例からテンプレートと値を入力しました。",
+    "savedTitle": "保存済みテンプレート",
+    "savedPick": "保存済みテンプレート",
+    "chooseSaved": "保存済みテンプレートを選択",
+    "noneSaved": "保存済みはまだありません",
+    "saveAs": "名前",
+    "untitled": "マイプロバイダー",
+    "save": "保存",
+    "saved": "{{name}} として保存しました。",
+    "remove": "削除",
+    "removed": "テンプレートを削除しました。",
+    "export": "エクスポート",
+    "import": "インポート",
+    "imported": "インポート: {{count}}件。スキップ: {{skipped}}件。",
+    "importError": {
+      "json": "このファイルは有効なJSONではありません。",
+      "kind": "このファイルはSoftGlazeのユーザー名テンプレートのエクスポートではありません。",
+      "shape": "このファイルにはテンプレートの一覧がありません。"
+    },
+    "savedNote": "テンプレートはこのコンピューターに保存されます。エクスポートにはテンプレートとオプションのみが含まれ、パスワードは含まれません。",
+    "valuesTitle": "値",
+    "valuesHint": "テンプレートで使われているプレースホルダーのみ入力されます。",
+    "fields": {
+      "user": "アカウント名",
+      "country": "国",
+      "state": "州または地域",
+      "city": "都市",
+      "zone": "ゾーン",
+      "minutes": "セッション時間(分)",
+      "codeCase": "コードの大文字小文字",
+      "count": "個数",
+      "sessionLength": "セッションの長さ",
+      "charset": "セッションの文字種",
+      "host": "ホスト",
+      "port": "ポート",
+      "protocol": "プロトコル",
+      "password": "パスワード"
+    },
+    "case": {
+      "lower": "小文字",
+      "upper": "大文字",
+      "asis": "入力のまま"
+    },
+    "charset": {
+      "alnum": "英字と数字",
+      "alpha": "英字",
+      "digits": "数字",
+      "hex": "16進数"
+    },
+    "passwordHint": "下の出力でのみ使われます。保存されることも、レポートに含まれることもありません。",
+    "outputTitle": "ユーザー名",
+    "outputHint": "ライブプレビュー。各行に独自のセッションが付きます。",
+    "outputEmpty": "ここにユーザー名が表示されます。",
+    "format": "出力形式",
+    "formats": {
+      "hostportuserpass": "host:port:user:pass",
+      "userpass@hostport": "user:pass@host:port",
+      "url": "URL",
+      "usernames": "ユーザー名のみ"
+    },
+    "counts": {
+      "rows": "ユーザー名: {{count}}",
+      "length": "長さ: {{count}}"
+    }
+  }
+}

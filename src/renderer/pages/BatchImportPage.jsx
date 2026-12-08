@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useLocation } from 'react-router-dom';
 import {
   FileSpreadsheet, UploadCloud, Download, AlertTriangle,
   CheckCircle2, Server, ListPlus, Terminal, Loader2, Info, FileDown, Wand2
@@ -20,7 +21,10 @@ export default function BatchImportPage() {
   const [activeTab, setActiveTab] = useState('file'); // 'file' | 'quick'
 
   // File import
-  const [previewData, setPreviewData] = useState(null);
+  // The Tools page "Bulk profile CSV builder > Import now" opens this page with the parsed preview, so the same
+  // preview, options and Commit button below take over (nothing is imported before Commit).
+  const location = useLocation();
+  const [previewData, setPreviewData] = useState(() => (location.state && location.state.preview && location.state.preview.token ? location.state.preview : null));
   const [importing, setImporting] = useState(false);
   const [importResult, setImportResult] = useState(null);
   const [fileError, setFileError] = useState('');

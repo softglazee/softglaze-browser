@@ -1,0 +1,560 @@
+{
+  "frame": {
+    "eyebrow": "Tools",
+    "back": "All tools",
+    "privacy": "Runs on this computer. Nothing you type or paste here is uploaded."
+  },
+  "common": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "clear": "Clear",
+    "example": "Example",
+    "chooseFile": "Choose file",
+    "saveFile": "Save file",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "failed": "That did not work. Try again.",
+    "unknown": "Unknown",
+    "line": "Line {{n}}",
+    "profile": "Profile",
+    "chooseProfile": "Choose a profile",
+    "noProfiles": "There are no profiles yet. Create one on the Profiles page first.",
+    "running": "running",
+    "firefoxNo": "Firefox, not supported here",
+    "fileTooLarge": "That file is larger than 8 MB.",
+    "fileUnreadable": "That file could not be read as text.",
+    "search": "Cari...",
+    "noMatches": "Tidak ada hasil"
+  },
+  "report": {
+    "title": "Share this result",
+    "hint": "Copy it for an AI assistant, or save it as a report.",
+    "copyAi": "Copy for AI",
+    "copyReport": "Copy report",
+    "download": "Download",
+    "downloadAs": "Download the report as {{ext}}",
+    "fullIps": "Include full IP addresses, proxy hosts and usernames (they are shortened by default)",
+    "redaction": "Passwords, cookie values and 2FA secrets are never included. The report ends with the app version and the date."
+  },
+  "hub": {
+    "title": "Tools",
+    "description": "Small helpers for the work around your profiles: check one, convert a proxy or cookie list, match a timezone, build a bulk import file.",
+    "privacy": "These run on this computer and work offline. Only Test this profile reaches the internet, and only through the profile you pick.",
+    "tools": {
+      "profileTest": {
+        "name": "Test this profile",
+        "blurb": "Opens a profile, reads its IP, timezone, languages, WebRTC and system details from inside it, and shows what does not match its proxy country.",
+        "cta": "Test a profile"
+      },
+      "proxyConverter": {
+        "name": "Proxy list converter",
+        "blurb": "Turn any pasted proxy list into the format you need, remove duplicates, then add it to your proxy pool.",
+        "cta": "Convert proxies"
+      },
+      "cookieConverter": {
+        "name": "Cookie converter",
+        "blurb": "Convert cookies between Netscape, JSON and other formats, then import them into a Chromium profile.",
+        "cta": "Convert cookies"
+      },
+      "timezone": {
+        "name": "Timezone and language matcher",
+        "blurb": "Pick a country and get its time zone, language list and formats, then apply them to a profile.",
+        "cta": "Match a country"
+      },
+      "usernameBuilder": {
+        "name": "Pembuat username proxy",
+        "blurb": "Buat login proxy dari templat Anda sendiri, dengan sesi, negara, dan kota, atau tempel satu contoh dan biarkan alat ini menemukan templatnya.",
+        "cta": "Buat username"
+      },
+      "profileCsv": {
+        "name": "Bulk profile CSV builder",
+        "blurb": "Fill a table of profiles with names, proxies and options, then send it straight to Batch import.",
+        "cta": "Build a file"
+      }
+    },
+    "moreTitle": "More free tools",
+    "moreHint": "These open on the website in your normal browser.",
+    "onWebsite": "Open on the website",
+    "more": {
+      "proxyCost": {
+        "name": "Proxy cost calculator",
+        "blurb": "Compare what a proxy plan really costs per gigabyte, per IP and per month."
+      },
+      "userAgent": {
+        "name": "User agent parser",
+        "blurb": "Read a user agent string and check it against its Client Hints."
+      },
+      "mcp": {
+        "name": "MCP config for AI apps",
+        "blurb": "SoftGlaze AI writes the connection settings for your AI apps for you.",
+        "cta": "Open SoftGlaze AI"
+      }
+    }
+  },
+  "profileTest": {
+    "title": "Test this profile",
+    "description": "Opens one of your profiles, reads what a website would see from inside it, and compares that with the country of its proxy.",
+    "privacy": "The values are read from the profile itself. The only request is an IP lookup that the profile makes through its own proxy. Nothing is saved or uploaded, and nothing changes until you confirm a fix.",
+    "pickTitle": "Choose a profile",
+    "pickHint": "Chromium profiles only.",
+    "willOpen": "This profile is not open. Running the test opens it first, the same way the Open button does.",
+    "runLaunch": "Open and test",
+    "runRunning": "Run the test",
+    "again": "Test again",
+    "working": "Reading the profile...",
+    "howTitle": "How it works",
+    "how1": "The profile opens (or is used if it is already open) and the test runs inside it, so you see what its websites see.",
+    "how2": "Its exit IP and country come through the profile's own proxy. The timezone, languages, WebRTC and system details come from the browser itself.",
+    "how3": "Each value is compared with the exit country. Where something does not fit, a Fix button can change the saved profile, after you confirm.",
+    "resultTitle": "Result for {{profile}}",
+    "summary": "{{warn}} of {{judged}} checks found a mismatch",
+    "errFirefox": "The live test reads Chromium profiles. Firefox profiles cannot be tested from here yet.",
+    "openFull": "Open the full test page in this profile",
+    "reportsTitle": "What this profile reports",
+    "reportsHint": "The values a website can read.",
+    "noFixNote": "WebRTC, system and automation findings are not changed from here. Open the profile settings to review them.",
+    "fixTimezone": "Set timezone to {{zone}}",
+    "fixLanguages": "Match languages to the IP",
+    "applied": "Saved. Open the profile and run the test again to see the change.",
+    "appliedRestart": "Saved. The profile is open, so close it and open it again for the change to take effect, then test again.",
+    "status": {
+      "ok": "Matches",
+      "warn": "Mismatch",
+      "skip": "Not judged"
+    },
+    "mode": {
+      "ip": "Based on IP",
+      "real": "Real (this computer)",
+      "custom": "Custom"
+    },
+    "groups": {
+      "network": "Network",
+      "timeLanguage": "Time and language",
+      "system": "System",
+      "graphics": "Graphics"
+    },
+    "facts": {
+      "ip": "Exit IP",
+      "country": "Country",
+      "place": "Place",
+      "org": "Network",
+      "webrtc": "WebRTC addresses",
+      "none": "None exposed",
+      "timezone": "Timezone",
+      "languages": "Languages",
+      "ua": "User agent",
+      "platform": "Platform",
+      "hints": "Client Hints",
+      "noHints": "Not available",
+      "screen": "Screen",
+      "cpu": "CPU cores / memory",
+      "webglVendor": "WebGL vendor",
+      "webglRenderer": "WebGL renderer"
+    },
+    "checks": {
+      "timezone": {
+        "name": "Timezone against the IP",
+        "ok": "The profile's timezone ({{zone}}) matches its IP.",
+        "warn": "The profile says {{browser}} but its IP is in {{ip}}.",
+        "skip": "The IP's timezone is unknown, so this could not be judged."
+      },
+      "language": {
+        "name": "Languages against the IP country",
+        "ok": "The languages ({{languages}}) fit {{country}}.",
+        "warn": "Tidak ada bahasa dalam daftar ({{languages}}) yang umum dipakai di {{country}}.",
+        "skip": "The country is not in the language table, so this could not be judged."
+      },
+      "webrtc": {
+        "name": "WebRTC",
+        "ok": "WebRTC shows no public address other than the exit IP.",
+        "warn": "WebRTC shows another public address: {{ips}}.",
+        "skip": "WebRTC returned nothing to judge."
+      },
+      "os": {
+        "name": "System details agree",
+        "ok": "The user agent, platform and Client Hints all say {{os}}.",
+        "warn": "They disagree: user agent {{os}}, platform {{platform}}, Client Hints {{hints}}.",
+        "skip": "There was not enough to compare."
+      },
+      "headless": {
+        "name": "Automation signs",
+        "ok": "No sign of an automated browser.",
+        "warn": "Signs seen: {{hints}}.",
+        "skip": "Not judged."
+      }
+    },
+    "confirm": {
+      "titleTimezone": "Change this profile's timezone?",
+      "titleLanguages": "Change this profile's languages?",
+      "description": "This changes the saved settings of the profile.",
+      "profile": "Profile",
+      "now": "Now",
+      "after": "After",
+      "note": "The profile stores a fixed value from now on instead of following its IP. A profile that is open needs to be closed and opened again.",
+      "apply": "Apply change"
+    },
+    "report": {
+      "title": "SoftGlaze profile test: {{profile}}"
+    }
+  },
+  "proxyConverter": {
+    "title": "Proxy list converter",
+    "description": "Paste proxies in almost any format, choose the format you need, and add the result to your proxy pool.",
+    "inputTitle": "Your list",
+    "inputHint": "One proxy per line. Mixed formats are fine.",
+    "placeholder": "203.0.113.10:8080\n203.0.113.11:8080:user:pass\nsocks5://user:pass@203.0.113.12:1080",
+    "outputTitle": "Converted list",
+    "outputEmpty": "The converted list appears here.",
+    "format": "Output format",
+    "formats": {
+      "hostport": "host:port",
+      "hostportuserpass": "host:port:user:pass",
+      "userpasshostport": "user:pass:host:port",
+      "userpass@hostport": "user:pass@host:port",
+      "hostport@userpass": "host:port@user:pass",
+      "url": "URL (scheme://user:pass@host:port)",
+      "tsv": "Tab separated",
+      "csv": "CSV",
+      "json": "JSON"
+    },
+    "defaultProtocol": "Protocol when a line has none",
+    "defaultProtocolHint": "Used for lines without a scheme.",
+    "forceProtocol": "Set one protocol for every line",
+    "keepOwn": "Keep each line's own",
+    "sort": "Sort by",
+    "sortNone": "Keep the order",
+    "sortHost": "Host",
+    "sortPort": "Port",
+    "sortProtocol": "Protocol",
+    "dedupe": "Remove duplicates",
+    "prefixScheme": "Write the protocol in front of each line",
+    "counts": {
+      "output": "Output: {{count}}",
+      "read": "Lines read: {{count}}",
+      "duplicates": "Duplicates found: {{count}}",
+      "skipped": "Unreadable: {{count}}",
+      "noLogin": "Without login: {{count}}"
+    },
+    "unreadable": "Lines that could not be read: {{count}}",
+    "reason": {
+      "empty": "Empty",
+      "too_long": "Too long",
+      "scheme": "Unknown protocol",
+      "host": "Bad host",
+      "port": "Bad port",
+      "ipv6": "Bad IPv6 address",
+      "ambiguous": "Unclear format",
+      "format": "Not a proxy line"
+    },
+    "poolTitle": "Add to proxy pool",
+    "poolHint": "Saves the converted proxies into your pool, ready to assign to profiles.",
+    "openPool": "Open proxy pool",
+    "poolEmpty": "Paste a list above and the proxies that can be added are previewed here.",
+    "col": {
+      "type": "Type",
+      "address": "Address",
+      "login": "Login"
+    },
+    "noLogin": "no login",
+    "more": "and {{count}} more",
+    "willAdd": "Ready to add: {{count}}",
+    "alreadyIn": "Look like pool entries: {{count}}",
+    "skipInPool": "Skip lines that match a proxy in the pool by type, address and username",
+    "poolNote": "Passwords are not compared in this window. The app itself still skips an exact duplicate when adding.",
+    "addButton": "Add {{count}} to the pool",
+    "confirmTitle": "Add these proxies to your pool?",
+    "confirmBody": "{{count}} proxies will be saved in your proxy pool. You can delete them there later.",
+    "confirmButton": "Add to pool",
+    "done": "Added: {{created}}. Already in the pool: {{duplicates}}. Not added: {{errors}}."
+  },
+  "cookieConverter": {
+    "title": "Cookie converter",
+    "description": "Convert cookies between Netscape cookies.txt, JSON and other formats, and import them into a Chromium profile.",
+    "inputTitle": "Your cookies",
+    "inputHint": "Netscape cookies.txt or a JSON list. The format is detected for you.",
+    "placeholder": "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t1893456000\tsession_id\tabc123",
+    "outputTitle": "Converted cookies",
+    "outputEmpty": "The converted cookies appear here.",
+    "output": "Output format",
+    "formats": {
+      "netscape": "Netscape cookies.txt",
+      "json": "JSON for Puppeteer and Playwright",
+      "softglaze": "JSON for SoftGlaze",
+      "editthiscookie": "JSON for EditThisCookie",
+      "header": "Cookie header"
+    },
+    "inputFormats": {
+      "netscape": "Netscape",
+      "json": "JSON",
+      "header": "Header"
+    },
+    "domain": "Only these domains",
+    "domainHint": "Optional. Separate several with commas.",
+    "dropExpired": "Leave out cookies that have already expired",
+    "stats": {
+      "output": "Cookies out: {{count}}",
+      "format": "Read as {{format}}",
+      "domains": "Domains: {{count}}",
+      "invalid": "Unreadable: {{count}}",
+      "expired": "Already expired: {{count}}"
+    },
+    "problems": "Notes and problems: {{count}}",
+    "item": "Item {{n}}",
+    "msg": {
+      "netscape-fields": "A cookie line needs 7 tab separated fields, found {{found}}.",
+      "netscape-flag": "Field {{field}} must be TRUE or FALSE, found {{got}}.",
+      "netscape-expiry": "The expiry must be a number, found {{got}}.",
+      "netscape-spaces": "The fields are separated by spaces, not tabs. They were read anyway.",
+      "json-syntax": "This is not valid JSON: {{detail}}",
+      "json-shape": "The JSON must be a list of cookies.",
+      "json-item": "This item is not a cookie object.",
+      "json-url": "The cookie {{name}} has no domain and its URL could not be used.",
+      "json-value": "The cookie {{name}} has a value that is not text.",
+      "no-name": "A cookie has no name.",
+      "bad-name": "The name {{name}} has characters a cookie name cannot have.",
+      "line-break-in-value": "The value of {{name}} contains a line break.",
+      "no-domain": "The cookie {{name}} has no domain.",
+      "bad-domain": "The domain {{domain}} of {{name}} is not valid.",
+      "header-input": "This is a Cookie header. Paste cookies.txt or JSON instead.",
+      "path-fixed": "The path of {{name}} did not start with a slash and was set to /.",
+      "tab-in-value": "The value of {{name}} contains a tab.",
+      "samesite-none-needs-secure": "{{name}} has SameSite None without Secure, which browsers reject.",
+      "host-prefix": "{{name}} uses the __Host- prefix but is not secure, on path / and without a domain dot.",
+      "secure-prefix": "{{name}} uses the __Secure- prefix but is not marked secure.",
+      "expiry-ms": "The expiry of {{name}} was in milliseconds and was converted.",
+      "samesite-unknown": "{{name}} has an unknown SameSite value {{got}}.",
+      "header-many-domains": "The cookies belong to {{count}} domains, but a Cookie header is for one site.",
+      "header-duplicates": "{{count}} cookie names repeat."
+    },
+    "importTitle": "Import into a profile",
+    "importHint": "Writes the converted cookies into the profile's browser.",
+    "importButton": "Import into profile...",
+    "readyCount": "Cookies ready: {{count}}",
+    "nothingToImport": "Convert some cookies first.",
+    "imported": "Imported {{count}} cookies into {{profile}}.",
+    "firefoxTitle": "Chromium profiles only",
+    "firefoxBody": "Firefox keeps cookies in its own database and cannot take imported cookies yet, so Firefox profiles are not in the list. You can still convert and copy the cookies here.",
+    "runningNote": "A profile that is open takes the cookies at once. A closed profile has them written to its saved data.",
+    "confirmTitle": "Import {{count}} cookies?",
+    "confirmBody": "The cookies are added to {{profile}}. A cookie with the same name, domain and path is overwritten.",
+    "confirmButton": "Import cookies"
+  },
+  "timezone": {
+    "title": "Timezone and language matcher",
+    "description": "Choose the country of a proxy and get the time zone, languages and formats a real browser there has.",
+    "pickTitle": "Country",
+    "pickHint": "Use the country of the proxy IP.",
+    "country": "Country",
+    "chooseCountry": "Choose a country",
+    "zone": "Time zone",
+    "zoneHint": "This country has {{count}} zones. The first is the most common one.",
+    "addEnglish": "Add English as a second language",
+    "empty": "Choose a country to see its settings.",
+    "cards": {
+      "zone": "Time zone",
+      "language": "Languages",
+      "formats": "Local formats",
+      "automation": "For automation"
+    },
+    "rows": {
+      "zone": "Zone",
+      "offset": "Offset",
+      "dst": "Daylight saving",
+      "coords": "Coordinates",
+      "header": "Accept-Language",
+      "main": "Main languages",
+      "keyboard": "Keyboard",
+      "date": "Date",
+      "time": "Time",
+      "number": "Numbers",
+      "currency": "Currency",
+      "week": "Week starts"
+    },
+    "dstYes": "Observed, now {{on}} (standard {{standard}}, summer {{summer}})",
+    "dstOn": "on",
+    "dstOff": "off",
+    "dstNo": "Not observed",
+    "h12": "12 hour clock",
+    "h24": "24 hour clock",
+    "noHint": "No hint for this country",
+    "days": {
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday",
+      "7": "Sunday"
+    },
+    "automationNote": "Copies the settings as JSON with the names Playwright and Puppeteer use for a browser context.",
+    "applyTitle": "Apply to a profile",
+    "applyHint": "Sets the profile's timezone and languages to this country's values.",
+    "applyZone": "Set the timezone",
+    "applyLanguages": "Set the languages",
+    "applyButton": "Apply to profile...",
+    "applyNote": "Nothing changes until you confirm. The location (latitude and longitude) is not changed here.",
+    "confirmTitle": "Apply these settings to the profile?"
+  },
+  "profileCsv": {
+    "title": "Bulk profile CSV builder",
+    "description": "Fill a table of profiles, then import it straight into Batch import or save it as a CSV file.",
+    "cols": {
+      "title": "Profile title",
+      "group": "Group",
+      "notes": "Notes",
+      "os": "System",
+      "browser": "Browser",
+      "proxy": "Proxy",
+      "protocol": "Protocol",
+      "url": "Start URL",
+      "user": "Account user",
+      "pass": "Account password"
+    },
+    "namesTitle": "Names",
+    "namesHint": "Makes a numbered list of titles.",
+    "prefix": "Prefix",
+    "start": "Start at",
+    "count": "How many",
+    "makeNames": "Make names",
+    "namesMade": "Titles made: {{count}}.",
+    "fillTitle": "Fill a column",
+    "fillHint": "Sets one column on every row that has data.",
+    "fillColumn": "Column",
+    "fillValue": "Value",
+    "onlyEmpty": "Only empty cells",
+    "fillApply": "Fill",
+    "filled": "Cells changed: {{count}}.",
+    "proxiesTitle": "Proxies",
+    "proxiesHint": "Paste a list. Each row gets the next proxy, starting again at the end.",
+    "defaultProtocol": "Protocol",
+    "attach": "Attach",
+    "noProxies": "No proxy could be read from that list.",
+    "proxiesAttached": "Rows with a proxy: {{rows}} from {{proxies}} proxies. Lines not read: {{bad}}.",
+    "gridTitle": "Profiles",
+    "gridHint": "Type in the cells, or paste a block copied from a spreadsheet.",
+    "rowsCount": "Rows with data: {{count}}",
+    "addRows": "Add rows",
+    "removeRow": "Remove row",
+    "removeRowN": "Remove row {{n}}",
+    "pasted": "Pasted rows: {{count}}.",
+    "pasteCut": "The table stops at {{max}} rows. The rest of the paste was left out.",
+    "checkTitle": "Check",
+    "issuesCount": "Notes: {{count}}",
+    "allGood": "Ready",
+    "allGoodBody": "Nothing to fix. Import now opens Batch import with this list ready to commit.",
+    "nothingYet": "Empty",
+    "nothingYetBody": "Add at least one profile title to begin.",
+    "rowN": "Row {{n}}",
+    "finishTitle": "Finish",
+    "finishHint": "Batch import shows a preview first. Nothing is created until you commit there.",
+    "importNow": "Import now",
+    "saveCsv": "Save CSV",
+    "finishNote": "A saved file needs at least {{min}} profiles, which is the rule of the file importer. Import now accepts any number.",
+    "issue": {
+      "min_rows": "Add at least {{min}} profile titles. Found {{have}}.",
+      "max_rows": "The table is limited to {{max}} rows.",
+      "title_required": "A profile title is needed.",
+      "title_instruction": "This title looks like a template note and the importer would skip it.",
+      "title_chars": "The title has characters that are not allowed in a folder name.",
+      "title_duplicate": "The same title is already used in row {{first}}.",
+      "os_unknown": "{{value}} is not a known system.",
+      "browser_unknown": "{{value}} is not a known browser.",
+      "protocol_unknown": "{{value}} is not a known protocol.",
+      "protocol_without_proxy": "A protocol is set but there is no proxy.",
+      "url_invalid": "{{value}} is not a web address.",
+      "url_many": "Only the first {{max}} start addresses are opened.",
+      "user_missing": "A password is set without a user.",
+      "proxy": {
+        "empty": "The proxy is empty.",
+        "scheme": "The proxy protocol is not supported.",
+        "format": "The proxy is not in a format the importer reads.",
+        "host": "The proxy host is not valid.",
+        "port": "The proxy port is not valid."
+      }
+    }
+  },
+  "username": {
+    "title": "Pembuat username proxy",
+    "description": "Untuk penyedia proxy mana pun: tulis templat username, isi nilainya, dan buat login sesi sebanyak yang Anda perlukan.",
+    "privacy": "Berjalan di komputer ini. Templat tersimpan tetap ada di aplikasi ini di komputer ini dan tidak pernah menyimpan kata sandi.",
+    "templateTitle": "Templat",
+    "templateHint": "Tulis username seperti yang didokumentasikan penyedia Anda, dengan placeholder di tempat nilai dimasukkan.",
+    "template": "Templat username",
+    "insert": "Sisipkan placeholder",
+    "problem": {
+      "empty": "Tulis templat terlebih dahulu.",
+      "no_user": "Templat memerlukan {user}, nama akun.",
+      "unknown_placeholder": "{{name}} bukan placeholder yang dikenal.",
+      "too_long": "Templat lebih panjang dari 300 karakter.",
+      "space": "Username tidak boleh berisi spasi."
+    },
+    "example": "Tempel contoh username",
+    "exampleHint": "Salin satu username yang berfungsi dari penyedia Anda dan templatnya akan ditemukan otomatis.",
+    "nothingDetected": "Pola tidak ditemukan. Cari username dengan kata seperti country, city, session, atau lifetime.",
+    "useDetected": "Pakai templat ini",
+    "detectedApplied": "Templat dan nilai terisi dari contoh Anda.",
+    "savedTitle": "Templat tersimpan",
+    "savedPick": "Templat tersimpan",
+    "chooseSaved": "Pilih templat tersimpan",
+    "noneSaved": "Belum ada yang tersimpan",
+    "saveAs": "Nama",
+    "untitled": "Penyedia saya",
+    "save": "Simpan",
+    "saved": "Disimpan sebagai {{name}}.",
+    "remove": "Hapus",
+    "removed": "Templat dihapus.",
+    "export": "Ekspor",
+    "import": "Impor",
+    "imported": "Diimpor: {{count}}. Dilewati: {{skipped}}.",
+    "importError": {
+      "json": "File itu bukan JSON yang valid.",
+      "kind": "File itu bukan ekspor templat username SoftGlaze.",
+      "shape": "File itu tidak berisi daftar templat."
+    },
+    "savedNote": "Templat disimpan di komputer ini. Ekspor hanya berisi templat dan opsinya, tidak pernah kata sandi.",
+    "valuesTitle": "Nilai",
+    "valuesHint": "Hanya placeholder yang dipakai di templat yang diisi.",
+    "fields": {
+      "user": "Nama akun",
+      "country": "Negara",
+      "state": "Negara bagian atau wilayah",
+      "city": "Kota",
+      "zone": "Zona",
+      "minutes": "Menit sesi",
+      "codeCase": "Huruf besar/kecil kode",
+      "count": "Jumlah",
+      "sessionLength": "Panjang sesi",
+      "charset": "Karakter sesi",
+      "host": "Host",
+      "port": "Port",
+      "protocol": "Protokol",
+      "password": "Kata sandi"
+    },
+    "case": {
+      "lower": "huruf kecil",
+      "upper": "HURUF BESAR",
+      "asis": "Sesuai ketikan"
+    },
+    "charset": {
+      "alnum": "Huruf dan angka",
+      "alpha": "Huruf",
+      "digits": "Angka",
+      "hex": "Hex"
+    },
+    "passwordHint": "Hanya dipakai di keluaran di bawah. Tidak pernah disimpan atau dimasukkan ke laporan.",
+    "outputTitle": "Username",
+    "outputHint": "Pratinjau langsung. Setiap baris punya sesinya sendiri.",
+    "outputEmpty": "Username muncul di sini.",
+    "format": "Format keluaran",
+    "formats": {
+      "hostportuserpass": "host:port:user:pass",
+      "userpass@hostport": "user:pass@host:port",
+      "url": "URL",
+      "usernames": "Hanya username"
+    },
+    "counts": {
+      "rows": "Username: {{count}}",
+      "length": "Panjang: {{count}}"
+    }
+  }
+}

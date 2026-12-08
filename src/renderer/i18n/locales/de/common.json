@@ -16,6 +16,7 @@
     "providerStatus": "Anbieterstatus",
     "browsers": "Browser",
     "extensions": "Erweiterungen",
+    "tools": "Werkzeuge",
     "dataVault": "Datentresor",
     "batchImport": "Serienimport",
     "trash": "Papierkorb",
@@ -315,11 +316,10 @@
     "profilesHidden": "Profile sind für Ihr Konto von einem Administrator deaktiviert."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro auf Lebenszeit {{pro}} oder Enterprise auf Lebenszeit {{enterprise}}, einmalige Zahlung. Endet am 1. Dez., 23:59 UTC."
-    },
-    "xmas2026": {
-      "text": "Weihnachtsaktion: Pro auf Lebenszeit {{pro}} oder Enterprise auf Lebenszeit {{enterprise}}, einmalige Zahlung. Endet am 31. Dez., 23:59 UTC."
+    "holiday2026": {
+      "text": "Feiertags-Sale: Pro auf Lebenszeit {{pro}} oder Enterprise auf Lebenszeit {{enterprise}}, einmalige Zahlung. Endet am {{end}}.",
+      "textOne": "Feiertags-Sale: {{plan}} {{price}}, einmalige Zahlung. Endet am {{end}}.",
+      "textNoPrice": "Feiertags-Sale: Pro und Enterprise auf Lebenszeit zu einem reduzierten Einmalpreis. Endet am {{end}}."
     },
     "cta": "Zum Angebot",
     "dismiss": "Angebot ausblenden"

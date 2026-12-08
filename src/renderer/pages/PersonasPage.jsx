@@ -133,7 +133,6 @@ function MapSelect({ value, onChange, headers }) {
         <option value="">{t('import.skipOption')}</option>
         {headers.map((h) => <option key={h} value={h}>{h}</option>)}
       </select>
-      <div className="absolute inset-e-3 pointer-events-none text-muted-foreground"><ChevronDown className="w-4 h-4" /></div>
     </div>
   );
 }

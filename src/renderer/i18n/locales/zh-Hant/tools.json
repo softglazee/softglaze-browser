@@ -1,0 +1,560 @@
+{
+  "frame": {
+    "eyebrow": "工具",
+    "back": "全部工具",
+    "privacy": "在這台電腦上執行。你在這裡輸入或貼上的內容不會被上傳。"
+  },
+  "common": {
+    "copy": "複製",
+    "copied": "已複製",
+    "clear": "清除",
+    "example": "範例",
+    "chooseFile": "選擇檔案",
+    "saveFile": "儲存檔案",
+    "cancel": "取消",
+    "loading": "載入中...",
+    "failed": "操作未成功，請重試。",
+    "unknown": "未知",
+    "line": "第 {{n}} 行",
+    "profile": "設定檔",
+    "chooseProfile": "選擇設定檔",
+    "noProfiles": "還沒有設定檔。請先在「設定檔」頁面建立一個。",
+    "running": "執行中",
+    "firefoxNo": "Firefox，此處不支援",
+    "fileTooLarge": "該檔案超過 8 MB。",
+    "fileUnreadable": "該檔案無法按文字讀取。",
+    "search": "搜尋...",
+    "noMatches": "沒有符合項目"
+  },
+  "report": {
+    "title": "分享此結果",
+    "hint": "複製給 AI 助手，或儲存為報告。",
+    "copyAi": "複製給 AI",
+    "copyReport": "複製報告",
+    "download": "下載",
+    "downloadAs": "以 {{ext}} 格式下載報告",
+    "fullIps": "包含完整 IP 位址、代理主機和使用者名稱（預設會縮短顯示）",
+    "redaction": "密碼、cookie 值和 2FA 密鑰一律不會包含在內。報告末尾附有應用程式版本和日期。"
+  },
+  "hub": {
+    "title": "工具",
+    "description": "圍繞設定檔的小幫手：檢查設定檔、轉換代理或 cookie 清單、比對時區、產生批次匯入檔案。",
+    "privacy": "這些工具在這台電腦上執行，可離線使用。只有「測試此設定檔」會連線網際網路，並且只透過你所選的設定檔。",
+    "tools": {
+      "profileTest": {
+        "name": "測試此設定檔",
+        "blurb": "開啟一個設定檔，從其內部讀取 IP、時區、語言、WebRTC 和系統資訊，並顯示與其代理所在國家不一致的項目。",
+        "cta": "測試設定檔"
+      },
+      "proxyConverter": {
+        "name": "代理清單轉換器",
+        "blurb": "把貼上的任意代理清單轉換成所需格式，去除重複項，然後新增到你的代理池。",
+        "cta": "轉換代理"
+      },
+      "cookieConverter": {
+        "name": "Cookie 轉換器",
+        "blurb": "在 Netscape、JSON 等格式之間轉換 cookie，然後匯入 Chromium 設定檔。",
+        "cta": "轉換 cookie"
+      },
+      "timezone": {
+        "name": "時區和語言比對器",
+        "blurb": "選擇一個國家，取得其時區、語言清單和格式，然後套用到設定檔。",
+        "cta": "比對國家"
+      },
+      "usernameBuilder": {
+        "name": "代理使用者名稱產生器",
+        "blurb": "依照你自己的範本產生代理登入名稱，支援工作階段、國家和城市；也可以貼上一個範例，讓工具自動辨識範本。",
+        "cta": "產生使用者名稱"
+      },
+      "profileCsv": {
+        "name": "設定檔批次 CSV 產生器",
+        "blurb": "在表格中填寫設定檔的名稱、代理和選項，然後直接傳送到批次匯入。",
+        "cta": "產生檔案"
+      }
+    },
+    "moreTitle": "更多免費工具",
+    "moreHint": "這些工具會在你常用的瀏覽器中開啟網站。",
+    "onWebsite": "在網站上開啟",
+    "more": {
+      "proxyCost": {
+        "name": "代理成本計算器",
+        "blurb": "比較代理方案按每 GB、每個 IP 和每月計算的真實成本。"
+      },
+      "userAgent": {
+        "name": "User agent 剖析器",
+        "blurb": "剖析 user agent 字串，並與其 Client Hints 對照檢查。"
+      },
+      "mcp": {
+        "name": "AI 應用程式的 MCP 設定",
+        "blurb": "SoftGlaze AI 會為你的 AI 應用程式自動寫入連線設定。",
+        "cta": "開啟 SoftGlaze AI"
+      }
+    }
+  },
+  "profileTest": {
+    "title": "測試此設定檔",
+    "description": "開啟你的一個設定檔，讀取網站從內部能看到的資訊，並與其代理所在國家進行比較。",
+    "privacy": "這些值直接從設定檔中讀取。唯一的請求是設定檔透過自己的代理進行的 IP 查詢。不會儲存或上傳任何內容，在你確認修復之前也不會有任何變更。",
+    "pickTitle": "選擇設定檔",
+    "pickHint": "僅限 Chromium 設定檔。",
+    "willOpen": "此設定檔未開啟。執行測試會先將其開啟，方式與「開啟」按鈕相同。",
+    "runLaunch": "開啟並測試",
+    "runRunning": "執行測試",
+    "again": "再次測試",
+    "working": "正在讀取設定檔...",
+    "howTitle": "工作原理",
+    "how1": "設定檔會被開啟（如果已開啟則直接使用），測試在其內部執行，因此你看到的就是它的網站所看到的。",
+    "how2": "出口 IP 和國家來自設定檔自己的代理。時區、語言、WebRTC 和系統資訊來自瀏覽器本身。",
+    "how3": "每個值都會與出口國家比較。如有不符，可點選「修復」按鈕，在你確認後修改已儲存的設定檔。",
+    "resultTitle": "{{profile}} 的結果",
+    "summary": "{{judged}} 項檢查中有 {{warn}} 項發現不一致",
+    "errFirefox": "即時測試只能讀取 Chromium 設定檔。目前無法在此測試 Firefox 設定檔。",
+    "openFull": "在此設定檔中開啟完整測試頁面",
+    "reportsTitle": "此設定檔報告的內容",
+    "reportsHint": "網站可以讀取的值。",
+    "noFixNote": "WebRTC、系統和自動化方面的發現無法在此變更。請開啟設定檔設定進行查看。",
+    "fixTimezone": "將時區設為 {{zone}}",
+    "fixLanguages": "讓語言與 IP 一致",
+    "applied": "已儲存。請開啟設定檔並再次執行測試以查看變更。",
+    "appliedRestart": "已儲存。該設定檔正在執行，請關閉後重新開啟以使變更生效，然後再次測試。",
+    "status": {
+      "ok": "一致",
+      "warn": "不一致",
+      "skip": "未判斷"
+    },
+    "mode": {
+      "ip": "基於 IP",
+      "real": "真實（這台電腦）",
+      "custom": "自訂"
+    },
+    "groups": {
+      "network": "網路",
+      "timeLanguage": "時間和語言",
+      "system": "系統",
+      "graphics": "圖形"
+    },
+    "facts": {
+      "ip": "出口 IP",
+      "country": "國家",
+      "place": "地點",
+      "org": "網路",
+      "webrtc": "WebRTC 位址",
+      "none": "未暴露",
+      "timezone": "時區",
+      "languages": "語言",
+      "ua": "User agent",
+      "platform": "平台",
+      "hints": "Client Hints",
+      "noHints": "不可用",
+      "screen": "螢幕",
+      "cpu": "CPU 核心數 / 記憶體",
+      "webglVendor": "WebGL 供應商",
+      "webglRenderer": "WebGL 渲染器"
+    },
+    "checks": {
+      "timezone": {
+        "name": "時區與 IP 對照",
+        "ok": "設定檔的時區（{{zone}}）與其 IP 一致。",
+        "warn": "設定檔顯示為 {{browser}}，但其 IP 位於 {{ip}}。",
+        "skip": "IP 的時區未知，因此無法判斷。"
+      },
+      "language": {
+        "name": "語言與 IP 所在國家對照",
+        "ok": "這些語言（{{languages}}）適合 {{country}}。",
+        "warn": "這份語言清單（{{languages}}）中沒有一種在 {{country}} 常用。",
+        "skip": "該國家不在語言表中，因此無法判斷。"
+      },
+      "webrtc": {
+        "name": "WebRTC",
+        "ok": "WebRTC 沒有顯示出口 IP 以外的公網位址。",
+        "warn": "WebRTC 顯示了另一個公網位址：{{ips}}。",
+        "skip": "WebRTC 沒有返回可判斷的內容。"
+      },
+      "os": {
+        "name": "系統資訊一致",
+        "ok": "user agent、平台和 Client Hints 都顯示為 {{os}}。",
+        "warn": "它們互相矛盾：user agent 為 {{os}}，平台為 {{platform}}，Client Hints 為 {{hints}}。",
+        "skip": "可供比較的內容不足。"
+      },
+      "headless": {
+        "name": "自動化跡象",
+        "ok": "沒有發現自動化瀏覽器的跡象。",
+        "warn": "發現的跡象：{{hints}}。",
+        "skip": "未判斷。"
+      }
+    },
+    "confirm": {
+      "titleTimezone": "要變更此設定檔的時區嗎？",
+      "titleLanguages": "要變更此設定檔的語言嗎？",
+      "description": "這會變更設定檔已儲存的設定。",
+      "profile": "設定檔",
+      "now": "當前",
+      "after": "變更後",
+      "note": "此後設定檔將儲存固定值，不再跟隨其 IP。已開啟的設定檔需要關閉後重新開啟。",
+      "apply": "套用變更"
+    },
+    "report": {
+      "title": "SoftGlaze 設定檔測試：{{profile}}"
+    }
+  },
+  "proxyConverter": {
+    "title": "代理清單轉換器",
+    "description": "貼上幾乎任意格式的代理，選擇所需格式，並將結果新增到你的代理池。",
+    "inputTitle": "你的清單",
+    "inputHint": "每行一個代理。可以混合多種格式。",
+    "placeholder": "203.0.113.10:8080\n203.0.113.11:8080:user:pass\nsocks5://user:pass@203.0.113.12:1080",
+    "outputTitle": "轉換後的清單",
+    "outputEmpty": "轉換後的清單會顯示在這裡。",
+    "format": "輸出格式",
+    "formats": {
+      "hostport": "host:port",
+      "hostportuserpass": "host:port:user:pass",
+      "userpasshostport": "user:pass:host:port",
+      "userpass@hostport": "user:pass@host:port",
+      "hostport@userpass": "host:port@user:pass",
+      "url": "URL (scheme://user:pass@host:port)",
+      "tsv": "定位字元分隔",
+      "csv": "CSV",
+      "json": "JSON"
+    },
+    "defaultProtocol": "某行沒有協議時使用",
+    "defaultProtocolHint": "用於沒有協議前綴的行。",
+    "forceProtocol": "為每一行統一設定一種協議",
+    "keepOwn": "保留各行原有協議",
+    "sort": "排序方式",
+    "sortNone": "保持原順序",
+    "sortHost": "主機",
+    "sortPort": "端口",
+    "sortProtocol": "協議",
+    "dedupe": "去除重複項",
+    "prefixScheme": "在每行前面寫上協議",
+    "counts": {
+      "output": "輸出：{{count}}",
+      "read": "已讀取行數：{{count}}",
+      "duplicates": "發現重複：{{count}}",
+      "skipped": "無法讀取：{{count}}",
+      "noLogin": "無登入資訊：{{count}}"
+    },
+    "unreadable": "無法讀取的行：{{count}}",
+    "reason": {
+      "empty": "空行",
+      "too_long": "過長",
+      "scheme": "未知協議",
+      "host": "主機無效",
+      "port": "端口無效",
+      "ipv6": "IPv6 位址無效",
+      "ambiguous": "格式不明確",
+      "format": "不是代理行"
+    },
+    "poolTitle": "新增到代理池",
+    "poolHint": "把轉換後的代理儲存到你的代理池，隨時可分配給設定檔。",
+    "openPool": "開啟代理池",
+    "poolEmpty": "在上方貼上清單，這裡會預覽可新增的代理。",
+    "col": {
+      "type": "類型",
+      "address": "位址",
+      "login": "登入"
+    },
+    "noLogin": "無登入資訊",
+    "more": "另有 {{count}} 個",
+    "willAdd": "可新增：{{count}}",
+    "alreadyIn": "看起來已在代理池中：{{count}}",
+    "skipInPool": "跳過類型、位址和使用者名稱與代理池中某個代理相同的行",
+    "poolNote": "此視窗不會比較密碼。新增時，應用程式本身仍會跳過完全相同的重複項。",
+    "addButton": "新增 {{count}} 個到代理池",
+    "confirmTitle": "要把這些代理新增到代理池嗎？",
+    "confirmBody": "將有 {{count}} 個代理儲存到你的代理池。之後可以在那裡刪除。",
+    "confirmButton": "新增到代理池",
+    "done": "已新增：{{created}}。已在代理池中：{{duplicates}}。未新增：{{errors}}。"
+  },
+  "cookieConverter": {
+    "title": "Cookie 轉換器",
+    "description": "在 Netscape cookies.txt、JSON 等格式之間轉換 cookie，並匯入 Chromium 設定檔。",
+    "inputTitle": "你的 cookie",
+    "inputHint": "Netscape cookies.txt 或 JSON 清單。格式會自動辨識。",
+    "placeholder": "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t1893456000\tsession_id\tabc123",
+    "outputTitle": "轉換後的 cookie",
+    "outputEmpty": "轉換後的 cookie 會顯示在這裡。",
+    "output": "輸出格式",
+    "formats": {
+      "netscape": "Netscape cookies.txt",
+      "json": "適用於 Puppeteer 和 Playwright 的 JSON",
+      "softglaze": "適用於 SoftGlaze 的 JSON",
+      "editthiscookie": "適用於 EditThisCookie 的 JSON",
+      "header": "Cookie 請求標頭"
+    },
+    "inputFormats": {
+      "netscape": "Netscape",
+      "json": "JSON",
+      "header": "請求標頭"
+    },
+    "domain": "僅限這些域名",
+    "domainHint": "可選。多個域名用逗號分隔。",
+    "dropExpired": "排除已過期的 cookie",
+    "stats": {
+      "output": "輸出 cookie：{{count}}",
+      "format": "按 {{format}} 讀取",
+      "domains": "域名：{{count}}",
+      "invalid": "無法讀取：{{count}}",
+      "expired": "已過期：{{count}}"
+    },
+    "problems": "提示和問題：{{count}}",
+    "item": "第 {{n}} 項",
+    "msg": {
+      "netscape-fields": "一行 cookie 需要 7 個以定位字元分隔的欄位，實際找到 {{found}} 個。",
+      "netscape-flag": "第 {{field}} 個欄位必須是 TRUE 或 FALSE，實際為 {{got}}。",
+      "netscape-expiry": "過期時間必須是數字，實際為 {{got}}。",
+      "netscape-spaces": "欄位是用空格而不是定位字元分隔的，但已照常讀取。",
+      "json-syntax": "這不是有效的 JSON：{{detail}}",
+      "json-shape": "JSON 必須是 cookie 清單。",
+      "json-item": "此項不是 cookie 物件。",
+      "json-url": "cookie {{name}} 沒有域名，其 URL 也無法使用。",
+      "json-value": "cookie {{name}} 的值不是文字。",
+      "no-name": "有一個 cookie 沒有名稱。",
+      "bad-name": "名稱 {{name}} 含有 cookie 名稱不允許的字元。",
+      "line-break-in-value": "{{name}} 的值包含換行。",
+      "no-domain": "cookie {{name}} 沒有域名。",
+      "bad-domain": "{{name}} 的域名 {{domain}} 無效。",
+      "header-input": "這是 Cookie 請求標頭。請改為貼上 cookies.txt 或 JSON。",
+      "path-fixed": "{{name}} 的路徑不是以斜槓開頭，已設為 /。",
+      "tab-in-value": "{{name}} 的值包含定位字元。",
+      "samesite-none-needs-secure": "{{name}} 設定了 SameSite None 但沒有 Secure，瀏覽器會拒絕。",
+      "host-prefix": "{{name}} 使用了 __Host- 前綴，但不是 secure、路徑不是 /，或域名帶有前導點。",
+      "secure-prefix": "{{name}} 使用了 __Secure- 前綴，但沒有標記為 secure。",
+      "expiry-ms": "{{name}} 的過期時間是以毫秒為單位的，已轉換。",
+      "samesite-unknown": "{{name}} 的 SameSite 值 {{got}} 未知。",
+      "header-many-domains": "這些 cookie 屬於 {{count}} 個域名，但 Cookie 請求標頭只適用於一個網站。",
+      "header-duplicates": "有 {{count}} 個 cookie 名稱重複。"
+    },
+    "importTitle": "匯入設定檔",
+    "importHint": "把轉換後的 cookie 寫入設定檔的瀏覽器。",
+    "importButton": "匯入設定檔...",
+    "readyCount": "待匯入 cookie：{{count}}",
+    "nothingToImport": "請先轉換一些 cookie。",
+    "imported": "已將 {{count}} 個 cookie 匯入 {{profile}}。",
+    "firefoxTitle": "僅限 Chromium 設定檔",
+    "firefoxBody": "Firefox 將 cookie 儲存在自己的資料庫中，目前無法接收匯入的 cookie，因此清單中沒有 Firefox 設定檔。你仍然可以在這裡轉換並複製 cookie。",
+    "runningNote": "已開啟的設定檔會立即收到 cookie。已關閉的設定檔，cookie 會寫入其已儲存的資料。",
+    "confirmTitle": "要匯入 {{count}} 個 cookie 嗎？",
+    "confirmBody": "這些 cookie 會新增到 {{profile}}。名稱、域名和路徑都相同的 cookie 會被覆蓋。",
+    "confirmButton": "匯入 cookie"
+  },
+  "timezone": {
+    "title": "時區和語言比對器",
+    "description": "選擇代理所在的國家，取得當地真實瀏覽器所使用的時區、語言和格式。",
+    "pickTitle": "國家",
+    "pickHint": "請使用代理 IP 所在的國家。",
+    "country": "國家",
+    "chooseCountry": "選擇國家",
+    "zone": "時區",
+    "zoneHint": "該國家有 {{count}} 個時區。第一個最常用。",
+    "addEnglish": "新增英語作為第二語言",
+    "empty": "選擇一個國家以查看其設定。",
+    "cards": {
+      "zone": "時區",
+      "language": "語言",
+      "formats": "本地格式",
+      "automation": "用於自動化"
+    },
+    "rows": {
+      "zone": "時區",
+      "offset": "偏移量",
+      "dst": "夏令時間",
+      "coords": "座標",
+      "header": "Accept-Language",
+      "main": "主要語言",
+      "keyboard": "鍵盤",
+      "date": "日期",
+      "time": "時間",
+      "number": "數字",
+      "currency": "貨幣",
+      "week": "每週起始日"
+    },
+    "dstYes": "實行，當前{{on}}（標準時間 {{standard}}，夏令時間 {{summer}}）",
+    "dstOn": "已啟用",
+    "dstOff": "未啟用",
+    "dstNo": "不實行",
+    "h12": "12 小時制",
+    "h24": "24 小時制",
+    "noHint": "此國家沒有提示",
+    "days": {
+      "1": "星期一",
+      "2": "星期二",
+      "3": "星期三",
+      "4": "星期四",
+      "5": "星期五",
+      "6": "星期六",
+      "7": "星期日"
+    },
+    "automationNote": "以 JSON 複製這些設定，欄位名與 Playwright 和 Puppeteer 的瀏覽器上下文所用名稱一致。",
+    "applyTitle": "套用到設定檔",
+    "applyHint": "把設定檔的時區和語言設為此國家的值。",
+    "applyZone": "設定時區",
+    "applyLanguages": "設定語言",
+    "applyButton": "套用到設定檔...",
+    "applyNote": "在你確認之前不會有任何變更。這裡不會變更位置（緯度和經度）。",
+    "confirmTitle": "要將這些設定套用到設定檔嗎？"
+  },
+  "profileCsv": {
+    "title": "設定檔批次 CSV 產生器",
+    "description": "填寫設定檔表格，然後直接匯入批次匯入，或儲存為 CSV 檔案。",
+    "cols": {
+      "title": "設定檔名稱",
+      "group": "分組",
+      "notes": "備注",
+      "os": "系統",
+      "browser": "瀏覽器",
+      "proxy": "代理",
+      "protocol": "協議",
+      "url": "起始 URL",
+      "user": "帳號使用者名稱",
+      "pass": "帳號密碼"
+    },
+    "namesTitle": "名稱",
+    "namesHint": "產生帶編號的名稱清單。",
+    "prefix": "前綴",
+    "start": "起始編號",
+    "count": "數量",
+    "makeNames": "產生名稱",
+    "namesMade": "已產生名稱：{{count}}。",
+    "fillTitle": "填充一列",
+    "fillHint": "為每個有資料的行設定同一列的值。",
+    "fillColumn": "列",
+    "fillValue": "值",
+    "onlyEmpty": "僅填充空儲存格",
+    "fillApply": "填充",
+    "filled": "已變更儲存格：{{count}}。",
+    "proxiesTitle": "代理",
+    "proxiesHint": "貼上清單。每行依次分配下一個代理，到末尾後從頭再來。",
+    "defaultProtocol": "協議",
+    "attach": "分配",
+    "noProxies": "無法從該清單中讀取任何代理。",
+    "proxiesAttached": "已有代理的行：{{rows}}，來自 {{proxies}} 個代理。未讀取的行：{{bad}}。",
+    "gridTitle": "設定檔",
+    "gridHint": "在儲存格中輸入，或貼上從試算表複製的區塊。",
+    "rowsCount": "有資料的行：{{count}}",
+    "addRows": "新增行",
+    "removeRow": "刪除行",
+    "removeRowN": "刪除第 {{n}} 行",
+    "pasted": "已貼上行數：{{count}}。",
+    "pasteCut": "表格最多 {{max}} 行，其餘貼上內容已被忽略。",
+    "checkTitle": "檢查",
+    "issuesCount": "提示：{{count}}",
+    "allGood": "就緒",
+    "allGoodBody": "沒有需要修復的內容。現在匯入會開啟批次匯入，並準備好此清單供提交。",
+    "nothingYet": "空",
+    "nothingYetBody": "請至少新增一個設定檔名稱以開始。",
+    "rowN": "第 {{n}} 行",
+    "finishTitle": "完成",
+    "finishHint": "批次匯入會先顯示預覽。在那裡提交之前不會建立任何內容。",
+    "importNow": "立即匯入",
+    "saveCsv": "儲存 CSV",
+    "finishNote": "儲存的檔案至少需要 {{min}} 個設定檔，這是檔案匯入工具的規則。立即匯入則不限數量。",
+    "issue": {
+      "min_rows": "請至少新增 {{min}} 個設定檔名稱。目前有 {{have}} 個。",
+      "max_rows": "表格最多 {{max}} 行。",
+      "title_required": "需要填寫設定檔名稱。",
+      "title_instruction": "此名稱看起來像範本說明，匯入工具會跳過它。",
+      "title_chars": "名稱含有資料夾名稱不允許的字元。",
+      "title_duplicate": "相同的名稱已在第 {{first}} 行使用。",
+      "os_unknown": "{{value}} 不是已知的系統。",
+      "browser_unknown": "{{value}} 不是已知的瀏覽器。",
+      "protocol_unknown": "{{value}} 不是已知的協議。",
+      "protocol_without_proxy": "設定了協議，但沒有代理。",
+      "url_invalid": "{{value}} 不是網址。",
+      "url_many": "只會開啟前 {{max}} 個起始網址。",
+      "user_missing": "設定了密碼，但沒有使用者名稱。",
+      "proxy": {
+        "empty": "代理為空。",
+        "scheme": "不支援該代理協議。",
+        "format": "該代理的格式匯入工具無法讀取。",
+        "host": "代理主機無效。",
+        "port": "代理端口無效。"
+      }
+    }
+  },
+  "username": {
+    "title": "代理使用者名稱產生器",
+    "description": "適用於任何代理供應商：撰寫一個使用者名稱範本，填入各項值，依需求產生任意數量的工作階段登入名稱。",
+    "privacy": "在這台電腦上執行。儲存的範本只留在這台電腦上的本應用程式中，且不含密碼。",
+    "templateTitle": "範本",
+    "templateHint": "依供應商文件中的寫法填寫使用者名稱，需要填值的地方使用預留位置。",
+    "template": "使用者名稱範本",
+    "insert": "插入預留位置",
+    "problem": {
+      "empty": "請先撰寫一個範本。",
+      "no_user": "範本需要包含 {user}，即帳號名稱。",
+      "unknown_placeholder": "{{name}} 不是已知的預留位置。",
+      "too_long": "範本超過 300 個字元。",
+      "space": "使用者名稱不能包含空格。"
+    },
+    "example": "貼上一個範例使用者名稱",
+    "exampleHint": "從供應商處複製一個可用的使用者名稱，範本會自動辨識出來。",
+    "nothingDetected": "沒有找到規律。請使用帶有國家、城市、工作階段或有效期等字樣的使用者名稱。",
+    "useDetected": "使用此範本",
+    "detectedApplied": "已根據你的範例填入範本和各項值。",
+    "savedTitle": "已儲存的範本",
+    "savedPick": "已儲存的範本",
+    "chooseSaved": "選擇已儲存的範本",
+    "noneSaved": "尚未儲存任何內容",
+    "saveAs": "名稱",
+    "untitled": "我的供應商",
+    "save": "儲存",
+    "saved": "已儲存為 {{name}}。",
+    "remove": "刪除",
+    "removed": "範本已刪除。",
+    "export": "匯出",
+    "import": "匯入",
+    "imported": "已匯入：{{count}}。已略過：{{skipped}}。",
+    "importError": {
+      "json": "該檔案不是有效的 JSON。",
+      "kind": "該檔案不是 SoftGlaze 使用者名稱範本匯出檔。",
+      "shape": "該檔案中沒有範本清單。"
+    },
+    "savedNote": "範本儲存在這台電腦上。匯出檔只包含範本和選項，不含密碼。",
+    "valuesTitle": "值",
+    "valuesHint": "只需填寫範本中用到的預留位置。",
+    "fields": {
+      "user": "帳號名稱",
+      "country": "國家",
+      "state": "州或地區",
+      "city": "城市",
+      "zone": "區域",
+      "minutes": "工作階段分鐘數",
+      "codeCase": "代碼的字母大小寫",
+      "count": "產生數量",
+      "sessionLength": "工作階段長度",
+      "charset": "工作階段字元",
+      "host": "主機",
+      "port": "連接埠",
+      "protocol": "通訊協定",
+      "password": "密碼"
+    },
+    "case": {
+      "lower": "小寫",
+      "upper": "大寫",
+      "asis": "依輸入原樣"
+    },
+    "charset": {
+      "alnum": "字母和數字",
+      "alpha": "字母",
+      "digits": "數字",
+      "hex": "十六進位"
+    },
+    "passwordHint": "僅用於下方輸出，不會被儲存，也不會寫入報告。",
+    "outputTitle": "使用者名稱",
+    "outputHint": "即時預覽。每一行都有各自的工作階段。",
+    "outputEmpty": "使用者名稱會顯示在這裡。",
+    "format": "輸出格式",
+    "formats": {
+      "hostportuserpass": "host:port:user:pass",
+      "userpass@hostport": "user:pass@host:port",
+      "url": "URL",
+      "usernames": "僅使用者名稱"
+    },
+    "counts": {
+      "rows": "使用者名稱：{{count}}",
+      "length": "長度：{{count}}"
+    }
+  }
+}

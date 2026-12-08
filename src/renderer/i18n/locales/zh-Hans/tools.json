@@ -1,0 +1,560 @@
+{
+  "frame": {
+    "eyebrow": "工具",
+    "back": "全部工具",
+    "privacy": "在这台电脑上运行。你在这里输入或粘贴的内容不会被上传。"
+  },
+  "common": {
+    "copy": "复制",
+    "copied": "已复制",
+    "clear": "清除",
+    "example": "示例",
+    "chooseFile": "选择文件",
+    "saveFile": "保存文件",
+    "cancel": "取消",
+    "loading": "加载中...",
+    "failed": "操作未成功，请重试。",
+    "unknown": "未知",
+    "line": "第 {{n}} 行",
+    "profile": "配置文件",
+    "chooseProfile": "选择配置文件",
+    "noProfiles": "还没有配置文件。请先在“配置文件”页面创建一个。",
+    "running": "运行中",
+    "firefoxNo": "Firefox，此处不支持",
+    "fileTooLarge": "该文件超过 8 MB。",
+    "fileUnreadable": "该文件无法按文本读取。",
+    "search": "搜索...",
+    "noMatches": "没有匹配项"
+  },
+  "report": {
+    "title": "分享此结果",
+    "hint": "复制给 AI 助手，或保存为报告。",
+    "copyAi": "复制给 AI",
+    "copyReport": "复制报告",
+    "download": "下载",
+    "downloadAs": "以 {{ext}} 格式下载报告",
+    "fullIps": "包含完整 IP 地址、代理主机和用户名（默认会缩短显示）",
+    "redaction": "密码、cookie 值和 2FA 密钥一律不会包含在内。报告末尾附有应用版本和日期。"
+  },
+  "hub": {
+    "title": "工具",
+    "description": "围绕配置文件的小帮手：检查配置文件、转换代理或 cookie 列表、匹配时区、生成批量导入文件。",
+    "privacy": "这些工具在这台电脑上运行，可离线使用。只有“测试此配置文件”会连接互联网，并且只通过你所选的配置文件。",
+    "tools": {
+      "profileTest": {
+        "name": "测试此配置文件",
+        "blurb": "打开一个配置文件，从其内部读取 IP、时区、语言、WebRTC 和系统信息，并显示与其代理所在国家不一致的项目。",
+        "cta": "测试配置文件"
+      },
+      "proxyConverter": {
+        "name": "代理列表转换器",
+        "blurb": "把粘贴的任意代理列表转换成所需格式，去除重复项，然后添加到你的代理池。",
+        "cta": "转换代理"
+      },
+      "cookieConverter": {
+        "name": "Cookie 转换器",
+        "blurb": "在 Netscape、JSON 等格式之间转换 cookie，然后导入 Chromium 配置文件。",
+        "cta": "转换 cookie"
+      },
+      "timezone": {
+        "name": "时区和语言匹配器",
+        "blurb": "选择一个国家，获取其时区、语言列表和格式，然后应用到配置文件。",
+        "cta": "匹配国家"
+      },
+      "usernameBuilder": {
+        "name": "代理用户名生成器",
+        "blurb": "按你自己的模板生成代理登录名，支持会话、国家和城市；也可以粘贴一个示例，让工具自动识别模板。",
+        "cta": "生成用户名"
+      },
+      "profileCsv": {
+        "name": "配置文件批量 CSV 生成器",
+        "blurb": "在表格中填写配置文件的名称、代理和选项，然后直接发送到批量导入。",
+        "cta": "生成文件"
+      }
+    },
+    "moreTitle": "更多免费工具",
+    "moreHint": "这些工具会在你常用的浏览器中打开网站。",
+    "onWebsite": "在网站上打开",
+    "more": {
+      "proxyCost": {
+        "name": "代理成本计算器",
+        "blurb": "比较代理套餐按每 GB、每个 IP 和每月计算的真实成本。"
+      },
+      "userAgent": {
+        "name": "User agent 解析器",
+        "blurb": "解析 user agent 字符串，并与其 Client Hints 对照检查。"
+      },
+      "mcp": {
+        "name": "AI 应用的 MCP 配置",
+        "blurb": "SoftGlaze AI 会为你的 AI 应用自动写入连接设置。",
+        "cta": "打开 SoftGlaze AI"
+      }
+    }
+  },
+  "profileTest": {
+    "title": "测试此配置文件",
+    "description": "打开你的一个配置文件，读取网站从内部能看到的信息，并与其代理所在国家进行比较。",
+    "privacy": "这些值直接从配置文件中读取。唯一的请求是配置文件通过自己的代理进行的 IP 查询。不会保存或上传任何内容，在你确认修复之前也不会有任何更改。",
+    "pickTitle": "选择配置文件",
+    "pickHint": "仅限 Chromium 配置文件。",
+    "willOpen": "此配置文件未打开。运行测试会先将其打开，方式与“打开”按钮相同。",
+    "runLaunch": "打开并测试",
+    "runRunning": "运行测试",
+    "again": "再次测试",
+    "working": "正在读取配置文件...",
+    "howTitle": "工作原理",
+    "how1": "配置文件会被打开（如果已打开则直接使用），测试在其内部运行，因此你看到的就是它的网站所看到的。",
+    "how2": "出口 IP 和国家来自配置文件自己的代理。时区、语言、WebRTC 和系统信息来自浏览器本身。",
+    "how3": "每个值都会与出口国家比较。如有不符，可点击“修复”按钮，在你确认后修改已保存的配置文件。",
+    "resultTitle": "{{profile}} 的结果",
+    "summary": "{{judged}} 项检查中有 {{warn}} 项发现不一致",
+    "errFirefox": "实时测试只能读取 Chromium 配置文件。目前无法在此测试 Firefox 配置文件。",
+    "openFull": "在此配置文件中打开完整测试页面",
+    "reportsTitle": "此配置文件报告的内容",
+    "reportsHint": "网站可以读取的值。",
+    "noFixNote": "WebRTC、系统和自动化方面的发现无法在此更改。请打开配置文件设置进行查看。",
+    "fixTimezone": "将时区设为 {{zone}}",
+    "fixLanguages": "让语言与 IP 一致",
+    "applied": "已保存。请打开配置文件并再次运行测试以查看更改。",
+    "appliedRestart": "已保存。该配置文件正在运行，请关闭后重新打开以使更改生效，然后再次测试。",
+    "status": {
+      "ok": "一致",
+      "warn": "不一致",
+      "skip": "未判断"
+    },
+    "mode": {
+      "ip": "基于 IP",
+      "real": "真实（这台电脑）",
+      "custom": "自定义"
+    },
+    "groups": {
+      "network": "网络",
+      "timeLanguage": "时间和语言",
+      "system": "系统",
+      "graphics": "图形"
+    },
+    "facts": {
+      "ip": "出口 IP",
+      "country": "国家",
+      "place": "地点",
+      "org": "网络",
+      "webrtc": "WebRTC 地址",
+      "none": "未暴露",
+      "timezone": "时区",
+      "languages": "语言",
+      "ua": "User agent",
+      "platform": "平台",
+      "hints": "Client Hints",
+      "noHints": "不可用",
+      "screen": "屏幕",
+      "cpu": "CPU 核心数 / 内存",
+      "webglVendor": "WebGL 供应商",
+      "webglRenderer": "WebGL 渲染器"
+    },
+    "checks": {
+      "timezone": {
+        "name": "时区与 IP 对照",
+        "ok": "配置文件的时区（{{zone}}）与其 IP 一致。",
+        "warn": "配置文件显示为 {{browser}}，但其 IP 位于 {{ip}}。",
+        "skip": "IP 的时区未知，因此无法判断。"
+      },
+      "language": {
+        "name": "语言与 IP 所在国家对照",
+        "ok": "这些语言（{{languages}}）适合 {{country}}。",
+        "warn": "这份语言列表（{{languages}}）中没有一种在 {{country}} 常用。",
+        "skip": "该国家不在语言表中，因此无法判断。"
+      },
+      "webrtc": {
+        "name": "WebRTC",
+        "ok": "WebRTC 没有显示出口 IP 以外的公网地址。",
+        "warn": "WebRTC 显示了另一个公网地址：{{ips}}。",
+        "skip": "WebRTC 没有返回可判断的内容。"
+      },
+      "os": {
+        "name": "系统信息一致",
+        "ok": "user agent、平台和 Client Hints 都显示为 {{os}}。",
+        "warn": "它们互相矛盾：user agent 为 {{os}}，平台为 {{platform}}，Client Hints 为 {{hints}}。",
+        "skip": "可供比较的内容不足。"
+      },
+      "headless": {
+        "name": "自动化迹象",
+        "ok": "没有发现自动化浏览器的迹象。",
+        "warn": "发现的迹象：{{hints}}。",
+        "skip": "未判断。"
+      }
+    },
+    "confirm": {
+      "titleTimezone": "要更改此配置文件的时区吗？",
+      "titleLanguages": "要更改此配置文件的语言吗？",
+      "description": "这会更改配置文件已保存的设置。",
+      "profile": "配置文件",
+      "now": "当前",
+      "after": "更改后",
+      "note": "此后配置文件将保存固定值，不再跟随其 IP。已打开的配置文件需要关闭后重新打开。",
+      "apply": "应用更改"
+    },
+    "report": {
+      "title": "SoftGlaze 配置文件测试：{{profile}}"
+    }
+  },
+  "proxyConverter": {
+    "title": "代理列表转换器",
+    "description": "粘贴几乎任意格式的代理，选择所需格式，并将结果添加到你的代理池。",
+    "inputTitle": "你的列表",
+    "inputHint": "每行一个代理。可以混合多种格式。",
+    "placeholder": "203.0.113.10:8080\n203.0.113.11:8080:user:pass\nsocks5://user:pass@203.0.113.12:1080",
+    "outputTitle": "转换后的列表",
+    "outputEmpty": "转换后的列表会显示在这里。",
+    "format": "输出格式",
+    "formats": {
+      "hostport": "host:port",
+      "hostportuserpass": "host:port:user:pass",
+      "userpasshostport": "user:pass:host:port",
+      "userpass@hostport": "user:pass@host:port",
+      "hostport@userpass": "host:port@user:pass",
+      "url": "URL (scheme://user:pass@host:port)",
+      "tsv": "制表符分隔",
+      "csv": "CSV",
+      "json": "JSON"
+    },
+    "defaultProtocol": "某行没有协议时使用",
+    "defaultProtocolHint": "用于没有协议前缀的行。",
+    "forceProtocol": "为每一行统一设置一种协议",
+    "keepOwn": "保留各行原有协议",
+    "sort": "排序方式",
+    "sortNone": "保持原顺序",
+    "sortHost": "主机",
+    "sortPort": "端口",
+    "sortProtocol": "协议",
+    "dedupe": "去除重复项",
+    "prefixScheme": "在每行前面写上协议",
+    "counts": {
+      "output": "输出：{{count}}",
+      "read": "已读取行数：{{count}}",
+      "duplicates": "发现重复：{{count}}",
+      "skipped": "无法读取：{{count}}",
+      "noLogin": "无登录信息：{{count}}"
+    },
+    "unreadable": "无法读取的行：{{count}}",
+    "reason": {
+      "empty": "空行",
+      "too_long": "过长",
+      "scheme": "未知协议",
+      "host": "主机无效",
+      "port": "端口无效",
+      "ipv6": "IPv6 地址无效",
+      "ambiguous": "格式不明确",
+      "format": "不是代理行"
+    },
+    "poolTitle": "添加到代理池",
+    "poolHint": "把转换后的代理保存到你的代理池，随时可分配给配置文件。",
+    "openPool": "打开代理池",
+    "poolEmpty": "在上方粘贴列表，这里会预览可添加的代理。",
+    "col": {
+      "type": "类型",
+      "address": "地址",
+      "login": "登录"
+    },
+    "noLogin": "无登录信息",
+    "more": "另有 {{count}} 个",
+    "willAdd": "可添加：{{count}}",
+    "alreadyIn": "看起来已在代理池中：{{count}}",
+    "skipInPool": "跳过类型、地址和用户名与代理池中某个代理相同的行",
+    "poolNote": "此窗口不会比较密码。添加时，应用本身仍会跳过完全相同的重复项。",
+    "addButton": "添加 {{count}} 个到代理池",
+    "confirmTitle": "要把这些代理添加到代理池吗？",
+    "confirmBody": "将有 {{count}} 个代理保存到你的代理池。之后可以在那里删除。",
+    "confirmButton": "添加到代理池",
+    "done": "已添加：{{created}}。已在代理池中：{{duplicates}}。未添加：{{errors}}。"
+  },
+  "cookieConverter": {
+    "title": "Cookie 转换器",
+    "description": "在 Netscape cookies.txt、JSON 等格式之间转换 cookie，并导入 Chromium 配置文件。",
+    "inputTitle": "你的 cookie",
+    "inputHint": "Netscape cookies.txt 或 JSON 列表。格式会自动识别。",
+    "placeholder": "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t1893456000\tsession_id\tabc123",
+    "outputTitle": "转换后的 cookie",
+    "outputEmpty": "转换后的 cookie 会显示在这里。",
+    "output": "输出格式",
+    "formats": {
+      "netscape": "Netscape cookies.txt",
+      "json": "适用于 Puppeteer 和 Playwright 的 JSON",
+      "softglaze": "适用于 SoftGlaze 的 JSON",
+      "editthiscookie": "适用于 EditThisCookie 的 JSON",
+      "header": "Cookie 请求头"
+    },
+    "inputFormats": {
+      "netscape": "Netscape",
+      "json": "JSON",
+      "header": "请求头"
+    },
+    "domain": "仅限这些域名",
+    "domainHint": "可选。多个域名用逗号分隔。",
+    "dropExpired": "排除已过期的 cookie",
+    "stats": {
+      "output": "输出 cookie：{{count}}",
+      "format": "按 {{format}} 读取",
+      "domains": "域名：{{count}}",
+      "invalid": "无法读取：{{count}}",
+      "expired": "已过期：{{count}}"
+    },
+    "problems": "提示和问题：{{count}}",
+    "item": "第 {{n}} 项",
+    "msg": {
+      "netscape-fields": "一行 cookie 需要 7 个以制表符分隔的字段，实际找到 {{found}} 个。",
+      "netscape-flag": "第 {{field}} 个字段必须是 TRUE 或 FALSE，实际为 {{got}}。",
+      "netscape-expiry": "过期时间必须是数字，实际为 {{got}}。",
+      "netscape-spaces": "字段是用空格而不是制表符分隔的，但已照常读取。",
+      "json-syntax": "这不是有效的 JSON：{{detail}}",
+      "json-shape": "JSON 必须是 cookie 列表。",
+      "json-item": "此项不是 cookie 对象。",
+      "json-url": "cookie {{name}} 没有域名，其 URL 也无法使用。",
+      "json-value": "cookie {{name}} 的值不是文本。",
+      "no-name": "有一个 cookie 没有名称。",
+      "bad-name": "名称 {{name}} 含有 cookie 名称不允许的字符。",
+      "line-break-in-value": "{{name}} 的值包含换行。",
+      "no-domain": "cookie {{name}} 没有域名。",
+      "bad-domain": "{{name}} 的域名 {{domain}} 无效。",
+      "header-input": "这是 Cookie 请求头。请改为粘贴 cookies.txt 或 JSON。",
+      "path-fixed": "{{name}} 的路径不是以斜杠开头，已设为 /。",
+      "tab-in-value": "{{name}} 的值包含制表符。",
+      "samesite-none-needs-secure": "{{name}} 设置了 SameSite None 但没有 Secure，浏览器会拒绝。",
+      "host-prefix": "{{name}} 使用了 __Host- 前缀，但不是 secure、路径不是 /，或域名带有前导点。",
+      "secure-prefix": "{{name}} 使用了 __Secure- 前缀，但没有标记为 secure。",
+      "expiry-ms": "{{name}} 的过期时间是以毫秒为单位的，已转换。",
+      "samesite-unknown": "{{name}} 的 SameSite 值 {{got}} 未知。",
+      "header-many-domains": "这些 cookie 属于 {{count}} 个域名，但 Cookie 请求头只适用于一个网站。",
+      "header-duplicates": "有 {{count}} 个 cookie 名称重复。"
+    },
+    "importTitle": "导入配置文件",
+    "importHint": "把转换后的 cookie 写入配置文件的浏览器。",
+    "importButton": "导入配置文件...",
+    "readyCount": "待导入 cookie：{{count}}",
+    "nothingToImport": "请先转换一些 cookie。",
+    "imported": "已将 {{count}} 个 cookie 导入 {{profile}}。",
+    "firefoxTitle": "仅限 Chromium 配置文件",
+    "firefoxBody": "Firefox 将 cookie 保存在自己的数据库中，目前无法接收导入的 cookie，因此列表中没有 Firefox 配置文件。你仍然可以在这里转换并复制 cookie。",
+    "runningNote": "已打开的配置文件会立即收到 cookie。已关闭的配置文件，cookie 会写入其已保存的数据。",
+    "confirmTitle": "要导入 {{count}} 个 cookie 吗？",
+    "confirmBody": "这些 cookie 会添加到 {{profile}}。名称、域名和路径都相同的 cookie 会被覆盖。",
+    "confirmButton": "导入 cookie"
+  },
+  "timezone": {
+    "title": "时区和语言匹配器",
+    "description": "选择代理所在的国家，获取当地真实浏览器所使用的时区、语言和格式。",
+    "pickTitle": "国家",
+    "pickHint": "请使用代理 IP 所在的国家。",
+    "country": "国家",
+    "chooseCountry": "选择国家",
+    "zone": "时区",
+    "zoneHint": "该国家有 {{count}} 个时区。第一个最常用。",
+    "addEnglish": "添加英语作为第二语言",
+    "empty": "选择一个国家以查看其设置。",
+    "cards": {
+      "zone": "时区",
+      "language": "语言",
+      "formats": "本地格式",
+      "automation": "用于自动化"
+    },
+    "rows": {
+      "zone": "时区",
+      "offset": "偏移量",
+      "dst": "夏令时",
+      "coords": "坐标",
+      "header": "Accept-Language",
+      "main": "主要语言",
+      "keyboard": "键盘",
+      "date": "日期",
+      "time": "时间",
+      "number": "数字",
+      "currency": "货币",
+      "week": "每周起始日"
+    },
+    "dstYes": "实行，当前{{on}}（标准时间 {{standard}}，夏令时 {{summer}}）",
+    "dstOn": "已启用",
+    "dstOff": "未启用",
+    "dstNo": "不实行",
+    "h12": "12 小时制",
+    "h24": "24 小时制",
+    "noHint": "此国家没有提示",
+    "days": {
+      "1": "星期一",
+      "2": "星期二",
+      "3": "星期三",
+      "4": "星期四",
+      "5": "星期五",
+      "6": "星期六",
+      "7": "星期日"
+    },
+    "automationNote": "以 JSON 复制这些设置，字段名与 Playwright 和 Puppeteer 的浏览器上下文所用名称一致。",
+    "applyTitle": "应用到配置文件",
+    "applyHint": "把配置文件的时区和语言设为此国家的值。",
+    "applyZone": "设置时区",
+    "applyLanguages": "设置语言",
+    "applyButton": "应用到配置文件...",
+    "applyNote": "在你确认之前不会有任何更改。这里不会更改位置（纬度和经度）。",
+    "confirmTitle": "要将这些设置应用到配置文件吗？"
+  },
+  "profileCsv": {
+    "title": "配置文件批量 CSV 生成器",
+    "description": "填写配置文件表格，然后直接导入批量导入，或保存为 CSV 文件。",
+    "cols": {
+      "title": "配置文件名称",
+      "group": "分组",
+      "notes": "备注",
+      "os": "系统",
+      "browser": "浏览器",
+      "proxy": "代理",
+      "protocol": "协议",
+      "url": "起始 URL",
+      "user": "账号用户名",
+      "pass": "账号密码"
+    },
+    "namesTitle": "名称",
+    "namesHint": "生成带编号的名称列表。",
+    "prefix": "前缀",
+    "start": "起始编号",
+    "count": "数量",
+    "makeNames": "生成名称",
+    "namesMade": "已生成名称：{{count}}。",
+    "fillTitle": "填充一列",
+    "fillHint": "为每个有数据的行设置同一列的值。",
+    "fillColumn": "列",
+    "fillValue": "值",
+    "onlyEmpty": "仅填充空单元格",
+    "fillApply": "填充",
+    "filled": "已更改单元格：{{count}}。",
+    "proxiesTitle": "代理",
+    "proxiesHint": "粘贴列表。每行依次分配下一个代理，到末尾后从头再来。",
+    "defaultProtocol": "协议",
+    "attach": "分配",
+    "noProxies": "无法从该列表中读取任何代理。",
+    "proxiesAttached": "已有代理的行：{{rows}}，来自 {{proxies}} 个代理。未读取的行：{{bad}}。",
+    "gridTitle": "配置文件",
+    "gridHint": "在单元格中输入，或粘贴从电子表格复制的区块。",
+    "rowsCount": "有数据的行：{{count}}",
+    "addRows": "添加行",
+    "removeRow": "删除行",
+    "removeRowN": "删除第 {{n}} 行",
+    "pasted": "已粘贴行数：{{count}}。",
+    "pasteCut": "表格最多 {{max}} 行，其余粘贴内容已被忽略。",
+    "checkTitle": "检查",
+    "issuesCount": "提示：{{count}}",
+    "allGood": "就绪",
+    "allGoodBody": "没有需要修复的内容。现在导入会打开批量导入，并准备好此列表供提交。",
+    "nothingYet": "空",
+    "nothingYetBody": "请至少添加一个配置文件名称以开始。",
+    "rowN": "第 {{n}} 行",
+    "finishTitle": "完成",
+    "finishHint": "批量导入会先显示预览。在那里提交之前不会创建任何内容。",
+    "importNow": "立即导入",
+    "saveCsv": "保存 CSV",
+    "finishNote": "保存的文件至少需要 {{min}} 个配置文件，这是文件导入器的规则。立即导入则不限数量。",
+    "issue": {
+      "min_rows": "请至少添加 {{min}} 个配置文件名称。目前有 {{have}} 个。",
+      "max_rows": "表格最多 {{max}} 行。",
+      "title_required": "需要填写配置文件名称。",
+      "title_instruction": "此名称看起来像模板说明，导入器会跳过它。",
+      "title_chars": "名称含有文件夹名称不允许的字符。",
+      "title_duplicate": "相同的名称已在第 {{first}} 行使用。",
+      "os_unknown": "{{value}} 不是已知的系统。",
+      "browser_unknown": "{{value}} 不是已知的浏览器。",
+      "protocol_unknown": "{{value}} 不是已知的协议。",
+      "protocol_without_proxy": "设置了协议，但没有代理。",
+      "url_invalid": "{{value}} 不是网址。",
+      "url_many": "只会打开前 {{max}} 个起始网址。",
+      "user_missing": "设置了密码，但没有用户名。",
+      "proxy": {
+        "empty": "代理为空。",
+        "scheme": "不支持该代理协议。",
+        "format": "该代理的格式导入器无法读取。",
+        "host": "代理主机无效。",
+        "port": "代理端口无效。"
+      }
+    }
+  },
+  "username": {
+    "title": "代理用户名生成器",
+    "description": "适用于任何代理服务商：写一个用户名模板，填入各项值，按需生成任意数量的会话登录名。",
+    "privacy": "在这台电脑上运行。保存的模板只留在这台电脑上的本应用中，且不含密码。",
+    "templateTitle": "模板",
+    "templateHint": "按服务商文档中的写法填写用户名，需要填值的地方用占位符。",
+    "template": "用户名模板",
+    "insert": "插入占位符",
+    "problem": {
+      "empty": "请先写一个模板。",
+      "no_user": "模板需要包含 {user}，即账户名。",
+      "unknown_placeholder": "{{name}} 不是已知的占位符。",
+      "too_long": "模板超过 300 个字符。",
+      "space": "用户名不能包含空格。"
+    },
+    "example": "粘贴一个示例用户名",
+    "exampleHint": "从服务商处复制一个可用的用户名，模板会自动识别出来。",
+    "nothingDetected": "没有找到规律。请使用带有国家、城市、会话或有效期等字样的用户名。",
+    "useDetected": "使用此模板",
+    "detectedApplied": "已根据你的示例填入模板和各项值。",
+    "savedTitle": "已保存的模板",
+    "savedPick": "已保存的模板",
+    "chooseSaved": "选择已保存的模板",
+    "noneSaved": "还没有保存任何内容",
+    "saveAs": "名称",
+    "untitled": "我的服务商",
+    "save": "保存",
+    "saved": "已保存为 {{name}}。",
+    "remove": "删除",
+    "removed": "模板已删除。",
+    "export": "导出",
+    "import": "导入",
+    "imported": "已导入：{{count}}。已跳过：{{skipped}}。",
+    "importError": {
+      "json": "该文件不是有效的 JSON。",
+      "kind": "该文件不是 SoftGlaze 用户名模板导出文件。",
+      "shape": "该文件中没有模板列表。"
+    },
+    "savedNote": "模板保存在这台电脑上。导出文件只包含模板和选项，不含密码。",
+    "valuesTitle": "值",
+    "valuesHint": "只需填写模板中用到的占位符。",
+    "fields": {
+      "user": "账户名",
+      "country": "国家",
+      "state": "州或地区",
+      "city": "城市",
+      "zone": "区域",
+      "minutes": "会话分钟数",
+      "codeCase": "代码的字母大小写",
+      "count": "生成数量",
+      "sessionLength": "会话长度",
+      "charset": "会话字符",
+      "host": "主机",
+      "port": "端口",
+      "protocol": "协议",
+      "password": "密码"
+    },
+    "case": {
+      "lower": "小写",
+      "upper": "大写",
+      "asis": "按输入原样"
+    },
+    "charset": {
+      "alnum": "字母和数字",
+      "alpha": "字母",
+      "digits": "数字",
+      "hex": "十六进制"
+    },
+    "passwordHint": "仅用于下方输出，不会被保存，也不会写入报告。",
+    "outputTitle": "用户名",
+    "outputHint": "实时预览。每一行都有各自的会话。",
+    "outputEmpty": "用户名会显示在这里。",
+    "format": "输出格式",
+    "formats": {
+      "hostportuserpass": "host:port:user:pass",
+      "userpass@hostport": "user:pass@host:port",
+      "url": "URL",
+      "usernames": "仅用户名"
+    },
+    "counts": {
+      "rows": "用户名：{{count}}",
+      "length": "长度：{{count}}"
+    }
+  }
+}

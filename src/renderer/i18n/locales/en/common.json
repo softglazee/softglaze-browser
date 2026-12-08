@@ -16,6 +16,7 @@
     "providerStatus": "Provider status",
     "browsers": "Browsers",
     "extensions": "Extensions",
+    "tools": "Tools",
     "dataVault": "Data Vault",
     "batchImport": "Batch import",
     "trash": "Trash",
@@ -315,11 +316,10 @@
     "profilesHidden": "Profiles is turned off for your account by an administrator."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro Lifetime {{pro}} or Enterprise Lifetime {{enterprise}}, one payment. Ends 1 Dec, 23:59 UTC."
-    },
-    "xmas2026": {
-      "text": "Christmas batch: Pro Lifetime {{pro}} or Enterprise Lifetime {{enterprise}}, one payment. Ends 31 Dec, 23:59 UTC."
+    "holiday2026": {
+      "text": "Holiday Sale: Pro Lifetime {{pro}} or Enterprise Lifetime {{enterprise}}, one payment. Ends {{end}}.",
+      "textOne": "Holiday Sale: {{plan}} {{price}}, one payment. Ends {{end}}.",
+      "textNoPrice": "Holiday Sale: Pro and Enterprise Lifetime at a reduced one-time price. Ends {{end}}."
     },
     "cta": "See the offer",
     "dismiss": "Hide this offer"

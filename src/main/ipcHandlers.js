@@ -22,6 +22,7 @@ const {
   replaceSessionCookies,
   replaceStoredCookies,
   liveLeakTest,
+  openUrlInSession,
   listAvailableBrowsers,
   resolveBrowserExecutable,
   findRealChrome,
@@ -339,6 +340,10 @@ const CHANNELS = Object.freeze({
   PAYMENT_MANUAL_LIST: 'payment:manual-list',
   PAYMENT_MANUAL_RESOLVE: 'payment:manual-resolve',
   BILLING_GET_PLANS: 'billing:get-plans',
+  BILLING_GET_OFFERS: 'billing:get-offers',
+  TOOLS_PROFILE_TEST: 'tools:profile-test',
+  TOOLS_OPEN_IN_PROFILE: 'tools:open-in-profile',
+  TOOLS_APPLY_PROFILE_LOCALE: 'tools:apply-profile-locale',
   BILLING_PLANS_ADMIN: 'billing:plans-admin',
   BILLING_PLAN_SAVE: 'billing:plan-save',
   BILLING_PLAN_DELETE: 'billing:plan-delete',
@@ -417,6 +422,7 @@ const CHANNELS = Object.freeze({
   MEMORY_PRESSURE: 'system:memory-pressure', // main -> renderer push
 
   BATCH_PREVIEW_PROFILES_DIALOG: 'batch:preview-profiles-dialog',
+  BATCH_PREVIEW_PROFILES_TEXT: 'batch:preview-profiles-text',
   BATCH_COMMIT_PROFILE_IMPORT: 'batch:commit-profile-import',
   BATCH_IMPORT_PROGRESS: 'batch:import-progress', // main -> renderer stream
   BATCH_EXPORT_PROFILES: 'batch:export-profiles',
@@ -1861,14 +1867,19 @@ async function batchAddProxies(payload) {
   const db = getPrisma();
   await assertWithinLimit('proxies');
   const proxyStampId = ownerStampId();
-  const raw = requiredString(input.raw, 'Raw proxy batch');
+  // `items` (Tools > Proxy list converter > Add to proxy pool): already-split proxies, each with its own type, so a
+  // mixed list needs no re-parsing from text. Capped at 5000 per call. `raw` is the text form (Batch Add).
+  const items = Array.isArray(input.items) ? input.items.slice(0, 5000) : null;
+  const raw = items ? '' : requiredString(input.raw, 'Raw proxy batch');
   const fallbackType = parseProxyType(input.type || 'HTTP');
   const namePrefix = optionalString(input.namePrefix);
   // Batch Add's optional Provider: a key of PROXY_VENDORS (a connector, or ARNPROXY's manual list), so
   // the rows group and count under that provider like pulled ones. Anything else is refused.
   const provider = input.provider == null || String(input.provider).trim() === '' ? null : String(input.provider).trim().toLowerCase();
   if (provider && !(await isKnownVendor(provider))) throw new Error('Unknown proxy provider.');
-  const lines = raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = items
+    ? items.map((it) => `${it && it.type}://${it && it.host}:${it && it.port}`)
+    : raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const result = { total: lines.length, created: [], skipped: [], errors: [] };
   const add = await proxyAddContext();
 
@@ -1882,7 +1893,14 @@ async function batchAddProxies(payload) {
       break;
     }
     try {
-      const parsed = parseColonProxyLine(line, fallbackType);
+      const item = items ? requireObject(items[index]) : null;
+      const parsed = item
+        ? (() => {
+          const p = parseProxyInput({ type: parseProxyType(item.type), host: String(item.host || '').trim(), port: item.port, username: item.username ? String(item.username) : null, password: item.password ? String(item.password) : null });
+          if (!p || !p.host || !Number.isInteger(p.port) || p.port < 1 || p.port > 65535) throw new Error('Invalid proxy host or port.');
+          return p;
+        })()
+        : parseColonProxyLine(line, fallbackType);
       // Password included: N sticky-session lines on one gateway user are N proxies. Only a proxy
       // this member can already use is a duplicate (and returned); another member's is never shown.
       const existing = await findVisibleProxy(db, parsed, add);
@@ -9614,6 +9632,28 @@ async function previewProfilesViaDialog() {
   };
 }
 
+// Tools > Bulk profile CSV builder > "Import now": the CSV text built in the window goes through the same parser
+// and the same preview cache as a chosen file, so Commit (batch:commit-profile-import) is unchanged. Nothing is
+// written to disk. One profile is enough here (a file needs the template's 3 data rows).
+async function previewProfilesFromText(payload) {
+  await requirePermission('profiles.create');
+  const input = requireObject(payload);
+  const text = requiredString(input.text, 'CSV text');
+  const parsed = parseWorkbookFile('softglaze-profile-builder.csv', { text, minRows: 2 });
+  const token = crypto.randomUUID();
+  importPreviewCache.set(token, { createdAt: Date.now(), parsed });
+  return {
+    cancelled: false,
+    token,
+    fileName: parsed.fileName,
+    sheetName: parsed.sheetName,
+    headerRow: parsed.headerRow,
+    totalRows: parsed.totalRows,
+    items: parsed.items.slice(0, 500),
+    errors: parsed.errors
+  };
+}
+
 // Country/region aliasing so an import cell ("US", "United States", "usa") can
 // be matched against a proxy's health-checked lastCountry ("United States").
 const COUNTRY_CODE_NAMES = {
@@ -10154,6 +10194,86 @@ async function liveProfileLeak(payload) {
 
   const score = computeTrustScore(checks);
   return { profileId: id, running: true, env, webrtcIps, exit, checks, summary: score.summary, score };
+}
+
+// ---- Tools > Test this profile ----
+// Launches the profile when asked (the normal launch path: permission, plan and lock checks all apply), then reads
+// what a website would see from inside it (liveLeakTest, over the profile's own proxy). Returns the raw values; the
+// window judges them against the exit country. Proxy passwords never leave main.
+const TOOLS_TEST_PAGE = 'https://browser.softglaze.com/tools/fingerprint-check';
+
+async function toolsProfileTest(payload) {
+  const input = requireObject(payload);
+  const id = parseId(input.id);
+  await assertCanAccessProfile(id);
+  const db = getPrisma();
+  const row = await db.profile.findUnique({ where: { id }, include: { proxy: true } });
+  if (!row) throw new Error('Profile not found.');
+  const core = normalizeBrowserCore(row.browserCore);
+  const summary = {
+    id, title: row.title, browserCore: core === BROWSER_CORE.FIREFOX ? 'Firefox' : 'Chromium',
+    timezoneType: row.timezoneType || 'Based on IP', timezoneCustom: row.timezoneCustom || '',
+    languageType: row.languageType || 'Based on IP', languageCustom: row.languageCustom || '',
+    proxy: row.proxy ? { type: row.proxy.type, host: row.proxy.host, port: row.proxy.port, country: row.proxy.lastCountry || null } : null
+  };
+  if (core === BROWSER_CORE.FIREFOX) {
+    const e = new Error('The live test reads a Chromium profile. Firefox profiles cannot be tested from here yet.');
+    e.code = 'FIREFOX_UNSUPPORTED';
+    throw e;
+  }
+  const isRunning = () => listActiveSessions().some((s) => String(s.sessionId) === String(id));
+  let launched = false;
+  if (!isRunning()) {
+    if (input.launch !== true) return { running: false, profile: summary };
+    await ensureProfileSession(id);
+    launched = true;
+    await new Promise((resolve) => setTimeout(resolve, 1500)); // let the first page settle
+  }
+  const data = await liveLeakTest(String(id));
+  if (data === null) throw new Error('The profile closed before the test could read it. Open it again and retry.');
+  return { running: true, launched, profile: summary, env: data.env || {}, webrtcIps: Array.isArray(data.webrtcIps) ? data.webrtcIps : [], exit: data.exit || null };
+}
+
+// "Open the full test page in this profile": only our own test page, in a new tab of the running profile.
+async function toolsOpenInProfile(payload) {
+  const input = requireObject(payload);
+  const id = parseId(input.id);
+  await assertCanAccessProfile(id);
+  const url = requiredString(input.url, 'URL');
+  if (url !== TOOLS_TEST_PAGE) throw new Error('That page cannot be opened from here.');
+  const ok = await openUrlInSession(String(id), url);
+  if (!ok) throw new Error('The profile is not running. Open it first.');
+  return { opened: true };
+}
+
+// "Fix" buttons of the profile test: sets the timezone and / or the languages of ONE profile after the window
+// asked the owner to confirm. Edit rights are required; a running profile needs a restart to use the new values.
+const LANG_LIST_RE = /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*(?:;q=(?:0(?:\.\d)?|1(?:\.0)?))?(?:,[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*(?:;q=(?:0(?:\.\d)?|1(?:\.0)?))?){0,11}$/;
+async function toolsApplyProfileLocale(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const id = parseId(input.id);
+  await assertCanAccessProfile(id, { requireEdit: true });
+  const data = {};
+  if (input.timezone !== undefined) {
+    const tz = requiredString(input.timezone, 'Timezone');
+    try { new Intl.DateTimeFormat('en-US', { timeZone: tz }); } catch (e) { throw new Error('That is not a time zone name.'); }
+    data.timezoneType = 'Custom';
+    data.timezoneCustom = tz;
+  }
+  if (input.languages !== undefined) {
+    const langs = requiredString(input.languages, 'Languages');
+    if (!LANG_LIST_RE.test(langs)) throw new Error('Languages must look like en-US,en;q=0.9.');
+    data.languageType = 'Custom';
+    data.languageCustom = langs;
+  }
+  if (Object.keys(data).length === 0) throw new Error('Nothing to apply.');
+  const db = getPrisma();
+  const existing = await db.profile.findUnique({ where: { id }, select: { id: true } });
+  if (!existing) throw new Error('Profile not found.');
+  await db.profile.update({ where: { id }, data });
+  await logAudit('profile.locale_applied', { profileId: id, detail: { fields: Object.keys(data) } });
+  return { applied: true, restartNeeded: listActiveSessions().some((s) => String(s.sessionId) === String(id)) };
 }
 
 // ---- CAPTCHA score ----
@@ -14576,6 +14696,25 @@ async function findTenantPlanOrThrow(planId) {
 
 // Plans plus the viewer's tier and state, so the Billing page can mark the active plan and pick
 // its CTA. `canManage` reveals the plan editor, subscribers and assign controls.
+// Public sale offers (GET /v1/plans/offers) for the in-app Holiday Sale banner. Cached ten minutes; after a failure
+// the next try waits one minute. { offers: [...] | null }: null when the server cannot be reached (the banner then
+// shows no price). Only public numbers, no licence or install data.
+let offersCache = { at: 0, retryAt: 0, offers: null };
+async function getBillingOffers() {
+  const now = Date.now();
+  if (offersCache.offers && now - offersCache.at < 10 * 60 * 1000) return { offers: offersCache.offers };
+  if (now < offersCache.retryAt) return { offers: offersCache.offers };
+  try {
+    const res = await licenseClient.api.offers();
+    const list = res && Array.isArray(res.offers) ? res.offers : null;
+    if (!list) throw new Error('bad offers answer');
+    offersCache = { at: now, retryAt: 0, offers: list.slice(0, 40) };
+  } catch (e) {
+    offersCache = { ...offersCache, retryAt: now + 60 * 1000 };
+  }
+  return { offers: offersCache.offers };
+}
+
 async function getBillingPlans() {
   const lic = await getLicense();
   const me = await getActiveMember();
@@ -18054,6 +18193,7 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SESSION_RESOURCE_USAGE, getSessionResourceUsage);
 
   registerHandler(CHANNELS.BATCH_PREVIEW_PROFILES_DIALOG, previewProfilesViaDialog);
+  registerHandler(CHANNELS.BATCH_PREVIEW_PROFILES_TEXT, previewProfilesFromText);
   registerHandler(CHANNELS.BATCH_COMMIT_PROFILE_IMPORT, commitProfileImport);
   registerHandler(CHANNELS.BATCH_EXPORT_PROFILES, exportProfiles);
   registerHandler(CHANNELS.BATCH_EXPORT_PROFILES_FILE, exportProfilesToFile);
@@ -18134,6 +18274,10 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.PAYMENT_MANUAL_LIST, listManualPayments);
   registerHandler(CHANNELS.PAYMENT_MANUAL_RESOLVE, resolveManualPayment);
   registerHandler(CHANNELS.BILLING_GET_PLANS, getBillingPlans);
+  registerHandler(CHANNELS.BILLING_GET_OFFERS, getBillingOffers);
+  registerHandler(CHANNELS.TOOLS_PROFILE_TEST, toolsProfileTest);
+  registerHandler(CHANNELS.TOOLS_OPEN_IN_PROFILE, toolsOpenInProfile);
+  registerHandler(CHANNELS.TOOLS_APPLY_PROFILE_LOCALE, toolsApplyProfileLocale);
   registerHandler(CHANNELS.BILLING_PLANS_ADMIN, listBillingPlansAdmin);
   registerHandler(CHANNELS.BILLING_PLAN_SAVE, saveBillingPlan);
   registerHandler(CHANNELS.BILLING_PLAN_DELETE, deleteBillingPlan);

@@ -54,9 +54,6 @@ function CustomSelect({ value, onChange, className = '', children, disabled, id 
       >
         {children}
       </select>
-      <div className="absolute end-3 pointer-events-none text-muted-foreground">
-        <ChevronDown className="w-4 h-4" />
-      </div>
     </div>
   );
 }

@@ -67,9 +67,6 @@ const CustomSelect = ({ value, onChange, className = '', children, disabled, ari
     >
       {children}
     </select>
-    <div className="absolute inset-e-3 pointer-events-none text-muted">
-      <ChevronDown className="w-4 h-4" />
-    </div>
   </div>
 );
 
@@ -1672,7 +1669,6 @@ export default function ProfilesPage() {
                               <select value={isSelected ? pd.osVersion : os.versions[0]} onChange={e => { updatePd('os', os.id); updatePd('osVersion', e.target.value); }} className="appearance-none bg-transparent outline-none text-muted hover:text-foreground px-3 pe-8 py-2 text-sm cursor-pointer">
                                 {os.versions.map(v => <option key={v} value={v} className="bg-surface text-foreground">{osVersionLabel(t, os.id, v)}</option>)}
                               </select>
-                              <ChevronDown className="absolute inset-e-2 top-1/2 -translate-y-1/2 w-4 h-4 text-muted pointer-events-none" />
                             </div>
                           </div>
                         );

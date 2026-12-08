@@ -1,0 +1,560 @@
+{
+  "frame": {
+    "eyebrow": "Công cụ",
+    "back": "Tất cả công cụ",
+    "privacy": "Chạy ngay trên máy này. Nội dung bạn nhập hoặc dán ở đây không bị tải lên."
+  },
+  "common": {
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "clear": "Xóa",
+    "example": "Ví dụ",
+    "chooseFile": "Chọn file",
+    "saveFile": "Lưu file",
+    "cancel": "Hủy",
+    "loading": "Đang tải...",
+    "failed": "Không thành công. Hãy thử lại.",
+    "unknown": "Không rõ",
+    "line": "Dòng {{n}}",
+    "profile": "Hồ sơ",
+    "chooseProfile": "Chọn một hồ sơ",
+    "noProfiles": "Chưa có hồ sơ nào. Hãy tạo một hồ sơ ở trang Hồ sơ trước.",
+    "running": "đang chạy",
+    "firefoxNo": "Firefox, chưa hỗ trợ ở đây",
+    "fileTooLarge": "File này lớn hơn 8 MB.",
+    "fileUnreadable": "Không đọc được file này dưới dạng văn bản.",
+    "search": "Tìm kiếm...",
+    "noMatches": "Không có kết quả"
+  },
+  "report": {
+    "title": "Chia sẻ kết quả này",
+    "hint": "Sao chép để gửi cho trợ lý AI, hoặc lưu thành báo cáo.",
+    "copyAi": "Sao chép cho AI",
+    "copyReport": "Sao chép báo cáo",
+    "download": "Tải về",
+    "downloadAs": "Tải báo cáo về dạng {{ext}}",
+    "fullIps": "Gồm địa chỉ IP đầy đủ, host proxy và tên người dùng (mặc định được rút gọn)",
+    "redaction": "Mật khẩu, giá trị cookie và mã bí mật 2FA không bao giờ được đưa vào. Báo cáo kết thúc bằng phiên bản ứng dụng và ngày tạo."
+  },
+  "hub": {
+    "title": "Công cụ",
+    "description": "Các tiện ích nhỏ cho công việc quanh hồ sơ của bạn: kiểm tra một hồ sơ, đổi danh sách proxy hoặc cookie, khớp múi giờ, tạo file nhập hàng loạt.",
+    "privacy": "Các công cụ này chạy trên máy này và dùng được khi offline. Chỉ Kiểm tra hồ sơ này mới truy cập internet, và chỉ qua hồ sơ bạn chọn.",
+    "tools": {
+      "profileTest": {
+        "name": "Kiểm tra hồ sơ này",
+        "blurb": "Mở một hồ sơ, đọc IP, múi giờ, ngôn ngữ, WebRTC và thông tin hệ thống từ bên trong, rồi cho thấy chỗ nào không khớp với quốc gia của proxy.",
+        "cta": "Kiểm tra hồ sơ"
+      },
+      "proxyConverter": {
+        "name": "Chuyển đổi danh sách proxy",
+        "blurb": "Biến danh sách proxy đã dán thành định dạng bạn cần, xóa trùng lặp, rồi thêm vào kho proxy.",
+        "cta": "Chuyển đổi proxy"
+      },
+      "cookieConverter": {
+        "name": "Chuyển đổi cookie",
+        "blurb": "Chuyển cookie giữa Netscape, JSON và các định dạng khác, rồi nhập vào hồ sơ Chromium.",
+        "cta": "Chuyển đổi cookie"
+      },
+      "timezone": {
+        "name": "Khớp múi giờ và ngôn ngữ",
+        "blurb": "Chọn một quốc gia để lấy múi giờ, danh sách ngôn ngữ và định dạng của nơi đó, rồi áp dụng cho hồ sơ.",
+        "cta": "Khớp quốc gia"
+      },
+      "usernameBuilder": {
+        "name": "Trình tạo tên người dùng proxy",
+        "blurb": "Tạo thông tin đăng nhập proxy từ mẫu của bạn, kèm phiên, quốc gia và thành phố, hoặc dán một ví dụ để công cụ tự suy ra mẫu.",
+        "cta": "Tạo tên người dùng"
+      },
+      "profileCsv": {
+        "name": "Tạo CSV hồ sơ hàng loạt",
+        "blurb": "Điền bảng hồ sơ với tên, proxy và tùy chọn, rồi chuyển thẳng sang Nhập hàng loạt.",
+        "cta": "Tạo file"
+      }
+    },
+    "moreTitle": "Thêm công cụ miễn phí",
+    "moreHint": "Các công cụ này mở trên trang web, trong trình duyệt thông thường của bạn.",
+    "onWebsite": "Mở trên trang web",
+    "more": {
+      "proxyCost": {
+        "name": "Tính chi phí proxy",
+        "blurb": "So sánh chi phí thực của một gói proxy theo gigabyte, theo IP và theo tháng."
+      },
+      "userAgent": {
+        "name": "Phân tích user agent",
+        "blurb": "Đọc một chuỗi user agent và đối chiếu với Client Hints của nó."
+      },
+      "mcp": {
+        "name": "Cấu hình MCP cho ứng dụng AI",
+        "blurb": "SoftGlaze AI viết sẵn cài đặt kết nối cho các ứng dụng AI của bạn.",
+        "cta": "Mở SoftGlaze AI"
+      }
+    }
+  },
+  "profileTest": {
+    "title": "Kiểm tra hồ sơ này",
+    "description": "Mở một hồ sơ của bạn, đọc những gì trang web sẽ thấy từ bên trong và so với quốc gia của proxy.",
+    "privacy": "Các giá trị được đọc từ chính hồ sơ. Yêu cầu duy nhất là tra cứu IP mà hồ sơ gửi qua proxy của nó. Không có gì được lưu hay tải lên, và không có gì thay đổi cho đến khi bạn xác nhận một bản sửa.",
+    "pickTitle": "Chọn một hồ sơ",
+    "pickHint": "Chỉ hồ sơ Chromium.",
+    "willOpen": "Hồ sơ này chưa mở. Chạy kiểm tra sẽ mở nó trước, giống như nút Mở.",
+    "runLaunch": "Mở và kiểm tra",
+    "runRunning": "Chạy kiểm tra",
+    "again": "Kiểm tra lại",
+    "working": "Đang đọc hồ sơ...",
+    "howTitle": "Cách hoạt động",
+    "how1": "Hồ sơ được mở (hoặc dùng luôn nếu đã mở) và bài kiểm tra chạy bên trong, nên bạn thấy đúng những gì trang web thấy.",
+    "how2": "IP thoát và quốc gia đến từ proxy của chính hồ sơ. Múi giờ, ngôn ngữ, WebRTC và thông tin hệ thống đến từ chính trình duyệt.",
+    "how3": "Mỗi giá trị được so với quốc gia của IP thoát. Chỗ nào không khớp, nút Sửa có thể đổi hồ sơ đã lưu sau khi bạn xác nhận.",
+    "resultTitle": "Kết quả cho {{profile}}",
+    "summary": "{{warn}} trên {{judged}} mục kiểm tra không khớp",
+    "errFirefox": "Bài kiểm tra trực tiếp chỉ đọc hồ sơ Chromium. Hồ sơ Firefox chưa kiểm tra được ở đây.",
+    "openFull": "Mở trang kiểm tra đầy đủ trong hồ sơ này",
+    "reportsTitle": "Hồ sơ này báo cáo gì",
+    "reportsHint": "Các giá trị mà trang web có thể đọc.",
+    "noFixNote": "Phát hiện về WebRTC, hệ thống và tự động hóa không được đổi từ đây. Hãy mở cài đặt hồ sơ để xem lại.",
+    "fixTimezone": "Đặt múi giờ thành {{zone}}",
+    "fixLanguages": "Khớp ngôn ngữ với IP",
+    "applied": "Đã lưu. Hãy mở hồ sơ và chạy lại kiểm tra để thấy thay đổi.",
+    "appliedRestart": "Đã lưu. Hồ sơ đang mở, hãy đóng rồi mở lại để thay đổi có hiệu lực, sau đó kiểm tra lại.",
+    "status": {
+      "ok": "Khớp",
+      "warn": "Không khớp",
+      "skip": "Chưa đánh giá"
+    },
+    "mode": {
+      "ip": "Theo IP",
+      "real": "Thật (máy này)",
+      "custom": "Tùy chỉnh"
+    },
+    "groups": {
+      "network": "Mạng",
+      "timeLanguage": "Thời gian và ngôn ngữ",
+      "system": "Hệ thống",
+      "graphics": "Đồ họa"
+    },
+    "facts": {
+      "ip": "IP thoát",
+      "country": "Quốc gia",
+      "place": "Địa điểm",
+      "org": "Mạng",
+      "webrtc": "Địa chỉ WebRTC",
+      "none": "Không lộ địa chỉ nào",
+      "timezone": "Múi giờ",
+      "languages": "Ngôn ngữ",
+      "ua": "User agent",
+      "platform": "Nền tảng",
+      "hints": "Client Hints",
+      "noHints": "Không có",
+      "screen": "Màn hình",
+      "cpu": "Nhân CPU / bộ nhớ",
+      "webglVendor": "Nhà cung cấp WebGL",
+      "webglRenderer": "Bộ kết xuất WebGL"
+    },
+    "checks": {
+      "timezone": {
+        "name": "Múi giờ so với IP",
+        "ok": "Múi giờ của hồ sơ ({{zone}}) khớp với IP.",
+        "warn": "Hồ sơ báo {{browser}} nhưng IP ở {{ip}}.",
+        "skip": "Chưa biết múi giờ của IP nên không đánh giá được."
+      },
+      "language": {
+        "name": "Ngôn ngữ so với quốc gia của IP",
+        "ok": "Các ngôn ngữ ({{languages}}) phù hợp với {{country}}.",
+        "warn": "Không ngôn ngữ nào trong danh sách ({{languages}}) thường được dùng ở {{country}}.",
+        "skip": "Quốc gia này không có trong bảng ngôn ngữ nên không đánh giá được."
+      },
+      "webrtc": {
+        "name": "WebRTC",
+        "ok": "WebRTC không lộ địa chỉ công khai nào ngoài IP thoát.",
+        "warn": "WebRTC lộ một địa chỉ công khai khác: {{ips}}.",
+        "skip": "WebRTC không trả về gì để đánh giá."
+      },
+      "os": {
+        "name": "Thông tin hệ thống thống nhất",
+        "ok": "User agent, nền tảng và Client Hints đều báo {{os}}.",
+        "warn": "Chúng không thống nhất: user agent {{os}}, nền tảng {{platform}}, Client Hints {{hints}}.",
+        "skip": "Không đủ dữ liệu để so sánh."
+      },
+      "headless": {
+        "name": "Dấu hiệu tự động hóa",
+        "ok": "Không có dấu hiệu của trình duyệt tự động.",
+        "warn": "Dấu hiệu phát hiện: {{hints}}.",
+        "skip": "Chưa đánh giá."
+      }
+    },
+    "confirm": {
+      "titleTimezone": "Đổi múi giờ của hồ sơ này?",
+      "titleLanguages": "Đổi ngôn ngữ của hồ sơ này?",
+      "description": "Thao tác này thay đổi cài đặt đã lưu của hồ sơ.",
+      "profile": "Hồ sơ",
+      "now": "Hiện tại",
+      "after": "Sau khi đổi",
+      "note": "Từ nay hồ sơ lưu một giá trị cố định thay vì theo IP. Hồ sơ đang mở cần được đóng rồi mở lại.",
+      "apply": "Áp dụng thay đổi"
+    },
+    "report": {
+      "title": "Kiểm tra hồ sơ SoftGlaze: {{profile}}"
+    }
+  },
+  "proxyConverter": {
+    "title": "Chuyển đổi danh sách proxy",
+    "description": "Dán proxy ở hầu hết mọi định dạng, chọn định dạng bạn cần và thêm kết quả vào kho proxy.",
+    "inputTitle": "Danh sách của bạn",
+    "inputHint": "Mỗi dòng một proxy. Trộn nhiều định dạng cũng được.",
+    "placeholder": "203.0.113.10:8080\n203.0.113.11:8080:user:pass\nsocks5://user:pass@203.0.113.12:1080",
+    "outputTitle": "Danh sách đã chuyển đổi",
+    "outputEmpty": "Danh sách đã chuyển đổi hiện ở đây.",
+    "format": "Định dạng đầu ra",
+    "formats": {
+      "hostport": "host:port",
+      "hostportuserpass": "host:port:user:pass",
+      "userpasshostport": "user:pass:host:port",
+      "userpass@hostport": "user:pass@host:port",
+      "hostport@userpass": "host:port@user:pass",
+      "url": "URL (scheme://user:pass@host:port)",
+      "tsv": "Phân tách bằng tab",
+      "csv": "CSV",
+      "json": "JSON"
+    },
+    "defaultProtocol": "Giao thức khi dòng không ghi",
+    "defaultProtocolHint": "Dùng cho các dòng không có scheme.",
+    "forceProtocol": "Đặt một giao thức cho mọi dòng",
+    "keepOwn": "Giữ giao thức riêng của từng dòng",
+    "sort": "Sắp xếp theo",
+    "sortNone": "Giữ nguyên thứ tự",
+    "sortHost": "Host",
+    "sortPort": "Port",
+    "sortProtocol": "Giao thức",
+    "dedupe": "Xóa trùng lặp",
+    "prefixScheme": "Ghi giao thức ở đầu mỗi dòng",
+    "counts": {
+      "output": "Đầu ra: {{count}}",
+      "read": "Dòng đã đọc: {{count}}",
+      "duplicates": "Trùng lặp: {{count}}",
+      "skipped": "Không đọc được: {{count}}",
+      "noLogin": "Không có đăng nhập: {{count}}"
+    },
+    "unreadable": "Dòng không đọc được: {{count}}",
+    "reason": {
+      "empty": "Trống",
+      "too_long": "Quá dài",
+      "scheme": "Giao thức không rõ",
+      "host": "Host không hợp lệ",
+      "port": "Port không hợp lệ",
+      "ipv6": "Địa chỉ IPv6 không hợp lệ",
+      "ambiguous": "Định dạng không rõ ràng",
+      "format": "Không phải dòng proxy"
+    },
+    "poolTitle": "Thêm vào kho proxy",
+    "poolHint": "Lưu các proxy đã chuyển đổi vào kho của bạn, sẵn sàng gán cho hồ sơ.",
+    "openPool": "Mở kho proxy",
+    "poolEmpty": "Dán danh sách ở trên, các proxy có thể thêm sẽ được xem trước tại đây.",
+    "col": {
+      "type": "Loại",
+      "address": "Địa chỉ",
+      "login": "Đăng nhập"
+    },
+    "noLogin": "không đăng nhập",
+    "more": "và {{count}} nữa",
+    "willAdd": "Sẵn sàng thêm: {{count}}",
+    "alreadyIn": "Giống mục trong kho: {{count}}",
+    "skipInPool": "Bỏ qua dòng trùng với proxy trong kho theo loại, địa chỉ và tên người dùng",
+    "poolNote": "Cửa sổ này không so sánh mật khẩu. Khi thêm, ứng dụng vẫn bỏ qua bản trùng khớp hoàn toàn.",
+    "addButton": "Thêm {{count}} vào kho",
+    "confirmTitle": "Thêm các proxy này vào kho?",
+    "confirmBody": "{{count}} proxy sẽ được lưu vào kho proxy của bạn. Sau này bạn có thể xóa chúng ở đó.",
+    "confirmButton": "Thêm vào kho",
+    "done": "Đã thêm: {{created}}. Đã có trong kho: {{duplicates}}. Không thêm được: {{errors}}."
+  },
+  "cookieConverter": {
+    "title": "Chuyển đổi cookie",
+    "description": "Chuyển cookie giữa Netscape cookies.txt, JSON và các định dạng khác, rồi nhập vào hồ sơ Chromium.",
+    "inputTitle": "Cookie của bạn",
+    "inputHint": "Netscape cookies.txt hoặc một danh sách JSON. Định dạng được tự nhận diện.",
+    "placeholder": "# Netscape HTTP Cookie File\n.example.com\tTRUE\t/\tTRUE\t1893456000\tsession_id\tabc123",
+    "outputTitle": "Cookie đã chuyển đổi",
+    "outputEmpty": "Cookie đã chuyển đổi hiện ở đây.",
+    "output": "Định dạng đầu ra",
+    "formats": {
+      "netscape": "Netscape cookies.txt",
+      "json": "JSON cho Puppeteer và Playwright",
+      "softglaze": "JSON cho SoftGlaze",
+      "editthiscookie": "JSON cho EditThisCookie",
+      "header": "Header Cookie"
+    },
+    "inputFormats": {
+      "netscape": "Netscape",
+      "json": "JSON",
+      "header": "Header"
+    },
+    "domain": "Chỉ các tên miền này",
+    "domainHint": "Tùy chọn. Ngăn cách nhiều tên miền bằng dấu phẩy.",
+    "dropExpired": "Bỏ các cookie đã hết hạn",
+    "stats": {
+      "output": "Cookie đầu ra: {{count}}",
+      "format": "Đọc là {{format}}",
+      "domains": "Tên miền: {{count}}",
+      "invalid": "Không đọc được: {{count}}",
+      "expired": "Đã hết hạn: {{count}}"
+    },
+    "problems": "Ghi chú và sự cố: {{count}}",
+    "item": "Mục {{n}}",
+    "msg": {
+      "netscape-fields": "Một dòng cookie cần 7 trường ngăn cách bằng tab, nhưng tìm thấy {{found}}.",
+      "netscape-flag": "Trường {{field}} phải là TRUE hoặc FALSE, nhưng là {{got}}.",
+      "netscape-expiry": "Thời điểm hết hạn phải là một số, nhưng là {{got}}.",
+      "netscape-spaces": "Các trường được ngăn cách bằng dấu cách, không phải tab. Vẫn đã đọc được.",
+      "json-syntax": "Đây không phải JSON hợp lệ: {{detail}}",
+      "json-shape": "JSON phải là một danh sách cookie.",
+      "json-item": "Mục này không phải đối tượng cookie.",
+      "json-url": "Cookie {{name}} không có tên miền và không dùng được URL của nó.",
+      "json-value": "Cookie {{name}} có giá trị không phải văn bản.",
+      "no-name": "Có cookie không có tên.",
+      "bad-name": "Tên {{name}} chứa ký tự mà tên cookie không được có.",
+      "line-break-in-value": "Giá trị của {{name}} chứa ký tự xuống dòng.",
+      "no-domain": "Cookie {{name}} không có tên miền.",
+      "bad-domain": "Tên miền {{domain}} của {{name}} không hợp lệ.",
+      "header-input": "Đây là header Cookie. Hãy dán cookies.txt hoặc JSON.",
+      "path-fixed": "Đường dẫn của {{name}} không bắt đầu bằng dấu gạch chéo và đã được đặt thành /.",
+      "tab-in-value": "Giá trị của {{name}} chứa ký tự tab.",
+      "samesite-none-needs-secure": "{{name}} có SameSite None mà không có Secure, trình duyệt sẽ từ chối.",
+      "host-prefix": "{{name}} dùng tiền tố __Host- nhưng không an toàn, không ở đường dẫn / hoặc tên miền có dấu chấm đầu.",
+      "secure-prefix": "{{name}} dùng tiền tố __Secure- nhưng chưa được đánh dấu secure.",
+      "expiry-ms": "Thời điểm hết hạn của {{name}} tính bằng mili giây và đã được chuyển đổi.",
+      "samesite-unknown": "{{name}} có giá trị SameSite không rõ {{got}}.",
+      "header-many-domains": "Các cookie thuộc {{count}} tên miền, nhưng header Cookie chỉ dành cho một trang.",
+      "header-duplicates": "{{count}} tên cookie bị lặp."
+    },
+    "importTitle": "Nhập vào một hồ sơ",
+    "importHint": "Ghi các cookie đã chuyển đổi vào trình duyệt của hồ sơ.",
+    "importButton": "Nhập vào hồ sơ...",
+    "readyCount": "Cookie sẵn sàng: {{count}}",
+    "nothingToImport": "Hãy chuyển đổi một số cookie trước.",
+    "imported": "Đã nhập {{count}} cookie vào {{profile}}.",
+    "firefoxTitle": "Chỉ hồ sơ Chromium",
+    "firefoxBody": "Firefox giữ cookie trong cơ sở dữ liệu riêng và chưa nhận được cookie nhập vào, nên hồ sơ Firefox không có trong danh sách. Bạn vẫn có thể chuyển đổi và sao chép cookie ở đây.",
+    "runningNote": "Hồ sơ đang mở nhận cookie ngay. Với hồ sơ đã đóng, cookie được ghi vào dữ liệu đã lưu của nó.",
+    "confirmTitle": "Nhập {{count}} cookie?",
+    "confirmBody": "Cookie được thêm vào {{profile}}. Cookie cùng tên, tên miền và đường dẫn sẽ bị ghi đè.",
+    "confirmButton": "Nhập cookie"
+  },
+  "timezone": {
+    "title": "Khớp múi giờ và ngôn ngữ",
+    "description": "Chọn quốc gia của proxy để lấy múi giờ, ngôn ngữ và định dạng mà một trình duyệt thật ở đó có.",
+    "pickTitle": "Quốc gia",
+    "pickHint": "Dùng quốc gia của IP proxy.",
+    "country": "Quốc gia",
+    "chooseCountry": "Chọn một quốc gia",
+    "zone": "Múi giờ",
+    "zoneHint": "Quốc gia này có {{count}} múi giờ. Múi đầu tiên là phổ biến nhất.",
+    "addEnglish": "Thêm tiếng Anh làm ngôn ngữ thứ hai",
+    "empty": "Chọn một quốc gia để xem cài đặt của nó.",
+    "cards": {
+      "zone": "Múi giờ",
+      "language": "Ngôn ngữ",
+      "formats": "Định dạng địa phương",
+      "automation": "Cho tự động hóa"
+    },
+    "rows": {
+      "zone": "Múi",
+      "offset": "Chênh lệch",
+      "dst": "Giờ mùa hè",
+      "coords": "Tọa độ",
+      "header": "Accept-Language",
+      "main": "Ngôn ngữ chính",
+      "keyboard": "Bàn phím",
+      "date": "Ngày",
+      "time": "Giờ",
+      "number": "Số",
+      "currency": "Tiền tệ",
+      "week": "Tuần bắt đầu"
+    },
+    "dstYes": "Có áp dụng, hiện {{on}} (chuẩn {{standard}}, mùa hè {{summer}})",
+    "dstOn": "bật",
+    "dstOff": "tắt",
+    "dstNo": "Không áp dụng",
+    "h12": "Đồng hồ 12 giờ",
+    "h24": "Đồng hồ 24 giờ",
+    "noHint": "Không có gợi ý cho quốc gia này",
+    "days": {
+      "1": "Thứ Hai",
+      "2": "Thứ Ba",
+      "3": "Thứ Tư",
+      "4": "Thứ Năm",
+      "5": "Thứ Sáu",
+      "6": "Thứ Bảy",
+      "7": "Chủ Nhật"
+    },
+    "automationNote": "Sao chép cài đặt dưới dạng JSON với tên mà Playwright và Puppeteer dùng cho một browser context.",
+    "applyTitle": "Áp dụng cho một hồ sơ",
+    "applyHint": "Đặt múi giờ và ngôn ngữ của hồ sơ theo giá trị của quốc gia này.",
+    "applyZone": "Đặt múi giờ",
+    "applyLanguages": "Đặt ngôn ngữ",
+    "applyButton": "Áp dụng cho hồ sơ...",
+    "applyNote": "Không có gì thay đổi cho đến khi bạn xác nhận. Vị trí (vĩ độ và kinh độ) không được đổi ở đây.",
+    "confirmTitle": "Áp dụng các cài đặt này cho hồ sơ?"
+  },
+  "profileCsv": {
+    "title": "Tạo CSV hồ sơ hàng loạt",
+    "description": "Điền bảng hồ sơ, rồi nhập thẳng vào Nhập hàng loạt hoặc lưu thành file CSV.",
+    "cols": {
+      "title": "Tên hồ sơ",
+      "group": "Nhóm",
+      "notes": "Ghi chú",
+      "os": "Hệ thống",
+      "browser": "Trình duyệt",
+      "proxy": "Proxy",
+      "protocol": "Giao thức",
+      "url": "URL khởi đầu",
+      "user": "Người dùng tài khoản",
+      "pass": "Mật khẩu tài khoản"
+    },
+    "namesTitle": "Tên",
+    "namesHint": "Tạo danh sách tên có đánh số.",
+    "prefix": "Tiền tố",
+    "start": "Bắt đầu từ",
+    "count": "Số lượng",
+    "makeNames": "Tạo tên",
+    "namesMade": "Đã tạo tên: {{count}}.",
+    "fillTitle": "Điền một cột",
+    "fillHint": "Đặt một cột cho mọi dòng có dữ liệu.",
+    "fillColumn": "Cột",
+    "fillValue": "Giá trị",
+    "onlyEmpty": "Chỉ ô trống",
+    "fillApply": "Điền",
+    "filled": "Ô đã đổi: {{count}}.",
+    "proxiesTitle": "Proxy",
+    "proxiesHint": "Dán một danh sách. Mỗi dòng nhận proxy kế tiếp, hết danh sách thì quay lại từ đầu.",
+    "defaultProtocol": "Giao thức",
+    "attach": "Gán",
+    "noProxies": "Không đọc được proxy nào từ danh sách đó.",
+    "proxiesAttached": "Dòng có proxy: {{rows}} từ {{proxies}} proxy. Dòng không đọc được: {{bad}}.",
+    "gridTitle": "Hồ sơ",
+    "gridHint": "Nhập vào các ô, hoặc dán một khối đã sao chép từ bảng tính.",
+    "rowsCount": "Dòng có dữ liệu: {{count}}",
+    "addRows": "Thêm dòng",
+    "removeRow": "Xóa dòng",
+    "removeRowN": "Xóa dòng {{n}}",
+    "pasted": "Dòng đã dán: {{count}}.",
+    "pasteCut": "Bảng dừng ở {{max}} dòng. Phần còn lại của nội dung dán đã bị bỏ.",
+    "checkTitle": "Kiểm tra",
+    "issuesCount": "Ghi chú: {{count}}",
+    "allGood": "Sẵn sàng",
+    "allGoodBody": "Không có gì cần sửa. Nhập ngay sẽ mở Nhập hàng loạt với danh sách này sẵn sàng để xác nhận.",
+    "nothingYet": "Trống",
+    "nothingYetBody": "Hãy thêm ít nhất một tên hồ sơ để bắt đầu.",
+    "rowN": "Dòng {{n}}",
+    "finishTitle": "Hoàn tất",
+    "finishHint": "Nhập hàng loạt hiện bản xem trước trước. Không có gì được tạo cho đến khi bạn xác nhận ở đó.",
+    "importNow": "Nhập ngay",
+    "saveCsv": "Lưu CSV",
+    "finishNote": "File đã lưu cần ít nhất {{min}} hồ sơ, đây là quy tắc của trình nhập file. Nhập ngay chấp nhận mọi số lượng.",
+    "issue": {
+      "min_rows": "Hãy thêm ít nhất {{min}} tên hồ sơ. Hiện có {{have}}.",
+      "max_rows": "Bảng giới hạn {{max}} dòng.",
+      "title_required": "Cần có tên hồ sơ.",
+      "title_instruction": "Tên này giống ghi chú của mẫu và trình nhập sẽ bỏ qua.",
+      "title_chars": "Tên có ký tự không được phép trong tên thư mục.",
+      "title_duplicate": "Tên này đã được dùng ở dòng {{first}}.",
+      "os_unknown": "{{value}} không phải hệ thống đã biết.",
+      "browser_unknown": "{{value}} không phải trình duyệt đã biết.",
+      "protocol_unknown": "{{value}} không phải giao thức đã biết.",
+      "protocol_without_proxy": "Đã đặt giao thức nhưng chưa có proxy.",
+      "url_invalid": "{{value}} không phải địa chỉ web.",
+      "url_many": "Chỉ {{max}} địa chỉ khởi đầu đầu tiên được mở.",
+      "user_missing": "Đã đặt mật khẩu nhưng chưa có người dùng.",
+      "proxy": {
+        "empty": "Proxy đang trống.",
+        "scheme": "Giao thức proxy không được hỗ trợ.",
+        "format": "Proxy không ở định dạng mà trình nhập đọc được.",
+        "host": "Host của proxy không hợp lệ.",
+        "port": "Port của proxy không hợp lệ."
+      }
+    }
+  },
+  "username": {
+    "title": "Trình tạo tên người dùng proxy",
+    "description": "Dùng cho mọi nhà cung cấp proxy: viết mẫu tên người dùng, điền giá trị và tạo bao nhiêu đăng nhập phiên tùy ý.",
+    "privacy": "Chạy trên máy tính này. Mẫu đã lưu nằm trong ứng dụng trên máy này và không bao giờ chứa mật khẩu.",
+    "templateTitle": "Mẫu",
+    "templateHint": "Viết tên người dùng đúng như nhà cung cấp hướng dẫn, với phần giữ chỗ ở nơi cần giá trị.",
+    "template": "Mẫu tên người dùng",
+    "insert": "Chèn phần giữ chỗ",
+    "problem": {
+      "empty": "Hãy viết mẫu trước.",
+      "no_user": "Mẫu cần có {user}, tức tên tài khoản.",
+      "unknown_placeholder": "{{name}} không phải phần giữ chỗ hợp lệ.",
+      "too_long": "Mẫu dài hơn 300 ký tự.",
+      "space": "Tên người dùng không được chứa dấu cách."
+    },
+    "example": "Dán một tên người dùng mẫu",
+    "exampleHint": "Sao chép một tên người dùng đang hoạt động từ nhà cung cấp, mẫu sẽ được suy ra cho bạn.",
+    "nothingDetected": "Không tìm thấy mẫu. Hãy thử tên người dùng có các từ như quốc gia, thành phố, phiên hoặc thời hạn.",
+    "useDetected": "Dùng mẫu này",
+    "detectedApplied": "Đã điền mẫu và giá trị từ ví dụ của bạn.",
+    "savedTitle": "Mẫu đã lưu",
+    "savedPick": "Mẫu đã lưu",
+    "chooseSaved": "Chọn một mẫu đã lưu",
+    "noneSaved": "Chưa lưu gì",
+    "saveAs": "Tên",
+    "untitled": "Nhà cung cấp của tôi",
+    "save": "Lưu",
+    "saved": "Đã lưu với tên {{name}}.",
+    "remove": "Xóa",
+    "removed": "Đã xóa mẫu.",
+    "export": "Xuất",
+    "import": "Nhập",
+    "imported": "Đã nhập: {{count}}. Bỏ qua: {{skipped}}.",
+    "importError": {
+      "json": "Tệp này không phải JSON hợp lệ.",
+      "kind": "Tệp này không phải bản xuất mẫu tên người dùng của SoftGlaze.",
+      "shape": "Tệp này không có danh sách mẫu."
+    },
+    "savedNote": "Mẫu được giữ trên máy tính này. Bản xuất chỉ chứa mẫu và tùy chọn, không bao giờ có mật khẩu.",
+    "valuesTitle": "Giá trị",
+    "valuesHint": "Chỉ các phần giữ chỗ có trong mẫu mới được điền.",
+    "fields": {
+      "user": "Tên tài khoản",
+      "country": "Quốc gia",
+      "state": "Bang hoặc vùng",
+      "city": "Thành phố",
+      "zone": "Khu vực",
+      "minutes": "Số phút của phiên",
+      "codeCase": "Kiểu chữ của mã",
+      "count": "Số lượng",
+      "sessionLength": "Độ dài phiên",
+      "charset": "Ký tự của phiên",
+      "host": "Máy chủ",
+      "port": "Cổng",
+      "protocol": "Giao thức",
+      "password": "Mật khẩu"
+    },
+    "case": {
+      "lower": "chữ thường",
+      "upper": "CHỮ HOA",
+      "asis": "Giữ nguyên"
+    },
+    "charset": {
+      "alnum": "Chữ cái và chữ số",
+      "alpha": "Chữ cái",
+      "digits": "Chữ số",
+      "hex": "Hex"
+    },
+    "passwordHint": "Chỉ dùng trong kết quả bên dưới. Không bao giờ được lưu hoặc đưa vào báo cáo.",
+    "outputTitle": "Tên người dùng",
+    "outputHint": "Xem trước trực tiếp. Mỗi dòng có phiên riêng.",
+    "outputEmpty": "Tên người dùng sẽ hiện ở đây.",
+    "format": "Định dạng đầu ra",
+    "formats": {
+      "hostportuserpass": "host:port:user:pass",
+      "userpass@hostport": "user:pass@host:port",
+      "url": "URL",
+      "usernames": "Chỉ tên người dùng"
+    },
+    "counts": {
+      "rows": "Tên người dùng: {{count}}",
+      "length": "Độ dài: {{count}}"
+    }
+  }
+}

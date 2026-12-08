@@ -16,6 +16,7 @@
     "providerStatus": "Stan dostawców",
     "browsers": "Przeglądarki",
     "extensions": "Rozszerzenia",
+    "tools": "Narzędzia",
     "dataVault": "Sejf danych",
     "batchImport": "Import masowy",
     "trash": "Kosz",
@@ -341,11 +342,10 @@
     "profilesHidden": "Administrator wyłączył Profile dla Twojego konta."
   },
   "promo": {
-    "bf2026": {
-      "text": "Black Friday: Pro Dożywotni {{pro}} lub Enterprise Dożywotni {{enterprise}}, jedna płatność. Oferta do 1 grudnia, 23:59 UTC."
-    },
-    "xmas2026": {
-      "text": "Oferta świąteczna: Pro Dożywotni {{pro}} lub Enterprise Dożywotni {{enterprise}}, jedna płatność. Oferta do 31 grudnia, 23:59 UTC."
+    "holiday2026": {
+      "text": "Wyprzedaż świąteczna: Pro Dożywotni {{pro}} lub Enterprise Dożywotni {{enterprise}}, jedna płatność. Oferta do {{end}}.",
+      "textOne": "Wyprzedaż świąteczna: {{plan}} {{price}}, jedna płatność. Oferta do {{end}}.",
+      "textNoPrice": "Wyprzedaż świąteczna: Pro i Enterprise Dożywotni w obniżonej cenie jednorazowej. Oferta do {{end}}."
     },
     "cta": "Zobacz ofertę",
     "dismiss": "Ukryj tę ofertę"
