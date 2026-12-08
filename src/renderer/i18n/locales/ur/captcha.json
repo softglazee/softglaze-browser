@@ -142,6 +142,7 @@
     "subtitle": "پروفائل کھلتے ہی سائٹس یہ فرق دیکھ سکتی ہیں۔",
     "issue": {
       "uaOs": "یوزر ایجنٹ {{ua}} بتاتا ہے، لیکن پروفائل {{os}} پر سیٹ ہے۔",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "گرافکس کارڈ (WebGL) {{os}} سے میل نہیں کھاتا۔",
       "screen": {
         "mobile": "{{width}}x{{height}} اسکرین والا فون؛ فون کی اسکرینیں تنگ اور کھڑی ہوتی ہیں۔",

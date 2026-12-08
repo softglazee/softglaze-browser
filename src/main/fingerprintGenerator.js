@@ -5,6 +5,8 @@
 
 const crypto = require('node:crypto');
 const { generateDeviceName, generateMacAddress } = require('./profileOptions');
+const hostDisplay = require('./hostDisplay');
+const { preferForDpr } = hostDisplay;
 
 function choice(arr) { return arr[crypto.randomInt(arr.length)]; }
 
@@ -336,20 +338,22 @@ function generateFingerprint(opts = {}) {
   const os = normalizeDesktopOs(opts && opts.os)
     || (wantsCrossOs ? weighted([['Windows', 65], ['macOS', 25], ['Linux', 10]]) : HOST_OS);
 
+  // The engine cannot change devicePixelRatio, so only screens that make a real panel at this host's ratio.
+  const dpr = Number(opts && opts.hostDpr) > 0 ? Number(opts.hostDpr) : hostDisplay.hostDpr();
   let osVersion;
   let res;
   let gpu;
   if (os === 'Windows') {
     osVersion = weighted([['11', 70], ['10', 30]]);
-    res = choice(WIN_RES);
+    res = choice(preferForDpr(WIN_RES, dpr));
     gpu = choice(WIN_GPU);
   } else if (os === 'macOS') {
     osVersion = choice(['15', '14', '13']);
-    res = choice(MAC_RES);
+    res = choice(preferForDpr(MAC_RES, dpr));
     gpu = choice(MAC_GPU);
   } else {
     osVersion = choice(['Ubuntu', 'Debian', 'Fedora']);
-    res = choice(LINUX_RES);
+    res = choice(preferForDpr(LINUX_RES, dpr));
     gpu = choice(LINUX_GPU);
   }
 

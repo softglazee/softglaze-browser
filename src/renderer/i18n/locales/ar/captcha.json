@@ -161,6 +161,7 @@
     "subtitle": "يمكن للمواقع رؤية حالات عدم التطابق هذه فور فتح الملف.",
     "issue": {
       "uaOs": "يشير وكيل المستخدم إلى {{ua}}، لكن الملف مضبوط على {{os}}.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "بطاقة الرسومات (WebGL) لا تناسب {{os}}.",
       "screen": {
         "mobile": "هاتف بشاشة {{width}}x{{height}}؛ شاشات الهواتف ضيقة وعمودية.",

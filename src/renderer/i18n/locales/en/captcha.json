@@ -142,6 +142,7 @@
     "subtitle": "Sites can see these mismatches as soon as a profile opens.",
     "issue": {
       "uaOs": "The user agent says {{ua}}, but the profile is set to {{os}}.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "The graphics card (WebGL) does not fit {{os}}.",
       "screen": {
         "mobile": "A phone with a {{width}}x{{height}} screen; phone screens are narrow and upright.",

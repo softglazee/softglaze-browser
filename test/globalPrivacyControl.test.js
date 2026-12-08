@@ -61,9 +61,12 @@ test('Do Not Track off or unset: a Chrome profile sends no privacy headers at al
 });
 
 test('the anti-detect build (no Brave identity, no page script) never sends GPC', () => {
-  const fp = { ...config('Brave', '1'), nativeEngine: true };
+  // memNative null: the native worker prelude exists only to carry the profile's RAM (nativeScreenMemory.test.js).
+  const fp = { ...config('Brave', '1'), nativeEngine: true, memNative: null };
   assert.deepEqual(engine.privacyRequestHeaders(fp), { DNT: '1' }, 'DNT keeps working as before');
   assert.equal(engine.workerPreludeSource(fp), null);
+  const withRam = engine.workerPreludeSource({ ...fp, memNative: 8 });
+  assert.ok(!/"gpc":/.test(withRam), 'the RAM prelude never asks for GPC');
 });
 
 // ---- The page script ----
@@ -242,7 +245,7 @@ test('Brave workers get Sec-GPC before their prelude; pages and frames get no Ne
       assert.ok(!methods.some((m) => m.startsWith('Network.')), `${brand} ${kind}: no Network commands`);
     }
   }
-  const nativeFp = { ...config('Brave', '1'), nativeEngine: true };
+  const nativeFp = { ...config('Brave', '1'), nativeEngine: true, memNative: null };
   const native = engine.targetFingerprintCommands('service_worker', nativeFp, { workerSource: engine.workerPreludeSource(nativeFp) });
   assert.deepEqual(native, [], 'the anti-detect build sends nothing to workers');
 });

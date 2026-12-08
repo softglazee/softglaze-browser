@@ -137,6 +137,7 @@
     "subtitle": "เว็บไซต์เห็นความไม่ตรงกันเหล่านี้ได้ทันทีที่โปรไฟล์เปิด",
     "issue": {
       "uaOs": "User agent ระบุว่าเป็น {{ua}} แต่โปรไฟล์ตั้งค่าเป็น {{os}}",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "การ์ดจอ (WebGL) ไม่เข้ากับ {{os}}",
       "screen": {
         "mobile": "โทรศัพท์ที่มีหน้าจอ {{width}}x{{height}} หน้าจอโทรศัพท์จะแคบและเป็นแนวตั้ง",

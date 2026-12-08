@@ -152,6 +152,7 @@
     "subtitle": "Сайти бачать ці невідповідності одразу після відкриття профілю.",
     "issue": {
       "uaOs": "User-Agent вказує {{ua}}, а в профілі задано {{os}}.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "Відеокарта (WebGL) не підходить для {{os}}.",
       "screen": {
         "mobile": "Телефон з екраном {{width}}x{{height}}; екрани телефонів вузькі й вертикальні.",

@@ -142,6 +142,7 @@
     "subtitle": "Siteler bu uyumsuzlukları profil açılır açılmaz görebilir.",
     "issue": {
       "uaOs": "User agent {{ua}} diyor, ancak profil {{os}} olarak ayarlı.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "Grafik kartı (WebGL) {{os}} ile uyumlu değil.",
       "screen": {
         "mobile": "{{width}}x{{height}} ekranlı bir telefon; telefon ekranları dar ve dikeydir.",

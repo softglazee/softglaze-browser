@@ -152,6 +152,7 @@
     "subtitle": "Strony widzą te niezgodności, gdy tylko profil się otworzy.",
     "issue": {
       "uaOs": "User agent wskazuje {{ua}}, ale profil jest ustawiony na {{os}}.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "Karta graficzna (WebGL) nie pasuje do {{os}}.",
       "screen": {
         "mobile": "Telefon z ekranem {{width}}x{{height}}; ekrany telefonów są wąskie i pionowe.",

@@ -142,6 +142,7 @@
     "subtitle": "設定檔一開啟，網站就能發現這些不一致之處。",
     "issue": {
       "uaOs": "User Agent 顯示為 {{ua}}，但設定檔設定為 {{os}}。",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "顯示卡（WebGL）與 {{os}} 不匹配。",
       "screen": {
         "mobile": "手機的螢幕為 {{width}}x{{height}}；手機螢幕應為窄長的豎屏。",

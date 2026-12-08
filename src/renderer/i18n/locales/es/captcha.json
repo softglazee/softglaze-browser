@@ -142,6 +142,7 @@
     "subtitle": "Los sitios ven estas incoherencias en cuanto se abre un perfil.",
     "issue": {
       "uaOs": "El user agent dice {{ua}}, pero el perfil está configurado como {{os}}.",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "La tarjeta gráfica (WebGL) no encaja con {{os}}.",
       "screen": {
         "mobile": "Un teléfono con pantalla de {{width}}x{{height}}; las pantallas de teléfono son estrechas y verticales.",

@@ -10456,8 +10456,10 @@ async function prelaunchCheck(payload) {
   const rows = await db.profile.findMany({ where: { id: { in: allowed } }, include: { proxy: true } });
   const contexts = await captchaContexts(db, rows);
   const issues = {};
+  // The screen's real devicePixelRatio shows through next to the profile's screen (see screenDprMismatch).
+  const hostDpr = require('./hostDisplay').hostDpr();
   for (const r of rows) {
-    const found = launchCheck.preLaunchIssues(r, contexts.get(r.id));
+    const found = launchCheck.preLaunchIssues(r, { ...contexts.get(r.id), hostDpr });
     if (found.length) issues[r.id] = found;
   }
   return { enabled: true, issues };

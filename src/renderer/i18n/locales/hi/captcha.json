@@ -142,6 +142,7 @@
     "subtitle": "प्रोफ़ाइल खुलते ही साइटें ये बेमेल चीज़ें देख सकती हैं।",
     "issue": {
       "uaOs": "यूज़र एजेंट {{ua}} बताता है, पर प्रोफ़ाइल {{os}} पर सेट है।",
+      "screenDpr": "The {{width}}x{{height}} screen would be a {{physicalWidth}}x{{physicalHeight}} display on this computer's screen scaling ({{dpr}}x), which no real display has. Pick a common size such as 1920x1080 for this computer.",
       "gpuOs": "ग्राफ़िक्स कार्ड (WebGL) {{os}} से मेल नहीं खाता।",
       "screen": {
         "mobile": "{{width}}x{{height}} स्क्रीन वाला फ़ोन; फ़ोन की स्क्रीन पतली और खड़ी होती है।",

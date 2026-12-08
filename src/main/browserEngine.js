@@ -886,6 +886,38 @@ function deviceMetricsOverride({ screenW, screenH, mobileMetrics = null, nativeE
   return { width: 0, height: 0, deviceScaleFactor: 0, mobile: false, screenWidth: w, screenHeight: h };
 }
 
+// The OS bar a real screen reserves, so availHeight < height (equal values are a spoofing tell): Windows
+// ~48 px taskbar at the bottom, macOS ~25 px menu bar on top (availTop 25), Linux (GNOME) ~32 px top bar.
+// Phones have none. Same numbers as fingerprintScript.
+function screenAvailArea(screenW, screenH, navPlatform) {
+  const w = toInt(screenW, 0);
+  const h = toInt(screenH, 0);
+  if (!w || !h) return null;
+  const plat = String(navPlatform || '');
+  const isMac = plat.indexOf('Mac') !== -1;
+  const isPhone = /armv|aarch|android/i.test(plat);
+  const isLinux = !isPhone && plat.indexOf('Linux') !== -1;
+  const reserve = isPhone ? 0 : (isMac ? 25 : (isLinux ? 32 : 48));
+  return { availW: w, availH: Math.max(0, h - reserve), availLeft: 0, availTop: isMac ? 25 : 0 };
+}
+
+// navigator.deviceMemory values Chrome can report; a RAM size rounds down to the nearest.
+const DEVICE_MEMORY_STEPS = [0.25, 0.5, 1, 2, 4, 8, 16, 32];
+function floorDeviceMemory(gb) {
+  const n = Number(gb);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  let out = DEVICE_MEMORY_STEPS[0];
+  for (const step of DEVICE_MEMORY_STEPS) if (step <= n) out = step;
+  return out;
+}
+
+// Launch window size: the profile's resolution, but never beyond the avail area of the screen it claims
+// (a window as big as the whole screen, taskbar included, cannot exist on a real desktop).
+function launchWindowSize(winW, winH, screen) {
+  if (!screen) return { width: winW, height: winH };
+  return { width: Math.min(winW, screen.availW || winW), height: Math.min(winH, screen.availH || winH) };
+}
+
 function osTokens(os) {
   const value = String(os || 'Windows').toLowerCase();
   if (value.includes('mac')) return { uaPlatform: 'Macintosh; Intel Mac OS X 10_15_7', navPlatform: 'MacIntel', chPlatform: 'macOS', chVersion: '14.0.0' };
@@ -1011,6 +1043,40 @@ function nativeGapScript(fp, extras) {
     } catch (e) {}
     return fn;
   };
+
+  // RAM: the engine reports the host's own deviceMemory. Defined as a getter on the prototype, like Chrome
+  // (Object.getOwnPropertyNames(navigator) stays empty); secure contexts only, as in Chrome. Workers get
+  // the same value from workerPreludeSource.
+  if (fp && fp.memNative && 'deviceMemory' in navigator) {
+    try {
+      const mem = fp.memNative;
+      Object.defineProperty(Navigator.prototype, 'deviceMemory', {
+        get: markNative(Object.getOwnPropertyDescriptor({ get deviceMemory() { return mem; } }, 'deviceMemory').get, 'get deviceMemory'),
+        set: undefined, enumerable: true, configurable: true
+      });
+    } catch (e) {}
+  }
+
+  // Screen: CDP already sets screen.width/height; the avail area, colour depth and position still come from
+  // the host (avail == screen is a spoofing tell, a real desktop reserves the taskbar). Getters on
+  // Screen.prototype, like Chrome.
+  if (fp && fp.screenW && fp.screenH && fp.availW && typeof Screen !== 'undefined') {
+    const defScreen = (name, value) => {
+      try {
+        if (!(name in screen)) return;
+        Object.defineProperty(Screen.prototype, name, {
+          get: markNative(Object.getOwnPropertyDescriptor({ get [name]() { return value; } }, name).get, 'get ' + name),
+          set: undefined, enumerable: true, configurable: true
+        });
+      } catch (e) {}
+    };
+    defScreen('availWidth', fp.availW);
+    defScreen('availHeight', fp.availH);
+    defScreen('availLeft', fp.availLeft || 0);
+    defScreen('availTop', fp.availTop || 0);
+    defScreen('colorDepth', 24);
+    defScreen('pixelDepth', 24);
+  }
 
   if (fp && fp.speechVoices && window.speechSynthesis) {
     const primary = (fp.langs && fp.langs[0]) || 'en-US';
@@ -2901,8 +2967,13 @@ function buildFingerprintConfig(profile, opts) {
     // null ⇒ no override (report the real value) - only when the user picks "Real".
     cores: realCpu ? null : spoofCores,
     mem: realRam ? null : deviceMemory,
+    // The anti-detect build reports no capped value of its own, so the native path sets the profile's RAM
+    // exactly (0.25 to 32, rounded down), unlike the 1-8 cap of the page script above.
+    memNative: realRam ? null : floorDeviceMemory(ramGb),
     screenW: resW,
     screenH: resH,
+    // Avail area of the claimed screen (null for a "Real" resolution).
+    ...(resW && resH ? (() => { const a = screenAvailArea(resW, resH, (uaPlatform && uaPlatform.navPlatform) || osTok.navPlatform); return a ? { availW: a.availW, availH: a.availH, availLeft: a.availLeft, availTop: a.availTop } : {}; })() : {}),
     webglVendor,
     webglRenderer,
     webrtcMode,
@@ -3092,7 +3163,12 @@ function workerPreludeScript(o) {
 // The Runtime.evaluate source for workers, or null when the anti-detect build spoofs workers itself.
 // ua is the launch's UA bundle once known (buildUserAgentBundle).
 function workerPreludeSource(fp, ua = null) {
-  if (!fp || fp.nativeEngine) return null;
+  // The anti-detect build spoofs workers itself except RAM, which it leaves at the host's value.
+  if (fp && fp.nativeEngine) {
+    if (!fp.memNative) return null;
+    return `(${workerPreludeScript.toString()})(${JSON.stringify({ guard: (typeof fp.guard === 'string' && fp.guard) || undefined, deviceMemory: fp.memNative })});`;
+  }
+  if (!fp) return null;
   const langs = Array.isArray(fp.langs) && fp.langs.length ? fp.langs.slice() : undefined;
   const gpu = Boolean(fp.noise && fp.noise.webgl);
   const data = {
@@ -3638,6 +3714,7 @@ async function launchProfileSessionNow(options = {}) {
   const fpConfig = buildFingerprintConfig(profile, { seed, resW, resH, webrtcMode, hasProxy: Boolean(resolvedProxy), geo, timezone: timezoneId, webrtcIp, installedFonts });
   // Decide the binary up front so the NTP override is written only for Chrome-for-Testing.
   if (usingAntidetect) fpConfig.nativeEngine = true;
+  const launchWin = launchWindowSize(winW, winH, fpConfig.availW ? { availW: fpConfig.availW, availH: fpConfig.availH } : null);
   // fingerprint-chromium reports a WebGL GPU derived from its seed, not the profile's stored one, so
   // WebGPU "Based on WebGL" cannot be matched to it: WebGPU stays the engine's own there.
   if (usingAntidetect) fpConfig.webgpuInfo = null;
@@ -3696,7 +3773,7 @@ async function launchProfileSessionNow(options = {}) {
   const extensionArg = extensionDirs.join(',');
 
   const args = [
-    `--window-size=${winW},${winH}`,
+    `--window-size=${launchWin.width},${launchWin.height}`,
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-dev-shm-usage',
@@ -5514,6 +5591,9 @@ module.exports = {
   // exported for tests
   randomGuardName,
   nativeGapScript,
+  screenAvailArea,
+  floorDeviceMemory,
+  launchWindowSize,
   // Exported for tests: what every new tab, popup, frame and worker gets, and in which order.
   acceptLanguageOverride,
   profileScreenSize,
