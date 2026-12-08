@@ -12,6 +12,7 @@ const { resolveSearchEngine, rewriteChromeOmniboxSearch, templateUrlData, noSear
 const { setProtectedPref } = require('./chromiumSecurePrefs');
 const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
+const { renderStartPage } = require('./startPage');
 const platform = require('./platform');
 const { launchChrome, describeLaunchError } = require('./launchEndpoint');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
@@ -2402,184 +2403,12 @@ function attachOmniboxSearchGuard(page, engine, opts = {}) {
   } catch (e) { /* best-effort */ }
 }
 
+// The profile's start page (see src/main/startPage): written next to the profile and opened first.
 async function generateStartPage(userDataDir, profileData) {
   const startPagePath = path.join(userDataDir, 'start.html');
-  const now = new Date().toLocaleString();
-  const title = escapeHtml(profileData.title);
-  const profileId = escapeHtml(profileData.profileId);
-  const proxyLabel = escapeHtml(profileData.proxyLabel);
-  // Proxy exit IP/location resolved through the proxy at launch, rendered server-side so the card
-  // still shows it when the page's own lookup is blocked or rate-limited.
-  const geo = profileData.geo || null;
-  const seedIp = geo && geo.query ? escapeHtml(geo.query) : '';
-  const seedLoc = geo
-    ? escapeHtml([geo.country, geo.regionName, geo.city].filter(Boolean).join(' / '))
-    : '';
-  const seedIsp = geo && geo.isp ? escapeHtml(geo.isp) : '';
-  const seedJson = JSON.stringify({ ip: seedIp, loc: seedLoc, isp: seedIsp });
-  // Custom start links share .nav-links so they open via __sgzOpenTab. http/https only, escaped.
-  const customLinks = Array.isArray(profileData.startPageLinks) ? profileData.startPageLinks : [];
-  const customLinksHtml = customLinks.map((l) => {
-    const url = String((l && l.url) || '').trim();
-    if (!/^https?:\/\//i.test(url)) return '';
-    const label = escapeHtml((l && l.label) || url);
-    return `\n  <a href="${escapeHtml(url)}">${label}</a>`;
-  }).join('');
-  // Test links open in new tabs; targetcreated fingerprints each one (evaluateOnNewDocument runs first).
-  const html = `<!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SoftGlaze - ${title}</title>
-<style>
-:root{color-scheme:dark}
-*{box-sizing:border-box}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
-@keyframes gradShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(56,189,248,.5)}50%{box-shadow:0 0 0 8px rgba(56,189,248,0)}}
-body{background:radial-gradient(1200px 600px at 20% -10%,#13233b 0%,#0b0f17 55%);min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;margin:0;padding:32px 20px;color:#e5e7eb}
-.container{max-width:1040px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-weight:700;letter-spacing:.5px;color:#93c5fd;animation:fadeUp .5s both}
-.brand .dot{width:10px;height:10px;border-radius:50%;background:#38bdf8;animation:pulse 2s infinite}
-.ip-card{background:linear-gradient(120deg,#0ea5e9,#6366f1,#0ea5e9);background-size:200% 200%;animation:fadeUp .5s both,gradShift 8s ease infinite;color:#fff;padding:26px 30px;border-radius:16px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 12px 40px -12px rgba(14,165,233,.5)}
-.ip-card .big{font-size:40px;font-weight:800;letter-spacing:1px;margin:0}
-.ip-card .sub{font-size:15px;opacity:.92;margin-top:4px}
-.ip-card .right{text-align:right;font-size:13px;opacity:.95;line-height:1.7}
-.loading{background:linear-gradient(90deg,rgba(255,255,255,.06) 25%,rgba(255,255,255,.18) 37%,rgba(255,255,255,.06) 63%);background-size:800px 100%;animation:shimmer 1.4s infinite;border-radius:6px;color:transparent!important}
-.nav-links{display:flex;gap:10px;margin:18px 0;flex-wrap:wrap;animation:fadeUp .5s .05s both}
-.nav-links a{background:#111827;padding:9px 16px;border-radius:8px;text-decoration:none;color:#e5e7eb;font-weight:600;font-size:13px;border:1px solid #1f2937;transition:transform .15s,border-color .15s,color .15s}
-.nav-links a:hover{border-color:#38bdf8;color:#fff;transform:translateY(-2px)}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:760px){.grid{grid-template-columns:1fr}}
-.card{background:#0f1623cc;backdrop-filter:blur(6px);border:1px solid #1f2937;border-radius:14px;padding:20px 22px;animation:fadeUp .5s both;transition:transform .18s,border-color .18s}
-.card:nth-child(1){animation-delay:.08s}.card:nth-child(2){animation-delay:.14s}.card:nth-child(3){animation-delay:.20s}.card:nth-child(4){animation-delay:.26s}
-.card:hover{transform:translateY(-3px);border-color:#2b3b54}
-.card h3{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid #1f2937;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:#93c5fd}
-.row{display:flex;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5px}
-.row:last-child{border-bottom:none}
-.label{width:150px;color:#94a3b8;flex-shrink:0}
-.value{flex:1;color:#f1f5f9;font-weight:500;word-break:break-all}
-.value.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px}
-.ok{color:#34d399}.warn{color:#fbbf24}
-.foot{margin-top:18px;text-align:center;color:#64748b;font-size:12px;animation:fadeUp .5s .3s both}
-</style></head><body><div class="container">
-<div class="brand"><span class="dot"></span> SOFTGLAZE BROWSER</div>
-<div class="ip-card">
-  <div><h1 class="big" id="ip">${seedIp || 'Checking IP…'}</h1><div class="sub" id="loc">${seedLoc || 'Connecting through proxy…'}</div></div>
-  <div class="right"><div id="isp">ISP: ${seedIsp || '-'}</div><div id="proxyState">Proxy: ${proxyLabel}</div></div>
-</div>
-<div class="nav-links">
-  <a href="https://browserscan.net/">BrowserScan</a>
-  <a href="https://browserleaks.com/">BrowserLeaks</a>
-  <a href="https://whoer.net/">Whoer.net</a>
-  <a href="https://pixelscan.net/">Pixelscan</a>
-  <a href="https://abrahamjuliot.github.io/creepjs/">CreepJS</a>${customLinksHtml}
-</div>
-<div class="grid">
-  <div class="card"><h3>Profile</h3>
-    <div class="row"><div class="label">Name</div><div class="value">${title}</div></div>
-    <div class="row"><div class="label">Profile ID</div><div class="value">${profileId}</div></div>
-    <div class="row"><div class="label">Proxy</div><div class="value">${proxyLabel}</div></div>
-    <div class="row"><div class="label">Started</div><div class="value">${escapeHtml(now)}</div></div>
-  </div>
-  <div class="card"><h3>Identity</h3>
-    <div class="row"><div class="label">User Agent</div><div class="value mono" id="ua">…</div></div>
-    <div class="row"><div class="label">Platform</div><div class="value" id="pf">…</div></div>
-    <div class="row"><div class="label">Languages</div><div class="value" id="lg">…</div></div>
-    <div class="row"><div class="label">Timezone</div><div class="value" id="tz">…</div></div>
-  </div>
-  <div class="card"><h3>Hardware</h3>
-    <div class="row"><div class="label">CPU cores</div><div class="value" id="cores">…</div></div>
-    <div class="row"><div class="label">Device memory</div><div class="value" id="mem">…</div></div>
-    <div class="row"><div class="label">Screen</div><div class="value" id="screen">…</div></div>
-    <div class="row"><div class="label">GPU</div><div class="value mono" id="gpu">…</div></div>
-  </div>
-  <div class="card"><h3>Privacy checks</h3>
-    <div class="row"><div class="label">WebRTC IPs</div><div class="value" id="rtc">probing…</div></div>
-    <div class="row"><div class="label">Do Not Track</div><div class="value" id="dnt">…</div></div>
-    <div class="row"><div class="label">Canvas</div><div class="value mono" id="canvas">…</div></div>
-    <div class="row"><div class="label">WebGL vendor</div><div class="value" id="glv">…</div></div>
-  </div>
-</div>
-<div class="foot">All values above are read live from this profile's browser - they reflect what websites see.</div>
-</div>
-<script>
-(function(){
-  var $=function(id){return document.getElementById(id);};
-  $('ua').textContent=navigator.userAgent;
-  $('pf').textContent=navigator.platform;
-  $('lg').textContent=(navigator.languages||[]).join(', ');
-  $('tz').textContent=Intl.DateTimeFormat().resolvedOptions().timeZone;
-  $('cores').textContent=navigator.hardwareConcurrency+' cores';
-  $('mem').textContent=(navigator.deviceMemory||'n/a')+(navigator.deviceMemory?' GB':'');
-  $('screen').textContent=screen.width+'x'+screen.height+' ('+screen.availWidth+'x'+screen.availHeight+')';
-  $('dnt').textContent=(navigator.doNotTrack==='1'?'Enabled':'Off');
-  try{
-    var c=document.createElement('canvas'),x=c.getContext('webgl')||c.getContext('experimental-webgl');
-    var dbg=x&&x.getExtension('WEBGL_debug_renderer_info');
-    $('glv').textContent=dbg?x.getParameter(dbg.UNMASKED_VENDOR_WEBGL):'n/a';
-    $('gpu').textContent=dbg?x.getParameter(dbg.UNMASKED_RENDERER_WEBGL):'n/a';
-  }catch(e){$('glv').textContent='n/a';$('gpu').textContent='n/a';}
-  try{
-    var cc=document.createElement('canvas');cc.width=200;cc.height=40;var cx=cc.getContext('2d');
-    cx.textBaseline='top';cx.font='14px Arial';cx.fillStyle='#069';cx.fillText('SoftGlaze ✨',2,2);
-    var data=cc.toDataURL(),h=0;for(var i=0;i<data.length;i++){h=(h*31+data.charCodeAt(i))>>>0;}
-    $('canvas').textContent=('0000000'+h.toString(16)).slice(-8);
-  }catch(e){$('canvas').textContent='n/a';}
-  // WebRTC probe (should show proxy IP or none - never your real IP)
-  try{
-    var pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]}),ips={};
-    pc.onicecandidate=function(e){if(e&&e.candidate&&e.candidate.candidate){var m=/([0-9]{1,3}(?:\\.[0-9]{1,3}){3})/.exec(e.candidate.candidate);if(m)ips[m[1]]=1;}};
-    pc.createDataChannel('x');pc.createOffer().then(function(o){return pc.setLocalDescription(o);});
-    setTimeout(function(){var l=Object.keys(ips);$('rtc').textContent=l.length?l.join(', '):'none exposed';$('rtc').className='value '+(l.length?'warn':'ok');try{pc.close();}catch(e){}},2200);
-  }catch(e){$('rtc').textContent='unavailable';}
-  // Values already rendered server-side (resolved through the proxy at launch).
-  // Refresh them live, but never blank out the seed if the live fetch fails.
-  var seed=${seedJson};
-  var setIfReal=function(id,v){if(v)$(id).textContent=v;};
-  fetch('http://ip-api.com/json/?fields=status,country,regionName,city,isp,query',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
-    if(!d||d.status!=='success')throw new Error('lookup failed');
-    setIfReal('ip',d.query);
-    setIfReal('loc',[d.country,d.regionName,d.city].filter(Boolean).join(' / '));
-    $('isp').textContent='ISP: '+(d.isp||seed.isp||'-');
-  }).catch(function(){
-    return fetch('https://ipwho.is/').then(function(r){return r.json();}).then(function(d){
-      setIfReal('ip',d.ip);
-      setIfReal('loc',[d.country,d.region,d.city].filter(Boolean).join(' / '));
-      $('isp').textContent='ISP: '+((d.connection&&d.connection.isp)||seed.isp||'-');
-    });
-  }).catch(function(){
-    // Both live lookups failed - fall back to whatever the proxy resolved at launch.
-    if(seed.ip){setIfReal('ip',seed.ip);setIfReal('loc',seed.loc);}
-    else{$('ip').textContent='IP load failed';$('loc').textContent='Check proxy connection';}
-  });
-  // Check links open in a new tab via the main process, which sets proxy auth first (no 407 stall).
-  // fingerprint-chromium strips CDP bindings, so __sgzOpenTab can throw: then fall back to a plain
-  // new tab, then to same-tab navigation.
-  try{
-    var navAs=document.querySelectorAll('.nav-links a');
-    for(var i=0;i<navAs.length;i++){
-      navAs[i].addEventListener('click',function(e){
-        var href=this.href;
-        if(!href){return;}
-        var openFallback=function(){
-          try{ if(window.open(href,'_blank')){return true;} }catch(_){}
-          try{ location.href=href; return true; }catch(_){}
-          return false;
-        };
-        if(typeof window.__sgBridge!=='function'){return;} // no bridge - default navigation
-        try{
-          var p=window.__sgBridge('__sgzOpenTab',href);
-          e.preventDefault();
-          if(p&&typeof p.catch==='function'){p.catch(function(){openFallback();});}
-        }catch(_){
-          e.preventDefault();
-          openFallback();
-        }
-      });
-    }
-  }catch(e){}
-})();
-</script></body></html>`;
-  await fs.writeFile(startPagePath, html);
+  let appVersion = '';
+  try { appVersion = require('electron').app.getVersion(); } catch (e) { /* tests / no Electron */ }
+  await fs.writeFile(startPagePath, renderStartPage({ ...profileData, appVersion }));
   return `file://${startPagePath}`;
 }
 
