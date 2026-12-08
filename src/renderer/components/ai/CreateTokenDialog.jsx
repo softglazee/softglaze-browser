@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, ChevronRight, CircleCheck, Eye, ShieldAlert, TriangleAlert, Workflow, Zap } from 'lucide-react';
@@ -86,7 +87,7 @@ export default function CreateTokenDialog({ flow, dispatch, me, members, groups,
               {hasMembers && (
                 <Field label={t('create.member')} hint={t('create.memberHint')} error={showErrors && errors.memberId ? t(errors.memberId) : ''}>
                   {(id, describedBy) => (
-                    <select
+                    <Select
                       id={id}
                       aria-describedby={describedBy}
                       value={form.memberId == null ? '' : String(form.memberId)}
@@ -101,7 +102,7 @@ export default function CreateTokenDialog({ flow, dispatch, me, members, groups,
                           {`${m.name || m.email || `#${m.id}`} (${t(`roles.${m.role}`, { defaultValue: m.role })})${me && me.id === m.id ? ` · ${t('create.you')}` : ''}`}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </Field>
               )}

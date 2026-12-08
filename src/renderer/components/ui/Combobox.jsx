@@ -33,6 +33,7 @@ export default function Combobox({ value, onChange, options, placeholder, label,
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const [pos, setPos] = useState(null);
+  const [host, setHost] = useState(null); // where the list is drawn: the open Radix dialog (so its outside-click rule keeps it open), else the page
   const shown = useMemo(() => filterOptions(options, query), [options, query]);
   const current = options.find((o) => String(o.value) === String(value));
 
@@ -47,7 +48,12 @@ export default function Combobox({ value, onChange, options, placeholder, label,
     const rtl = getComputedStyle(el).direction === 'rtl';
     let left = rtl ? r.right - width : r.left;
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-    setPos({ left, width: Math.min(width, window.innerWidth - 16), up, top: up ? undefined : r.bottom + 4, bottom: up ? window.innerHeight - r.top + 4 : undefined, maxH: Math.min(MAX_H, Math.max(120, up ? above : below)) });
+    // Inside a transformed dialog, fixed coordinates are relative to that dialog, not the window.
+    const dlg = el.closest('[role=dialog][data-state]');
+    const moved = dlg && getComputedStyle(dlg).transform !== 'none' ? dlg.getBoundingClientRect() : null;
+    const ox = moved ? moved.left : 0; const oy = moved ? moved.top : 0; const ob = moved ? moved.bottom : window.innerHeight;
+    setHost(dlg || null);
+    setPos({ left: left - ox, width: Math.min(width, window.innerWidth - 16), up, top: up ? undefined : r.bottom + 4 - oy, bottom: up ? ob - r.top + 4 : undefined, maxH: Math.min(MAX_H, Math.max(120, up ? above : below)) });
   }, []);
 
   useLayoutEffect(() => { if (open) place(); }, [open, place, shown.length]);
@@ -55,10 +61,13 @@ export default function Combobox({ value, onChange, options, placeholder, label,
     if (!open) return undefined;
     const onDoc = (e) => { if (!btnRef.current?.contains(e.target) && !listRef.current?.contains(e.target)) setOpen(false); };
     const onMove = () => place();
+    // Escape closes the list only (the window sees the key before a dialog's own Escape handler does).
+    const onEsc = (e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); btnRef.current?.focus(); } };
+    window.addEventListener('keydown', onEsc, true);
     document.addEventListener('mousedown', onDoc);
     window.addEventListener('resize', onMove);
     window.addEventListener('scroll', onMove, true);
-    return () => { document.removeEventListener('mousedown', onDoc); window.removeEventListener('resize', onMove); window.removeEventListener('scroll', onMove, true); };
+    return () => { window.removeEventListener('keydown', onEsc, true); document.removeEventListener('mousedown', onDoc); window.removeEventListener('resize', onMove); window.removeEventListener('scroll', onMove, true); };
   }, [open, place]);
   useEffect(() => { if (open) { setQuery(''); const i = options.findIndex((o) => String(o.value) === String(value)); setActive(Math.max(0, i)); setTimeout(() => inputRef.current?.focus(), 0); } }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { setActive(0); }, [query]);
@@ -137,7 +146,7 @@ export default function Combobox({ value, onChange, options, placeholder, label,
             ))}
           </ul>
         </div>,
-        document.body
+        host || document.body
       )}
     </>
   );

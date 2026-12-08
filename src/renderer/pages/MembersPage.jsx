@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Plus, Users, X, Loader2, Trash2, KeyRound, Activity, ClipboardList,
@@ -472,14 +473,14 @@ function LicenseEditModal({ row, plans, onClose, onSaved }) {
             <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground mb-2">{t('license.setState')}</p>
             <div className="grid grid-cols-3 gap-3">
               <div><label className={labelCls}>{t('license.fields.type')}</label>
-                <select className={inputCls} value={type} onChange={(e) => setType(e.target.value)}>
+                <Select className={inputCls} value={type} onChange={(e) => setType(e.target.value)}>
                   <option value="trial">{t('license.type.trial')}</option><option value="paid">{t('license.type.paid')}</option>
-                </select>
+                </Select>
               </div>
               <div><label className={labelCls}>{t('license.fields.tier')}</label>
-                <select className={inputCls} value={tier} onChange={(e) => setTier(e.target.value)}>
+                <Select className={inputCls} value={tier} onChange={(e) => setTier(e.target.value)}>
                   <option value="pro">{t('license.tier.pro')}</option><option value="enterprise">{t('license.tier.enterprise')}</option>
-                </select>
+                </Select>
               </div>
               <div><label className={labelCls}>{t('license.fields.expiry')}</label><input type="date" className={inputCls} value={endsAt} onChange={(e) => setEndsAt(e.target.value)} /></div>
             </div>
@@ -491,9 +492,9 @@ function LicenseEditModal({ row, plans, onClose, onSaved }) {
               <p className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground mb-2">{t('license.grantPlan')}</p>
               <div className="grid grid-cols-[1fr_auto] gap-3 items-end">
                 <div><label className={labelCls}>{t('license.fields.plan')}</label>
-                  <select className={inputCls} value={planId} onChange={(e) => setPlanId(e.target.value)}>
+                  <Select className={inputCls} value={planId} onChange={(e) => setPlanId(e.target.value)}>
                     {paidPlans.map((p) => <option key={p.id} value={p.id}>{p.name} · {p.tier}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div className="w-24"><label className={labelCls}>{t('license.fields.months')}</label><input className={inputCls} value={months} onChange={(e) => setMonths(e.target.value)} /></div>
               </div>
@@ -823,9 +824,9 @@ function DeleteMemberModal({ member, members = [], onClose, onDeleted }) {
             {pickable.length === 0 ? (
               <p className="text-[12px] text-muted-foreground">{t('delete.noOtherMembers')}</p>
             ) : (
-              <select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="w-full h-10 bg-input-background border border-border rounded-lg px-3 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+              <Select value={targetId} onChange={(e) => setTargetId(e.target.value)} className="w-full h-10 bg-input-background border border-border rounded-lg px-3 text-[13px] text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                 {pickable.map((m) => <option key={m.id} value={m.id}>{m.name} ({ROLE_LABEL[m.role] ? t(`roles.${m.role}`) : m.role})</option>)}
-              </select>
+              </Select>
             )}
           </div>
         )}
@@ -1219,14 +1220,14 @@ function TeamActivityFeed() {
 
       {/* Filters (apply to the view below and to the export) */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
-        <select value={fMember} onChange={(e) => setFMember(e.target.value)} className={selCls} title={t('activity.filterByMember')}>
+        <Select value={fMember} onChange={(e) => setFMember(e.target.value)} className={selCls} title={t('activity.filterByMember')}>
           <option value="">{t('activity.allMembers')}</option>
           {members.map((m) => <option key={m.id} value={String(m.id)}>{m.name}</option>)}
-        </select>
-        <select value={fAction} onChange={(e) => setFAction(e.target.value)} className={selCls} title={t('activity.filterByAction')}>
+        </Select>
+        <Select value={fAction} onChange={(e) => setFAction(e.target.value)} className={selCls} title={t('activity.filterByAction')}>
           <option value="">{t('activity.allActions')}</option>
           {actionOptions.map((a) => <option key={a} value={a}>{actionLabelT(a, t)}</option>)}
-        </select>
+        </Select>
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className={selCls} title={t('activity.fromDate')} />
         <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className={selCls} title={t('activity.toDate')} />
         {(fMember || fAction || from || to) && (

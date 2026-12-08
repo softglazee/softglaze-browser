@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -298,22 +299,22 @@ export default function FreeProxiesPage() {
             {t('freePage.listTitle')}
             <span className="ms-2 text-xs font-normal text-muted-foreground">{t('freePage.listCount', { shown: filtered.length, total: proxies.length })}</span>
           </h2>
-          <select aria-label={t('freePage.filters.protocol')} value={protocol} onChange={(e) => setProtocol(e.target.value)} className={selectCls}>
+          <Select aria-label={t('freePage.filters.protocol')} value={protocol} onChange={(e) => setProtocol(e.target.value)} className={selectCls}>
             <option value="all">{t('freePage.filters.protocolAll')}</option>
             <option value="HTTP">HTTP ({counts.HTTP})</option>
             <option value="SOCKS5">SOCKS5 ({counts.SOCKS5})</option>
-          </select>
-          <select aria-label={t('freePage.filters.country')} value={country} onChange={(e) => setCountry(e.target.value)} className={`${selectCls} max-w-[220px]`}>
+          </Select>
+          <Select aria-label={t('freePage.filters.country')} value={country} onChange={(e) => setCountry(e.target.value)} className={`${selectCls} max-w-[220px]`}>
             <option value="all">{t('freePage.filters.countryAll')}</option>
             {countries.map(([cc, n]) => <option key={cc} value={cc}>{countryName(cc, i18n.language)} ({n})</option>)}
             {counts.unknownCountry > 0 && <option value="unknown">{t('freePage.filters.countryUnknown')} ({counts.unknownCountry})</option>}
-          </select>
-          <select aria-label={t('freePage.filters.status')} value={status} onChange={(e) => setStatus(e.target.value)} className={selectCls}>
+          </Select>
+          <Select aria-label={t('freePage.filters.status')} value={status} onChange={(e) => setStatus(e.target.value)} className={selectCls}>
             <option value="all">{t('freePage.filters.statusAll')}</option>
             <option value="working">{t('freePage.status.working')} ({counts.working})</option>
             <option value="dead">{t('freePage.status.dead')} ({counts.dead})</option>
             <option value="unchecked">{t('freePage.status.unchecked')} ({counts.unchecked})</option>
-          </select>
+          </Select>
           {filtersActive && (
             <Button size="sm" variant="ghost" onClick={() => { setProtocol('all'); setCountry('all'); setStatus('all'); }}>
               {t('freePage.filters.reset')}

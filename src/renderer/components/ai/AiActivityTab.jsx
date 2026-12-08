@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
@@ -127,14 +128,14 @@ export default function AiActivityTab({ lang, clients, active = true }) {
         />
         <label className={`flex items-center gap-2 text-[12.5px] ${SUBTLE_TEXT}`}>
           {t('activity.app')}
-          <select
+          <Select
             value={filters.client}
             onChange={(e) => setFilters((f) => ({ ...f, client: e.target.value }))}
             className="h-9 max-w-[12rem] cursor-pointer rounded border border-border bg-input-background px-2 text-[13px] text-foreground outline-none focus:border-primary"
           >
             <option value="">{t('activity.allApps')}</option>
             {clientOptions.map((c) => <option key={c} value={c}>{clientLabel(t, c)}</option>)}
-          </select>
+          </Select>
         </label>
         <Button className="ms-auto" variant="secondary" size="sm" onClick={() => load(cursors[pageIdx])} disabled={loading}>
           <RefreshCw className={loading ? 'h-3.5 w-3.5 animate-spin' : 'h-3.5 w-3.5'} /> {t('refresh')}

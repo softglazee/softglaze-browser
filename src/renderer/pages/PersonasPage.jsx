@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -125,14 +126,14 @@ function MapSelect({ value, onChange, headers }) {
   const { t } = useTranslation('personas');
   return (
     <div className="relative flex items-center">
-      <select
+      <Select
         value={value}
         onChange={onChange}
         className="w-full appearance-none bg-input-background border border-border rounded ps-3 pe-9 py-2 text-foreground text-sm outline-none focus:border-primary focus:ring-1 focus:ring-primary transition cursor-pointer text-ellipsis overflow-hidden whitespace-nowrap"
       >
         <option value="">{t('import.skipOption')}</option>
         {headers.map((h) => <option key={h} value={h}>{h}</option>)}
-      </select>
+      </Select>
     </div>
   );
 }

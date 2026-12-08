@@ -1,3 +1,4 @@
+import Select from '@/components/ui/Select.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   CreditCard, ShieldCheck, Loader2, Check, ExternalLink, KeyRound, Wallet,
@@ -722,19 +723,19 @@ function InvoiceForm({ invoice, onClose, onSaved }) {
           <div><label className={labelCls}>{t('invoiceForm.amount')}</label><input className={inputCls} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="5" /></div>
           <div><label className={labelCls}>{t('invoiceForm.currency')}</label><input className={inputCls} value={currency} onChange={(e) => setCurrency(e.target.value)} /></div>
           <div><label className={labelCls}>{t('invoiceForm.method')}</label>
-            <select className={inputCls} value={provider} onChange={(e) => setProvider(e.target.value)}>
+            <Select className={inputCls} value={provider} onChange={(e) => setProvider(e.target.value)}>
               {['manual', 'cryptomus', 'stripe', 'paypal', 'wise'].map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
+            </Select>
           </div>
           <div><label className={labelCls}>{t('invoiceForm.status')}</label>
-            <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <Select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
               {['paid', 'pending', 'refunded'].map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
+            </Select>
           </div>
           <div><label className={labelCls}>{t('invoiceForm.tier')}</label>
-            <select className={inputCls} value={tier} onChange={(e) => setTier(e.target.value)}>
+            <Select className={inputCls} value={tier} onChange={(e) => setTier(e.target.value)}>
               <option value="">-</option><option value="pro">pro</option><option value="enterprise">enterprise</option>
-            </select>
+            </Select>
           </div>
           <div><label className={labelCls}>{t('invoiceForm.months')}</label><input className={inputCls} value={months} onChange={(e) => setMonths(e.target.value)} placeholder="1" /></div>
           <div><label className={labelCls}>{t('invoiceForm.reference')}</label><input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value)} placeholder={t('invoiceForm.referencePlaceholder')} /></div>
@@ -872,9 +873,9 @@ function PlanForm({ plan, onClose, onSaved }) {
         <div className="p-5 grid grid-cols-2 gap-3">
           <div className="col-span-2"><label className={labelCls}>{t('planForm.packageName')}</label><input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} placeholder="Pro" /></div>
           <div><label className={labelCls}>{t('planForm.planType')}</label>
-            <select className={inputCls} value={kind} onChange={(e) => setKind(e.target.value)}>
+            <Select className={inputCls} value={kind} onChange={(e) => setKind(e.target.value)}>
               <option value="paid">{t('planForm.typePaid')}</option><option value="trial">{t('planForm.typeTrial')}</option>
-            </select>
+            </Select>
           </div>
           {kind === 'trial'
             ? <div><label className={labelCls}>{t('planForm.trialLength')}</label><input className={inputCls} value={trialDays} onChange={(e) => setTrialDays(e.target.value)} placeholder="7" /></div>
@@ -884,16 +885,16 @@ function PlanForm({ plan, onClose, onSaved }) {
             ? <div><label className={labelCls}>{t('planForm.shownAs')}</label><input className={inputCls} value={t('planForm.trialShownValue', { days: Number(trialDays) || 7 })} disabled /></div>
             : (<>
                 <div><label className={labelCls}>{t('planForm.billedPer')}</label>
-                  <select className={inputCls} value={period} onChange={(e) => setPeriod(e.target.value)}>
+                  <Select className={inputCls} value={period} onChange={(e) => setPeriod(e.target.value)}>
                     {['month', 'year', 'quarter', 'week'].map((p) => <option key={p} value={p}>{p}</option>)}
-                  </select>
+                  </Select>
                 </div>
                 <div><label className={labelCls}>{t('planForm.term')}</label><input className={inputCls} value={months} onChange={(e) => setMonths(e.target.value)} placeholder="1" /></div>
               </>)}
           <div><label className={labelCls}>{t('planForm.featureTier')}</label>
-            <select className={inputCls} value={tier} onChange={(e) => setTier(e.target.value)}>
+            <Select className={inputCls} value={tier} onChange={(e) => setTier(e.target.value)}>
               <option value="pro">pro</option><option value="enterprise">enterprise</option>
-            </select>
+            </Select>
           </div>
           <div className="flex items-end gap-4 pb-1">
             <label className="flex items-center gap-1.5 text-[12px] text-foreground cursor-pointer"><input type="checkbox" checked={highlight} onChange={(e) => setHighlight(e.target.checked)} className="accent-violet-500" /> {t('planForm.bestValue')}</label>
@@ -1047,15 +1048,15 @@ function AssignForm({ owner, owners, plans, onClose, onDone }) {
         <div className="p-5 space-y-3">
           <div>
             <label className={labelCls}>{t('assignForm.account')}</label>
-            <select className={inputCls} value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
+            <Select className={inputCls} value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
               {owners.map((o) => <option key={o.ownerId} value={o.ownerId}>{o.ownerName}{o.ownerEmail ? ` · ${o.ownerEmail}` : ''}</option>)}
-            </select>
+            </Select>
           </div>
           <div>
             <label className={labelCls}>{t('assignForm.plan')}</label>
-            <select className={inputCls} value={planId} onChange={(e) => setPlanId(e.target.value)}>
+            <Select className={inputCls} value={planId} onChange={(e) => setPlanId(e.target.value)}>
               {plans.map((p) => <option key={p.id} value={p.id}>{p.name} - {money(p.amount, p.currency)} / {p.period} ({p.tier})</option>)}
-            </select>
+            </Select>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div><label className={labelCls}>{plan ? t('assignForm.monthsWithDefault', { default: plan.months }) : t('assignForm.months')}</label><input className={inputCls} value={months} onChange={(e) => setMonths(e.target.value)} placeholder={plan ? String(plan.months) : '1'} /></div>
