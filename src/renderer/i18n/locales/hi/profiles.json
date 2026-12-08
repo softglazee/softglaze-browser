@@ -340,7 +340,10 @@
     "disableImagesUnit": "KB (0 KB का मतलब कोई इमेज लोड नहीं)",
     "randomFingerprint": "रैंडम फ़िंगरप्रिंट",
     "randomFingerprintDesc": "सिर्फ़ नई प्रोफ़ाइल के लिए: सेव करने पर प्रोफ़ाइल एक नए बने फ़िंगरप्रिंट पर बनती है, फिर इन टैब के मान उस पर लागू होते हैं। लॉन्च और बाद के बदलाव वही फ़िंगरप्रिंट रखते हैं।",
-    "loadExtensions": "SoftGlaze एक्सटेंशन लोड करें (Chrome-for-Testing इस्तेमाल करता है)"
+    "loadExtensions": "SoftGlaze एक्सटेंशन लोड करें (Chrome-for-Testing इस्तेमाल करता है)",
+    "searchEngine": "डिफ़ॉल्ट सर्च इंजन",
+    "searchEngineDefault": "डिफ़ॉल्ट (Google)",
+    "searchEngineHint": "एड्रेस बार इसका उपयोग करता है। टाइप किए गए शब्द इसी इंजन से खोजे जाते हैं और टाइप किए गए डोमेन साइट के रूप में खुलते हैं।"
   },
   "opt": {
     "forward": "फ़ॉरवर्ड",

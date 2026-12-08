@@ -364,7 +364,10 @@
     "disableImagesUnit": "KB (0 KB يعني عدم تحميل أي صور)",
     "randomFingerprint": "بصمة عشوائية",
     "randomFingerprintDesc": "للملفات الجديدة فقط: يبني الحفظ الملف على بصمة مولّدة حديثًا، ثم يطبّق القيم الموجودة في هذه التبويبات فوقها. التشغيل والتعديلات اللاحقة تحتفظ بالبصمة نفسها.",
-    "loadExtensions": "تحميل إضافات SoftGlaze (يستخدم Chrome-for-Testing)"
+    "loadExtensions": "تحميل إضافات SoftGlaze (يستخدم Chrome-for-Testing)",
+    "searchEngine": "محرك البحث الافتراضي",
+    "searchEngineDefault": "الافتراضي (Google)",
+    "searchEngineHint": "يستخدمه شريط العنوان. الكلمات المكتوبة يتم البحث عنها بهذا المحرك، والنطاقات المكتوبة تُفتح كمواقع."
   },
   "opt": {
     "forward": "تمرير",

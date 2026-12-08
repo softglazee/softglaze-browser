@@ -8,6 +8,7 @@ const puppeteer = require('puppeteer-extra');
 const StealthPlugin = require('puppeteer-extra-plugin-stealth');
 const { generateMediaDevices, buildBrandIdentity } = require('./fingerprintGenerator');
 const { doNotTrackFlag, dntPrefToWrite } = require('./doNotTrack');
+const { resolveSearchEngine, chromiumSearchProvider, rewriteChromeOmniboxSearch } = require('./searchEngines');
 const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
 const platform = require('./platform');
@@ -2250,55 +2251,28 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-// Omnibox guard: ungoogled-chromium's "No Search" default turns one typed word into http://<word>.
-// Prefs get MAC-reverted and policy shows "Managed by", so single-label http hosts are rewritten.
-// DuckDuckGo, not Google: Google 429s cookie-less /search from shared IPs. Override via searchUrl.
-const DEFAULT_SEARCH_TEMPLATE = 'https://duckduckgo.com/?q={searchTerms}';
-
-function omniboxSearchUrl(rawUrl, template) {
-  let u;
-  try { u = new URL(String(rawUrl || '')); } catch (e) { return null; }
-  if (u.protocol !== 'http:') return null;             // an https single label is deliberate
-  const host = u.hostname;
-  if (!host || host.includes('.')) return null;        // a real domain
-  if (host === 'localhost') return null;               // developer target
-  if (host.startsWith('[') || /^\d+$/.test(host)) return null; // IP literal / numeric
-  if (u.port) return null;                             // host:port is a deliberate target
-  // Everything after the bare host is still part of what was typed, e.g. `foo/bar`.
-  const typed = host + (u.pathname && u.pathname !== '/' ? u.pathname : '') + (u.search || '');
-  const tpl = String(template || '');
-  const use = tpl.includes('{searchTerms}') ? tpl : DEFAULT_SEARCH_TEMPLATE;
-  return use.replace('{searchTerms}', encodeURIComponent(typed));
-}
-
-// targetcreated can fire more than once per tab (blank first, then after navigation),
-// so track guarded pages or they would redirect twice.
+// Omnibox: the default engine itself comes from the profile extension (see searchEngines.js), which
+// works on the bundled anti-detect Chromium and Chrome for Testing. Real Chrome ignores an unpacked
+// extension's engine, so for a non-Google choice only, its omnibox's Google search is sent on to the
+// chosen engine. Passive: it listens, it never intercepts or edits requests.
+// targetcreated can fire more than once per tab, so track guarded pages or they would redirect twice.
 const omniboxGuarded = new WeakSet();
 
-function attachOmniboxSearchGuard(page, template) {
+function attachOmniboxSearchGuard(page, engine) {
   try {
-    if (!page || omniboxGuarded.has(page)) return;
+    if (!page || !engine || engine.id === 'google' || omniboxGuarded.has(page)) return;
     omniboxGuarded.add(page);
     const redirect = async (raw) => {
-      const target = omniboxSearchUrl(raw, template);
+      const target = rewriteChromeOmniboxSearch(raw, engine);
       if (!target) return;
       await page.goto(target, { waitUntil: 'domcontentloaded', timeout: 30000 }).catch(() => {});
     };
-    // Act on the request, not the committed URL: a failed http://<word> commits chrome-error://.
-    // Listening is passive (no request interception), so nothing is delayed or modified.
     page.on('request', (req) => {
       try {
         if (!req.isNavigationRequest()) return;
         if (req.frame() !== page.mainFrame()) return;
         redirect(req.url());
       } catch (e) { /* a guard must never break the session */ }
-    });
-    // Backstop in case the request event is missed but the frame still reports the failed URL.
-    page.on('framenavigated', (frame) => {
-      try {
-        if (frame !== page.mainFrame()) return;
-        redirect(frame.url());
-      } catch (e) { /* ignore */ }
     });
   } catch (e) { /* best-effort */ }
 }
@@ -3455,6 +3429,8 @@ async function writeFingerprintExtension(userDataDir, fpConfig, opts = {}) {
       world: 'MAIN'
     }]
   };
+  // Default search engine (anti-detect Chromium ships "No Search"; see searchEngines.js).
+  if (opts.searchProvider) manifest.chrome_settings_overrides = opts.searchProvider;
   // Override the NTP only for Chrome-for-Testing: CfT's chrome://newtab crashes the browser (0xC0000005)
   // on 151+. Real Chrome's NTP works, and overriding it trips the "changed by extension" bubble.
   if (opts.ntpOverride) {
@@ -3697,9 +3673,20 @@ async function launchProfileSessionNow(options = {}) {
   // override (its own NTP crashes); on fingerprint-chromium it shows a "changed by extension" prompt
   // on every new tab, itself an anti-detect tell.
   const isChromeForTesting = usingCft && !(chosenBrowser && chosenBrowser.antidetect);
+  // Default search engine: this profile's choice, else the app-wide one, else Google. Chrome for Testing
+  // and the anti-detect Chromium take it from the profile extension; real Chrome (no extension) is
+  // already Google, and a different choice there goes through the omnibox guard below.
+  const searchEngine = resolveSearchEngine(
+    browserSettings && browserSettings.profileSearchEngine,
+    browserSettings && browserSettings.searchEngine,
+    browserSettings && browserSettings.searchUrl
+  );
+  const isRealChrome = Boolean(chosenBrowser && chosenBrowser.isReal);
+  const extensionSetsEngine = !isRealChrome && (usingAntidetect || searchEngine.id !== 'google');
   const fpExtDir = await writeFingerprintExtension(userDataDir, fpConfig, {
     ntpOverride: isChromeForTesting,
-    searchUrl: browserSettings && browserSettings.searchUrl
+    searchUrl: searchEngine.searchUrl,
+    searchProvider: extensionSetsEngine ? chromiumSearchProvider(searchEngine) : null
   });
 
   // Chromium takes several unpacked extensions as a comma list; --disable-extensions-except and
@@ -4013,7 +4000,7 @@ async function launchProfileSessionNow(options = {}) {
   const pages = await browser.pages();
   const page = pages[0] || await browser.newPage();
   // Rescue omnibox searches on the first tab; new tabs get the guard in the targetcreated handler.
-  attachOmniboxSearchGuard(page, browserSettings && browserSettings.searchUrl);
+  attachOmniboxSearchGuard(page, isRealChrome ? searchEngine : null);
 
   const manualLat = profile.locationType === 'Custom' ? Number.parseFloat(profile.locationLat) : NaN;
   const manualLng = profile.locationType === 'Custom' ? Number.parseFloat(profile.locationLng) : NaN;
@@ -4080,7 +4067,7 @@ async function launchProfileSessionNow(options = {}) {
     // Attach the omnibox guard before the early returns: a "+" tab is blank at targetcreated and returns
     // early, yet it is the tab users type into. Safe: it only adds a listener (no CDP, auth or
     // interception, which crash transient internal tabs).
-    attachOmniboxSearchGuard(targetPage, browserSettings && browserSettings.searchUrl);
+    attachOmniboxSearchGuard(targetPage, isRealChrome ? searchEngine : null);
 
     let pageUrl = '';
     try { pageUrl = targetPage.url(); } catch (e) {}
@@ -5547,7 +5534,7 @@ module.exports = {
   // Reused by the Firefox engine so both engines open the same SoftGlaze start page.
   generateStartPage,
   // Exported for tests: is a navigation a broken "No Search" query to rewrite, or a real destination?
-  omniboxSearchUrl,
+  writeFingerprintExtension,
   // Shared with the Firefox engine: maps the proxy's geo to an IANA timezone and country locale.
   lookupProxyGeoNodeCached,
   // Shared with the Firefox engine's geo fallback.

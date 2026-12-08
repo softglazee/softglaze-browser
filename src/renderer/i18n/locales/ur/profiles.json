@@ -340,7 +340,10 @@
     "disableImagesUnit": "KB (0 KB کا مطلب کوئی تصویر لوڈ نہیں ہوگی)",
     "randomFingerprint": "رینڈم فنگر پرنٹ",
     "randomFingerprintDesc": "صرف نئی پروفائلز: محفوظ کرنے پر پروفائل ایک نئے بنے فنگر پرنٹ پر بنتی ہے، پھر ان ٹیبز کی ویلیوز اس پر لاگو ہوتی ہیں۔ لانچ اور بعد کی تبدیلیوں میں وہی فنگر پرنٹ رہتا ہے۔",
-    "loadExtensions": "SoftGlaze ایکسٹینشنز لوڈ کریں (Chrome-for-Testing استعمال کرتا ہے)"
+    "loadExtensions": "SoftGlaze ایکسٹینشنز لوڈ کریں (Chrome-for-Testing استعمال کرتا ہے)",
+    "searchEngine": "ڈیفالٹ سرچ انجن",
+    "searchEngineDefault": "ڈیفالٹ (Google)",
+    "searchEngineHint": "ایڈریس بار اسے استعمال کرتا ہے۔ ٹائپ کیے گئے الفاظ اسی انجن سے تلاش ہوتے ہیں اور ٹائپ کیے گئے ڈومین ویب سائٹ کے طور پر کھلتے ہیں۔"
   },
   "opt": {
     "forward": "فارورڈ",

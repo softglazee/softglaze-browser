@@ -340,7 +340,10 @@
     "disableImagesUnit": "KB (0 KB means no images loaded)",
     "randomFingerprint": "Random Fingerprint",
     "randomFingerprintDesc": "New profiles only: saving builds the profile on a freshly generated fingerprint, then applies the values on these tabs on top. Launches and later edits keep the same fingerprint.",
-    "loadExtensions": "Load SoftGlaze extensions (uses Chrome-for-Testing)"
+    "loadExtensions": "Load SoftGlaze extensions (uses Chrome-for-Testing)",
+    "searchEngine": "Default search engine",
+    "searchEngineDefault": "Default (Google)",
+    "searchEngineHint": "Used by the address bar. Typed words are searched with this engine; typed domains open as sites."
   },
   "opt": {
     "forward": "Forward",

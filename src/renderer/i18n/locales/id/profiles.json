@@ -334,7 +334,10 @@
     "disableImagesUnit": "KB (0 KB berarti tidak ada gambar dimuat)",
     "randomFingerprint": "Fingerprint acak",
     "randomFingerprintDesc": "Hanya profil baru: saat disimpan, profil dibuat dengan fingerprint yang baru dibuat, lalu nilai di tab ini diterapkan di atasnya. Pembukaan dan pengeditan berikutnya mempertahankan fingerprint yang sama.",
-    "loadExtensions": "Muat ekstensi SoftGlaze (memakai Chrome for Testing)"
+    "loadExtensions": "Muat ekstensi SoftGlaze (memakai Chrome for Testing)",
+    "searchEngine": "Mesin pencari default",
+    "searchEngineDefault": "Default (Google)",
+    "searchEngineHint": "Dipakai oleh bilah alamat. Kata yang diketik dicari dengan mesin ini, domain yang diketik dibuka sebagai situs."
   },
   "opt": {
     "forward": "Teruskan",

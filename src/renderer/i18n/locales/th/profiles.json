@@ -334,7 +334,10 @@
     "disableImagesUnit": "KB (0 KB หมายถึงไม่โหลดรูปภาพเลย)",
     "randomFingerprint": "ฟิงเกอร์พรินต์แบบสุ่ม",
     "randomFingerprintDesc": "เฉพาะโปรไฟล์ใหม่: เมื่อบันทึก ระบบจะสร้างโปรไฟล์บนฟิงเกอร์พรินต์ที่สร้างขึ้นใหม่ แล้วใช้ค่าในแท็บเหล่านี้ทับลงไป การเปิดและการแก้ไขในภายหลังจะใช้ฟิงเกอร์พรินต์เดิม",
-    "loadExtensions": "โหลดส่วนขยาย SoftGlaze (ใช้ Chrome for Testing)"
+    "loadExtensions": "โหลดส่วนขยาย SoftGlaze (ใช้ Chrome for Testing)",
+    "searchEngine": "เครื่องมือค้นหาเริ่มต้น",
+    "searchEngineDefault": "ค่าเริ่มต้น (Google)",
+    "searchEngineHint": "ใช้โดยแถบที่อยู่ คำที่พิมพ์จะถูกค้นหาด้วยเครื่องมือนี้ และโดเมนที่พิมพ์จะเปิดเป็นเว็บไซต์"
   },
   "opt": {
     "forward": "ส่งต่อ",

@@ -340,7 +340,10 @@
     "disableImagesUnit": "KB (0 KB nghĩa là không tải hình ảnh nào)",
     "randomFingerprint": "Dấu vân tay ngẫu nhiên",
     "randomFingerprintDesc": "Chỉ cho hồ sơ mới: khi lưu, hồ sơ được tạo trên một dấu vân tay mới sinh, rồi áp dụng các giá trị ở các thẻ này lên trên. Các lần khởi chạy và chỉnh sửa sau vẫn giữ nguyên dấu vân tay.",
-    "loadExtensions": "Tải tiện ích SoftGlaze (dùng Chrome-for-Testing)"
+    "loadExtensions": "Tải tiện ích SoftGlaze (dùng Chrome-for-Testing)",
+    "searchEngine": "Công cụ tìm kiếm mặc định",
+    "searchEngineDefault": "Mặc định (Google)",
+    "searchEngineHint": "Thanh địa chỉ dùng công cụ này. Từ gõ vào sẽ được tìm bằng công cụ này, tên miền gõ vào sẽ mở như trang web."
   },
   "opt": {
     "forward": "Chuyển tiếp",

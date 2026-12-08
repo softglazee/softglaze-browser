@@ -389,6 +389,7 @@ const initialProfileData = {
   syncItems: { cookie: true, passwords: true, bookmarks: true, localStorage: true, indexedDB: true, extensionData: true, history: false },
   advancedBrowser: 'Global',
   browserSettings: {
+    searchEngine: 'default',
     matchTimezone: true, allowChromeSignIn: false, offerTranslate: false, disableDevTools: false, disableExtInstall: false,
     enableVirtualCamera: false, enableMobileSim: false, startupAction: 'lastPage', onlyOpenWithProxy: false,
     onlyOpenExtLoaded: false, checkCountryMatch: false, secureAccess: false, disableVideos: false, disableImagesLimit: '0',
@@ -396,6 +397,13 @@ const initialProfileData = {
   },
   randomFingerprint: false,
 };
+
+// Brand names, so they are not translated. Ids match src/main/searchEngines.js.
+const SEARCH_ENGINE_OPTIONS = [
+  { id: 'google', name: 'Google' }, { id: 'bing', name: 'Bing' }, { id: 'duckduckgo', name: 'DuckDuckGo' },
+  { id: 'yahoo', name: 'Yahoo' }, { id: 'yandex', name: 'Yandex' }, { id: 'brave', name: 'Brave Search' },
+  { id: 'ecosia', name: 'Ecosia' }, { id: 'startpage', name: 'Startpage' }
+];
 
 // Bulk-tag dialog; useDialog adds Escape, focus trap and scroll lock.
 function TagModal({ onClose, count, tagInput, setTagInput, allTags, bulkBusy, onAssign }) {
@@ -2393,6 +2401,13 @@ export default function ProfilesPage() {
                       </div>
                     </FpRow>
                   )}
+
+                  <FpRow label={t('advanced.searchEngine')} description={t('advanced.searchEngineHint')}>
+                    <CustomSelect value={pd.browserSettings.searchEngine || 'default'} onChange={e => updateNestedPd('browserSettings', 'searchEngine', e.target.value)} className="w-full sm:w-[320px]" ariaLabel={t('advanced.searchEngine')}>
+                      <option value="default">{t('advanced.searchEngineDefault')}</option>
+                      {SEARCH_ENGINE_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </CustomSelect>
+                  </FpRow>
 
                   <FpRow label={t('advanced.browserSettings')} description={SHOW_UNAPPLIED_SETTINGS ? t('advanced.browserSettingsDesc') : undefined}>
                     <div className="space-y-4">

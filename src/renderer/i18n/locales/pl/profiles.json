@@ -352,7 +352,10 @@
     "disableImagesUnit": "KB (0 KB oznacza brak obrazów)",
     "randomFingerprint": "Losowy odcisk",
     "randomFingerprintDesc": "Tylko nowe profile: zapis tworzy profil na świeżo wygenerowanym odcisku, a potem nakłada wartości z tych kart. Uruchomienia i późniejsze edycje zachowują ten sam odcisk.",
-    "loadExtensions": "Ładuj rozszerzenia SoftGlaze (używa Chrome for Testing)"
+    "loadExtensions": "Ładuj rozszerzenia SoftGlaze (używa Chrome for Testing)",
+    "searchEngine": "Domyślna wyszukiwarka",
+    "searchEngineDefault": "Domyślna (Google)",
+    "searchEngineHint": "Używana przez pasek adresu. Wpisane słowa są wyszukiwane w tej wyszukiwarce, a wpisane domeny otwierają się jako strony."
   },
   "opt": {
     "forward": "Forward",
