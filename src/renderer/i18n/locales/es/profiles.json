@@ -340,7 +340,10 @@
     "disableImagesUnit": "KB (0 KB significa que no se cargan imágenes)",
     "randomFingerprint": "Huella digital aleatoria",
     "randomFingerprintDesc": "Solo para perfiles nuevos: al guardar, el perfil parte de una huella digital recién generada y encima se aplican los valores de estas pestañas. Los inicios y las ediciones posteriores conservan la misma huella.",
-    "loadExtensions": "Cargar extensiones de SoftGlaze (usa Chrome-for-Testing)"
+    "loadExtensions": "Cargar extensiones de SoftGlaze (usa Chrome-for-Testing)",
+    "searchEngine": "Motor de búsqueda predeterminado",
+    "searchEngineDefault": "Predeterminado (Google)",
+    "searchEngineHint": "Lo usa la barra de direcciones. Las palabras escritas se buscan con este motor y los dominios escritos se abren como sitios."
   },
   "opt": {
     "forward": "Reenviar",

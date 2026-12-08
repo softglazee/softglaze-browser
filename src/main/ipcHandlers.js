@@ -9152,6 +9152,8 @@ async function launchProfileNow(payload) {
     let perProfileBrowser = {};
     try { perProfileBrowser = profile.browserSettingsJson ? JSON.parse(profile.browserSettingsJson) : {}; } catch (e) { perProfileBrowser = {}; }
     const loadExtensions = perProfileBrowser.loadExtensions === true;
+    // This profile's default search engine (editor Advanced tab); 'default' or unset follows the app-wide choice.
+    browserSettings.profileSearchEngine = perProfileBrowser.searchEngine;
     const globalExtensionDirs = loadExtensions ? await extensionManager.resolveGlobalExtensionDirs() : [];
 
     undoLauncher = recordSessionLauncher(profile.id, launchedBy);

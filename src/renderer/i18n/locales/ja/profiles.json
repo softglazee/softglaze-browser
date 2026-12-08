@@ -334,7 +334,10 @@
     "disableImagesUnit": "KB (0 KB は画像をまったく読み込まない)",
     "randomFingerprint": "ランダムなフィンガープリント",
     "randomFingerprintDesc": "新規プロファイルのみ: 保存時に新しく生成したフィンガープリントでプロファイルを作成し、その上にこれらのタブの値を適用します。起動時や後の編集では同じフィンガープリントが維持されます。",
-    "loadExtensions": "SoftGlaze 拡張機能を読み込む (Chrome for Testing を使用)"
+    "loadExtensions": "SoftGlaze 拡張機能を読み込む (Chrome for Testing を使用)",
+    "searchEngine": "既定の検索エンジン",
+    "searchEngineDefault": "既定 (Google)",
+    "searchEngineHint": "アドレスバーで使用されます。入力した語句はこの検索エンジンで検索され、入力したドメインはサイトとして開きます。"
   },
   "opt": {
     "forward": "転送",
