@@ -401,14 +401,17 @@ const FP_CHROMIUM_REPO = 'adryfish/fingerprint-chromium';
 // Pinned release asset per platform, by version, name, size and SHA-256 as GitHub reports them. A tag
 // can have its assets replaced after publication, so a download that does not match is deleted, never
 // run. Bump deliberately after re-validating a newer release rather than tracking "latest".
-// 150 (Windows, Linux): measured 9 Dec 2026 through DataImpulse UK residential exits, 148 had 24-38
-// TLS tunnels reset per 5 sites (pages failing) while 150 and real Chrome 158 had none. 150 has no
-// macOS build, so macOS stays on 148.
+// 150.0.7871.186 was tried (9 Dec 2026): its TLS is accepted by DataImpulse residential exits where
+// 148's is reset, BUT its canvas spoofing hangs pages for good (BrowserScan, Pixelscan, CreepJS,
+// Facebook, YouTube, browserleaks canvas: main thread stops ~15 s after load, every seed; 148 with the
+// same flags and 150 with --disable-spoofing=canvas do not). Do not pin 150 again until that is fixed.
+// Its pins, for reference: win zip 193743241 / 4d549c326e51ebbabf562fd365eb5380d9d4a81200da2c60f075c688d9a77e03,
+// linux tar.xz 145806232 / 48eff860053efd9ad498d51370f0a1f59f983df39c02a72ad2a8682cdead4055.
 const FP_CHROMIUM_ASSETS = Object.freeze({
-  'win64': { version: '150.0.7871.186', name: 'ungoogled-chromium_150.0.7871.186-1.1_windows_x64.zip', size: 193743241, sha256: '4d549c326e51ebbabf562fd365eb5380d9d4a81200da2c60f075c688d9a77e03' },
+  'win64': { version: '148.0.7778.215', name: 'ungoogled-chromium_148.0.7778.215-1.1_windows_x64.zip', size: 189767686, sha256: '9ef3f471b7a6641b4224532522b29141ce3746e27d55788d88e2fd951f362579' },
   'mac-x64': { version: '148.0.7778.215', name: 'ungoogled-chromium_148.0.7778.215-1.1_macos.dmg', size: 140187500, sha256: 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679' },
   'mac-arm64': { version: '148.0.7778.215', name: 'ungoogled-chromium_148.0.7778.215-1.1_macos.dmg', size: 140187500, sha256: 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679' },
-  'linux64': { version: '150.0.7871.186', name: 'ungoogled-chromium-150.0.7871.186-1-x86_64_linux.tar.xz', size: 145806232, sha256: '48eff860053efd9ad498d51370f0a1f59f983df39c02a72ad2a8682cdead4055' }
+  'linux64': { version: '148.0.7778.215', name: 'ungoogled-chromium-148.0.7778.215-1-x86_64_linux.tar.xz', size: 141269020, sha256: '70d239830332e5820aa34dfcb284161cac0429eee25da642830afe04bda717f4' }
 });
 // The asset for this machine. The macOS .dmg serves both arches (an x64 build runs under Rosetta
 // on Apple Silicon if it is not universal).
