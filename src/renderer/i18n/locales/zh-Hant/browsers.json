@@ -24,7 +24,9 @@
     "installing": "正在安裝",
     "verifying": "正在驗證",
     "downloading": "正在下載",
-    "download": "下載（約 180 MB）"
+    "download": "下載（約 180 MB）",
+    "defaultBadge": "預設",
+    "versionsNote": "引擎版本並行安裝。設為自動的設定檔使用最新版本;開啟畫布雜訊的設定檔使用 148,因為 150 的畫布雜訊會讓頁面卡死。"
   },
   "firefox": {
     "heading": "Firefox",

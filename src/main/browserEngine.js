@@ -4506,7 +4506,7 @@ async function launchProfileSessionNow(options = {}) {
 
   // Emit and return inside the guard try: sessionId, wsEndpoint and the rest are block-scoped to it.
   emitSessionEvent({ type: 'launched', sessionId, profileId: (profileId != null ? Number(profileId) : null), engine: 'chrome', pid: sessionPid });
-  return { sessionId, userDataDir, wsEndpoint, injectionOk: !injectionDegraded, geoDegraded: Boolean(geoWarning), geoWarning, engineVersion: engineChoice ? engineChoice.version : null, engineWarning: (engineChoice && engineChoice.warning) || null };
+  return { sessionId, userDataDir, wsEndpoint, engineVersion: engineChoice ? engineChoice.version : null, engineWarning: (engineChoice && engineChoice.warning) || null, injectionOk: !injectionDegraded, geoDegraded: Boolean(geoWarning), geoWarning };
 
   } catch (launchErr) {
     // Setup failed before registration: close the orphaned browser and relay, then rethrow.

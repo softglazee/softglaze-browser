@@ -24,7 +24,9 @@
     "installing": "Instalando",
     "verifying": "Verificando",
     "downloading": "Baixando",
-    "download": "Baixar (~180 MB)"
+    "download": "Baixar (~180 MB)",
+    "defaultBadge": "Padrão",
+    "versionsNote": "As versões do motor são instaladas lado a lado. Perfis em Auto usam a mais recente; perfis com ruído de canvas ativado usam a 148, porque o ruído de canvas da 150 congela as páginas."
   },
   "firefox": {
     "heading": "Firefox",

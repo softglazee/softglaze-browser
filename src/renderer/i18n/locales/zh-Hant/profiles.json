@@ -228,7 +228,7 @@
     "hardwareNoise": "硬體雜訊和圖形",
     "hardwareNoiseSub": "Canvas、WebGL、音訊雜訊和 GPU 元資料",
     "canvasNoise": "Canvas 雜訊",
-    "canvasNoiseDesc": "在標準引擎上，此開關不會改變 2D canvas 繪圖。在 fingerprint-chromium 引擎上，它開啟或關閉 canvas 雜訊；關閉時顯示本機真實的 canvas，指紋檢測工具不會將其標記為偽裝。",
+    "canvasNoiseDesc": "在標準引擎上,此開關不會改變 2D 畫布繪製。在 fingerprint-chromium 引擎上,它用於開啟或關閉畫布雜訊。建議關閉:偵測工具會把畫布雜訊判定為偽裝,而關閉後顯示的是這台電腦真實的畫布。",
     "webglImageNoise": "WebGL 影象雜訊",
     "audioContextNoise": "AudioContext 雜訊",
     "clientRectsNoise": "ClientRects 雜訊",
@@ -343,7 +343,10 @@
     "loadExtensions": "載入 SoftGlaze 擴充功能（使用 Chrome for Testing）",
     "searchEngine": "預設搜尋引擎",
     "searchEngineDefault": "預設 (DuckDuckGo)",
-    "searchEngineHint": "網址列使用此引擎。輸入的字詞會以它搜尋，輸入的網域會作為網站開啟。"
+    "searchEngineHint": "網址列使用此引擎。輸入的字詞會以它搜尋，輸入的網域會作為網站開啟。",
+    "engineVersion": "引擎版本",
+    "engineVersionAuto": "自動(建議)",
+    "engineVersionHint": "自動使用最新的引擎;開啟畫布雜訊的設定檔使用 148,因為 150 的畫布雜訊會讓頁面卡死。"
   },
   "opt": {
     "forward": "轉發",

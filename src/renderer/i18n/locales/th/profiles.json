@@ -224,7 +224,7 @@
     "hardwareNoise": "สัญญาณรบกวนฮาร์ดแวร์และกราฟิก",
     "hardwareNoiseSub": "สัญญาณรบกวน Canvas, WebGL, เสียง และข้อมูล GPU",
     "canvasNoise": "สัญญาณรบกวน Canvas",
-    "canvasNoiseDesc": "ในเอนจินมาตรฐาน สวิตช์นี้ไม่เปลี่ยนภาพวาด canvas 2D ในเอนจิน fingerprint-chromium สวิตช์นี้เปิดหรือปิด noise ของ canvas เมื่อปิดจะแสดง canvas จริงของคอมพิวเตอร์เครื่องนี้ ซึ่งตัวสแกนลายนิ้วมือไม่ระบุว่าถูกปิดบัง",
+    "canvasNoiseDesc": "บนเอนจินมาตรฐาน สวิตช์นี้ไม่เปลี่ยนภาพวาด canvas 2D บนเอนจิน fingerprint-chromium สวิตช์นี้เปิดหรือปิดสัญญาณรบกวน canvas แนะนำให้ปิด เพราะตัวสแกนมองว่าสัญญาณรบกวน canvas คือการปกปิด ส่วนเมื่อปิดจะแสดง canvas จริงของเครื่องนี้",
     "webglImageNoise": "สัญญาณรบกวนภาพ WebGL",
     "audioContextNoise": "สัญญาณรบกวน AudioContext",
     "clientRectsNoise": "สัญญาณรบกวน ClientRects",
@@ -337,7 +337,10 @@
     "loadExtensions": "โหลดส่วนขยาย SoftGlaze (ใช้ Chrome for Testing)",
     "searchEngine": "เครื่องมือค้นหาเริ่มต้น",
     "searchEngineDefault": "ค่าเริ่มต้น (DuckDuckGo)",
-    "searchEngineHint": "ใช้โดยแถบที่อยู่ คำที่พิมพ์จะถูกค้นหาด้วยเครื่องมือนี้ และโดเมนที่พิมพ์จะเปิดเป็นเว็บไซต์"
+    "searchEngineHint": "ใช้โดยแถบที่อยู่ คำที่พิมพ์จะถูกค้นหาด้วยเครื่องมือนี้ และโดเมนที่พิมพ์จะเปิดเป็นเว็บไซต์",
+    "engineVersion": "เวอร์ชันเอนจิน",
+    "engineVersionAuto": "อัตโนมัติ (แนะนำ)",
+    "engineVersionHint": "อัตโนมัติจะใช้เอนจินใหม่สุด ส่วนโปรไฟล์ที่เปิดสัญญาณรบกวน canvas จะใช้ 148 เพราะสัญญาณรบกวน canvas ของ 150 ทำให้หน้าเว็บค้าง"
   },
   "opt": {
     "forward": "ส่งต่อ",

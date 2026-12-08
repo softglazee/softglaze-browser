@@ -24,7 +24,9 @@
     "installing": "正在安装",
     "verifying": "正在验证",
     "downloading": "正在下载",
-    "download": "下载（约 180 MB）"
+    "download": "下载（约 180 MB）",
+    "defaultBadge": "默认",
+    "versionsNote": "引擎版本并行安装。设为自动的配置文件使用最新版本;开启画布噪声的配置文件使用 148,因为 150 的画布噪声会让页面卡死。"
   },
   "firefox": {
     "heading": "Firefox",

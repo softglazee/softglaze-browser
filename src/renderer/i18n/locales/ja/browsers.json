@@ -24,7 +24,9 @@
     "installing": "インストール中",
     "verifying": "検証中",
     "downloading": "ダウンロード中",
-    "download": "ダウンロード（約180 MB）"
+    "download": "ダウンロード（約180 MB）",
+    "defaultBadge": "既定",
+    "versionsNote": "エンジンのバージョンは並べてインストールされます。自動のプロファイルは最新版を使い、キャンバスノイズがオンのプロファイルは 148 を使います。150 のキャンバスノイズはページを固まらせるためです。"
   },
   "firefox": {
     "heading": "Firefox",

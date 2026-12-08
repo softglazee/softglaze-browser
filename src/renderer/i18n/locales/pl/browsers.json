@@ -24,7 +24,9 @@
     "installing": "Instalowanie",
     "verifying": "Weryfikowanie",
     "downloading": "Pobieranie",
-    "download": "Pobierz (~180 MB)"
+    "download": "Pobierz (~180 MB)",
+    "defaultBadge": "Domyślna",
+    "versionsNote": "Wersje silnika instalują się obok siebie. Profile w trybie Auto używają najnowszej; profile z włączonym szumem canvas używają 148, ponieważ szum canvas w 150 zawiesza strony."
   },
   "firefox": {
     "heading": "Firefox",

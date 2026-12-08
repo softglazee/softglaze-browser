@@ -228,7 +228,7 @@
     "hardwareNoise": "Hardware Noise & Graphics",
     "hardwareNoiseSub": "Canvas, WebGL, audio noise & GPU metadata",
     "canvasNoise": "Canvas Noise",
-    "canvasNoiseDesc": "On the standard engine this switch does not change 2D canvas drawings. On the fingerprint-chromium engine it turns canvas noise on or off; off shows this computer's real canvas, which fingerprint scanners do not flag as masked.",
+    "canvasNoiseDesc": "On the standard engine this switch does not change 2D canvas drawings. On the fingerprint-chromium engine it turns canvas noise on or off. Off is recommended: scanners flag canvas noise as masking, while off shows this computer's real canvas.",
     "webglImageNoise": "WebGL Image Noise",
     "audioContextNoise": "AudioContext Noise",
     "clientRectsNoise": "ClientRects Noise",
@@ -343,7 +343,10 @@
     "loadExtensions": "Load SoftGlaze extensions (uses Chrome-for-Testing)",
     "searchEngine": "Default search engine",
     "searchEngineDefault": "Default (DuckDuckGo)",
-    "searchEngineHint": "Used by the address bar. Typed words are searched with this engine; typed domains open as sites."
+    "searchEngineHint": "Used by the address bar. Typed words are searched with this engine; typed domains open as sites.",
+    "engineVersion": "Engine version",
+    "engineVersionAuto": "Auto (recommended)",
+    "engineVersionHint": "Auto uses the newest engine; profiles with canvas noise on use 148, because 150's canvas noise freezes pages."
   },
   "opt": {
     "forward": "Forward",

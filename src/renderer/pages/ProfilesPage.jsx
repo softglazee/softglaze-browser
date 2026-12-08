@@ -353,7 +353,8 @@ const initialProfileData = {
   fontsType: 'Default',
   fontsList: [], // Fonts > Custom: the fonts websites may see (empty = this OS's standard set)
   
-  canvasNoise: true,
+  // Off for new profiles: scanners (BrowserScan, Pixelscan) flag the engine's canvas noise.
+  canvasNoise: false,
   webglImageNoise: true,
   audioContextNoise: true,
   clientRectsNoise: true,
@@ -390,6 +391,7 @@ const initialProfileData = {
   advancedBrowser: 'Global',
   browserSettings: {
     searchEngine: 'default',
+    engineVersion: 'auto',
     matchTimezone: true, allowChromeSignIn: false, offerTranslate: false, disableDevTools: false, disableExtInstall: false,
     enableVirtualCamera: false, enableMobileSim: false, startupAction: 'lastPage', onlyOpenWithProxy: false,
     onlyOpenExtLoaded: false, checkCountryMatch: false, secureAccess: false, disableVideos: false, disableImagesLimit: '0',
@@ -575,6 +577,15 @@ export default function ProfilesPage() {
   const [view, setView] = useState('list');
   const [activeTab, setActiveTab] = useState('General');
   const [pd, setPd] = useState(initialProfileData);
+  // Anti-detect engine versions this system has in the catalog (Advanced tab "Engine version"), newest first.
+  const [engineVersions, setEngineVersions] = useState([]);
+  useEffect(() => {
+    let alive = true;
+    softglazeApi.browsers.antidetectEngineList()
+      .then((list) => { if (alive && Array.isArray(list)) setEngineVersions(list.filter((e) => e.available).map((e) => e.version)); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const [checkingProxy, setCheckingProxy] = useState(false);
   const [showProxyPass, setShowProxyPass] = useState(false);
@@ -2406,6 +2417,13 @@ export default function ProfilesPage() {
                     <CustomSelect value={pd.browserSettings.searchEngine || 'default'} onChange={e => updateNestedPd('browserSettings', 'searchEngine', e.target.value)} className="w-full sm:w-[320px]" ariaLabel={t('advanced.searchEngine')}>
                       <option value="default">{t('advanced.searchEngineDefault')}</option>
                       {SEARCH_ENGINE_OPTIONS.map(o => <option key={o.id} value={o.id}>{o.name}</option>)}
+                    </CustomSelect>
+                  </FpRow>
+
+                  <FpRow label={t('advanced.engineVersion')} description={t('advanced.engineVersionHint')}>
+                    <CustomSelect value={pd.browserSettings.engineVersion || 'auto'} onChange={e => updateNestedPd('browserSettings', 'engineVersion', e.target.value)} className="w-full sm:w-[320px]" ariaLabel={t('advanced.engineVersion')}>
+                      <option value="auto">{t('advanced.engineVersionAuto')}</option>
+                      {engineVersions.map(v => <option key={v} value={v}>{v}</option>)}
                     </CustomSelect>
                   </FpRow>
 

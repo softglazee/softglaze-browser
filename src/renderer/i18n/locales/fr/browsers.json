@@ -24,7 +24,9 @@
     "installing": "Installation",
     "verifying": "Vérification",
     "downloading": "Téléchargement",
-    "download": "Télécharger (~180 Mo)"
+    "download": "Télécharger (~180 Mo)",
+    "defaultBadge": "Par défaut",
+    "versionsNote": "Les versions du moteur s'installent côte à côte. Les profils en Auto utilisent la plus récente ; les profils avec bruit canvas activé utilisent 148, car le bruit canvas de 150 fige les pages."
   },
   "firefox": {
     "heading": "Firefox",

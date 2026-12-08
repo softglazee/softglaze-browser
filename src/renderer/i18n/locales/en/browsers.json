@@ -24,7 +24,9 @@
     "installing": "Installing",
     "verifying": "Verifying",
     "downloading": "Downloading",
-    "download": "Download (~180 MB)"
+    "download": "Download (~180 MB)",
+    "defaultBadge": "Default",
+    "versionsNote": "Engine versions are installed side by side. Profiles on Auto use the newest one; profiles with canvas noise on use 148, because 150's canvas noise freezes pages."
   },
   "firefox": {
     "heading": "Firefox",

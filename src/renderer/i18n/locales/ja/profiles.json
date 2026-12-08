@@ -224,7 +224,7 @@
     "hardwareNoise": "ハードウェアのノイズとグラフィックス",
     "hardwareNoiseSub": "Canvas、WebGL、オーディオのノイズと GPU のメタデータ",
     "canvasNoise": "Canvas ノイズ",
-    "canvasNoiseDesc": "標準エンジンでは、このスイッチは 2D canvas の描画を変更しません。fingerprint-chromium エンジンでは canvas ノイズのオン／オフを切り替えます。オフにするとこのコンピューター本来の canvas になり、フィンガープリントスキャナーに偽装と判定されません。",
+    "canvasNoiseDesc": "標準エンジンでは、このスイッチは 2D キャンバスの描画を変えません。fingerprint-chromium エンジンでは、キャンバスノイズのオンとオフを切り替えます。オフを推奨します。スキャナーはキャンバスノイズを偽装として検出しますが、オフならこのコンピューター本来のキャンバスが表示されます。",
     "webglImageNoise": "WebGL 画像ノイズ",
     "audioContextNoise": "AudioContext ノイズ",
     "clientRectsNoise": "ClientRects ノイズ",
@@ -337,7 +337,10 @@
     "loadExtensions": "SoftGlaze 拡張機能を読み込む (Chrome for Testing を使用)",
     "searchEngine": "既定の検索エンジン",
     "searchEngineDefault": "既定 (DuckDuckGo)",
-    "searchEngineHint": "アドレスバーで使用されます。入力した語句はこの検索エンジンで検索され、入力したドメインはサイトとして開きます。"
+    "searchEngineHint": "アドレスバーで使用されます。入力した語句はこの検索エンジンで検索され、入力したドメインはサイトとして開きます。",
+    "engineVersion": "エンジンのバージョン",
+    "engineVersionAuto": "自動(推奨)",
+    "engineVersionHint": "自動は最新のエンジンを使います。キャンバスノイズがオンのプロファイルは 148 を使います。150 のキャンバスノイズはページを固まらせるためです。"
   },
   "opt": {
     "forward": "転送",

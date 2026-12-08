@@ -228,7 +228,7 @@
     "hardwareNoise": "Donanım Gürültüsü ve Grafik",
     "hardwareNoiseSub": "Canvas, WebGL, ses gürültüsü ve GPU meta verileri",
     "canvasNoise": "Canvas gürültüsü",
-    "canvasNoiseDesc": "Standart motorda bu anahtar 2D canvas çizimlerini değiştirmez. fingerprint-chromium motorunda canvas gürültüsünü açar veya kapatır; kapalıyken bu bilgisayarın gerçek canvas'ı görünür ve parmak izi tarayıcıları bunu maskelenmiş olarak işaretlemez.",
+    "canvasNoiseDesc": "Standart motorda bu anahtar 2B canvas çizimlerini değiştirmez. fingerprint-chromium motorunda canvas gürültüsünü açar veya kapatır. Kapalı önerilir: tarayıcı denetleyicileri canvas gürültüsünü maskeleme olarak işaretler, kapalıyken bu bilgisayarın gerçek canvas'ı görünür.",
     "webglImageNoise": "WebGL görüntü gürültüsü",
     "audioContextNoise": "AudioContext gürültüsü",
     "clientRectsNoise": "ClientRects gürültüsü",
@@ -343,7 +343,10 @@
     "loadExtensions": "SoftGlaze uzantılarını yükle (Chrome for Testing kullanır)",
     "searchEngine": "Varsayılan arama motoru",
     "searchEngineDefault": "Varsayılan (DuckDuckGo)",
-    "searchEngineHint": "Adres çubuğu tarafından kullanılır. Yazılan sözcükler bu motorla aranır, yazılan alan adları site olarak açılır."
+    "searchEngineHint": "Adres çubuğu tarafından kullanılır. Yazılan sözcükler bu motorla aranır, yazılan alan adları site olarak açılır.",
+    "engineVersion": "Motor sürümü",
+    "engineVersionAuto": "Otomatik (önerilen)",
+    "engineVersionHint": "Otomatik en yeni motoru kullanır; canvas gürültüsü açık profiller 148 kullanır, çünkü 150'nin canvas gürültüsü sayfaları dondurur."
   },
   "opt": {
     "forward": "Forward",

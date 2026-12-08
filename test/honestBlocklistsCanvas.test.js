@@ -160,14 +160,14 @@ test('the help text matches the engine: standard engine leaves 2D canvas alone, 
   assert.ok(block, 'the canvas branch of the injected fingerprint script still exists');
   const body = block[1].split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('//'));
   assert.deepEqual(body, [], 'the standard engine does not patch canvas (only comments in the block)');
-  assert.match(extractFunction(ENGINE, 'buildAntidetectFlags'), /profile\.canvasNoise === false\) off\.push\('canvas'\)/,
+  assert.match(extractFunction(ENGINE, 'buildAntidetectFlags'), /profile\.canvasNoise === false \|\| \(opts && opts\.disableCanvas\)\) off\.push\('canvas'\)/,
     'fingerprint-chromium flags turn canvas noise off with the switch (--disable-spoofing=canvas)');
   assert.match(ENGINE, /if \(profile\.canvasNoise !== false \|\| profile\.webglImageNoise !== false\) \{/,
     'the ANGLE pin still follows the two switches, unchanged');
 });
 
 test('stored values stay compatible: create, batch import column "Canvas" and export', () => {
-  assert.match(IPC, /canvasNoise: input\.canvasNoise !== false,/, 'new profiles still default to on');
+  assert.match(IPC, /canvasNoise: input\.canvasNoise === true,/, 'new profiles default to off (scanners flag the engine canvas noise)');
 
   // Export: the "Canvas" column still writes Noise / Real from canvasNoise.
   const ctx = { module: {} };

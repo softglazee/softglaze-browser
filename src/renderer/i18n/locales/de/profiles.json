@@ -228,7 +228,7 @@
     "hardwareNoise": "Hardware-Rauschen & Grafik",
     "hardwareNoiseSub": "Canvas-, WebGL-, Audio-Rauschen & GPU-Metadaten",
     "canvasNoise": "Canvas-Rauschen",
-    "canvasNoiseDesc": "In der Standard-Engine ändert dieser Schalter 2D-Canvas-Zeichnungen nicht. In der fingerprint-chromium-Engine schaltet er das Canvas-Rauschen ein oder aus; aus zeigt das echte Canvas dieses Computers, das Fingerprint-Scanner nicht als maskiert melden.",
+    "canvasNoiseDesc": "Auf der Standard-Engine ändert dieser Schalter keine 2D-Canvas-Zeichnungen. Auf der Engine fingerprint-chromium schaltet er das Canvas-Rauschen ein oder aus. Aus wird empfohlen: Scanner melden Canvas-Rauschen als Verschleierung, während Aus das echte Canvas dieses Computers zeigt.",
     "webglImageNoise": "WebGL-Bildrauschen",
     "audioContextNoise": "AudioContext-Rauschen",
     "clientRectsNoise": "ClientRects-Rauschen",
@@ -343,7 +343,10 @@
     "loadExtensions": "SoftGlaze-Erweiterungen laden (nutzt Chrome for Testing)",
     "searchEngine": "Standardsuchmaschine",
     "searchEngineDefault": "Standard (DuckDuckGo)",
-    "searchEngineHint": "Wird von der Adressleiste verwendet. Eingegebene Wörter werden mit dieser Suchmaschine gesucht, eingegebene Domains als Websites geöffnet."
+    "searchEngineHint": "Wird von der Adressleiste verwendet. Eingegebene Wörter werden mit dieser Suchmaschine gesucht, eingegebene Domains als Websites geöffnet.",
+    "engineVersion": "Engine-Version",
+    "engineVersionAuto": "Auto (empfohlen)",
+    "engineVersionHint": "Auto nutzt die neueste Engine; Profile mit aktivem Canvas-Rauschen nutzen 148, weil das Canvas-Rauschen von 150 Seiten einfrieren lässt."
   },
   "opt": {
     "forward": "Weiterleiten",

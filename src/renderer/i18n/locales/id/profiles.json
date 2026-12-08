@@ -224,7 +224,7 @@
     "hardwareNoise": "Noise perangkat keras & grafis",
     "hardwareNoiseSub": "Canvas, WebGL, noise audio & metadata GPU",
     "canvasNoise": "Noise canvas",
-    "canvasNoiseDesc": "Pada mesin standar, sakelar ini tidak mengubah gambar canvas 2D. Pada mesin fingerprint-chromium, sakelar ini menyalakan atau mematikan noise canvas; jika mati, canvas asli komputer ini yang tampil, dan pemindai sidik jari tidak menandainya sebagai disamarkan.",
+    "canvasNoiseDesc": "Pada mesin standar, sakelar ini tidak mengubah gambar canvas 2D. Pada mesin fingerprint-chromium, sakelar ini menyalakan atau mematikan noise canvas. Disarankan mati: pemindai menandai noise canvas sebagai penyamaran, sedangkan mati menampilkan canvas asli komputer ini.",
     "webglImageNoise": "Noise gambar WebGL",
     "audioContextNoise": "Noise AudioContext",
     "clientRectsNoise": "Noise ClientRects",
@@ -337,7 +337,10 @@
     "loadExtensions": "Muat ekstensi SoftGlaze (memakai Chrome for Testing)",
     "searchEngine": "Mesin pencari default",
     "searchEngineDefault": "Default (DuckDuckGo)",
-    "searchEngineHint": "Dipakai oleh bilah alamat. Kata yang diketik dicari dengan mesin ini, domain yang diketik dibuka sebagai situs."
+    "searchEngineHint": "Dipakai oleh bilah alamat. Kata yang diketik dicari dengan mesin ini, domain yang diketik dibuka sebagai situs.",
+    "engineVersion": "Versi mesin",
+    "engineVersionAuto": "Otomatis (disarankan)",
+    "engineVersionHint": "Otomatis memakai mesin terbaru; profil dengan noise canvas aktif memakai 148, karena noise canvas pada 150 membuat halaman macet."
   },
   "opt": {
     "forward": "Teruskan",

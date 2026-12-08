@@ -24,7 +24,9 @@
     "installing": "Memasang",
     "verifying": "Memverifikasi",
     "downloading": "Mengunduh",
-    "download": "Unduh (~180 MB)"
+    "download": "Unduh (~180 MB)",
+    "defaultBadge": "Bawaan",
+    "versionsNote": "Versi mesin dipasang berdampingan. Profil dengan Otomatis memakai yang terbaru; profil dengan noise canvas aktif memakai 148, karena noise canvas pada 150 membuat halaman macet."
   },
   "firefox": {
     "heading": "Firefox",
