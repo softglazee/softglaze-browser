@@ -17938,6 +17938,9 @@ function registerIpcHandlers() {
   // re-surface downloads interrupted by a crash so the UI can offer Resume.
   browserDownloader.reconcileStrayZips().catch(() => {});
   browserDownloader.initResumableState().catch(() => {});
+  // An install still on an older anti-detect engine fetches the pinned one in the background (old
+  // engine folders go once the new one is in place). Delayed so start-up is not slowed.
+  setTimeout(() => { browserDownloader.upgradeFpChromiumIfOutdated().catch(() => {}); }, 15000).unref?.();
   firefoxEngine.initFirefoxResumableState().catch(() => {});
   // Settle any automation run left mid-flight by a crash or a quit (see the function).
   reconcileInterruptedAutomationRuns().catch(() => {});
