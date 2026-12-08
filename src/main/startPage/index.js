@@ -1,13 +1,14 @@
 'use strict';
 // The page a profile opens on (Settings > On startup > "detection"). Laid out like the start pages of
-// AdsPower / GoLogin profiles: who this profile is, the IP it goes out from, whether the browser agrees
-// with that IP (time zone, language, WebRTC), what websites can read, outside checkers, and the
-// SoftGlaze free tools. Look and type follow browser.softglaze.com (ground #07090f, brand blue #2b7fff,
-// IBM Plex Sans / Sora / JetBrains Mono, 4-10 px corners).
+// AdsPower / GoLogin profiles: a world-map hero with the exit IP and its full area address, outside
+// checkers right under it, then consistency checks, connection details, what websites can read and the
+// SoftGlaze free tools. Look and type follow browser.softglaze.com (brand blue #2b7fff, IBM Plex Sans /
+// Sora / JetBrains Mono, 4-10 px corners), in light, dark or the device's own theme (switch in the header).
 //
-// The page is a local file and must not load anything from the network for itself: fonts and the logo
-// are inlined (every request from a profile goes through its proxy and is visible to the exit). The only
-// network calls are the IP lookups, which are the point of the page.
+// The page is a local file and must not load anything from the network for itself: fonts, logos and the
+// map are inlined (every request from a profile goes through its proxy and is visible to the exit). The
+// only network calls are the IP lookups, which are the point of the page. The map marks only where the
+// proxy exits, never where the computer is.
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -37,6 +38,14 @@ const CHECKERS = [
   { name: 'Whoer', url: 'https://whoer.net/', note: 'IP anonymity and DNS' }
 ];
 
+// Map: equirectangular, latitude 78 N to 58 S (Natural Earth 110m land, public domain, as a dot grid).
+const MAP_W = 1440;
+const MAP_H = 520;
+const LAT_TOP = 78;
+const LAT_BOTTOM = -58;
+const mapX = (lon) => (Number(lon) + 180) / 360 * MAP_W;
+const mapY = (lat) => (LAT_TOP - Number(lat)) / (LAT_TOP - LAT_BOTTOM) * MAP_H;
+
 function escapeHtml(value) {
   return String(value == null ? '' : value)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -46,13 +55,14 @@ function escapeHtml(value) {
 let assetCache = null;
 function assets() {
   if (assetCache) return assetCache;
-  const b64 = (name) => {
-    try { return fs.readFileSync(path.join(ASSET_DIR, name)).toString('base64'); } catch (e) { return ''; }
-  };
+  const read = (name) => { try { return fs.readFileSync(path.join(ASSET_DIR, name)); } catch (e) { return null; } };
+  const b64 = (name) => { const b = read(name); return b ? b.toString('base64') : ''; };
   const font = (family, weight, file) => {
     const data = b64(file);
     return data ? `@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};font-display:swap;src:url(data:font/woff2;base64,${data}) format("woff2")}` : '';
   };
+  let dots = [];
+  try { dots = JSON.parse(String(read('world-dots.json') || '[]')); } catch (e) { dots = []; }
   assetCache = {
     fonts: [
       font('IBM Plex Sans', 400, 'ibm-plex-sans-latin-400-normal.woff2'),
@@ -60,17 +70,27 @@ function assets() {
       font('IBM Plex Sans', 600, 'ibm-plex-sans-latin-600-normal.woff2'),
       font('Sora', 600, 'sora-latin-600-normal.woff2'),
       font('Sora', 700, 'sora-latin-700-normal.woff2'),
-      font('JetBrains Mono', 400, 'jetbrains-mono-latin-400-normal.woff2')
+      font('JetBrains Mono', 400, 'jetbrains-mono-latin-400-normal.woff2'),
+      font('JetBrains Mono', 700, 'jetbrains-mono-latin-700-normal.woff2')
     ].join(''),
-    logo: b64('softglaze-browser-logo-white.png')
+    logoWhite: b64('softglaze-browser-logo-white.png'),
+    logoInk: b64('softglaze-browser-logo-ink.png'),
+    mapDots: dots.map(([lon, lat]) => `<circle cx="${mapX(lon).toFixed(1)}" cy="${mapY(lat).toFixed(1)}" r="2.6"/>`).join('')
   };
   return assetCache;
 }
 
 const CSS = `
-:root{color-scheme:dark;--ground:#07090f;--tint:#0b0e17;--panel:#0f1320;--elevated:#151a28;--ink:#e9edf5;--muted:#a3acbf;--dim:#8b95a9;
---line:rgb(255 255 255/.08);--line-strong:rgb(255 255 255/.15);--brand:#2b7fff;--signal:#5c9bff;--action:#155dfc;--brand-soft:rgb(43 127 255/.16);
---live:#34d399;--live-soft:rgb(52 211 153/.12);--warn:#fbbf24;--warn-soft:rgb(251 191 36/.12);--fault:#f87171;--fault-soft:rgb(248 113 113/.12);
+:root{color-scheme:light dark}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+:root{--ground:light-dark(#f5f7fb,#07090f);--tint:light-dark(#eef3fb,#060a14);--panel:light-dark(#ffffff,#0f1320);--elevated:light-dark(#eef2f8,#151a28);
+--ink:light-dark(#0b1324,#e9edf5);--muted:light-dark(#475366,#a3acbf);--dim:light-dark(#5a6679,#8b95a9);
+--line:light-dark(rgb(11 19 36/.1),rgb(255 255 255/.08));--line-strong:light-dark(rgb(11 19 36/.18),rgb(255 255 255/.15));
+--brand:#2b7fff;--signal:light-dark(#155dfc,#5c9bff);--action:#155dfc;
+--live:light-dark(#047857,#34d399);--live-soft:light-dark(rgb(4 120 87/.08),rgb(52 211 153/.12));
+--warn:light-dark(#a14a06,#fbbf24);--warn-soft:light-dark(rgb(180 83 9/.08),rgb(251 191 36/.12));
+--fault:light-dark(#b91c1c,#f87171);--fault-soft:light-dark(rgb(185 28 28/.07),rgb(248 113 113/.12));
 --sans:"IBM Plex Sans",ui-sans-serif,system-ui,"Segoe UI",sans-serif;--display:"Sora","IBM Plex Sans",ui-sans-serif,system-ui,sans-serif;
 --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",monospace}
 *{box-sizing:border-box}
@@ -80,31 +100,61 @@ a{color:inherit;text-decoration:none}
 h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em}
 p{margin:0;text-wrap:pretty}
 .wrap{width:100%;max-width:1200px;margin:0 auto;padding-inline:16px}
-.top{border-bottom:1px solid var(--line);background:var(--tint)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap;padding-block:10px}
+.top{border-bottom:1px solid var(--line);background:var(--panel)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;flex-wrap:wrap;padding-block:8px}
 .logo{display:flex;align-items:center;gap:12px;min-width:0}
-.logo img{height:26px;width:auto;display:block}
+.logo img{height:24px;width:auto;display:block}
+.logo .ink{display:none}
+:root[data-theme=light] .logo .white{display:none}:root[data-theme=light] .logo .ink{display:block}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]) .logo .white{display:none}:root:not([data-theme=dark]) .logo .ink{display:block}}
 .logo span{color:var(--dim);font-size:13px;padding-left:12px;border-left:1px solid var(--line);white-space:nowrap}
-.who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
-.who b{font:600 14px var(--display);color:var(--ink)}
-.tag{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;border:1px solid var(--line-strong);color:var(--muted);font:400 12px var(--mono)}
-.main{padding-top:20px;padding-bottom:8px;display:grid;gap:16px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column}
+.who{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;font-size:13px}
+.who b{font:600 14px var(--display)}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:4px;border:1px solid var(--line-strong);color:var(--muted);font:400 12px var(--mono)}
+.theme{display:inline-flex;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden}
+.theme button{font:500 12px var(--sans);background:none;border:0;color:var(--muted);padding:4px 10px;cursor:pointer}
+.theme button[aria-pressed=true]{background:var(--elevated);color:var(--ink);font-weight:600}
+.hero{position:relative;overflow:hidden;background:var(--tint);border-bottom:1px solid var(--line)}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .dots circle{fill:light-dark(rgb(11 19 36/.16),rgb(160 180 220/.22))}
+.hero .glow{fill:var(--brand);filter:url(#sgBlur)}
+.hero .pin{fill:#fff;stroke:var(--brand);stroke-width:3}
+.hero .ring{fill:none;stroke:var(--brand)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 30% 42% at 50% 50%,light-dark(rgb(238 243 251/.86),rgb(6 10 20/.78)) 30%,transparent 80%);pointer-events:none}
+.hero-in{position:relative;z-index:1;text-align:center;padding:28px 16px 44px;max-width:960px;margin:0 auto}
+.pchip{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:30px;padding:4px 12px;border-radius:4px;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--panel) 85%,transparent);font:700 13px var(--mono);overflow-wrap:anywhere}
+.pchip i{width:7px;height:7px;border-radius:50%;background:var(--live);flex-shrink:0}
+.pchip.off i{background:var(--fault)}
+.pline{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.recheck{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:4px;border:1px solid var(--line-strong);background:color-mix(in srgb,var(--panel) 85%,transparent);color:var(--ink);cursor:pointer;padding:0}
+.recheck:hover{border-color:var(--brand);color:var(--signal)}
+.recheck:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.recheck svg{width:15px;height:15px;position:static}
+.recheck.busy svg{animation:sgspin .8s linear infinite}
+@keyframes sgspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.recheck.busy svg{animation:none}}
+.checked{display:block;margin-top:6px;color:var(--dim);font-size:12px}
+.ip.changed{color:var(--signal)}
+.ip{font:400 clamp(32px,6.5vw,58px)/1.05 var(--mono);letter-spacing:-.02em;margin:12px 0 8px;word-break:break-all}
+.loc{font:600 clamp(16px,2.4vw,20px)/1.4 var(--display)}
+.cc{display:inline-block;font:700 12px var(--mono);padding:1px 6px;border:1px solid var(--line-strong);border-radius:4px;margin-right:8px;vertical-align:2px}
+.addr{margin-top:6px;color:var(--muted);font-size:14px}
+.meta{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:10px;color:var(--muted);font-size:13px}
+.meta b{color:var(--ink);font-weight:500}
+.under{position:relative;z-index:2;margin-top:-22px}
+.cells{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cell{display:flex;flex-direction:column;gap:2px;background:var(--panel);padding:12px 16px;min-width:0}
+.cell:hover{background:var(--elevated)}
+.cell b{font:600 14px var(--display);display:flex;justify-content:space-between;gap:8px}
+.cell b span{color:var(--signal);font-family:var(--sans);font-weight:500}
+.cell span{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.main{padding-top:16px;padding-bottom:8px;display:grid;gap:16px}
+.two{display:grid;gap:16px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .panel-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .panel-h h2{font-size:15px;font-weight:600}
 .panel-h small{color:var(--dim);font-size:12px}
-.panel-b{padding:16px}
-.hero{display:grid;gap:16px}
-.ip{font:400 clamp(26px,5vw,38px)/1.15 var(--mono);color:var(--ink);word-break:break-all;margin:2px 0 6px}
-.place{color:var(--muted);font-size:15px}
-.facts{display:grid;grid-template-columns:1fr 1fr;margin:16px 0 0;border:1px solid var(--line);border-radius:6px}
-.fact{padding:10px 12px;border-bottom:1px solid var(--line);min-width:0}
-.fact:nth-child(odd){border-right:1px solid var(--line)}
-.fact.wide{grid-column:1/-1;border-right:0;border-bottom:0}
-.fact.wide dd{font:400 13px/1.5 var(--mono);color:var(--muted);word-break:break-all}
-.fact dt{color:var(--dim);font-size:12px}
-.fact dd{margin:2px 0 0;font-size:14px;overflow-wrap:anywhere}
-.state{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:var(--elevated);color:var(--muted)}
+.state{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:var(--elevated);color:var(--muted);flex-shrink:0}
 .state::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .state.ok{background:var(--live-soft);color:var(--live)}
 .state.warn{background:var(--warn-soft);color:var(--warn)}
@@ -114,49 +164,37 @@ p{margin:0;text-wrap:pretty}
 .checks li:last-child{border-bottom:0}
 .checks .t{font-size:14px}
 .checks .d{display:block;color:var(--dim);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
-.checks .state{flex-shrink:0}
 .fp{display:grid;grid-template-columns:1fr;margin:0}
 .fp div{display:grid;grid-template-columns:120px 1fr;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);min-width:0}
 .fp dt{color:var(--dim);font-size:13px}
 .fp dd{margin:0;font-size:13px;overflow-wrap:anywhere}
 .fp dd.mono{font:400 12px/1.6 var(--mono);color:var(--muted)}
-.links{display:flex;flex-wrap:wrap;gap:8px}
-.btn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:6px;border:1px solid var(--line-strong);background:var(--elevated);color:var(--ink);font-size:13px;font-weight:500}
-.btn:hover{border-color:var(--brand);color:#fff}
-.btn .arr{color:var(--dim)}
-.cells{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line)}
-.cell{display:flex;flex-direction:column;gap:2px;background:var(--panel);padding:12px 16px;min-width:0}
-.cell:hover{background:var(--elevated)}
-.cell b{font:600 14px var(--display);display:flex;justify-content:space-between;gap:8px}
-.cell b span{color:var(--signal);font-family:var(--sans);font-weight:500}
-.cell span{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
-.panel>.cells:last-child,.panel>.tools:last-child{border-radius:0 0 8px 8px;overflow:hidden}
-.tools{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.fp.one div:last-child{border-bottom:0}
+.tools{display:grid;grid-template-columns:1fr;gap:1px;background:var(--line)}
 .tool{display:block;background:var(--panel);padding:14px 16px}
 .tool:hover{background:var(--elevated)}
 .tool h3{font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
 .tool h3 span{color:var(--signal);font-family:var(--sans);font-weight:500}
 .tool p{color:var(--muted);font-size:13px;margin-top:4px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--elevated);font-size:13px;font-weight:500}
 .foot{border-top:1px solid var(--line);margin-top:16px}
 .foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-block:16px;color:var(--dim);font-size:12px}
 .foot a{color:var(--muted)}
-.foot a:hover{color:var(--ink)}
 @media (min-width:768px){
   .wrap{padding-inline:24px}
-  .hero{grid-template-columns:1.15fr 1fr}
-  .facts{grid-template-columns:repeat(3,1fr)}
-  .fact:nth-child(odd){border-right:0}
-  .fact:not(.wide):not(:nth-child(3n)){border-right:1px solid var(--line)}
+  .hero-in{padding:40px 24px 56px}
+  .cells{grid-template-columns:repeat(5,1fr)}
+  .two{grid-template-columns:1fr 1fr}
   .fp{grid-template-columns:1fr 1fr}
-  .fp div:nth-child(odd){border-right:1px solid var(--line)}
+  .fp.one{grid-template-columns:1fr}
+  .fp:not(.one) div:nth-child(odd){border-right:1px solid var(--line)}
   .tools{grid-template-columns:1fr 1fr}
-  .cells{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
 }
-@media (min-width:1100px){.fp div{grid-template-columns:140px 1fr}}
+@media (min-width:1100px){.fp div{grid-template-columns:140px 1fr}.tools{grid-template-columns:repeat(5,1fr)}}
 `;
 
 // Runs in the page. Reads what websites can read and compares it with the IP the profile goes out from.
-function pageScript(seed) {
+function pageScript(seed, map) {
   /* eslint-disable no-var */
   var $ = function (id) { return document.getElementById(id); };
   var setText = function (id, v) { var el = $(id); if (el && v != null && v !== '') el.textContent = v; };
@@ -165,6 +203,22 @@ function pageScript(seed) {
     el.className = 'state ' + cls; el.textContent = label;
     var d = $(id + '-d'); if (d && detail != null) d.textContent = detail;
   };
+
+  // Theme: Auto (device), Light or Dark, remembered for this profile.
+  (function () {
+    var key = 'sg-start-theme', root = document.documentElement, saved = 'auto';
+    try { saved = localStorage.getItem(key) || 'auto'; } catch (e) {}
+    var set = function (v) {
+      if (v === 'light' || v === 'dark') root.setAttribute('data-theme', v); else { v = 'auto'; root.removeAttribute('data-theme'); }
+      try { localStorage.setItem(key, v); } catch (e) {}
+      var bs = document.querySelectorAll('.theme button');
+      for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(bs[i].getAttribute('data-t') === v));
+    };
+    set(saved);
+    var bs = document.querySelectorAll('.theme button');
+    for (var i = 0; i < bs.length; i++) bs[i].addEventListener('click', function () { set(this.getAttribute('data-t')); });
+  })();
+
   var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   var lang = navigator.language || '';
   setText('f-ua', navigator.userAgent);
@@ -188,12 +242,10 @@ function pageScript(seed) {
     setText('f-canvas', ('0000000' + h.toString(16)).slice(-8));
   } catch (e) { setText('f-canvas', 'n/a'); }
 
-  // Automation flag: a real browser reports false.
   if (navigator.webdriver) setState('c-auto', 'bad', 'Visible', 'navigator.webdriver is true');
   else setState('c-auto', 'ok', 'Hidden', 'navigator.webdriver is false, as in a normal browser');
 
-  // WebRTC must not reveal an address other than the proxy's.
-  try {
+  function probeRtc() { try {
     var pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }), ips = {};
     pc.onicecandidate = function (e) {
       if (e && e.candidate && e.candidate.candidate) { var m = /([0-9]{1,3}(?:\.[0-9]{1,3}){3})/.exec(e.candidate.candidate); if (m) ips[m[1]] = 1; }
@@ -205,29 +257,56 @@ function pageScript(seed) {
       window.__sgRtc = list; compare();
       try { pc.close(); } catch (e) {}
     }, 2500);
-  } catch (e) { setText('f-rtc', 'WebRTC off'); window.__sgRtc = []; }
+  } catch (e) { setText('f-rtc', 'WebRTC off'); window.__sgRtc = []; } }
+  probeRtc();
 
-  var ipInfo = { ip: seed.ip, country: seed.country, cc: seed.cc, region: seed.region, city: seed.city, isp: seed.isp, tz: seed.tz };
+  var ipInfo = seed;
+  var placePin = function () {
+    var g = $('sg-pin'); if (!g) return;
+    if (ipInfo.lat == null || ipInfo.lon == null || isNaN(ipInfo.lat) || isNaN(ipInfo.lon)) { g.setAttribute('visibility', 'hidden'); return; }
+    var x = (Number(ipInfo.lon) + 180) / 360 * map.w, y = (map.top - Number(ipInfo.lat)) / (map.top - map.bottom) * map.h;
+    g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')'); g.setAttribute('visibility', 'visible');
+    frameMap(x, y);
+  };
+  // Show the part of the map around the exit city, whatever the hero's size: the visible window keeps the
+  // hero's proportions and is moved (within the map) so the pin sits beside the text.
+  var lastPin = null;
+  function frameMap(px, py) {
+    var svg = $('sg-map'), hero = svg && svg.parentNode; if (!svg || !hero) return;
+    if (px == null) { if (!lastPin) return; px = lastPin[0]; py = lastPin[1]; } else lastPin = [px, py];
+    // Zoomed in about 1.7x: the exit's region reads better and the window has room to move.
+    var ratio = hero.clientHeight / Math.max(1, hero.clientWidth), vw = map.w / 1.7, vh = vw * ratio;
+    if (vh > map.h) { vh = map.h; vw = map.h / ratio; }
+    var clamp = function (v, lo, hi) { return Math.max(lo, Math.min(hi, v)); };
+    // Beside the text, not behind it: right of centre on wide heroes, low right corner on phones.
+    var wide = hero.clientWidth >= 768, ax = wide ? 0.8 : 0.86, ay = wide ? 0.46 : 0.86;
+    var vx = clamp(px - vw * ax, 0, map.w - vw), vy = clamp(py - vh * ay, 0, map.h - vh);
+    svg.setAttribute('viewBox', vx.toFixed(1) + ' ' + vy.toFixed(1) + ' ' + vw.toFixed(1) + ' ' + vh.toFixed(1));
+  }
+  window.addEventListener('resize', function () { frameMap(); });
   function render() {
-    if (ipInfo.ip) { setText('ip', ipInfo.ip); }
-    setText('place', [ipInfo.country, ipInfo.region, ipInfo.city].filter(Boolean).join(', ') || 'Location unknown');
-    setText('x-isp', ipInfo.isp || 'Unknown');
-    setText('x-tz', ipInfo.tz || 'Unknown');
-    setText('x-country', ipInfo.country || 'Unknown');
-    setText('x-region', ipInfo.region || 'Unknown');
-    setText('x-city', ipInfo.city || 'Unknown');
-    setText('x-cc', ipInfo.cc || 'Unknown');
-    compare();
+    if (ipInfo.ip) setText('ip', ipInfo.ip);
+    setText('loc', [ipInfo.city, ipInfo.region, ipInfo.country].filter(Boolean).join(', ') || 'Location unknown');
+    setText('cc', ipInfo.cc || '--');
+    var addr = [ipInfo.city, ipInfo.region, ipInfo.zip, ipInfo.country].filter(Boolean).join(', ');
+    setText('addr', addr ? 'Area address: ' + addr + (ipInfo.lat != null && ipInfo.lon != null ? ' (' + Number(ipInfo.lat).toFixed(4) + ', ' + Number(ipInfo.lon).toFixed(4) + ')' : '') : '');
+    setText('x-isp', ipInfo.isp || 'Unknown'); setText('m-isp', ipInfo.isp || 'Unknown');
+    setText('x-tz', ipInfo.tz || 'Unknown'); setText('m-tz', ipInfo.tz || 'Unknown');
+    setText('x-zip', ipInfo.zip || 'Not reported'); setText('m-zip', ipInfo.zip || 'Not reported');
+    setText('x-region', [ipInfo.region, ipInfo.city].filter(Boolean).join(', ') || 'Unknown');
+    setText('x-geo', ipInfo.lat != null && ipInfo.lon != null ? Number(ipInfo.lat).toFixed(4) + ', ' + Number(ipInfo.lon).toFixed(4) : 'Unknown');
+    placePin(); compare();
   }
   function compare() {
-    if (ipInfo.ip) setState('c-proxy', 'ok', 'Connected', 'Exit IP ' + ipInfo.ip + (ipInfo.cc ? ' (' + ipInfo.cc + ')' : ''));
+    if (ipInfo.failed) setState('c-proxy', 'bad', 'Failed', 'The IP lookup did not answer. Check the proxy.');
+    else if (ipInfo.ip) setState('c-proxy', 'ok', 'Connected', 'Exit IP ' + ipInfo.ip + (ipInfo.cc ? ' (' + ipInfo.cc + ')' : ''));
     if (ipInfo.tz) {
       if (tz === ipInfo.tz) setState('c-tz', 'ok', 'Matches', 'Browser ' + tz + ', IP ' + ipInfo.tz);
       else setState('c-tz', 'warn', 'Differs', 'Browser ' + tz + ', IP ' + ipInfo.tz);
     }
     if (ipInfo.cc) {
       var region = (lang.split('-')[1] || '').toUpperCase();
-      if (region === ipInfo.cc.toUpperCase()) setState('c-lang', 'ok', 'Matches', lang + ' fits an IP in ' + ipInfo.cc);
+      if (region === String(ipInfo.cc).toUpperCase()) setState('c-lang', 'ok', 'Matches', lang + ' fits an IP in ' + ipInfo.cc);
       else setState('c-lang', 'warn', 'Check', lang + ' with an IP in ' + ipInfo.cc);
     }
     if (window.__sgRtc) {
@@ -238,24 +317,43 @@ function pageScript(seed) {
     }
   }
   render();
+  var btn = $('recheck'), chip = $('pchip');
+  var stamp = function (text) { var t = new Date(); var hh = ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2) + ':' + ('0' + t.getSeconds()).slice(-2); setText('checked', text + ' ' + hh); };
+  var busy = function (on) { if (!btn) return; btn.className = on ? 'recheck busy' : 'recheck'; btn.disabled = on; if (on) setText('checked', 'Checking the proxy'); };
   var fail = function () {
-    if (!ipInfo.ip) { setText('ip', 'No connection'); setState('c-proxy', 'bad', 'Failed', 'The IP lookup did not answer. Check the proxy.'); }
+    ipInfo.failed = true;
+    if (chip) chip.className = 'pchip off';
+    setText('ip', 'No connection');
+    setState('c-proxy', 'bad', 'Failed', 'The IP lookup did not answer. Check the proxy.');
+    stamp('No answer from the proxy at');
   };
-  fetch('http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,isp,timezone,query', { cache: 'no-store' })
+  var done = function (prevIp) {
+    if (chip) chip.className = 'pchip';
+    var ipEl = $('ip');
+    if (ipEl && prevIp && ipInfo.ip && prevIp !== ipInfo.ip) { ipEl.className = 'ip changed'; setTimeout(function () { ipEl.className = 'ip'; }, 2500); stamp('New IP, checked at'); }
+    else stamp('Checked at');
+  };
+  function lookup() {
+    var prevIp = ipInfo.ip; busy(true);
+    return fetch('http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,lat,lon,isp,timezone,query', { cache: 'no-store' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d || d.status !== 'success') throw new Error('lookup');
-      ipInfo = { ip: d.query, country: d.country, cc: d.countryCode, region: d.regionName, city: d.city, isp: d.isp, tz: d.timezone };
-      render();
+      ipInfo = { ip: d.query, country: d.country, cc: d.countryCode, region: d.regionName, city: d.city, zip: d.zip, lat: d.lat, lon: d.lon, isp: d.isp, tz: d.timezone };
+      render(); done(prevIp);
     })
     .catch(function () {
       return fetch('https://ipwho.is/', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
         if (!d || d.success === false) throw new Error('lookup');
-        ipInfo = { ip: d.ip, country: d.country, cc: d.country_code, region: d.region, city: d.city, isp: d.connection && d.connection.isp, tz: d.timezone && d.timezone.id };
-        render();
+        ipInfo = { ip: d.ip, country: d.country, cc: d.country_code, region: d.region, city: d.city, zip: d.postal, lat: d.latitude, lon: d.longitude, isp: d.connection && d.connection.isp, tz: d.timezone && d.timezone.id };
+        render(); done(prevIp);
       });
     })
-    .catch(fail);
+    .catch(fail)
+    .then(function () { busy(false); });
+  }
+  lookup();
+  if (btn) btn.addEventListener('click', function () { window.__sgRtc = null; probeRtc(); lookup(); });
 
   // Links open in a new tab through the app (proxy login set before the first request); fingerprint-
   // chromium strips the CDP binding, so fall back to a plain new tab, then to this tab.
@@ -272,6 +370,7 @@ function pageScript(seed) {
   /* eslint-enable no-var */
 }
 
+const cell = (url, name, note) => `<a class="cell" data-open href="${escapeHtml(url)}"><b>${escapeHtml(name)} <span aria-hidden="true">&#8599;</span></b>${note ? `<span>${escapeHtml(note)}</span>` : ''}</a>`;
 
 // profileData: { title, profileId, proxyLabel, geo (ip-api shape or null), startPageLinks, appVersion }
 function renderStartPage(profileData = {}) {
@@ -280,28 +379,34 @@ function renderStartPage(profileData = {}) {
   const profileId = escapeHtml(profileData.profileId == null ? '' : profileData.profileId);
   const proxyLabel = escapeHtml(profileData.proxyLabel || 'No proxy');
   const geo = profileData.geo || null;
+  const num = (v) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
   const seed = {
     ip: geo && geo.query ? String(geo.query) : '',
     country: geo && geo.country ? String(geo.country) : '',
     cc: geo && geo.countryCode ? String(geo.countryCode) : '',
     region: geo && geo.regionName ? String(geo.regionName) : '',
     city: geo && geo.city ? String(geo.city) : '',
+    zip: geo && geo.zip ? String(geo.zip) : '',
+    lat: geo ? num(geo.lat) : null,
+    lon: geo ? num(geo.lon) : null,
     isp: geo && geo.isp ? String(geo.isp) : '',
     tz: geo && geo.timezone ? String(geo.timezone) : ''
   };
-  const started = new Date();
-  const startedText = escapeHtml(started.toISOString().replace('T', ' ').slice(0, 16) + ' UTC');
+  const startedText = escapeHtml(new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC');
   const version = profileData.appVersion ? ` ${escapeHtml(profileData.appVersion)}` : '';
   const custom = (Array.isArray(profileData.startPageLinks) ? profileData.startPageLinks : [])
     .filter((l) => l && /^https?:\/\//i.test(String(l.url || '').trim()))
-    .map((l) => { const u = String(l.url).trim(); let host = u; try { host = new URL(u).hostname; } catch (e) { /* keep */ } return `<a class="cell" data-open href="${escapeHtml(u)}"><b>${escapeHtml((l.label && String(l.label)) || host)} <span aria-hidden="true">&#8599;</span></b><span>${escapeHtml(host)}</span></a>`; })
-    .join('');
+    .map((l) => {
+      const u = String(l.url).trim(); let host = u;
+      try { host = new URL(u).hostname; } catch (e) { /* keep */ }
+      return cell(u, (l.label && String(l.label)) || host, host);
+    }).join('');
   const tools = FREE_TOOLS.map((t) => `<a class="tool" data-open href="${SITE}/tools/${t.slug}/"><h3>${escapeHtml(t.name)} <span aria-hidden="true">&#8599;</span></h3><p>${escapeHtml(t.desc)}</p></a>`).join('');
-  const cell = (url, name, note) => `<a class="cell" data-open href="${escapeHtml(url)}"><b>${escapeHtml(name)} <span aria-hidden="true">&#8599;</span></b>${note ? `<span>${escapeHtml(note)}</span>` : ''}</a>`;
   const checkers = CHECKERS.map((c) => cell(c.url, c.name, c.note)).join('');
-  const seedPlace = escapeHtml([seed.country, seed.region, seed.city].filter(Boolean).join(', '));
-  // JSON in a script tag: escape < so a value can never close the tag.
+  const seedLoc = escapeHtml([seed.city, seed.region, seed.country].filter(Boolean).join(', '));
   const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
+  const mapJson = JSON.stringify({ w: MAP_W, h: MAP_H, top: LAT_TOP, bottom: LAT_BOTTOM });
+  const logo = `${a.logoWhite ? `<img class="white" src="data:image/png;base64,${a.logoWhite}" alt="SoftGlaze" width="122" height="24">` : ''}${a.logoInk ? `<img class="ink" src="data:image/png;base64,${a.logoInk}" alt="SoftGlaze" width="122" height="24">` : ''}`;
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -309,29 +414,30 @@ function renderStartPage(profileData = {}) {
 <style>${a.fonts}${CSS}</style></head>
 <body>
 <header class="top"><div class="wrap">
-  <div class="logo">${a.logo ? `<img src="data:image/png;base64,${a.logo}" alt="SoftGlaze" width="134" height="26">` : '<b>SoftGlaze</b>'}<span>Profile start page</span></div>
-  <div class="who"><b>${title}</b><span class="tag">ID ${profileId}</span><span class="tag">${proxyLabel}</span></div>
+  <div class="logo">${logo || '<b>SoftGlaze</b>'}<span>Profile start page</span></div>
+  <div class="who"><b>${title}</b><span class="tag">ID ${profileId}</span>
+    <div class="theme" role="group" aria-label="Page theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div>
 </div></header>
+<section class="hero" aria-label="Exit IP and location">
+  <svg id="sg-map" viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs><filter id="sgBlur" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="10"/></filter></defs>
+    <g class="dots">${a.mapDots}</g>
+    <g id="sg-pin" visibility="hidden"><circle class="ring" r="58" stroke-opacity=".18"/><circle class="ring" r="34" stroke-opacity=".35"/><circle class="glow" r="22"/><circle class="pin" r="7"/></g>
+  </svg>
+  <div class="hero-in">
+    <div class="pline"><span class="pchip" id="pchip"><i></i>${proxyLabel}</span><button type="button" class="recheck" id="recheck" title="Check the proxy again" aria-label="Check the proxy again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
+    <span class="checked" id="checked" aria-live="polite">Checking the proxy</span>
+    <h1 class="ip" id="ip">${escapeHtml(seed.ip) || 'Checking IP'}</h1>
+    <p class="loc"><span class="cc" id="cc">${escapeHtml(seed.cc) || '--'}</span><span id="loc">${seedLoc || 'Looking up the location'}</span></p>
+    <p class="addr" id="addr"></p>
+    <p class="meta"><span>ISP <b id="m-isp">${escapeHtml(seed.isp) || 'Checking'}</b></span><span>Time zone <b id="m-tz">${escapeHtml(seed.tz) || 'Checking'}</b></span><span>Postcode <b id="m-zip">${escapeHtml(seed.zip) || 'Checking'}</b></span></p>
+  </div>
+</section>
+<div class="wrap under"><nav class="cells" aria-label="Outside checkers">${checkers}</nav></div>
 <main class="wrap main">
-  <section class="hero" aria-label="Connection">
-    <div class="panel">
-      <div class="panel-h"><h2>Connection</h2><small>Read through this profile's proxy</small></div>
-      <div class="panel-b">
-        <p class="ip" id="ip">${escapeHtml(seed.ip) || 'Checking IP'}</p>
-        <p class="place" id="place">${seedPlace || 'Looking up the location'}</p>
-        <dl class="facts">
-          <div class="fact"><dt>Country</dt><dd id="x-country">${escapeHtml(seed.country) || 'Checking'}</dd></div>
-          <div class="fact"><dt>Region</dt><dd id="x-region">${escapeHtml(seed.region) || 'Checking'}</dd></div>
-          <div class="fact"><dt>City</dt><dd id="x-city">${escapeHtml(seed.city) || 'Checking'}</dd></div>
-          <div class="fact"><dt>ISP</dt><dd id="x-isp">${escapeHtml(seed.isp) || 'Checking'}</dd></div>
-          <div class="fact"><dt>IP time zone</dt><dd id="x-tz">${escapeHtml(seed.tz) || 'Checking'}</dd></div>
-          <div class="fact"><dt>Country code</dt><dd id="x-cc">${escapeHtml(seed.cc) || 'Checking'}</dd></div>
-          <div class="fact wide"><dt>Proxy</dt><dd>${proxyLabel}</dd></div>
-        </dl>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-h"><h2>Consistency checks</h2><small>Started ${startedText}</small></div>
+  <div class="two">
+    <section class="panel" aria-labelledby="ck-h">
+      <div class="panel-h"><h2 id="ck-h">Consistency checks</h2><small>Started ${startedText}</small></div>
       <ul class="checks">
         <li><span><span class="t">Proxy connection</span><span class="d" id="c-proxy-d">Waiting for the IP lookup</span></span><span class="state" id="c-proxy">Checking</span></li>
         <li><span><span class="t">Time zone fits the IP</span><span class="d" id="c-tz-d">Compared once the IP is known</span></span><span class="state" id="c-tz">Checking</span></li>
@@ -339,8 +445,19 @@ function renderStartPage(profileData = {}) {
         <li><span><span class="t">WebRTC address</span><span class="d" id="c-rtc-d">Probing</span></span><span class="state" id="c-rtc">Checking</span></li>
         <li><span><span class="t">Automation flag</span><span class="d" id="c-auto-d">Reading</span></span><span class="state" id="c-auto">Checking</span></li>
       </ul>
-    </div>
-  </section>
+    </section>
+    <section class="panel" aria-labelledby="cn-h">
+      <div class="panel-h"><h2 id="cn-h">Connection details</h2><small>Read through this profile's proxy</small></div>
+      <dl class="fp one">
+        <div><dt>Proxy</dt><dd class="mono">${proxyLabel}</dd></div>
+        <div><dt>ISP</dt><dd id="x-isp">${escapeHtml(seed.isp) || 'Checking'}</dd></div>
+        <div><dt>Region, city</dt><dd id="x-region">${escapeHtml([seed.region, seed.city].filter(Boolean).join(', ')) || 'Checking'}</dd></div>
+        <div><dt>Postcode</dt><dd id="x-zip">${escapeHtml(seed.zip) || 'Checking'}</dd></div>
+        <div><dt>Coordinates</dt><dd id="x-geo">Checking</dd></div>
+        <div><dt>IP time zone</dt><dd id="x-tz">${escapeHtml(seed.tz) || 'Checking'}</dd></div>
+      </dl>
+    </section>
+  </div>
   <section class="panel" aria-labelledby="fp-h">
     <div class="panel-h"><h2 id="fp-h">What websites can read</h2><small>Live values from this browser</small></div>
     <dl class="fp">
@@ -358,13 +475,9 @@ function renderStartPage(profileData = {}) {
       <div><dt>WebRTC</dt><dd id="f-rtc">Probing</dd></div>
     </dl>
   </section>
-  <section class="panel" aria-labelledby="ck-h">
-    <div class="panel-h"><h2 id="ck-h">Check this profile on outside sites</h2><small>Each opens in a new tab</small></div>
-    <nav class="cells" aria-label="Outside checkers">${checkers}</nav>
-  </section>
-  ${custom ? `<section class="panel" aria-labelledby="my-h"><div class="panel-h"><h2 id="my-h">Your start links</h2></div><nav class="cells" aria-label="Your start links">${custom}</nav></section>` : ''}
+  ${custom ? `<section class="panel" aria-labelledby="my-h"><div class="panel-h"><h2 id="my-h">Your start links</h2></div><nav class="cells" style="border:0;border-radius:0" aria-label="Your start links">${custom}</nav></section>` : ''}
   <section class="panel" aria-labelledby="tl-h">
-    <div class="panel-h"><h2 id="tl-h">Free tools</h2><a class="btn" data-open href="${SITE}/tools/">All tools <span class="arr" aria-hidden="true">&#8599;</span></a></div>
+    <div class="panel-h"><h2 id="tl-h">Free tools</h2><a class="btn" data-open href="${SITE}/tools/">All tools <span aria-hidden="true">&#8599;</span></a></div>
     <nav class="tools" aria-label="SoftGlaze free tools">${tools}</nav>
   </section>
 </main>
@@ -372,7 +485,7 @@ function renderStartPage(profileData = {}) {
   <span>SoftGlaze Browser${version}. Developed by SoftGlaze LLC and Azhar Ali.</span>
   <span><a data-open href="${SITE}/">browser.softglaze.com</a></span>
 </div></footer>
-<script>(${pageScript.toString()})(${seedJson});</script>
+<script>(${pageScript.toString()})(${seedJson}, ${mapJson});</script>
 </body></html>`;
 }
 
