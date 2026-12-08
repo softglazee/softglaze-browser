@@ -414,5 +414,27 @@
       "warmFailedHidden": "Un profil que vous ne pouvez pas voir n'a pas pu être préchauffé.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Échauffer et faire défiler",
+      "description": "Visite deux sites populaires et fait défiler comme un lecteur : activité naturelle rapide. S'exécute tel quel."
+    },
+    "signup": {
+      "name": "Remplissage d'inscription",
+      "description": "Modèle pour un formulaire d'inscription : modifiez l'URL, les sélecteurs et les valeurs pour votre site cible."
+    },
+    "login": {
+      "name": "Se connecter et attendre",
+      "description": "Modèle pour un formulaire de connexion : remplacez les sélecteurs et les identifiants par ceux de votre site."
+    },
+    "search": {
+      "name": "Rechercher et ouvrir un résultat",
+      "description": "Recherche un terme sur Wikipédia et ouvre le premier résultat. Modifiez le terme dans l'étape de saisie de texte."
+    },
+    "read": {
+      "name": "Lire et s'attarder",
+      "description": "Ouvre un article, fait défiler et marque des pauses comme un vrai lecteur : idéal pour un échauffement discret. S'exécute tel quel."
+    }
   }
 }

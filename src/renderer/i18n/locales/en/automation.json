@@ -410,5 +410,27 @@
       "warmFailedHidden": "A profile you cannot see failed to warm up.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Warm & scroll",
+      "description": "Visit two popular sites and scroll like a reader - quick organic activity. Runs as-is."
+    },
+    "signup": {
+      "name": "Account sign-up filler",
+      "description": "Template for a registration form - edit the URL, selectors and values for your target site."
+    },
+    "login": {
+      "name": "Login & wait",
+      "description": "Template for a login form - replace the selectors and credentials for your site."
+    },
+    "search": {
+      "name": "Search & open result",
+      "description": "Search Wikipedia for a query and open the first result. Edit the query in the \"type\" step."
+    },
+    "read": {
+      "name": "Read & dwell",
+      "description": "Open an article and scroll/pause like a real reader - good for low-key warming. Runs as-is."
+    }
   }
 }

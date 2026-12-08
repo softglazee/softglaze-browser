@@ -51,7 +51,8 @@
   "seats": {
     "label": "ٹیم سیٹیں",
     "usage": "{{used}} / {{total}} استعمال شدہ",
-    "upgradeToAddMore": "· مزید کے لیے اپ گریڈ کریں"
+    "upgradeToAddMore": "· مزید کے لیے اپ گریڈ کریں",
+    "unlimited": "{{used}} استعمال میں، لامحدود"
   },
   "exempt": {
     "note": "آپ سورس مالک ہیں، اس لیے سبسکرپشن سسٹم آپ پر لاگو نہیں ہوتا۔ تمام فیچرز شامل ہیں۔"
@@ -340,5 +341,15 @@
       "network": "Microsoft Store سے رابطہ نہیں ہو سکا۔ اپنا انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔",
       "error": "خریداری مکمل نہیں ہو سکی: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "مفت آزمائش",
+    "week": "ہفتہ",
+    "month": "ماہ",
+    "year": "سال",
+    "days_one": "{{count}} دن",
+    "days_other": "{{count}} دن",
+    "months_one": "{{count}} مہینہ",
+    "months_other": "{{count}} مہینے"
   }
 }

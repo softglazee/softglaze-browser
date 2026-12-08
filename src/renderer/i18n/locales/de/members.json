@@ -325,6 +325,7 @@
     "fullNoticeTop": "Alle {{total}} Teamplätze Ihres Tarifs sind belegt, daher kann niemand Neues hinzugefügt werden. Suspendieren Sie ein Mitglied, um einen Platz freizugeben.",
     "overNotice": "Dieses Team hat {{used}} Mitglieder, Ihr Tarif enthält {{total}}. Alle behalten den Zugriff; neue Mitglieder können hinzugefügt werden, sobald das Team unter dem Limit liegt.",
     "seeBilling": "Zur Abrechnung",
-    "limitError": "Alle Teamplätze Ihres Tarifs sind belegt. Suspendieren Sie ein Mitglied, um einen Platz freizugeben, oder sehen Sie sich unter „Abrechnung“ Ihre Tarifoptionen an."
+    "limitError": "Alle Teamplätze Ihres Tarifs sind belegt. Suspendieren Sie ein Mitglied, um einen Platz freizugeben, oder sehen Sie sich unter „Abrechnung“ Ihre Tarifoptionen an.",
+    "unlimited": "Unbegrenzte Teammitglieder"
   }
 }

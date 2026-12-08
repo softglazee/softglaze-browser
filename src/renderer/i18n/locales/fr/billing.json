@@ -53,7 +53,8 @@
   "seats": {
     "label": "Sièges de l'équipe",
     "usage": "{{used}} / {{total}} utilisés",
-    "upgradeToAddMore": "· passez à un forfait supérieur pour en ajouter"
+    "upgradeToAddMore": "· passez à un forfait supérieur pour en ajouter",
+    "unlimited": "{{used}} utilisés, illimité"
   },
   "exempt": {
     "note": "Vous êtes le propriétaire du code source : vous n'êtes pas soumis au système d'abonnement. Toutes les fonctionnalités sont incluses."
@@ -345,5 +346,17 @@
       "network": "Impossible de joindre le Microsoft Store. Vérifiez votre connexion Internet et réessayez.",
       "error": "L'achat n'a pas pu être finalisé : {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Essai gratuit",
+    "week": "semaine",
+    "month": "mois",
+    "year": "an",
+    "days_one": "{{count}} jour",
+    "days_many": "{{count}} jours",
+    "days_other": "{{count}} jours",
+    "months_one": "{{count}} mois",
+    "months_many": "{{count}} mois",
+    "months_other": "{{count}} mois"
   }
 }

@@ -51,7 +51,8 @@
   "seats": {
     "label": "團隊席位",
     "usage": "已使用 {{used}} / {{total}}",
-    "upgradeToAddMore": "· 升級以新增更多"
+    "upgradeToAddMore": "· 升級以新增更多",
+    "unlimited": "已用 {{used}}，不限"
   },
   "exempt": {
     "note": "你是原始碼擁有者，不受訂閱系統限制。包含全部功能。"
@@ -340,5 +341,13 @@
       "network": "無法連線到 Microsoft Store。請檢查網路連線後重試。",
       "error": "無法完成購買：{{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "免費試用",
+    "week": "週",
+    "month": "月",
+    "year": "年",
+    "days_other": "{{count}} 天",
+    "months_other": "{{count}} 個月"
   }
 }

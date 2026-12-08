@@ -51,7 +51,8 @@
   "seats": {
     "label": "टीम सीटें",
     "usage": "{{total}} में से {{used}} इस्तेमाल",
-    "upgradeToAddMore": "· और जोड़ने के लिए अपग्रेड करें"
+    "upgradeToAddMore": "· और जोड़ने के लिए अपग्रेड करें",
+    "unlimited": "{{used}} उपयोग में, असीमित"
   },
   "exempt": {
     "note": "आप सोर्स मालिक हैं, इसलिए सदस्यता सिस्टम आप पर लागू नहीं होता। सभी फ़ीचर शामिल हैं।"
@@ -340,5 +341,15 @@
       "network": "Microsoft Store तक नहीं पहुंच सके। अपना इंटरनेट कनेक्शन जांचें और फिर कोशिश करें।",
       "error": "खरीदारी पूरी नहीं हो सकी: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "मुफ़्त ट्रायल",
+    "week": "सप्ताह",
+    "month": "माह",
+    "year": "वर्ष",
+    "days_one": "{{count}} दिन",
+    "days_other": "{{count}} दिन",
+    "months_one": "{{count}} महीना",
+    "months_other": "{{count}} महीने"
   }
 }

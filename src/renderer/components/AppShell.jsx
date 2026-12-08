@@ -125,7 +125,7 @@ function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, r
     <NavLink to={path} className={reserved ? 'block invisible' : 'block'} aria-hidden={reserved || undefined} tabIndex={reserved ? -1 : undefined} title={collapsed ? label : undefined}>
       {({ isActive }) => (
         <div
-          className={`relative flex items-center gap-3 px-3 py-2.5 rounded-lg text-[13px] font-medium transition-colors ${
+          className={`relative flex items-center gap-3 px-3 py-2.5 [@media(max-height:1120px)]:py-2 rounded-lg text-[13px] font-medium transition-colors ${
             isActive ? 'text-foreground' : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground'
           }`}
           style={isActive ? { background: 'color-mix(in srgb, var(--primary) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--primary) 24%, transparent)' } : { border: '1px solid transparent' }}
@@ -157,6 +157,10 @@ export default function AppShell({ children }) {
   const [open, setOpen] = useState(false);
   // Narrow windows start with the icon-only sidebar so pages keep usable width.
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
+  // The nav list scrolls when the window is short or the labels wrap (es, de, ru, uk). A fade at its
+  // bottom edge shows that more items are below, so the last one never looks cut off.
+  const navRef = useRef(null);
+  const [navMore, setNavMore] = useState(false);
   const [me, setMe] = useState(null);
   // Role-gated items (SoftGlaze AI) stay hidden until the member is known, so they never flash.
   const [meLoaded, setMeLoaded] = useState(false);
@@ -195,6 +199,20 @@ export default function AppShell({ children }) {
   }, [promoCandidate]);
   const promo = pickPromo(license, { t, lang: i18n.language, offers, path: location.pathname, dismissed: (id) => promoHidden.has(id) || isPromoDismissed(id) });
   const licenseNotice = promo && rawLicenseNotice && rawLicenseNotice.kind === 'trialEnding' ? null : rawLicenseNotice;
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return undefined;
+    const update = () => setNavMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    if (ro) ro.observe(el);
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(update) : null;
+    if (mo) mo.observe(el, { childList: true, subtree: true, characterData: true });
+    window.addEventListener('resize', update);
+    return () => { el.removeEventListener('scroll', update); if (ro) ro.disconnect(); if (mo) mo.disconnect(); window.removeEventListener('resize', update); };
+  }, [collapsed]);
 
   useEffect(() => {
     let live = true;
@@ -336,7 +354,8 @@ export default function AppShell({ children }) {
           </div>
         )}
 
-        <nav className="flex-1 overflow-y-auto overflow-x-hidden px-3 pb-3">
+        <div className="relative flex-1 min-h-0 flex flex-col">
+        <nav ref={navRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-3">
           {SECTIONS.map((section) => {
             const items = section.items
               .filter((item) => !item.aiOnly || !meLoaded || canManageAi(me))
@@ -344,7 +363,7 @@ export default function AppShell({ children }) {
               .filter((item) => (item.superOnly ? me?.role === 'SUPER_ADMIN' : canSee(item.featureKey)));
             if (items.length === 0) return null;
             return (
-              <div key={section.labelKey} className="mt-3">
+              <div key={section.labelKey} className="mt-3 [@media(max-height:1120px)]:mt-2">
                 {!collapsed && <div className="px-3 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground/70">{t(section.labelKey)}</div>}
                 <div className="space-y-0.5">
                   {items.map((item) => <NavItem key={item.path} {...item} label={t(item.labelKey)} collapsed={collapsed} badge={item.badgeKey ? badges[item.badgeKey] : undefined} pill={item.pillKey ? t(item.pillKey) : undefined} reserved={(item.aiOnly || item.vaultOnly) && !meLoaded} />)}
@@ -353,6 +372,8 @@ export default function AppShell({ children }) {
             );
           })}
         </nav>
+        {navMore && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-sidebar to-transparent" />}
+        </div>
 
         <div className="px-3 pb-3 mt-auto">
           <div className="border-t border-sidebar-border pt-2.5 space-y-0.5 relative" ref={ref}>

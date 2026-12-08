@@ -185,6 +185,7 @@ export default function MembersPage() {
             {t('header.manageCount', { count: members.length })}
             {members[0] && <> · {t('header.workspaceStats', { profiles: workspaceProfiles, proxies: workspaceProxies })}</>}
             {hasSeatCap && <> · <span className={seatsFull ? 'text-amber-400 font-semibold' : ''}>{t('seats.usage', { used: seats.used, total: seats.total })}</span></>}
+            {seats && seats.unlimited === true && <> · <span>{t('seats.unlimited')}</span></>}
           </p>
         </div>
         {canCreate && (

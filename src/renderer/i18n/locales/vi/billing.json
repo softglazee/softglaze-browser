@@ -51,7 +51,8 @@
   "seats": {
     "label": "Chỗ cho nhóm",
     "usage": "Đã dùng {{used}} / {{total}}",
-    "upgradeToAddMore": "· nâng cấp để thêm"
+    "upgradeToAddMore": "· nâng cấp để thêm",
+    "unlimited": "Đã dùng {{used}}, không giới hạn"
   },
   "exempt": {
     "note": "Bạn là chủ mã nguồn nên không chịu hệ thống gói đăng ký. Mọi tính năng đều có sẵn."
@@ -340,5 +341,15 @@
       "network": "Không kết nối được Microsoft Store. Hãy kiểm tra kết nối internet và thử lại.",
       "error": "Không hoàn tất được giao dịch mua: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Dùng thử miễn phí",
+    "week": "tuần",
+    "month": "tháng",
+    "year": "năm",
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày",
+    "months_one": "{{count}} tháng",
+    "months_other": "{{count}} tháng"
   }
 }

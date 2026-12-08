@@ -55,7 +55,8 @@
   "seats": {
     "label": "Места в команде",
     "usage": "Занято {{used}} / {{total}}",
-    "upgradeToAddMore": "· больше мест на другом тарифе"
+    "upgradeToAddMore": "· больше мест на другом тарифе",
+    "unlimited": "Занято: {{used}}, без ограничений"
   },
   "exempt": {
     "note": "Вы владелец исходного кода, система подписок на вас не распространяется. Все функции включены."
@@ -350,5 +351,19 @@
       "network": "Не удалось связаться с Microsoft Store. Проверьте подключение к интернету и попробуйте ещё раз.",
       "error": "Не удалось завершить покупку: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Бесплатный пробный период",
+    "week": "неделя",
+    "month": "месяц",
+    "year": "год",
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дня",
+    "days_many": "{{count}} дней",
+    "days_other": "{{count}} дня",
+    "months_one": "{{count}} месяц",
+    "months_few": "{{count}} месяца",
+    "months_many": "{{count}} месяцев",
+    "months_other": "{{count}} месяца"
   }
 }

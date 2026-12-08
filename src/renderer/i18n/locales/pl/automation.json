@@ -418,5 +418,27 @@
       "warmFailedHidden": "Rozgrzewanie profilu, którego nie widzisz, nie powiodło się.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Rozgrzewka i przewijanie",
+      "description": "Odwiedza dwie popularne strony i przewija je jak czytelnik: szybka, naturalna aktywność. Działa bez zmian."
+    },
+    "signup": {
+      "name": "Wypełnianie rejestracji konta",
+      "description": "Szablon formularza rejestracji: zmień adres URL, selektory i wartości dla swojej strony."
+    },
+    "login": {
+      "name": "Logowanie i oczekiwanie",
+      "description": "Szablon formularza logowania: zastąp selektory i dane logowania własnymi."
+    },
+    "search": {
+      "name": "Wyszukaj i otwórz wynik",
+      "description": "Wyszukuje hasło w Wikipedii i otwiera pierwszy wynik. Hasło zmienisz w kroku wpisywania tekstu."
+    },
+    "read": {
+      "name": "Czytanie i zwłoka",
+      "description": "Otwiera artykuł, przewija i robi przerwy jak prawdziwy czytelnik: dobre do dyskretnej rozgrzewki. Działa bez zmian."
+    }
   }
 }

@@ -331,6 +331,7 @@
     "fullNoticeTop": "Les {{total}} sièges d'équipe de votre forfait sont tous utilisés : personne ne peut être ajouté. Suspendez un membre pour libérer un siège.",
     "overNotice": "Cette équipe compte {{used}} membres et votre forfait en inclut {{total}}. Chacun garde son accès ; de nouveaux membres pourront être ajoutés une fois l'équipe sous la limite.",
     "seeBilling": "Voir la facturation",
-    "limitError": "Tous les sièges d'équipe de votre forfait sont utilisés. Suspendez un membre pour libérer un siège, ou consultez la facturation pour les options de forfait."
+    "limitError": "Tous les sièges d'équipe de votre forfait sont utilisés. Suspendez un membre pour libérer un siège, ou consultez la facturation pour les options de forfait.",
+    "unlimited": "Membres d'équipe illimités"
   }
 }

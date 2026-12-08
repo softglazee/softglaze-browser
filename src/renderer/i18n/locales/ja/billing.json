@@ -49,7 +49,8 @@
   "seats": {
     "label": "チームの席数",
     "usage": "{{used}} / {{total}} 使用中",
-    "upgradeToAddMore": "· アップグレードで追加"
+    "upgradeToAddMore": "· アップグレードで追加",
+    "unlimited": "{{used}}人使用中、無制限"
   },
   "exempt": {
     "note": "あなたはソースオーナーのため、サブスクリプションの対象外です。すべての機能を利用できます。"
@@ -335,5 +336,13 @@
       "network": "Microsoft Storeに接続できませんでした。インターネット接続を確認して、もう一度お試しください。",
       "error": "購入を完了できませんでした：{{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "無料トライアル",
+    "week": "週",
+    "month": "月",
+    "year": "年",
+    "days_other": "{{count}}日間",
+    "months_other": "{{count}}か月"
   }
 }

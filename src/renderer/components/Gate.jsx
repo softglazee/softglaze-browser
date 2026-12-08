@@ -17,6 +17,7 @@ import { noteGatePhase } from '@/lib/storeRating.mjs';
 import SignInPanel, { UseCaseStep, MoveLicenceCard } from '@/components/SignInPanel.jsx';
 import AuthProductPanel from '@/components/AuthProductPanel.jsx';
 import { phaseAfterSignIn } from '@/lib/signInFlow.mjs';
+import { planNameText, planPeriodText } from '@/lib/planLabels.mjs';
 
 const inputCls = 'w-full h-[44px] bg-input-background border border-border-strong rounded-lg px-3.5 text-[16px] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors placeholder:text-muted-dark';
 const labelCls = 'block text-[13px] font-medium text-foreground mb-1.5';
@@ -186,12 +187,12 @@ function PlanPicker({ plans, selected, onSelect, storeInfo = null }) {
               : { borderColor: 'var(--border)' }}
           >
             <span className="flex w-full items-center justify-between gap-2 min-h-[18px]">
-              <span className="text-[12.5px] font-semibold text-foreground truncate">{p.name}</span>
+              <span className="text-[12.5px] font-semibold text-foreground truncate">{planNameText(tb, p.name)}</span>
               {active ? <Check className="w-3.5 h-3.5 text-primary shrink-0" /> : (p.highlight && <span className="text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary shrink-0">{tb('plans.bestValue')}</span>)}
             </span>
             <span className="block mt-1">
               <span className="font-display text-[18px] font-semibold text-foreground">{storePrice(storeInfo, p) || formatPrice(p.amount, p.currency)}</span>
-              <span className="text-[11px] text-muted-dark"> / {p.period}</span>
+              <span className="text-[11px] text-muted-dark"> / {planPeriodText(tb, p.period)}</span>
             </span>
             {deal && (
               <span className="block text-[10.5px] leading-snug text-muted-dark">

@@ -325,6 +325,7 @@
     "fullNoticeTop": "Los {{total}} asientos del equipo de tu plan están en uso, así que no se puede añadir a nadie más. Suspende a un miembro para liberar un asiento.",
     "overNotice": "Este equipo tiene {{used}} miembros y tu plan incluye {{total}}. Todos conservan el acceso; podrás añadir miembros nuevos cuando el equipo esté por debajo del límite.",
     "seeBilling": "Ver facturación",
-    "limitError": "Todos los asientos del equipo de tu plan están en uso. Suspende a un miembro para liberar un asiento, o consulta Facturación para ver las opciones de tu plan."
+    "limitError": "Todos los asientos del equipo de tu plan están en uso. Suspende a un miembro para liberar un asiento, o consulta Facturación para ver las opciones de tu plan.",
+    "unlimited": "Miembros del equipo ilimitados"
   }
 }

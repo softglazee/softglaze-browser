@@ -325,6 +325,7 @@
     "fullNoticeTop": "Planınızdaki {{total}} ekip koltuğunun tümü kullanımda, bu yüzden yeni kimse eklenemez. Koltuk açmak için bir üyeyi askıya alın.",
     "overNotice": "Bu ekipte {{used}} üye var ve planınız {{total}} üye içeriyor. Herkes erişimini korur; ekip sınırın altına indiğinde yeni üyeler eklenebilir.",
     "seeBilling": "Faturalandırmaya bakın",
-    "limitError": "Planınızdaki tüm ekip koltukları kullanımda. Koltuk açmak için bir üyeyi askıya alın veya plan seçenekleri için Faturalandırma'ya bakın."
+    "limitError": "Planınızdaki tüm ekip koltukları kullanımda. Koltuk açmak için bir üyeyi askıya alın veya plan seçenekleri için Faturalandırma'ya bakın.",
+    "unlimited": "Sınırsız ekip üyesi"
   }
 }

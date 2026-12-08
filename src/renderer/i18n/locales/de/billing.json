@@ -51,7 +51,8 @@
   "seats": {
     "label": "Teamplätze",
     "usage": "{{used}} / {{total}} belegt",
-    "upgradeToAddMore": "· für mehr upgraden"
+    "upgradeToAddMore": "· für mehr upgraden",
+    "unlimited": "{{used}} belegt, unbegrenzt"
   },
   "exempt": {
     "note": "Sie sind der Quellcode-Inhaber und vom Abo-System ausgenommen. Alle Funktionen sind enthalten."
@@ -340,5 +341,15 @@
       "network": "Der Microsoft Store war nicht erreichbar. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
       "error": "Der Kauf konnte nicht abgeschlossen werden: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Kostenlose Testphase",
+    "week": "Woche",
+    "month": "Monat",
+    "year": "Jahr",
+    "days_one": "{{count}} Tag",
+    "days_other": "{{count}} Tage",
+    "months_one": "{{count}} Monat",
+    "months_other": "{{count}} Monate"
   }
 }

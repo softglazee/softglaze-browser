@@ -55,7 +55,8 @@
   "seats": {
     "label": "Місця в команді",
     "usage": "Використано {{used}} / {{total}}",
-    "upgradeToAddMore": "· більше на вищому тарифі"
+    "upgradeToAddMore": "· більше на вищому тарифі",
+    "unlimited": "Зайнято: {{used}}, без обмежень"
   },
   "exempt": {
     "note": "Ви власник коду, тому система підписок на вас не поширюється. Усі функції доступні."
@@ -350,5 +351,19 @@
       "network": "Не вдалося з'єднатися з Microsoft Store. Перевірте підключення до інтернету й спробуйте ще раз.",
       "error": "Не вдалося завершити покупку: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Безкоштовний пробний період",
+    "week": "тиждень",
+    "month": "місяць",
+    "year": "рік",
+    "days_one": "{{count}} день",
+    "days_few": "{{count}} дні",
+    "days_many": "{{count}} днів",
+    "days_other": "{{count}} дня",
+    "months_one": "{{count}} місяць",
+    "months_few": "{{count}} місяці",
+    "months_many": "{{count}} місяців",
+    "months_other": "{{count}} місяця"
   }
 }

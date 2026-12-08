@@ -337,6 +337,7 @@
     "fullNoticeTop": "Wszystkie miejsca w zespole ({{total}}) w Twoim planie są zajęte, więc nie można dodać nikogo nowego. Zawieś członka, aby zwolnić miejsce.",
     "overNotice": "Ten zespół ma {{used}} członków, a Twój plan obejmuje {{total}}. Wszyscy zachowują dostęp; nowych członków można dodać, gdy zespół zmieści się w limicie.",
     "seeBilling": "Zobacz Płatności",
-    "limitError": "Wszystkie miejsca w zespole w Twoim planie są zajęte. Zawieś członka, aby zwolnić miejsce, lub sprawdź opcje planu w Płatnościach."
+    "limitError": "Wszystkie miejsca w zespole w Twoim planie są zajęte. Zawieś członka, aby zwolnić miejsce, lub sprawdź opcje planu w Płatnościach.",
+    "unlimited": "Nielimitowana liczba członków zespołu"
   }
 }

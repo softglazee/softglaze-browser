@@ -325,6 +325,7 @@
     "fullNoticeTop": "Đã dùng hết {{total}} chỗ cho nhóm trong gói của bạn, nên không thêm được người mới. Hãy tạm ngưng một thành viên để trống chỗ.",
     "overNotice": "Nhóm này có {{used}} thành viên và gói của bạn gồm {{total}}. Mọi người vẫn giữ quyền truy cập; có thể thêm thành viên mới khi nhóm dưới giới hạn.",
     "seeBilling": "Xem Thanh toán",
-    "limitError": "Đã dùng hết chỗ cho nhóm trong gói của bạn. Hãy tạm ngưng một thành viên để trống chỗ, hoặc xem Thanh toán để biết các lựa chọn gói."
+    "limitError": "Đã dùng hết chỗ cho nhóm trong gói của bạn. Hãy tạm ngưng một thành viên để trống chỗ, hoặc xem Thanh toán để biết các lựa chọn gói.",
+    "unlimited": "Số thành viên nhóm không giới hạn"
   }
 }

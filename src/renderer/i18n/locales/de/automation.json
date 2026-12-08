@@ -410,5 +410,27 @@
       "warmFailedHidden": "Ein Profil, das Sie nicht sehen können, konnte nicht aufgewärmt werden.",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "Aufwärmen und scrollen",
+      "description": "Besucht zwei beliebte Seiten und scrollt wie ein Leser: schnelle, natürliche Aktivität. Läuft unverändert."
+    },
+    "signup": {
+      "name": "Konto-Registrierung ausfüllen",
+      "description": "Vorlage für ein Registrierungsformular: URL, Selektoren und Werte für Ihre Zielseite anpassen."
+    },
+    "login": {
+      "name": "Anmelden und warten",
+      "description": "Vorlage für ein Anmeldeformular: Selektoren und Zugangsdaten für Ihre Seite ersetzen."
+    },
+    "search": {
+      "name": "Suchen und Ergebnis öffnen",
+      "description": "Sucht auf Wikipedia nach einem Begriff und öffnet das erste Ergebnis. Den Begriff im Schritt zum Texteingeben ändern."
+    },
+    "read": {
+      "name": "Lesen und verweilen",
+      "description": "Öffnet einen Artikel und scrollt und pausiert wie ein echter Leser: gut für unauffälliges Aufwärmen. Läuft unverändert."
+    }
   }
 }

@@ -59,7 +59,8 @@
   "seats": {
     "label": "مقاعد الفريق",
     "usage": "{{used}} / {{total}} مستخدمة",
-    "upgradeToAddMore": "· قم بالترقية لإضافة المزيد"
+    "upgradeToAddMore": "· قم بالترقية لإضافة المزيد",
+    "unlimited": "المستخدم {{used}}، بلا حد"
   },
   "exempt": {
     "note": "أنت مالك المصدر، لذا أنت معفى من نظام الاشتراك. جميع الميزات مضمّنة."
@@ -360,5 +361,23 @@
       "network": "تعذّر الوصول إلى Microsoft Store. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.",
       "error": "تعذّر إتمام عملية الشراء: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "تجربة مجانية",
+    "week": "أسبوع",
+    "month": "شهر",
+    "year": "سنة",
+    "days_zero": "{{count}} يوم",
+    "days_one": "يوم",
+    "days_two": "يومان",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "days_other": "{{count}} يوم",
+    "months_zero": "{{count}} شهر",
+    "months_one": "شهر",
+    "months_two": "شهران",
+    "months_few": "{{count}} أشهر",
+    "months_many": "{{count}} شهرًا",
+    "months_other": "{{count}} شهر"
   }
 }

@@ -51,7 +51,8 @@
   "seats": {
     "label": "Team seats",
     "usage": "{{used}} / {{total}} used",
-    "upgradeToAddMore": "· upgrade to add more"
+    "upgradeToAddMore": "· upgrade to add more",
+    "unlimited": "{{used}} used, unlimited"
   },
   "exempt": {
     "note": "You are the source owner and exempt from the subscription system. All features are included."
@@ -340,5 +341,15 @@
       "network": "The Microsoft Store could not be reached. Check your internet connection and try again.",
       "error": "The purchase could not be completed: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Free Trial",
+    "week": "week",
+    "month": "month",
+    "year": "year",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months"
   }
 }

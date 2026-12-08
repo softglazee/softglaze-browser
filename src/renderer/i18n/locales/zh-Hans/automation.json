@@ -410,5 +410,27 @@
       "warmFailedHidden": "一个你看不到的配置文件预热失败。",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "预热并滚动",
+      "description": "访问两个热门网站并像读者一样滚动：快速自然的活动。可直接运行。"
+    },
+    "signup": {
+      "name": "账号注册填写",
+      "description": "注册表单模板：请按目标网站修改网址、选择器和值。"
+    },
+    "login": {
+      "name": "登录并等待",
+      "description": "登录表单模板：请把选择器和凭据换成你网站的。"
+    },
+    "search": {
+      "name": "搜索并打开结果",
+      "description": "在维基百科搜索一个词并打开第一个结果。请在输入文本步骤中修改搜索词。"
+    },
+    "read": {
+      "name": "阅读并停留",
+      "description": "打开一篇文章，像真实读者一样滚动和停顿：适合低调预热。可直接运行。"
+    }
   }
 }

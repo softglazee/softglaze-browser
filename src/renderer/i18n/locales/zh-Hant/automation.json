@@ -410,5 +410,27 @@
       "warmFailedHidden": "一個你看不到的設定檔預熱失敗。",
       "tick-failed": "{{error}}"
     }
+  },
+  "starterMacros": {
+    "warmScroll": {
+      "name": "預熱並捲動",
+      "description": "造訪兩個熱門網站並像讀者一樣捲動：快速自然的活動。可直接執行。"
+    },
+    "signup": {
+      "name": "帳號註冊填寫",
+      "description": "註冊表單範本：請依目標網站修改網址、選擇器與值。"
+    },
+    "login": {
+      "name": "登入並等待",
+      "description": "登入表單範本：請把選擇器與憑證換成你網站的。"
+    },
+    "search": {
+      "name": "搜尋並開啟結果",
+      "description": "在維基百科搜尋一個詞並開啟第一個結果。請在輸入文字步驟中修改搜尋詞。"
+    },
+    "read": {
+      "name": "閱讀並停留",
+      "description": "開啟一篇文章，像真實讀者一樣捲動與停頓：適合低調預熱。可直接執行。"
+    }
   }
 }

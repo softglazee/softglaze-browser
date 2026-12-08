@@ -51,7 +51,8 @@
   "seats": {
     "label": "Asientos del equipo",
     "usage": "{{used}} / {{total}} usados",
-    "upgradeToAddMore": "· mejora tu plan para añadir más"
+    "upgradeToAddMore": "· mejora tu plan para añadir más",
+    "unlimited": "{{used}} en uso, sin límite"
   },
   "exempt": {
     "note": "Eres el propietario del código y estás exento del sistema de suscripción. Todas las funciones están incluidas."
@@ -340,5 +341,15 @@
       "network": "No se ha podido conectar con Microsoft Store. Comprueba tu conexión a internet e inténtalo de nuevo.",
       "error": "No se ha podido completar la compra: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Prueba gratuita",
+    "week": "semana",
+    "month": "mes",
+    "year": "año",
+    "days_one": "{{count}} día",
+    "days_other": "{{count}} días",
+    "months_one": "{{count}} mes",
+    "months_other": "{{count}} meses"
   }
 }

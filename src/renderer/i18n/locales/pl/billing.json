@@ -55,7 +55,8 @@
   "seats": {
     "label": "Miejsca w zespole",
     "usage": "Użyto {{used}} / {{total}}",
-    "upgradeToAddMore": "· przejdź wyżej, aby dodać więcej"
+    "upgradeToAddMore": "· przejdź wyżej, aby dodać więcej",
+    "unlimited": "{{used}} zajęte, bez limitu"
   },
   "exempt": {
     "note": "Jesteś właścicielem kodu, więc system subskrypcji Cię nie dotyczy. Wszystkie funkcje są dostępne."
@@ -350,5 +351,19 @@
       "network": "Nie udało się połączyć z Microsoft Store. Sprawdź połączenie z internetem i spróbuj ponownie.",
       "error": "Nie udało się dokończyć zakupu: {{message}}"
     }
+  },
+  "planLabels": {
+    "freeTrial": "Bezpłatny okres próbny",
+    "week": "tydzień",
+    "month": "miesiąc",
+    "year": "rok",
+    "days_one": "{{count}} dzień",
+    "days_few": "{{count}} dni",
+    "days_many": "{{count}} dni",
+    "days_other": "{{count}} dnia",
+    "months_one": "{{count}} miesiąc",
+    "months_few": "{{count}} miesiące",
+    "months_many": "{{count}} miesięcy",
+    "months_other": "{{count}} miesiąca"
   }
 }
