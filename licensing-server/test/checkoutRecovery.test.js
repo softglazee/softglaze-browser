@@ -312,13 +312,22 @@ test('feedback validation: reason, optional text and email, ids, language', () =
   assert.equal(validateFeedback({ reason: 'other' }).value.lang, 'en');
 });
 
-test('POST /v1/checkout/feedback: stores the answer, CORS for the website only, 400 on bad input, rate limited, listed by the admin API', async () => {
+test('POST /v1/checkout/feedback: stores the answer, CORS for the website and the web app only, 400 on bad input, rate limited, listed by the admin API', async () => {
   const site = 'https://browser.softglaze.com';
   const pre = await H.call('OPTIONS', '/v1/checkout/feedback', { headers: { origin: site } });
   assert.equal(pre.status, 204);
   assert.equal(pre.headers.get('access-control-allow-origin'), site);
   const other = await H.call('OPTIONS', '/v1/checkout/feedback', { headers: { origin: 'https://evil.example' } });
   assert.equal(other.headers.get('access-control-allow-origin'), null);
+  // The web app (its Upgrade page shows the same card after a cancelled account checkout) is allowed too.
+  const app = 'https://app.softglaze.com';
+  const appPre = await H.call('OPTIONS', '/v1/checkout/feedback', { headers: { origin: app } });
+  assert.equal(appPre.status, 204);
+  assert.equal(appPre.headers.get('access-control-allow-origin'), app);
+  assert.equal(appPre.headers.get('access-control-allow-methods'), 'POST, OPTIONS');
+  for (const o of ['https://app.softglaze.com.evil.example', 'http://app.softglaze.com', 'https://relay.softglaze.com']) {
+    assert.equal((await H.call('OPTIONS', '/v1/checkout/feedback', { headers: { origin: o } })).headers.get('access-control-allow-origin'), null, o);
+  }
 
   const ok = await H.call('POST', '/v1/checkout/feedback', { body: { reason: 'price_plan', text: 'Too much for me', email: 'f1@example.com', plan: 'pro', lang: 'de' }, headers: { origin: site } });
   assert.equal(ok.status, 201, ok.text);

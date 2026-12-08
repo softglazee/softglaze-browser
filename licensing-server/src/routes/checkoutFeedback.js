@@ -1,6 +1,6 @@
 'use strict';
 // POST /v1/checkout/feedback { reason, text?, email?, plan?, sessionRef?, lang, tenantId? } -> 201 { ok: true }
-// The website's exit survey after a cancelled checkout. No auth. CORS: the website's origin only
+// The website's exit survey after a cancelled checkout. No auth. CORS: the website's and the web app's origins only
 // (src/util/siteCors.js). Rate limits: 10 a minute per IP (in memory) and 10 an hour per hashed IP (stored).
 // 400 invalid { errors } | 429 rate_limited | 503 when the tenant is not set up. Mounted before /v1/checkout.
 const express = require('express');
