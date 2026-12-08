@@ -24,7 +24,7 @@ const { trialLeaseFor } = require('../trials/ledger');
 const { touchInstall } = require('../customers/sync');
 const { pickLeaseLicence, accountLicencesFor } = require('../licensing');
 const { freeLimits } = require('../plans/service');
-const { limitsForLicence, lockReasonFor, parseUsage, checkFreeUsage } = require('../plans/entitlement');
+const { limitsForLicence, seatsUnlimited, lockReasonFor, parseUsage, checkFreeUsage } = require('../plans/entitlement');
 
 const router = express.Router();
 
@@ -66,7 +66,7 @@ router.post('/', asyncHandler(async (req, res) => {
     return res.json({ ...base, free: true, plan: 'free', tier: 'free', limits, ...(usageFlags.length ? { usageFlags } : {}) });
   }
 
-  const lease = issueLease(tenant, lic, now, { mid: install.machineHash });
+  const lease = issueLease(tenant, lic, now, { mid: install.machineHash, unlimitedSeats: await seatsUnlimited(prisma, tenant.id, lic, now) });
   res.json({
     lease: lease.token, exp: lease.exp, tier: lease.tier, currentPeriodEnd: lic.currentPeriodEnd, type: 'paid',
     plan: lic.plan || lease.tier, limits: await limitsForLicence(prisma, tenant.id, lic)

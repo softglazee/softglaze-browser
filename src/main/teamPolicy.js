@@ -5,7 +5,7 @@
 const tierPolicy = require('./tierPolicy');
 
 // Seats derive from the licence type and tier (tierPolicy.js); there is no DB column for them.
-// Trial 3, Pro 3, Enterprise 25; a missing or unknown licence gets 3.
+// Trial 3, Pro 3, Enterprise 25 (Enterprise Lifetime: null = unlimited); a missing or unknown licence gets 3.
 function seatsForLicense(license) {
   return tierPolicy.limitsForLicense(license).seats;
 }
@@ -48,6 +48,10 @@ function activeSeatIds(members, ownerId) {
 function seatUsage(members, ownerId, license) {
   const total = seatsForLicense(license);
   const used = activeSeatIds(members, ownerId).size;
+  // null = no cap (Enterprise Lifetime). Same shape as the Super Admin exemption: total -1 hides the cap in the UI.
+  if (total == null) {
+    return { used, total: -1, type: String((license && license.type) || 'trial').toLowerCase(), tier: tierPolicy.limitsForLicense(license).tier, remaining: -1, full: false, unlimited: true };
+  }
   return {
     used,
     total,
@@ -65,6 +69,7 @@ function seatUsage(members, ownerId, license) {
 function canTakeSeat(members, ownerId, license, opts = {}) {
   const list = Array.isArray(members) ? members : [];
   const usage = seatUsage(list, ownerId, license);
+  if (usage.unlimited) return { ok: true, usage };
   if (opts.reactivateId == null) return { ok: !usage.full, usage };
   const target = String(opts.reactivateId);
   const after = activeSeatIds(

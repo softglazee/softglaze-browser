@@ -195,5 +195,5 @@ test('the license route checks the machine before looking up the licence', () =>
   const route = src.slice(src.indexOf("router.post('/'"), src.indexOf("router.post('/transfer'"));
   const lookup = route.indexOf('prisma.license.find');
   assert.ok(lookup > 0 && route.indexOf('checkMachine(') > 0 && route.indexOf('checkMachine(') < lookup);
-  assert.match(route, /issueLease\(tenant, lic, now, \{ mid: install\.machineHash \}\)/);
+  assert.match(route, /issueLease\(tenant, lic, now, \{ mid: install\.machineHash,/);
 });

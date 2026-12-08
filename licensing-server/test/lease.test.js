@@ -51,3 +51,11 @@ test('a tampered lease payload no longer verifies', () => {
   const forgedP = Buffer.from(JSON.stringify(payload)).toString('base64url');
   assert.ok(!verify(null, Buffer.from(forgedP), createPublicKey(publicKeyPem), Buffer.from(s, 'base64url')));
 });
+
+test('unlimitedSeats is a signed claim only when asked for (Enterprise Lifetime)', () => {
+  const { tenant } = fixture();
+  const lic = { tier: 'enterprise', installId: 'i1', currentPeriodEnd: new Date(Date.now() + 30 * DAY) };
+  assert.strictEqual(decode(issueLease(tenant, lic).token).payload.unlimitedSeats, undefined);
+  assert.strictEqual(decode(issueLease(tenant, lic, Date.now(), { unlimitedSeats: false }).token).payload.unlimitedSeats, undefined);
+  assert.strictEqual(decode(issueLease(tenant, lic, Date.now(), { unlimitedSeats: true }).token).payload.unlimitedSeats, true);
+});
