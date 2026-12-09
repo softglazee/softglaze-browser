@@ -684,6 +684,14 @@ function buildAntidetectFlags(profile, fpConfig, seed, timezoneId, hasProxy, opt
   return flags;
 }
 
+// With --disable-spoofing=canvas the engine adds no WebGL image noise either (there is no separate
+// webgl token), so nativeGapScript adds it when the profile wants WebGL image noise.
+function nativeWebglNoiseNeeded(profile, fpConfig, engineChoice) {
+  const wants = Boolean(fpConfig && fpConfig.noise && fpConfig.noise.webgl);
+  const engineCanvasOff = Boolean(profile && profile.canvasNoise === false) || Boolean(engineChoice && engineChoice.disableCanvas);
+  return wants && engineCanvasOff;
+}
+
 // ---- PID tracking for orphan cleanup ----
 const PID_FILE = path.join(os.tmpdir(), 'softglaze_active_pids.json');
 
@@ -1094,15 +1102,24 @@ function nativeGapScript(fp, extras) {
     return; // cannot mark this document: skip rather than risk a double patch
   }
 
-  // Patched functions must still report as native, or the override is the giveaway.
+  // Patched functions must still report as native, or the override is the giveaway. As in
+  // fingerprintScript: Function.prototype.toString itself reports every patched function (and itself) as
+  // native code, so Function.prototype.toString.call(fn) agrees with fn.toString() and no patched function
+  // carries an own toString property, which a detector could find with hasOwnProperty.
+  const _patched = new WeakSet();
+  const _origFnToString = Function.prototype.toString;
+  const _fnToString = ({ toString() {
+    if (_patched.has(this)) return 'function ' + (this.name || '') + '() { [native code] }';
+    return _origFnToString.call(this);
+  } }).toString;
+  try {
+    try { Object.defineProperty(_fnToString, 'name', { value: 'toString', configurable: true }); } catch (e) {}
+    Object.defineProperty(Function.prototype, 'toString', { value: _fnToString, configurable: true, writable: true });
+    _patched.add(_fnToString);
+  } catch (e) {}
   const markNative = (fn, name) => {
-    try {
-      Object.defineProperty(fn, 'name', { value: name, configurable: true });
-      Object.defineProperty(fn, 'toString', {
-        value: function () { return 'function ' + name + '() { [native code] }'; },
-        configurable: true, writable: true
-      });
-    } catch (e) {}
+    try { if (name) Object.defineProperty(fn, 'name', { value: name, configurable: true }); } catch (e) {}
+    try { _patched.add(fn); } catch (e) {}
     return fn;
   };
 
@@ -1246,6 +1263,156 @@ function nativeGapScript(fp, extras) {
         } catch (e) { return Promise.resolve([]); }
       }, 'enumerateDevices'));
     } catch (e) { /* never break the page over device spoofing */ }
+  }
+
+  // WebGL image noise, for a profile with WebGL image noise on whose engine runs with its own canvas
+  // spoofing off (--disable-spoofing=canvas also turns off the engine's WebGL image noise: measured
+  // 9 Dec 2026, two profiles with different seeds read identical WebGL pixels, the same as plain Chrome,
+  // so every profile on a computer shared one WebGL image fingerprint). fp.webglJsNoise is set by the
+  // launcher only in that case.
+  // Which pixels change is a fixed function of the seed and of the pixel's place in the drawing buffer
+  // (GL coordinates, origin bottom-left), so readPixels, toDataURL, toBlob and drawImage onto a 2D
+  // canvas all show the same image, whole or in part, on every read. About one pixel in eight, one
+  // colour channel, by one step; opaque pixels only, so a cleared or transparent canvas reads exactly as
+  // on a real computer. Only the canvas's own drawing buffer is touched, never a framebuffer a page
+  // renders into for its own work.
+  if (fp && fp.webglJsNoise && typeof WebGLRenderingContext !== 'undefined' && typeof HTMLCanvasElement !== 'undefined') {
+    try {
+      const wseed = (fp.seed >>> 0) || 1;
+      const pick = (gx, gy) => {
+        let h = (Math.imul(gx + 1, 73856093) ^ Math.imul(gy + 1, 19349663) ^ wseed) >>> 0;
+        h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+        h = (h ^ (h >>> 13)) >>> 0;
+        return (h & 7) === 0 ? (h >>> 3) % 3 : -1;
+      };
+      // px holds RGBA rows bottom-up, as readPixels returns them; (x, y) is the read's GL origin.
+      const noise = (px, x, y, w, h) => {
+        for (let r = 0; r < h; r += 1) {
+          const base = r * w * 4;
+          for (let c = 0; c < w; c += 1) {
+            const ch = pick(x + c, y + r);
+            if (ch < 0) continue;
+            const i = base + c * 4;
+            if (px[i + 3] !== 255) continue;
+            const v = px[i + ch];
+            px[i + ch] = v === 255 ? 254 : v + 1;
+          }
+        }
+      };
+      const GL1 = WebGLRenderingContext.prototype;
+      const GL2 = typeof WebGL2RenderingContext !== 'undefined' ? WebGL2RenderingContext.prototype : null;
+      const nativeRead = new Map();
+      if (GL1.readPixels) nativeRead.set(GL1, GL1.readPixels);
+      if (GL2 && GL2.readPixels) nativeRead.set(GL2, GL2.readPixels);
+      const isGL2 = (gl) => Boolean(GL2) && gl instanceof WebGL2RenderingContext;
+      const origReadOf = (gl) => (isGL2(gl) ? nativeRead.get(GL2) : nativeRead.get(GL1));
+      // A plain RGBA / UNSIGNED_BYTE read of the canvas's own drawing buffer into a typed array.
+      const plainRead = (gl, format, type) => {
+        if (format !== gl.RGBA || type !== gl.UNSIGNED_BYTE) return false;
+        if (isGL2(gl)) {
+          if (gl.getParameter(gl.READ_FRAMEBUFFER_BINDING) !== null) return false;
+          if (gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING) !== null) return false;
+          if (gl.getParameter(gl.PACK_ROW_LENGTH) || gl.getParameter(gl.PACK_SKIP_PIXELS) || gl.getParameter(gl.PACK_SKIP_ROWS)) return false;
+        } else if (gl.getParameter(gl.FRAMEBUFFER_BINDING) !== null) return false;
+        return true;
+      };
+      const patchRead = (proto) => {
+        const orig = nativeRead.get(proto);
+        if (!orig) return;
+        // Method syntax: like a real built-in it has no .prototype and cannot be called with new. Seven
+        // declared parameters, the length of the real readPixels.
+        const fn = ({ readPixels(x, y, width, height, format, type, pixels) {
+          const ret = orig.apply(this, arguments);
+          try {
+            if (pixels && typeof pixels === 'object' && (pixels instanceof Uint8Array || pixels instanceof Uint8ClampedArray)
+              && width > 0 && height > 0 && plainRead(this, format, type)) {
+              const off = typeof arguments[7] === 'number' ? arguments[7] : 0;
+              const view = off ? pixels.subarray(off) : pixels;
+              if (view.length >= width * height * 4) noise(view, x | 0, y | 0, width | 0, height | 0);
+            }
+          } catch (e) { /* the page keeps the engine's own pixels */ }
+          return ret;
+        } }).readPixels;
+        proto.readPixels = markNative(fn, 'readPixels');
+      };
+      patchRead(GL1);
+      if (GL2) patchRead(GL2);
+
+      // Which canvases have a WebGL context, so their exports can carry the same noise.
+      const glOf = new WeakMap();
+      const CanvasProto = HTMLCanvasElement.prototype;
+      const nGetContext = CanvasProto.getContext;
+      CanvasProto.getContext = markNative(({ getContext(contextId) {
+        const ctx = nGetContext.apply(this, arguments);
+        try { if (ctx && (ctx instanceof WebGLRenderingContext || (GL2 && ctx instanceof WebGL2RenderingContext))) glOf.set(this, ctx); } catch (e) {}
+        return ctx;
+      } }).getContext, 'getContext');
+
+      // A 2D copy of a WebGL canvas's drawing buffer with the noise, or null to leave the export to the
+      // engine (no WebGL context, a buffer that is not the canvas size, a huge canvas, or any pixel that is
+      // not opaque: a 2D copy could round those differently from the engine's own export).
+      const noisedCopy = (canvas) => {
+        const gl = glOf.get(canvas);
+        if (!gl || (gl.isContextLost && gl.isContextLost())) return null;
+        const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
+        if (!w || !h || w !== canvas.width || h !== canvas.height || w * h > 16777216) return null;
+        const g2 = isGL2(gl);
+        const saved = g2
+          ? { read: gl.getParameter(gl.READ_FRAMEBUFFER_BINDING), pack: gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING), row: gl.getParameter(gl.PACK_ROW_LENGTH), sp: gl.getParameter(gl.PACK_SKIP_PIXELS), sr: gl.getParameter(gl.PACK_SKIP_ROWS), al: gl.getParameter(gl.PACK_ALIGNMENT) }
+          : { fb: gl.getParameter(gl.FRAMEBUFFER_BINDING), al: gl.getParameter(gl.PACK_ALIGNMENT) };
+        const px = new Uint8Array(w * h * 4);
+        try {
+          if (g2) {
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+            gl.pixelStorei(gl.PACK_ROW_LENGTH, 0); gl.pixelStorei(gl.PACK_SKIP_PIXELS, 0); gl.pixelStorei(gl.PACK_SKIP_ROWS, 0);
+          } else gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+          gl.pixelStorei(gl.PACK_ALIGNMENT, 4);
+          origReadOf(gl).call(gl, 0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        } finally {
+          if (g2) {
+            gl.bindFramebuffer(gl.READ_FRAMEBUFFER, saved.read); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, saved.pack);
+            gl.pixelStorei(gl.PACK_ROW_LENGTH, saved.row); gl.pixelStorei(gl.PACK_SKIP_PIXELS, saved.sp); gl.pixelStorei(gl.PACK_SKIP_ROWS, saved.sr);
+          } else gl.bindFramebuffer(gl.FRAMEBUFFER, saved.fb);
+          gl.pixelStorei(gl.PACK_ALIGNMENT, saved.al);
+        }
+        for (let i = 3; i < px.length; i += 4) if (px[i] !== 255) return null;
+        noise(px, 0, 0, w, h);
+        const out = document.createElement('canvas');
+        out.width = w; out.height = h;
+        const c2 = out.getContext('2d');
+        const img = c2.createImageData(w, h);
+        const row = w * 4;
+        for (let r = 0; r < h; r += 1) img.data.set(px.subarray((h - 1 - r) * row, (h - r) * row), r * row);
+        c2.putImageData(img, 0, 0);
+        return out;
+      };
+      const nToDataURL = CanvasProto.toDataURL;
+      CanvasProto.toDataURL = markNative(({ toDataURL() {
+        let copy = null;
+        try { copy = glOf.has(this) ? noisedCopy(this) : null; } catch (e) { copy = null; }
+        return nToDataURL.apply(copy || this, arguments);
+      } }).toDataURL, 'toDataURL');
+      const nToBlob = CanvasProto.toBlob;
+      if (nToBlob) {
+        CanvasProto.toBlob = markNative(({ toBlob(callback) {
+          let copy = null;
+          try { copy = glOf.has(this) ? noisedCopy(this) : null; } catch (e) { copy = null; }
+          return nToBlob.apply(copy || this, arguments);
+        } }).toBlob, 'toBlob');
+      }
+      if (typeof CanvasRenderingContext2D !== 'undefined') {
+        const C2 = CanvasRenderingContext2D.prototype;
+        const nDrawImage = C2.drawImage;
+        C2.drawImage = markNative(({ drawImage(image, dx, dy) {
+          if (image && glOf.has(image)) {
+            let copy = null;
+            try { copy = noisedCopy(image); } catch (e) { copy = null; }
+            if (copy) { const args = Array.prototype.slice.call(arguments); args[0] = copy; return nDrawImage.apply(this, args); }
+          }
+          return nDrawImage.apply(this, arguments);
+        } }).drawImage, 'drawImage');
+      }
+    } catch (e) { /* never break a page over WebGL noise */ }
   }
 
   // Fonts, WebGPU adapter info and WebRTC "Replace" (profileExtrasScript), which the binary does not do.
@@ -3709,6 +3876,9 @@ async function launchProfileSessionNow(options = {}) {
   const fpConfig = buildFingerprintConfig(profile, { seed, resW, resH, webrtcMode, hasProxy: Boolean(resolvedProxy), geo, timezone: timezoneId, webrtcIp, installedFonts });
   // Decide the binary up front so the NTP override is written only for Chrome-for-Testing.
   if (usingAntidetect) fpConfig.nativeEngine = true;
+  // The engine's canvas switch also turns off its WebGL image noise; the page script adds it back. Set
+  // before the fingerprint extension is written, which carries this config into every page.
+  if (usingAntidetect) fpConfig.webglJsNoise = nativeWebglNoiseNeeded(profile, fpConfig, engineChoice);
   const launchWin = launchWindowSize(winW, winH, fpConfig.availW ? { availW: fpConfig.availW, availH: fpConfig.availH } : null);
   // fingerprint-chromium reports a WebGL GPU derived from its seed, not the profile's stored one, so
   // WebGPU "Based on WebGL" cannot be matched to it: WebGPU stays the engine's own there.
@@ -5638,6 +5808,7 @@ module.exports = {
   writeFingerprintExtension,
   // Exported for tests: the anti-detect engine's launch flags for a profile.
   buildAntidetectFlags,
+  nativeWebglNoiseNeeded,
   chooseAntidetectEngine,
   listInstalledAntidetect,
   resolveAntidetectBinary,
