@@ -353,6 +353,10 @@
     "modeDetection": "Afficher la page de détection proxy/empreinte",
     "modeLast": "Reprendre sur la dernière page ouverte",
     "modeBlank": "Ne pas ouvrir la page de détection du proxy (vide)",
+    "sourceLabel": "Source de la page de démarrage",
+    "sourceHosted": "Hébergée sur start.softglaze.net",
+    "sourceLocal": "Fichier local sur cet ordinateur",
+    "sourceHint": "La page hébergée est la même page, tenue à jour en ligne. Si elle ne se charge pas en 12 secondes, la copie locale s'ouvre à la place.",
     "onlyWithProxy": {
       "title": "Ouvrir seulement avec un proxy disponible",
       "desc": "Si aucun proxy n'est trouvé, le navigateur ne s'ouvre pas. (Sinon, les éléments d'empreinte basés sur l'IP ne correspondraient pas.)"

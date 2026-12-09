@@ -353,6 +353,10 @@
     "modeDetection": "Show proxy/fingerprint detection page",
     "modeLast": "Continue browsing the last opened page",
     "modeBlank": "Do not start the proxy detection page (blank)",
+    "sourceLabel": "Start page source",
+    "sourceHosted": "Hosted on start.softglaze.net",
+    "sourceLocal": "Local file on this computer",
+    "sourceHint": "The hosted page is the same page, kept up to date online. If it does not load within 12 seconds, the local copy opens instead.",
     "onlyWithProxy": {
       "title": "Only open with an available proxy",
       "desc": "If no proxy is found, the browser won't open. (Fingerprint items based on IP would otherwise not match.)"

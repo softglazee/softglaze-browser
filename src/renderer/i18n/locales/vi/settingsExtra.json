@@ -353,6 +353,10 @@
     "modeDetection": "Hiện trang kiểm tra proxy/dấu vân tay",
     "modeLast": "Tiếp tục duyệt trang mở gần nhất",
     "modeBlank": "Không mở trang kiểm tra proxy (trang trống)",
+    "sourceLabel": "Nguồn trang khởi động",
+    "sourceHosted": "Lưu trữ trên start.softglaze.net",
+    "sourceLocal": "Tệp cục bộ trên máy này",
+    "sourceHint": "Trang lưu trữ là cùng một trang, được cập nhật trực tuyến. Nếu không tải xong trong 12 giây, bản cục bộ sẽ mở thay thế.",
     "onlyWithProxy": {
       "title": "Chỉ mở khi có proxy khả dụng",
       "desc": "Nếu không tìm thấy proxy, trình duyệt sẽ không mở. (Nếu không, các mục dấu vân tay dựa trên IP sẽ không khớp.)"

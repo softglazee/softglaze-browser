@@ -10777,6 +10777,7 @@ const GLOBAL_SETTINGS_DEFAULTS = Object.freeze({
   },
   onStartup: {
     mode: 'detection', // detection | last | blank
+    startPageSource: 'hosted', // hosted (start.softglaze.net, falls back to local) | local
     onlyOpenWithProxy: false,
     onlyOpenWhenExtensionLoaded: false,
     blockIfCountryChanged: false

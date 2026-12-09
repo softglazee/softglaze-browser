@@ -353,6 +353,10 @@
     "modeDetection": "Mostrar la página de detección de proxy/huella",
     "modeLast": "Continuar navegando en la última página abierta",
     "modeBlank": "No iniciar la página de detección de proxy (en blanco)",
+    "sourceLabel": "Origen de la página de inicio",
+    "sourceHosted": "Alojada en start.softglaze.net",
+    "sourceLocal": "Archivo local en este equipo",
+    "sourceHint": "La página alojada es la misma página, actualizada en línea. Si no carga en 12 segundos, se abre la copia local.",
     "onlyWithProxy": {
       "title": "Abrir solo con un proxy disponible",
       "desc": "Si no se encuentra ningún proxy, el navegador no se abrirá. (De lo contrario, los elementos de huella basados en la IP no coincidirían.)"

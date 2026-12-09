@@ -353,6 +353,10 @@
     "modeDetection": "显示代理/指纹检测页面",
     "modeLast": "继续浏览上次打开的页面",
     "modeBlank": "不启动代理检测页面（空白页）",
+    "sourceLabel": "启动页来源",
+    "sourceHosted": "托管在 start.softglaze.net",
+    "sourceLocal": "本机上的本地文件",
+    "sourceHint": "托管页面与本地页面相同，并在线保持最新。如果 12 秒内未加载完成，将改为打开本地副本。",
     "onlyWithProxy": {
       "title": "仅在代理可用时打开",
       "desc": "如果找不到代理，浏览器将不会打开。（否则基于 IP 的指纹项将无法匹配。）"

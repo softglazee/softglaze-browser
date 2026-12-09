@@ -353,6 +353,10 @@
     "modeDetection": "Pokaż stronę testu proxy/odcisku przeglądarki",
     "modeLast": "Kontynuuj od ostatnio otwartej strony",
     "modeBlank": "Nie otwieraj strony testu proxy (pusta)",
+    "sourceLabel": "Źródło strony startowej",
+    "sourceHosted": "Hostowana na start.softglaze.net",
+    "sourceLocal": "Plik lokalny na tym komputerze",
+    "sourceHint": "Strona hostowana to ta sama strona, aktualizowana online. Jeśli nie wczyta się w 12 sekund, otworzy się kopia lokalna.",
     "onlyWithProxy": {
       "title": "Otwieraj tylko z dostępnym proxy",
       "desc": "Jeśli nie znaleziono proxy, przeglądarka się nie otworzy. (Elementy odcisku oparte na IP nie byłyby wtedy zgodne.)"

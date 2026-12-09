@@ -353,6 +353,10 @@
     "modeDetection": "Tampilkan halaman deteksi proxy/fingerprint",
     "modeLast": "Lanjutkan di halaman terakhir yang dibuka",
     "modeBlank": "Jangan buka halaman deteksi proxy (kosong)",
+    "sourceLabel": "Sumber halaman awal",
+    "sourceHosted": "Dihosting di start.softglaze.net",
+    "sourceLocal": "File lokal di komputer ini",
+    "sourceHint": "Halaman yang dihosting adalah halaman yang sama dan selalu diperbarui secara online. Jika tidak termuat dalam 12 detik, salinan lokal yang dibuka.",
     "onlyWithProxy": {
       "title": "Hanya buka dengan proxy yang tersedia",
       "desc": "Jika proxy tidak ditemukan, browser tidak akan terbuka. (Jika tidak, item fingerprint berbasis IP tidak akan cocok.)"
