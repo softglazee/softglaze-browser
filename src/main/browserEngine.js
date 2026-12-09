@@ -12,7 +12,7 @@ const { resolveSearchEngine, rewriteChromeOmniboxSearch, templateUrlData, noSear
 const { setProtectedPref } = require('./chromiumSecurePrefs');
 const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
-const { renderStartPage, hostedStartUrl, HOSTED_START_URL } = require('./startPage');
+const { renderStartPage, hostedStartUrl, profileSummary, HOSTED_START_URL } = require('./startPage');
 const platform = require('./platform');
 const { launchChrome, describeLaunchError } = require('./launchEndpoint');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
@@ -4279,13 +4279,22 @@ async function launchProfileSessionNow(options = {}) {
   let startUrl = 'about:blank';
   let hostedUrl = null;
   if (startupMode === 'detection') {
-    startUrl = await generateStartPage(userDataDir, { title, profileId: profileId || 'TEMP-ID', proxyLabel, geo, startPageLinks });
+    // What this profile is set to, shown beside what websites read. On the anti-detect engine the UA and
+    // Client Hints come from the engine's own flags (unless the user picked a UA), so they are not compared.
+    let fp = null;
+    try {
+      const engineLabel = usingAntidetect
+        ? `SoftGlaze anti-detect Chromium${engineChoice && engineChoice.version ? ` ${engineChoice.version}` : ''}`
+        : `${chosenBrowser && chosenBrowser.isReal ? 'Google Chrome' : 'Chrome for Testing'}${realMajor ? ` ${realMajor}` : ''}`;
+      fp = profileSummary(fpConfig, { ua: usingAntidetect && !(ua && ua.custom) ? null : ua, os: profile.os, engine: engineLabel, fonts: profile.fontsType });
+    } catch (e) { fp = null; }
+    startUrl = await generateStartPage(userDataDir, { title, profileId: profileId || 'TEMP-ID', proxyLabel, geo, startPageLinks, fp });
     // The same page from start.softglaze.net unless the owner chose the local copy (Settings > On startup);
     // the local file stays as the fallback when the site does not answer.
     if (browserSettings.startPageSource !== 'local') {
       let appVersion = '';
       try { appVersion = require('electron').app.getVersion(); } catch (e) { /* tests */ }
-      hostedUrl = hostedStartUrl({ title, profileId: profileId || 'TEMP-ID', proxyLabel, geo, startPageLinks, appVersion });
+      hostedUrl = hostedStartUrl({ title, profileId: profileId || 'TEMP-ID', proxyLabel, geo, startPageLinks, appVersion, fp });
     }
   }
   // One log line naming the engine and binary, to confirm the anti-detect engine engaged rather than
