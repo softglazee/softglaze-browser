@@ -1102,24 +1102,17 @@ function nativeGapScript(fp, extras) {
     return; // cannot mark this document: skip rather than risk a double patch
   }
 
-  // Patched functions must still report as native, or the override is the giveaway. As in
-  // fingerprintScript: Function.prototype.toString itself reports every patched function (and itself) as
-  // native code, so Function.prototype.toString.call(fn) agrees with fn.toString() and no patched function
-  // carries an own toString property, which a detector could find with hasOwnProperty.
-  const _patched = new WeakSet();
-  const _origFnToString = Function.prototype.toString;
-  const _fnToString = ({ toString() {
-    if (_patched.has(this)) return 'function ' + (this.name || '') + '() { [native code] }';
-    return _origFnToString.call(this);
-  } }).toString;
-  try {
-    try { Object.defineProperty(_fnToString, 'name', { value: 'toString', configurable: true }); } catch (e) {}
-    Object.defineProperty(Function.prototype, 'toString', { value: _fnToString, configurable: true, writable: true });
-    _patched.add(_fnToString);
-  } catch (e) {}
+  // Patched functions must still report as native, or the override is the giveaway. (Tried 9 Dec 2026:
+  // patching Function.prototype.toString instead, as fingerprintScript does, changed CreepJS's
+  // "stealth" result on the anti-detect engine; this form leaves it as in a plain Chrome.)
   const markNative = (fn, name) => {
-    try { if (name) Object.defineProperty(fn, 'name', { value: name, configurable: true }); } catch (e) {}
-    try { _patched.add(fn); } catch (e) {}
+    try {
+      Object.defineProperty(fn, 'name', { value: name, configurable: true });
+      Object.defineProperty(fn, 'toString', {
+        value: function () { return 'function ' + name + '() { [native code] }'; },
+        configurable: true, writable: true
+      });
+    } catch (e) {}
     return fn;
   };
 

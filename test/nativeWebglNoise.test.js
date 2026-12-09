@@ -34,7 +34,6 @@ test('every read path carries the same noise: readPixels, toDataURL, toBlob, dra
   assert.match(gapSrc, /READ_FRAMEBUFFER_BINDING\) !== null\) return false;/, 'only the canvas drawing buffer');
 });
 
-test('patched functions report native code through Function.prototype.toString, with no own toString', () => {
-  assert.match(gapSrc, /Object\.defineProperty\(Function\.prototype, 'toString', \{ value: _fnToString/);
-  assert.doesNotMatch(gapSrc, /Object\.defineProperty\(fn, 'toString'/);
+test('the page script leaves Function.prototype.toString alone (patching it changed CreepJS stealth)', () => {
+  assert.doesNotMatch(gapSrc, /Object\.defineProperty\(Function\.prototype, 'toString'/);
 });
