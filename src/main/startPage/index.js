@@ -458,8 +458,8 @@ function pageScript(seed, map, prof) {
         var pr = g1.createProgram(); g1.attachShader(pr, vs); g1.attachShader(pr, fs); g1.linkProgram(pr); g1.useProgram(pr);
         var bf = g1.createBuffer(); g1.bindBuffer(g1.ARRAY_BUFFER, bf); g1.bufferData(g1.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 0, 1]), g1.STATIC_DRAW);
         var loc = g1.getAttribLocation(pr, 'p'); g1.enableVertexAttribArray(loc); g1.vertexAttribPointer(loc, 2, g1.FLOAT, false, 0, 0); g1.drawArrays(g1.TRIANGLES, 0, 3);
-        var px = new Uint8Array(64 * 64 * 4); g1.readPixels(0, 0, 64, 64, g1.RGBA, g1.UNSIGNED_BYTE, px);
-        var acc = ''; for (var q = 0; q < px.length; q += 7) acc += px[q] + ','; wgi = hash(acc);
+        // The exported image, as fingerprinting sites read it (the engine's WebGL noise applies there).
+        wgi = hash(c1.toDataURL());
       }
     } catch (e) {}
     RD.add(5, 'wgi', 'WebGL image hash', wgi, undefined, { mono: true, pt: noisePt(nz.wg), st: noiseSt(nz.wg) });
