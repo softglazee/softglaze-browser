@@ -1348,10 +1348,14 @@ function nativeGapScript(fp, extras) {
         return ctx;
       } }).getContext, 'getContext');
 
-      // A 2D copy of a WebGL canvas's drawing buffer with the noise, or null to leave the export to the
-      // engine (no WebGL context, a buffer that is not the canvas size, a huge canvas, or any pixel that is
-      // not opaque: a 2D copy could round those differently from the engine's own export).
+      const nDrawImage = typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D.prototype.drawImage : null;
+      // A 2D copy of a WebGL canvas with the noise, or null to leave it to the engine (no WebGL context, a
+      // buffer that is not the canvas size, a huge canvas). The copy is the engine's own drawImage of the
+      // canvas, so every pixel converts exactly as in the engine's export; only the noised pixels (opaque
+      // ones) are then painted over it, from a layer that is fully transparent everywhere else, which leaves
+      // the other pixels bit for bit as they were.
       const noisedCopy = (canvas) => {
+        if (!nDrawImage) return null;
         const gl = glOf.get(canvas);
         if (!gl || (gl.isContextLost && gl.isContextLost())) return null;
         const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
@@ -1375,15 +1379,32 @@ function nativeGapScript(fp, extras) {
           } else gl.bindFramebuffer(gl.FRAMEBUFFER, saved.fb);
           gl.pixelStorei(gl.PACK_ALIGNMENT, saved.al);
         }
-        for (let i = 3; i < px.length; i += 4) if (px[i] !== 255) return null;
-        noise(px, 0, 0, w, h);
         const out = document.createElement('canvas');
         out.width = w; out.height = h;
         const c2 = out.getContext('2d');
-        const img = c2.createImageData(w, h);
-        const row = w * 4;
-        for (let r = 0; r < h; r += 1) img.data.set(px.subarray((h - 1 - r) * row, (h - r) * row), r * row);
-        c2.putImageData(img, 0, 0);
+        nDrawImage.call(c2, canvas, 0, 0);
+        const layer = document.createElement('canvas');
+        layer.width = w; layer.height = h;
+        const lc = layer.getContext('2d');
+        const img = lc.createImageData(w, h);
+        const d = img.data;
+        let any = false;
+        for (let gy = 0; gy < h; gy += 1) {
+          const src = gy * w * 4, dst = (h - 1 - gy) * w * 4;
+          for (let gx = 0; gx < w; gx += 1) {
+            const ch = pick(gx, gy);
+            if (ch < 0) continue;
+            const i = src + gx * 4;
+            if (px[i + 3] !== 255) continue;
+            const o = dst + gx * 4;
+            d[o] = px[i]; d[o + 1] = px[i + 1]; d[o + 2] = px[i + 2]; d[o + 3] = 255;
+            d[o + ch] = px[i + ch] === 255 ? 254 : px[i + ch] + 1;
+            any = true;
+          }
+        }
+        if (!any) return null;
+        lc.putImageData(img, 0, 0);
+        nDrawImage.call(c2, layer, 0, 0);
         return out;
       };
       const nToDataURL = CanvasProto.toDataURL;
@@ -1402,7 +1423,6 @@ function nativeGapScript(fp, extras) {
       }
       if (typeof CanvasRenderingContext2D !== 'undefined') {
         const C2 = CanvasRenderingContext2D.prototype;
-        const nDrawImage = C2.drawImage;
         C2.drawImage = markNative(({ drawImage(image, dx, dy) {
           if (image && glOf.has(image)) {
             let copy = null;
