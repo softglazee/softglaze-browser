@@ -200,7 +200,8 @@ test('workers: no doNotTrack property is added (browsers expose it on Navigator 
 
 test('the SoftGlaze start page reads the browser\'s own value: Enabled or Off', () => {
   const START = fs.readFileSync(path.join(__dirname, '..', 'src', 'main', 'startPage', 'index.js'), 'utf8');
-  assert.match(START, /setText\('f-dnt', navigator\.doNotTrack === '1' \? 'On' : 'Off'\);/);
+  assert.match(START, /var dntTxt = function \(v\) \{ return v === '1' \? 'On' : v === '0' \? 'Off' : 'Not set'; \};/);
+  assert.match(START, /RD\.add\(6, 'dnt', 'Do Not Track', dntTxt\(nav\.doNotTrack\)/);
 });
 
 // ---- 4. Firefox ----
