@@ -353,6 +353,10 @@
     "modeDetection": "Mostrar a página de detecção de proxy/impressão digital",
     "modeLast": "Continuar na última página aberta",
     "modeBlank": "Não abrir a página de detecção de proxy (em branco)",
+    "sourceLabel": "Origem da página inicial",
+    "sourceHosted": "Hospedada em start.softglaze.net",
+    "sourceLocal": "Arquivo local neste computador",
+    "sourceHint": "A página hospedada é a mesma página, mantida atualizada online. Se não carregar em 12 segundos, a cópia local abre no lugar.",
     "onlyWithProxy": {
       "title": "Só abrir com um proxy disponível",
       "desc": "Se nenhum proxy for encontrado, o navegador não abre. (Senão, itens da impressão digital baseados no IP não bateriam.)"

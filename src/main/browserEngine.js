@@ -12,7 +12,7 @@ const { resolveSearchEngine, rewriteChromeOmniboxSearch, templateUrlData, noSear
 const { setProtectedPref } = require('./chromiumSecurePrefs');
 const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
-const { renderStartPage } = require('./startPage');
+const { renderStartPage, hostedStartUrl, HOSTED_START_URL } = require('./startPage');
 const platform = require('./platform');
 const { launchChrome, describeLaunchError } = require('./launchEndpoint');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
@@ -2453,6 +2453,20 @@ function attachOmniboxSearchGuard(page, engine, opts = {}) {
   } catch (e) { /* best-effort */ }
 }
 
+// The hosted start page through the profile's proxy; false (caller opens the local copy) when it does not
+// load in time or answers with an error, so a slow or offline site never holds up a launch.
+async function openHostedStartPage(page, url, timeoutMs = 12000) {
+  try {
+    const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    const ok = Boolean(res && res.ok() && String(page.url()).startsWith(HOSTED_START_URL));
+    if (!ok) console.warn(`[SG][launch] hosted start page answered ${res ? res.status() : 'nothing'}; using the local copy`);
+    return ok;
+  } catch (e) {
+    console.warn(`[SG][launch] hosted start page not reachable (${(e && e.message) || e}); using the local copy`);
+    return false;
+  }
+}
+
 // The profile's start page (see src/main/startPage): written next to the profile and opened first.
 async function generateStartPage(userDataDir, profileData) {
   const startPagePath = path.join(userDataDir, 'start.html');
@@ -4263,14 +4277,27 @@ async function launchProfileSessionNow(options = {}) {
   // 'blank' and 'last' skip it (no proxy-detection page) and open about:blank.
   const startupMode = browserSettings.mode || 'detection';
   let startUrl = 'about:blank';
+  let hostedUrl = null;
   if (startupMode === 'detection') {
     startUrl = await generateStartPage(userDataDir, { title, profileId: profileId || 'TEMP-ID', proxyLabel, geo, startPageLinks });
+    // The same page from start.softglaze.net unless the owner chose the local copy (Settings > On startup);
+    // the local file stays as the fallback when the site does not answer.
+    if (browserSettings.startPageSource !== 'local') {
+      let appVersion = '';
+      try { appVersion = require('electron').app.getVersion(); } catch (e) { /* tests */ }
+      hostedUrl = hostedStartUrl({ title, profileId: profileId || 'TEMP-ID', proxyLabel, geo, startPageLinks, appVersion });
+    }
   }
   // One log line naming the engine and binary, to confirm the anti-detect engine engaged rather than
   // falling back to stock Chrome (which happens when its binary isn't downloaded yet).
   console.log(`[SG][launch] antidetect=${usingAntidetect} cft=${usingCft} realChrome=${Boolean(chosenBrowser && chosenBrowser.isReal)} minCdp=${browserSettings.minimizeCdpFootprint === true} binary=${String((chosenBrowser && chosenBrowser.exePath) || '').split(/[\\/]/).pop()}${engineChoice ? ` engine=${engineChoice.version} (${engineChoice.reason}${engineChoice.disableCanvas ? ', canvas spoofing off' : ''})` : ''}`);
   if (engineChoice && engineChoice.warning) console.warn(`[SG][launch] ${engineChoice.warning}`);
-  await page.goto(startUrl, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  if (hostedUrl) {
+    const usedHosted = await openHostedStartPage(page, hostedUrl);
+    if (!usedHosted) await page.goto(startUrl, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  } else {
+    await page.goto(startUrl, { waitUntil: 'domcontentloaded', timeout: 45000 }).catch(() => {});
+  }
   // A start URL given for this launch then opens in the main tab (Back returns to the start page).
   if (launchUrl) await openLaunchUrl(page, launchUrl, proxyCreds);
 
@@ -5608,6 +5635,8 @@ module.exports = {
   engineHangsWithCanvasNoise,
   // Exported for tests: the profile's default search engine as its own signed setting.
   ensureDefaultSearchPref,
+  // Exported for tests: hosted start page with the local fallback.
+  openHostedStartPage,
   // Shared with the Firefox engine: maps the proxy's geo to an IANA timezone and country locale.
   lookupProxyGeoNodeCached,
   // Shared with the Firefox engine's geo fallback.

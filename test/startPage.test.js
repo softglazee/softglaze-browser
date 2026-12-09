@@ -34,7 +34,7 @@ test('all ten free tools link to browser.softglaze.com, with the credits footer'
   assert.equal(FREE_TOOLS.length, 10);
   for (const t of FREE_TOOLS) assert.ok(html.includes(`https://browser.softglaze.com/tools/${t.slug}/`), t.slug);
   assert.match(html, /Developed by SoftGlaze LLC and Azhar Ali\./);
-  assert.match(html, /SoftGlaze Browser 1\.0\.34/);
+  assert.match(html, /SoftGlaze Browser<span id="p-ver"> 1\.0\.34<\/span>/);
 });
 
 test('site look: brand colours in light and dark, small corners, only the hero fade and the refresh spin', () => {

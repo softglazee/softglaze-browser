@@ -805,6 +805,16 @@ function OnStartupSection({ sec, s, apply }) {
               <option value="last">{tx('onStartup.modeLast')}</option>
               <option value="blank">{tx('onStartup.modeBlank')}</option>
             </CustomSelect>
+            {s.onStartup.mode === 'detection' && (
+              <div className="mt-3">
+                <label htmlFor="set-onstartup-source" className="text-sm font-medium text-foreground">{tx('onStartup.sourceLabel')}</label>
+                <CustomSelect id="set-onstartup-source" className="mt-1.5 w-full sm:w-[26rem] max-w-full" value={s.onStartup.startPageSource === 'local' ? 'local' : 'hosted'} onChange={(e) => apply({ onStartup: { startPageSource: e.target.value } })}>
+                  <option value="hosted">{tx('onStartup.sourceHosted')}</option>
+                  <option value="local">{tx('onStartup.sourceLocal')}</option>
+                </CustomSelect>
+                <p className="text-xs text-muted-foreground mt-1.5">{tx('onStartup.sourceHint')}</p>
+              </div>
+            )}
           </div>
           <SwitchRow
             wired

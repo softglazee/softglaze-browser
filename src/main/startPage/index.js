@@ -260,6 +260,31 @@ function pageScript(seed, map) {
   } catch (e) { setText('f-rtc', 'WebRTC off'); window.__sgRtc = []; } }
   probeRtc();
 
+  // Hosted copy (start.softglaze.net): the profile's details travel after the # of the address, which a
+  // browser never sends to the server. Same shape as the local page's server-side values.
+  try {
+    var hm = /[#&]d=([^&]+)/.exec(location.hash || '');
+    if (hm) {
+      var b = hm[1].replace(/-/g, '+').replace(/_/g, '/'); while (b.length % 4) b += '=';
+      var hd = JSON.parse(decodeURIComponent(escape(atob(b))));
+      if (hd.t) { setText('p-title', hd.t); document.title = hd.t + ' - SoftGlaze Browser'; }
+      if (hd.i != null) setText('p-id', 'ID ' + hd.i);
+      if (hd.p) { setText('p-proxy', hd.p); setText('p-proxy2', hd.p); }
+      if (hd.v) setText('p-ver', ' ' + hd.v);
+      if (hd.g && typeof hd.g === 'object') { for (var gk in hd.g) { if (Object.prototype.hasOwnProperty.call(hd.g, gk)) seed[gk] = hd.g[gk]; } }
+      if (hd.l && hd.l.length) {
+        var nav = $('my-links'), sec = $('my-sec');
+        for (var li = 0; li < hd.l.length && li < 20; li++) {
+          var L = hd.l[li]; if (!L || !/^https?:\/\//i.test(String(L.u || ''))) continue;
+          var host = String(L.u); try { host = new URL(L.u).hostname; } catch (e) {}
+          var a = document.createElement('a'); a.className = 'cell'; a.href = L.u; a.setAttribute('data-open', ''); a.rel = 'noreferrer noopener';
+          var bb = document.createElement('b'); bb.textContent = (L.n || host) + ' '; var ar = document.createElement('span'); ar.setAttribute('aria-hidden', 'true'); ar.textContent = '\u2197'; bb.appendChild(ar);
+          var sp = document.createElement('span'); sp.textContent = host; a.appendChild(bb); a.appendChild(sp); nav.appendChild(a);
+        }
+        if (nav && nav.children.length && sec) sec.hidden = false;
+      }
+    }
+  } catch (e) { /* a broken fragment leaves the page generic */ }
   var ipInfo = seed;
   var placePin = function () {
     var g = $('sg-pin'); if (!g) return;
@@ -333,19 +358,35 @@ function pageScript(seed, map) {
     if (ipEl && prevIp && ipInfo.ip && prevIp !== ipInfo.ip) { ipEl.className = 'ip changed'; setTimeout(function () { ipEl.className = 'ip'; }, 2500); stamp('New IP, checked at'); }
     else stamp('Checked at');
   };
+  // ip-api.com answers over http only, which an https page may not call: the hosted copy starts at ipwho.is.
+  var viaHttp = location.protocol !== 'https:';
+  // Each lookup gets 6 seconds, so a slow or refusing service hands over to the next one quickly.
+  var getJson = function (url) {
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 6000);
+    return fetch(url, { cache: 'no-store', signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+        function (e) { clearTimeout(timer); throw e; });
+  };
   function lookup() {
     var prevIp = ipInfo.ip; busy(true);
-    return fetch('http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,lat,lon,isp,timezone,query', { cache: 'no-store' })
-    .then(function (r) { return r.json(); })
+    return (viaHttp ? getJson('http://ip-api.com/json/?fields=status,country,countryCode,regionName,city,zip,lat,lon,isp,timezone,query') : Promise.reject(new Error('https page')))
     .then(function (d) {
       if (!d || d.status !== 'success') throw new Error('lookup');
       ipInfo = { ip: d.query, country: d.country, cc: d.countryCode, region: d.regionName, city: d.city, zip: d.zip, lat: d.lat, lon: d.lon, isp: d.isp, tz: d.timezone };
       render(); done(prevIp);
     })
     .catch(function () {
-      return fetch('https://ipwho.is/', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      return getJson('https://ipwho.is/').then(function (d) {
         if (!d || d.success === false) throw new Error('lookup');
         ipInfo = { ip: d.ip, country: d.country, cc: d.country_code, region: d.region, city: d.city, zip: d.postal, lat: d.latitude, lon: d.longitude, isp: d.connection && d.connection.isp, tz: d.timezone && d.timezone.id };
+        render(); done(prevIp);
+      });
+    })
+    .catch(function () {
+      return getJson('https://get.geojs.io/v1/ip/geo.json').then(function (d) {
+        if (!d || !d.ip) throw new Error('lookup');
+        ipInfo = { ip: d.ip, country: d.country, cc: d.country_code, region: d.region, city: d.city, zip: ipInfo.zip && ipInfo.ip === d.ip ? ipInfo.zip : '', lat: d.latitude, lon: d.longitude, isp: d.organization_name, tz: d.timezone };
         render(); done(prevIp);
       });
     })
@@ -370,7 +411,7 @@ function pageScript(seed, map) {
   /* eslint-enable no-var */
 }
 
-const cell = (url, name, note) => `<a class="cell" data-open href="${escapeHtml(url)}"><b>${escapeHtml(name)} <span aria-hidden="true">&#8599;</span></b>${note ? `<span>${escapeHtml(note)}</span>` : ''}</a>`;
+const cell = (url, name, note) => `<a class="cell" data-open rel="noreferrer noopener" href="${escapeHtml(url)}"><b>${escapeHtml(name)} <span aria-hidden="true">&#8599;</span></b>${note ? `<span>${escapeHtml(note)}</span>` : ''}</a>`;
 
 // profileData: { title, profileId, proxyLabel, geo (ip-api shape or null), startPageLinks, appVersion }
 function renderStartPage(profileData = {}) {
@@ -401,7 +442,7 @@ function renderStartPage(profileData = {}) {
       try { host = new URL(u).hostname; } catch (e) { /* keep */ }
       return cell(u, (l.label && String(l.label)) || host, host);
     }).join('');
-  const tools = FREE_TOOLS.map((t) => `<a class="tool" data-open href="${SITE}/tools/${t.slug}/"><h3>${escapeHtml(t.name)} <span aria-hidden="true">&#8599;</span></h3><p>${escapeHtml(t.desc)}</p></a>`).join('');
+  const tools = FREE_TOOLS.map((t) => `<a class="tool" data-open rel="noopener" href="${SITE}/tools/${t.slug}/"><h3>${escapeHtml(t.name)} <span aria-hidden="true">&#8599;</span></h3><p>${escapeHtml(t.desc)}</p></a>`).join('');
   const checkers = CHECKERS.map((c) => cell(c.url, c.name, c.note)).join('');
   const seedLoc = escapeHtml([seed.city, seed.region, seed.country].filter(Boolean).join(', '));
   const seedJson = JSON.stringify(seed).replace(/</g, '\\u003c');
@@ -410,12 +451,13 @@ function renderStartPage(profileData = {}) {
 
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex, nofollow, noarchive">
 <title>${title} - SoftGlaze Browser</title>
 <style>${a.fonts}${CSS}</style></head>
 <body>
 <header class="top"><div class="wrap">
   <div class="logo">${logo || '<b>SoftGlaze</b>'}<span>Profile start page</span></div>
-  <div class="who"><b>${title}</b><span class="tag">ID ${profileId}</span>
+  <div class="who"><b id="p-title">${title}</b><span class="tag" id="p-id">ID ${profileId}</span>
     <div class="theme" role="group" aria-label="Page theme"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div>
 </div></header>
 <section class="hero" aria-label="Exit IP and location">
@@ -425,7 +467,7 @@ function renderStartPage(profileData = {}) {
     <g id="sg-pin" visibility="hidden"><circle class="ring" r="58" stroke-opacity=".18"/><circle class="ring" r="34" stroke-opacity=".35"/><circle class="glow" r="22"/><circle class="pin" r="7"/></g>
   </svg>
   <div class="hero-in">
-    <div class="pline"><span class="pchip" id="pchip"><i></i>${proxyLabel}</span><button type="button" class="recheck" id="recheck" title="Check the proxy again" aria-label="Check the proxy again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
+    <div class="pline"><span class="pchip" id="pchip"><i></i><span id="p-proxy">${proxyLabel}</span></span><button type="button" class="recheck" id="recheck" title="Check the proxy again" aria-label="Check the proxy again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button></div>
     <span class="checked" id="checked" aria-live="polite">Checking the proxy</span>
     <h1 class="ip" id="ip">${escapeHtml(seed.ip) || 'Checking IP'}</h1>
     <p class="loc"><span class="cc" id="cc">${escapeHtml(seed.cc) || '--'}</span><span id="loc">${seedLoc || 'Looking up the location'}</span></p>
@@ -449,7 +491,7 @@ function renderStartPage(profileData = {}) {
     <section class="panel" aria-labelledby="cn-h">
       <div class="panel-h"><h2 id="cn-h">Connection details</h2><small>Read through this profile's proxy</small></div>
       <dl class="fp one">
-        <div><dt>Proxy</dt><dd class="mono">${proxyLabel}</dd></div>
+        <div><dt>Proxy</dt><dd class="mono" id="p-proxy2">${proxyLabel}</dd></div>
         <div><dt>ISP</dt><dd id="x-isp">${escapeHtml(seed.isp) || 'Checking'}</dd></div>
         <div><dt>Region, city</dt><dd id="x-region">${escapeHtml([seed.region, seed.city].filter(Boolean).join(', ')) || 'Checking'}</dd></div>
         <div><dt>Postcode</dt><dd id="x-zip">${escapeHtml(seed.zip) || 'Checking'}</dd></div>
@@ -475,18 +517,34 @@ function renderStartPage(profileData = {}) {
       <div><dt>WebRTC</dt><dd id="f-rtc">Probing</dd></div>
     </dl>
   </section>
-  ${custom ? `<section class="panel" aria-labelledby="my-h"><div class="panel-h"><h2 id="my-h">Your start links</h2></div><nav class="cells" style="border:0;border-radius:0" aria-label="Your start links">${custom}</nav></section>` : ''}
+  <section class="panel" id="my-sec" aria-labelledby="my-h"${custom ? '' : ' hidden'}><div class="panel-h"><h2 id="my-h">Your start links</h2></div><nav class="cells" id="my-links" style="border:0;border-radius:0" aria-label="Your start links">${custom}</nav></section>
   <section class="panel" aria-labelledby="tl-h">
     <div class="panel-h"><h2 id="tl-h">Free tools</h2><a class="btn" data-open href="${SITE}/tools/">All tools <span aria-hidden="true">&#8599;</span></a></div>
     <nav class="tools" aria-label="SoftGlaze free tools">${tools}</nav>
   </section>
 </main>
 <footer class="foot"><div class="wrap">
-  <span>SoftGlaze Browser${version}. Developed by SoftGlaze LLC and Azhar Ali.</span>
+  <span>SoftGlaze Browser<span id="p-ver">${version}</span>. Developed by SoftGlaze LLC and Azhar Ali.</span>
   <span><a data-open href="${SITE}/">browser.softglaze.com</a></span>
 </div></footer>
 <script>(${pageScript.toString()})(${seedJson}, ${mapJson});</script>
 </body></html>`;
 }
 
-module.exports = { renderStartPage, FREE_TOOLS, CHECKERS, escapeHtml };
+// The hosted copy of this page. Everything about the profile goes after the # (never sent to the server).
+const HOSTED_START_URL = 'https://start.softglaze.net/';
+function hostedStartUrl(profileData = {}) {
+  const g = profileData.geo || null;
+  const geo = g ? {
+    ip: g.query || '', country: g.country || '', cc: g.countryCode || '', region: g.regionName || '', city: g.city || '',
+    zip: g.zip || '', lat: g.lat == null ? null : Number(g.lat), lon: g.lon == null ? null : Number(g.lon), isp: g.isp || '', tz: g.timezone || ''
+  } : null;
+  const links = (Array.isArray(profileData.startPageLinks) ? profileData.startPageLinks : [])
+    .filter((l) => l && /^https?:\/\//i.test(String(l.url || '').trim())).slice(0, 20)
+    .map((l) => ({ u: String(l.url).trim(), n: l.label ? String(l.label) : '' }));
+  const data = { t: String(profileData.title || ''), i: profileData.profileId == null ? '' : profileData.profileId, p: String(profileData.proxyLabel || ''), v: String(profileData.appVersion || ''), g: geo, l: links };
+  const b64 = Buffer.from(JSON.stringify(data), 'utf8').toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${HOSTED_START_URL}#d=${b64}`;
+}
+
+module.exports = { renderStartPage, hostedStartUrl, HOSTED_START_URL, FREE_TOOLS, CHECKERS, escapeHtml };

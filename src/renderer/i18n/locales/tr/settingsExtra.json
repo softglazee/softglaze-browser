@@ -353,6 +353,10 @@
     "modeDetection": "Proxy/parmak izi kontrol sayfasını göster",
     "modeLast": "Son açılan sayfadan devam et",
     "modeBlank": "Proxy kontrol sayfasını açma (boş)",
+    "sourceLabel": "Başlangıç sayfası kaynağı",
+    "sourceHosted": "start.softglaze.net üzerinde",
+    "sourceLocal": "Bu bilgisayardaki yerel dosya",
+    "sourceHint": "Barındırılan sayfa aynı sayfadır ve çevrimiçi güncel tutulur. 12 saniye içinde yüklenmezse yerel kopya açılır.",
     "onlyWithProxy": {
       "title": "Yalnızca kullanılabilir proxy ile aç",
       "desc": "Proxy bulunamazsa tarayıcı açılmaz. (Aksi halde IP'ye dayalı parmak izi öğeleri eşleşmez.)"

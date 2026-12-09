@@ -353,6 +353,10 @@
     "modeDetection": "Seite zur Proxy-/Fingerprint-Prüfung anzeigen",
     "modeLast": "Zuletzt geöffnete Seite weiter aufrufen",
     "modeBlank": "Keine Proxy-Prüfseite starten (leer)",
+    "sourceLabel": "Quelle der Startseite",
+    "sourceHosted": "Gehostet auf start.softglaze.net",
+    "sourceLocal": "Lokale Datei auf diesem Computer",
+    "sourceHint": "Die gehostete Seite ist dieselbe Seite und wird online aktuell gehalten. Lädt sie nicht innerhalb von 12 Sekunden, öffnet sich stattdessen die lokale Kopie.",
     "onlyWithProxy": {
       "title": "Nur mit verfügbarem Proxy öffnen",
       "desc": "Wird kein Proxy gefunden, öffnet sich der Browser nicht. (IP-basierte Fingerprint-Werte würden sonst nicht passen.)"

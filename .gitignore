@@ -38,3 +38,4 @@ sunbrowser/
 src/firefox-extension/.amo-upload-uuid
 dist_store_native/
 native/store-addon/build/
+dist-start/
