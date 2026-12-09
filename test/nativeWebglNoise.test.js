@@ -30,7 +30,7 @@ test('every read path carries the same noise: readPixels, toDataURL, toBlob, dra
   for (const name of ['readPixels', 'toDataURL', 'toBlob', 'drawImage', 'getContext']) {
     assert.ok(gapSrc.includes('({ ' + name + '('), `${name} is patched with method syntax`);
   }
-  assert.match(gapSrc, /if \(px\[i \+ 3\] !== 255\) continue;/, 'opaque pixels only');
+  assert.ok(gapSrc.includes('if (!(lo < v && v < hi)) return -1;'), 'only pixels strictly between their neighbours change');
   assert.match(gapSrc, /READ_FRAMEBUFFER_BINDING\) !== null\) return false;/, 'only the canvas drawing buffer');
 });
 

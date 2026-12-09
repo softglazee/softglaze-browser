@@ -1270,12 +1270,15 @@ function nativeGapScript(fp, extras) {
   // 9 Dec 2026, two profiles with different seeds read identical WebGL pixels, the same as plain Chrome,
   // so every profile on a computer shared one WebGL image fingerprint). fp.webglJsNoise is set by the
   // launcher only in that case.
-  // Which pixels change is a fixed function of the seed and of the pixel's place in the drawing buffer
-  // (GL coordinates, origin bottom-left), so readPixels, toDataURL, toBlob and drawImage onto a 2D
-  // canvas all show the same image, whole or in part, on every read. About one pixel in eight, one
-  // colour channel, by one step; opaque pixels only, so a cleared or transparent canvas reads exactly as
-  // on a real computer. Only the canvas's own drawing buffer is touched, never a framebuffer a page
-  // renders into for its own work.
+  // Which pixels change is a fixed function of the seed, of the pixel's place in the drawing buffer (GL
+  // coordinates, origin bottom-left) and of its four neighbours, so readPixels, toDataURL, toBlob and
+  // drawImage onto a 2D canvas all show the same image, whole or in part, on every read. A pixel can
+  // change only where a GPU's own rounding shows: it and its four neighbours are opaque and, in the
+  // chosen channel, its value lies strictly between theirs (a gradient or an antialiased edge); it then
+  // moves one step and stays inside that range. Flat colour, hard two-colour edges and transparent
+  // pixels never change, so a scene drawn in a few exact colours (Pixelscan draws one in two and counts
+  // them) still reads in exactly those colours. Only the canvas's own drawing buffer is touched, never a
+  // framebuffer a page renders into for its own work.
   if (fp && fp.webglJsNoise && typeof WebGLRenderingContext !== 'undefined' && typeof HTMLCanvasElement !== 'undefined') {
     try {
       const wseed = (fp.seed >>> 0) || 1;
@@ -1285,17 +1288,38 @@ function nativeGapScript(fp, extras) {
         h = (h ^ (h >>> 13)) >>> 0;
         return (h & 7) === 0 ? (h >>> 3) % 3 : -1;
       };
-      // px holds RGBA rows bottom-up, as readPixels returns them; (x, y) is the read's GL origin.
-      const noise = (px, x, y, w, h) => {
+      // The noised value of channel ch of buffer pixel (gx, gy), or -1 to leave it. src holds RGBA rows
+      // bottom-up for the buffer rectangle starting at (sx, sy), sw pixels wide and sh high; bw, bh are the
+      // drawing buffer's size.
+      const noisedValue = (src, sx, sy, sw, sh, bw, bh, gx, gy, ch) => {
+        if (gx < 1 || gy < 1 || gx >= bw - 1 || gy >= bh - 1) return -1;
+        if (gx - 1 < sx || gy - 1 < sy || gx + 1 >= sx + sw || gy + 1 >= sy + sh) return -1;
+        const at = (x, y) => ((y - sy) * sw + (x - sx)) * 4;
+        const i = at(gx, gy);
+        if (src[i + 3] !== 255) return -1;
+        const n = [at(gx - 1, gy), at(gx + 1, gy), at(gx, gy - 1), at(gx, gy + 1)];
+        let lo = 256, hi = -1;
+        for (let k = 0; k < 4; k += 1) {
+          if (src[n[k] + 3] !== 255) return -1;
+          const v = src[n[k] + ch];
+          if (v < lo) lo = v;
+          if (v > hi) hi = v;
+        }
+        const v = src[i + ch];
+        if (!(lo < v && v < hi)) return -1;
+        return v + 1 < hi ? v + 1 : v - 1 > lo ? v - 1 : -1;
+      };
+      // Noise the w x h read at GL origin (x, y) held in px, judging each pixel on src (the same read with
+      // a one-pixel border, starting at (sx, sy), sw x sh).
+      const noise = (px, x, y, w, h, src, sx, sy, sw, sh, bw, bh) => {
         for (let r = 0; r < h; r += 1) {
-          const base = r * w * 4;
+          const gy = y + r;
           for (let c = 0; c < w; c += 1) {
-            const ch = pick(x + c, y + r);
+            const gx = x + c;
+            const ch = pick(gx, gy);
             if (ch < 0) continue;
-            const i = base + c * 4;
-            if (px[i + 3] !== 255) continue;
-            const v = px[i + ch];
-            px[i + ch] = v === 255 ? 254 : v + 1;
+            const nv = noisedValue(src, sx, sy, sw, sh, bw, bh, gx, gy, ch);
+            if (nv >= 0) px[(r * w + c) * 4 + ch] = nv;
           }
         }
       };
@@ -1328,7 +1352,15 @@ function nativeGapScript(fp, extras) {
               && width > 0 && height > 0 && plainRead(this, format, type)) {
               const off = typeof arguments[7] === 'number' ? arguments[7] : 0;
               const view = off ? pixels.subarray(off) : pixels;
-              if (view.length >= width * height * 4) noise(view, x | 0, y | 0, width | 0, height | 0);
+              const X = x | 0, Y = y | 0, Wd = width | 0, Ht = height | 0;
+              const bw = this.drawingBufferWidth, bh = this.drawingBufferHeight;
+              const sx = Math.max(0, X - 1), sy = Math.max(0, Y - 1);
+              const sw = Math.min(bw, X + Wd + 1) - sx, sh = Math.min(bh, Y + Ht + 1) - sy;
+              if (view.length >= Wd * Ht * 4 && sw > 2 && sh > 2 && sw * sh <= 16777216) {
+                const src = new Uint8Array(sw * sh * 4);
+                orig.call(this, sx, sy, sw, sh, this.RGBA, this.UNSIGNED_BYTE, src);
+                noise(view, X, Y, Wd, Ht, src, sx, sy, sw, sh, bw, bh);
+              }
             }
           } catch (e) { /* the page keeps the engine's own pixels */ }
           return ret;
@@ -1390,15 +1422,15 @@ function nativeGapScript(fp, extras) {
         const d = img.data;
         let any = false;
         for (let gy = 0; gy < h; gy += 1) {
-          const src = gy * w * 4, dst = (h - 1 - gy) * w * 4;
+          const dst = (h - 1 - gy) * w * 4;
           for (let gx = 0; gx < w; gx += 1) {
             const ch = pick(gx, gy);
             if (ch < 0) continue;
-            const i = src + gx * 4;
-            if (px[i + 3] !== 255) continue;
-            const o = dst + gx * 4;
+            const nv = noisedValue(px, 0, 0, w, h, w, h, gx, gy, ch);
+            if (nv < 0) continue;
+            const i = (gy * w + gx) * 4, o = dst + gx * 4;
             d[o] = px[i]; d[o + 1] = px[i + 1]; d[o + 2] = px[i + 2]; d[o + 3] = 255;
-            d[o + ch] = px[i + ch] === 255 ? 254 : px[i + ch] + 1;
+            d[o + ch] = nv;
             any = true;
           }
         }
