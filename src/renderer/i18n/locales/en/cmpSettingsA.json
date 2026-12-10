@@ -146,13 +146,13 @@
         "placeholder": "GoLogin API token"
       },
       "multilogin": {
-        "placeholder": "Multilogin automation token"
+        "placeholder": "Multilogin automation token (a normal login token ends after 30 minutes)"
       },
       "adspower": {
-        "placeholder": "AdsPower Local API Key"
+        "placeholder": "AdsPower API key (needs the paid plan)"
       },
       "ixbrowser": {
-        "placeholder": "ixBrowser Local API Key"
+        "placeholder": "ixBrowser key (optional, leave empty if you have none)"
       }
     }
   }

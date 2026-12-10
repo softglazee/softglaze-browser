@@ -62,7 +62,7 @@ export default function MigrationSettings() {
     if (running) return;
     setErr('');
     setSummary(null);
-    if (!token.trim()) { setErr(t('migration.errors.tokenRequired', { platform: platform.label, placeholder: platformPlaceholder })); return; }
+    if (!token.trim() && platformId !== 'ixbrowser') { setErr(t('migration.errors.tokenRequired', { platform: platform.label, placeholder: platformPlaceholder })); return; }
     setLog([]);
     setRunning(true);
     try {
@@ -158,7 +158,7 @@ export default function MigrationSettings() {
             />
             <button
               onClick={startTransfer}
-              disabled={running || !token.trim()}
+              disabled={running || (!token.trim() && platformId !== 'ixbrowser')}
               className="shrink-0 h-9 px-4 rounded-lg text-[13px] font-semibold text-white bg-gradient-to-br from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 disabled:opacity-50 inline-flex items-center justify-center gap-2"
             >
               {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <FolderSync className="w-4 h-4" />}

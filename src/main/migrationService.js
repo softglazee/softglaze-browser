@@ -30,7 +30,7 @@ const PLATFORMS = [
     id: 'adspower',
     label: 'AdsPower',
     kind: 'local',
-    tokenPlaceholder: 'AdsPower Local API Key',
+    tokenPlaceholder: 'AdsPower API key',
     instructionsUrl: 'https://localapi-doc-en.adspower.com/'
   },
   {
@@ -47,7 +47,11 @@ function isValidPlatform(id) { return PLATFORM_IDS.has(String(id)); }
 function getPlatform(id) { return PLATFORMS.find((p) => p.id === String(id)) || null; }
 
 const FETCH_TIMEOUT_MS = 30000;
-const MAX_PAGES = 100; // hard cap so a paginated API can never loop forever
+const MAX_PAGES = 500; // hard cap so a paginated API can never loop forever
+
+// Tunables kept in one object so tests can set the waits to zero.
+const config = { adsPowerPaceMs: 1100, retryDelayMs: 2000 };
+const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 // Small fetch wrapper: JSON in/out, timeout, and a clean error message.
 async function httpJson(url, options = {}) {
@@ -59,7 +63,10 @@ async function httpJson(url, options = {}) {
     let json = null;
     try { json = text ? JSON.parse(text) : null; } catch (e) { /* non-JSON body */ }
     if (!res.ok) {
-      const msg = (json && (json.message || json.error || json.msg)) || `HTTP ${res.status}`;
+      const nested = json && json.status && typeof json.status === 'object' ? json.status.message : null;
+      let msg = (json && (json.message || json.error || json.msg)) || nested || `HTTP ${res.status}`;
+      if (typeof msg === 'object') msg = (msg && msg.message) || `HTTP ${res.status}`;
+      if (res.status === 401 || res.status === 403) msg = `${msg}. The token was not accepted. Check that it is correct and has not expired.`;
       const err = new Error(String(msg));
       err.status = res.status;
       throw err;
@@ -75,59 +82,143 @@ async function httpJson(url, options = {}) {
   }
 }
 
-// Platform adapters: each returns an array of raw platform profiles.
+// Same as httpJson but waits and retries when the platform answers 429 (too many requests).
+async function httpJsonRetry(url, options, tries = 3) {
+  for (let i = 1; ; i++) {
+    try {
+      return await httpJson(url, options);
+    } catch (e) {
+      if (!(e && e.status === 429) || i >= tries) throw e;
+      await sleep(config.retryDelayMs * i);
+    }
+  }
+}
 
-// Dolphin{anty} - cloud. GET /browser_profiles (paginated), Bearer token.
+// Platform adapters: each returns an array of raw platform profiles. A raw profile may carry
+// `_notices` (plain-English notes for this profile) that normalizeProfile passes on.
+
+const DOLPHIN_HOST = 'https://dolphin-anty-api.com';
+
+// Dolphin{anty} - cloud. GET /browser_profiles/list-cursor (the old /browser_profiles list
+// answers 410 since 1 Nov 2026), then GET /browser_profiles/{id} per profile for the full proxy.
 async function fetchDolphinProfiles(token) {
-  const out = [];
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const json = await httpJson(`https://anty-api.com/browser_profiles?limit=50&page=${page}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
-    });
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
+  const list = [];
+  let url = `${DOLPHIN_HOST}/browser_profiles/list-cursor?limit=100`;
+  for (let page = 1; url && page <= MAX_PAGES; page++) {
+    let json;
+    try {
+      json = await httpJsonRetry(url, { headers });
+    } catch (e) {
+      if (e && e.status === 404) {
+        throw new Error('Dolphin{anty} says the profile list is not enabled for your account. Ask Dolphin{anty} support to enable cursor pagination, then try again.');
+      }
+      throw e;
+    }
     const batch = (json && (json.data || json.profiles)) || [];
-    out.push(...batch);
-    const lastPage = json && json.meta && (json.meta.last_page || json.meta.lastPage);
-    if (batch.length === 0 || (lastPage && page >= lastPage)) break;
+    list.push(...batch);
+    let next = json && json.next_page_url;
+    if (next) {
+      // Only follow the next page link on Dolphin's own host, so the token is never sent elsewhere.
+      let ok = false;
+      try { ok = new URL(next).origin === DOLPHIN_HOST; } catch (e) { ok = false; }
+      if (!ok) throw new Error('Dolphin{anty} returned an unexpected next page address, so the transfer was stopped.');
+    }
+    if (batch.length === 0) break;
+    url = next || null;
+  }
+
+  const out = [];
+  for (const item of list) {
+    const merged = { ...item };
+    const notices = [];
+    try {
+      const detail = await httpJsonRetry(`${DOLPHIN_HOST}/browser_profiles/${encodeURIComponent(item.id)}`, { headers });
+      const d = (detail && detail.data && !detail.id) ? detail.data : detail;
+      if (d && typeof d === 'object') Object.assign(merged, d);
+    } catch (e) {
+      notices.push(`Could not read the full profile details from Dolphin{anty} (${e.message}), so the proxy may be missing.`);
+    }
+    if (notices.length) merged._notices = notices;
+    out.push(merged);
   }
   return out;
 }
 
-// GoLogin - cloud. GET /browser/v2, Bearer token.
+// GoLogin - cloud. GET /browser/v2?page=N (30 per page), Bearer token.
 async function fetchGoLoginProfiles(token) {
-  const json = await httpJson('https://api.gologin.com/browser/v2', {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
-  });
-  return (json && (json.profiles || json.data)) || (Array.isArray(json) ? json : []);
+  const out = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const json = await httpJson(`https://api.gologin.com/browser/v2?page=${page}`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
+    });
+    const batch = (json && (json.profiles || json.data)) || (Array.isArray(json) ? json : []);
+    out.push(...batch);
+    const all = Number(json && json.allProfilesCount) || 0;
+    if (batch.length === 0 || (all && out.length >= all)) break;
+  }
+  return out;
 }
 
-// Multilogin - cloud. Endpoint/shape vary by plan; read defensively and let a
-// rejected token surface as a clear error.
+// Multilogin X - cloud. POST /profile/search (limit/offset) for the ids, then POST /profile/metas
+// for the details (parameters.proxy). Use an automation token: a normal token lasts 30 minutes.
 async function fetchMultiloginProfiles(token) {
-  const json = await httpJson('https://api.multilogin.com/profile/list', {
-    headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
-  });
-  return (json && (json.data || json.profiles)) || (Array.isArray(json) ? json : []);
+  const headers = { Authorization: `Bearer ${token}`, Accept: 'application/json', 'Content-Type': 'application/json' };
+  const limit = 100;
+  const found = [];
+  for (let offset = 0, guard = 0; guard < MAX_PAGES; guard++) {
+    const json = await httpJson('https://api.multilogin.com/profile/search', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ is_removed: false, limit, offset, search_text: '', storage_type: 'all', order_by: 'created_at', sort: 'asc' })
+    });
+    const data = (json && json.data) || {};
+    const batch = data.profiles || [];
+    found.push(...batch);
+    const total = Number(data.total_count) || 0;
+    offset += limit;
+    if (batch.length === 0 || offset >= total) break;
+  }
+  const byId = new Map();
+  const ids = found.map((p) => p && p.id).filter(Boolean);
+  for (let i = 0; i < ids.length; i += limit) {
+    const json = await httpJson('https://api.multilogin.com/profile/metas', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ ids: ids.slice(i, i + limit) })
+    });
+    const metas = (json && json.data && json.data.profiles) || [];
+    for (const m of metas) if (m && m.id) byId.set(m.id, m);
+  }
+  return found.map((p) => ({ ...p, ...(byId.get(p.id) || {}) }));
 }
 
 // AdsPower: local loopback API; the app must be running with its Local API on.
+// POST /api/v2/browser-profile/list, Bearer key, 1 request per second.
 async function fetchAdsPowerProfiles(token) {
   const base = 'http://local.adspower.net:50325';
+  const limit = 100;
   const out = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const json = await httpJson(`${base}/api/v1/user/list?page=${page}&page_size=100`, {
-      headers: token ? { Authorization: token } : {}
+    if (page > 1) await sleep(config.adsPowerPaceMs);
+    const json = await httpJson(`${base}/api/v2/browser-profile/list`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify({ page, limit })
     });
     if (json && json.code !== undefined && json.code !== 0) {
       throw new Error(json.msg || 'AdsPower rejected the request. Is the AdsPower app running with the Local API enabled?');
     }
     const list = (json && json.data && (json.data.list || json.data.data)) || [];
     out.push(...list);
-    if (list.length < 100) break;
+    const total = Number(json && json.data && json.data.total) || 0;
+    if (list.length < limit || (total && out.length >= total)) break;
   }
   return out;
 }
 
-// ixBrowser: local loopback API, POST profile-list.
+// ixBrowser: local loopback API, POST profile-list. The official SDK sends no auth header, so the
+// key is optional and only sent when the user typed one.
 async function fetchIxBrowserProfiles(token) {
   const out = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
@@ -170,56 +261,111 @@ function pick(obj, ...keys) {
   return undefined;
 }
 
+
 function normalizeOs(value) {
-  const s = String(value || '').toLowerCase();
-  if (/win/.test(s)) return 'Windows';
-  if (/mac|osx|os x/.test(s)) return 'macOS';
+  const s = String(value || '').toLowerCase().trim();
+  if (/darwin|^mac|osx|os x/.test(s)) return 'macOS';
+  if (/^win/.test(s)) return 'Windows';
   if (/android/.test(s)) return 'Android';
-  if (/linux/.test(s)) return 'Linux';
+  if (/^lin/.test(s)) return 'Linux';
   return undefined;
 }
 
-// Each platform nests proxy data differently. Returns the Softglaze raw-proxy
-// string (host:port:user:pass) + a normalized type, or null when there's none.
+// Text from a value that may be a string or an object like { content: '...' }.
+function textOf(v) {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v === 'object') {
+    const inner = v.content !== undefined ? v.content : (v.value !== undefined ? v.value : undefined);
+    return typeof inner === 'string' && inner.trim() ? inner : undefined;
+  }
+  const s = String(v);
+  return s.trim() ? s : undefined;
+}
+
+// Proxy types we can carry over. Anything else is reported, never guessed as HTTP.
+const PROXY_TYPE_MAP = { http: 'HTTP', https: 'HTTP', socks5: 'SOCKS5', socks5h: 'SOCKS5' };
+const NO_PROXY_TYPES = new Set(['', 'none', 'direct', 'no_proxy', 'noproxy', 'no proxy', 'off']);
+
+function proxyNotice(type) {
+  const t = String(type || '').toLowerCase();
+  if (t === 'gologin') return "This profile uses GoLogin's built-in proxy, which cannot be moved, so no proxy was set.";
+  if (t === 'tor') return 'This profile uses a Tor proxy, which cannot be moved, so no proxy was set.';
+  return `The proxy type "${t}" is not supported, so no proxy was set.`;
+}
+
+// Each platform nests proxy data differently. Returns { proxyRaw, proxyType, notice }:
+// proxyRaw is the host:port:user:pass string (or null) and notice explains a proxy that was left out.
 function normalizeProxy(platform, raw) {
   let p = null;
   if (platform === 'adspower') {
     const c = raw.user_proxy_config || raw.proxy || {};
-    if (c.proxy_host) p = { type: c.proxy_type, host: c.proxy_host, port: c.proxy_port, username: c.proxy_user, password: c.proxy_password };
+    const soft = String(c.proxy_soft || '').toLowerCase();
+    p = { type: soft === 'no_proxy' ? 'none' : (c.proxy_type || ''), host: c.proxy_host, port: c.proxy_port, username: c.proxy_user, password: c.proxy_password };
+    if (!p.host && soft && soft !== 'no_proxy') {
+      return { proxyRaw: null, proxyType: null, notice: 'This profile uses a saved proxy from the AdsPower proxy list, which cannot be read, so no proxy was set.' };
+    }
   } else if (platform === 'ixbrowser') {
-    if (raw.proxy_ip || raw.proxy_host) p = { type: raw.proxy_type, host: raw.proxy_ip || raw.proxy_host, port: raw.proxy_port, username: raw.proxy_user, password: raw.proxy_password };
+    const c = raw.proxy_config || raw;
+    p = { type: c.proxy_type || c.proxy_mode, host: c.proxy_ip || c.proxy_host, port: c.proxy_port, username: c.proxy_user, password: c.proxy_password };
+  } else if (platform === 'multilogin') {
+    const c = (raw.parameters && raw.parameters.proxy) || raw.proxy || {};
+    p = { type: c.type || c.protocol || c.proxy_type || c.mode, host: c.host || c.address || c.ip, port: c.port, username: c.username || c.login || c.user, password: c.password || c.pass };
   } else {
     const c = raw.proxy || {};
-    if (c.host) p = { type: c.type || c.mode, host: c.host, port: c.port, username: c.username || c.login, password: c.password };
+    p = { type: c.type || c.mode, host: c.host, port: c.port, username: c.username || c.login, password: c.password };
   }
-  if (!p || !p.host || !p.port) return null;
-  const t = String(p.type || 'http').toLowerCase();
-  const proxyType = /socks/.test(t) ? 'SOCKS5' : 'HTTP';
+  const t = String(p.type || '').toLowerCase().trim();
+  if (NO_PROXY_TYPES.has(t) && !p.host) return { proxyRaw: null, proxyType: null, notice: null };
+  if (t && !PROXY_TYPE_MAP[t] && !NO_PROXY_TYPES.has(t)) {
+    return { proxyRaw: null, proxyType: null, notice: proxyNotice(t) };
+  }
+  if (!p.host) return { proxyRaw: null, proxyType: null, notice: null };
+  if (!p.port) {
+    return { proxyRaw: null, proxyType: null, notice: 'The proxy details were incomplete (no port), so no proxy was set.' };
+  }
+  const proxyType = PROXY_TYPE_MAP[t] || 'HTTP'; // no type given at all: plain HTTP
   const proxyRaw = [p.host, p.port, p.username || '', p.password || ''].join(':');
-  return { proxyRaw, proxyType };
+  return { proxyRaw, proxyType, notice: null };
 }
 
 function normalizeProfile(platform, raw) {
   const name = pick(raw, 'name', 'title', 'profile_name', 'profileName') || 'Imported Profile';
-  const os = normalizeOs(pick(raw, 'os', 'platform', 'osName', 'fingerprint.os', 'browser_fingerprint.os'));
-  const userAgent = pick(raw, 'useragent', 'userAgent', 'user_agent', 'fingerprint.userAgent', 'browser_fingerprint.ua', 'navigator.user_agent');
+  // AdsPower "platform" is the account website, not an operating system, so it is never read as one.
+  const osKeys = ['os', 'os_type', 'osName', 'fingerprint.os', 'browser_fingerprint.os'];
+  if (platform === 'dolphin') osKeys.unshift('platform');
+  if (platform === 'adspower') osKeys.length = 0;
+  const os = normalizeOs(pick(raw, ...osKeys));
+
+  let userAgent;
+  const ua = raw.useragent;
+  if (ua && typeof ua === 'object') {
+    const mode = String(ua.mode || '').toLowerCase();
+    if (mode !== 'default' && mode !== 'auto') userAgent = textOf(ua.value);
+  } else {
+    userAgent = pick(raw, 'useragent', 'userAgent', 'user_agent', 'navigator.userAgent', 'navigator.user_agent',
+      'parameters.fingerprint.navigator.user_agent', 'fingerprint.userAgent', 'browser_fingerprint.ua');
+  }
+
   const proxy = normalizeProxy(platform, raw);
-  const notes = pick(raw, 'notes', 'note', 'remark') || `Migrated from ${(getPlatform(platform) || {}).label || platform}`;
-  const tagsRaw = pick(raw, 'tags');
+  const notes = textOf(pick(raw, 'notes', 'note', 'remark')) || `Migrated from ${(getPlatform(platform) || {}).label || platform}`;
+  const tagsRaw = pick(raw, 'tags', 'tag');
   const tags = Array.isArray(tagsRaw)
     ? tagsRaw.map((t) => (typeof t === 'string' ? t : (t && (t.name || t.title)))).filter(Boolean)
     : [];
+  const notices = [...(Array.isArray(raw._notices) ? raw._notices : [])];
+  if (proxy.notice) notices.push(proxy.notice);
 
   return {
     title: String(name).slice(0, 120),
     notes: String(notes).slice(0, 500),
     os: os || undefined,
     userAgent: userAgent ? String(userAgent).trim() : undefined,
-    proxyRaw: proxy ? proxy.proxyRaw : null,
-    proxyType: proxy ? proxy.proxyType : null,
+    proxyRaw: proxy.proxyRaw,
+    proxyType: proxy.proxyType,
     tags,
-    sourceId: pick(raw, 'id', 'profile_id', 'uuid', '_id')
+    notices,
+    sourceId: pick(raw, 'id', 'profile_id', 'user_id', 'uuid', '_id')
   };
 }
 
-module.exports = { PLATFORMS, isValidPlatform, getPlatform, fetchProfiles, normalizeProfile };
+module.exports = { PLATFORMS, isValidPlatform, getPlatform, fetchProfiles, normalizeProfile, _config: config };

@@ -9910,7 +9910,8 @@ async function migrateProfiles(payload, event) {
   await requireOwnerOrSuper('transfer profiles');
   const input = requireObject(payload);
   const platform = requiredString(input.platform, 'Source platform');
-  const token = requiredString(input.token, 'API token');
+  // ixBrowser's local API needs no key, so an empty one is fine there.
+  const token = platform === 'ixbrowser' ? String(input.token || '').trim() : requiredString(input.token, 'API token');
   if (!migrationService.isValidPlatform(platform)) throw new Error('Unsupported source platform.');
 
   const db = getPrisma();
@@ -9984,7 +9985,7 @@ async function migrateProfiles(payload, event) {
       result.createdProfiles.push(serializeProfile(created.profile));
       if (created.proxy) result.createdProxyIds.push(created.proxy.id);
       await logActivity(db, created.profile.id, 'migrate', `migrated "${created.profile.title}" from ${label}`);
-      emit({ phase: 'item', index: processed, total, title: created.profile.title, ok: true, level: 'success', message: `[SUCCESS] Imported "${created.profile.title}".` });
+      emit({ phase: 'item', index: processed, total, title: created.profile.title, ok: true, level: 'success', message: `[SUCCESS] Imported "${created.profile.title}".${norm.notices && norm.notices.length ? ` Note: ${norm.notices.join(' ')}` : ''}` });
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       result.errors.push({ index: processed, title: norm.title, message });
