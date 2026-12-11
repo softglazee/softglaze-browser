@@ -12,7 +12,8 @@
 const releaseNotice = require('./releaseNotice');
 
 const MANUAL_CHECK_GAP_MS = 30 * 1000;
-const STORE_PRODUCT_ID = '9NQZMTHN87CB';
+// The Store product this package belongs to (storeProduct.js; baked per build, default = live listing).
+const STORE_PRODUCT_ID = require('./storeProduct').storeProductId();
 const SITE = 'https://browser.softglaze.com';
 
 // Every link the card, the phone card and the quick links can open. Fixed here, opened by main.

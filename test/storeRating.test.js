@@ -333,7 +333,10 @@ test('wiring: Store build only, visible launches counted, the Gate reports its s
 
 test('nothing is offered for a rating and nobody is filtered: no reward words, no happy-only gate', () => {
   const src = read('src', 'main', 'storeRating.js');
-  assert.ok(!/require\(/.test(src), 'no dependencies of its own: no licence, trial or server code');
+  // The only dependency is the baked Store ID (storeProduct.js): no licence, trial or server code.
+  const requires = [...src.matchAll(/require\(\s*'([^']+)'\s*\)/g)].map((m) => m[1]);
+  assert.deepEqual(requires, ['./storeProduct'], 'no dependencies of its own besides the Store ID: no licence, trial or server code');
+  assert.ok(!/require\(\s*['"]\.\/(license|licence|trial|tenantTrial|licenseClient|api)/i.test(read('src', 'main', 'storeProduct.js')), 'storeProduct.js reads config only');
   const en = JSON.parse(read('src', 'renderer', 'i18n', 'locales', 'en', 'common.json')).storeRating;
   for (const v of Object.values(en)) {
     assert.ok(!/discount|free|reward|unlock|trial|bonus|coupon|stars?\b|5\b|five/i.test(v), `no incentive or star hint: ${v}`);

@@ -9,7 +9,8 @@
 //     certificate in the environment can't sneak in and change the publisher.
 //   • identity (identityName / publisher / publisherDisplayName) must be copied EXACTLY from
 //     Partner Center > the app > Product identity. A mismatch makes the upload fail.
-//     The values can be overridden with SG_STORE_* environment variables for a test build.
+//     The values can be overridden with SG_STORE_* environment variables (another Store product,
+//     e.g. under another publisher account); SG_STORE_DISPLAY_NAME must be a name reserved for it.
 //   • extraMetadata.name gives the Store build its own %APPDATA% folder name
 //     (softglaze-browser-store), so it can never read or write the website build's
 //     database, profiles or downloaded browsers on a machine that has both installed.
@@ -60,7 +61,8 @@ module.exports = {
   appx: {
     ...identity,
     applicationId: 'SoftGlazeBrowser',
-    displayName: 'SoftGlaze Browser',
+    // Must be a name reserved for the product in Partner Center (Manage app names).
+    displayName: env.SG_STORE_DISPLAY_NAME || 'SoftGlaze Browser',
     backgroundColor: 'transparent',
     // The package's languages (the first is the default). The Store lists them on the product page;
     // they match the app's own translations (src/renderer/i18n: en, es) and the Spanish Store listing.

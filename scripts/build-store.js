@@ -5,6 +5,9 @@
 //   node scripts/build-store.js --tenant <tenants/<id>.config.json>   sellable Store build
 //   node scripts/build-store.js --base                                 no licensing backend (test only)
 //   add --no-store-commerce to leave out Microsoft Store in-app purchases (the native Store addon)
+//   add --store-product-id <9XXXXXXXXXXX> when the package belongs to another Store product than the
+//   default (src/main/storeProduct.js); it is baked into tenant.config.json for the rating/Store links.
+//   The package identity and display name come from SG_STORE_* env vars (electron-builder.store.js).
 //
 // Steps: bake the tenant config (restored afterwards, even on failure) -> check-tenant-baked ->
 // prisma generate -> vite build -> the Store addon (scripts/build-store-native.js, needs Visual Studio
@@ -30,6 +33,16 @@ const tenantIdx = args.indexOf('--tenant');
 const tenantPath = tenantIdx >= 0 ? args[tenantIdx + 1] : null;
 const baseBuild = args.includes('--base');
 const storeCommerce = !args.includes('--no-store-commerce');
+const productIdx = args.indexOf('--store-product-id');
+const storeProductId = productIdx >= 0 ? String(args[productIdx + 1] || '').trim().toUpperCase() : '';
+if (productIdx >= 0 && !/^9[A-Z0-9]{11}$/.test(storeProductId)) {
+  console.error(`--store-product-id needs a Store ID like 9NQZMTHN87CB (got "${args[productIdx + 1] || ''}").`);
+  process.exit(1);
+}
+if (storeProductId && baseBuild) {
+  console.error('--store-product-id is baked with the tenant config: use it with --tenant, not --base.');
+  process.exit(1);
+}
 if (!tenantPath && !baseBuild) {
   console.error('Usage: node scripts/build-store.js --tenant <tenant.config.json> | --base');
   process.exit(1);
@@ -55,9 +68,12 @@ function bakeTenant() {
   const baked = { tenantId: cfg.tenantId, apiBaseUrl: cfg.apiBaseUrl, publicKeyPem: cfg.publicKeyPem, updateFeedUrl: '', distribution: 'store' };
   // Payment providers enabled for this tenant on the licensing server (in-app checkout offers these).
   if (Array.isArray(cfg.checkoutProviders) && cfg.checkoutProviders.length) baked.checkoutProviders = cfg.checkoutProviders;
+  // The Store product this package belongs to (rating + Store links); omitted = the default listing.
+  if (storeProductId) baked.storeProductId = storeProductId;
   fs.writeFileSync(TENANT_TARGET, JSON.stringify(baked, null, 2) + '\n');
   console.log(`Baked tenant ${cfg.tenantId} (${cfg.apiBaseUrl}) into src/main/tenant.config.json`
-    + (baked.checkoutProviders ? `, checkout: ${baked.checkoutProviders.join(', ')}` : ', no checkout providers'));
+    + (baked.checkoutProviders ? `, checkout: ${baked.checkoutProviders.join(', ')}` : ', no checkout providers')
+    + (baked.storeProductId ? `, Store product ${baked.storeProductId}` : ''));
 }
 
 function newestAppx() {
@@ -110,10 +126,13 @@ async function fixManifest(appxPath) {
   const xml = await fixManifest(appx);
   const identity = (xml.match(/<Identity[^>]*\/>/) || [''])[0].replace(/\s+/g, ' ');
   const pubName = (xml.match(/<PublisherDisplayName>([^<]*)</) || [])[1];
+  const displayName = (xml.match(/<Properties>[\s\S]*?<DisplayName>([^<]*)</) || [])[1];
   const languages = [...xml.matchAll(/<Resource Language="([^"]+)"/g)].map((m) => m[1]);
   console.log(`\nStore package: ${appx} (${(fs.statSync(appx).size / 1048576).toFixed(1)} MB)`);
   console.log(`Identity: ${identity}`);
   console.log(`PublisherDisplayName: ${pubName}`);
+  console.log(`DisplayName: ${displayName}`);
+  console.log(`Store product (rating/Store links): ${storeProductId || '(default)'}`);
   console.log(`Languages: ${languages.join(', ') || '(none)'}`);
-  console.log('Check these three against Partner Center > Product identity before uploading.');
+  console.log('Check the identity, publisher display name and display name against Partner Center (Product identity, reserved name) before uploading.');
 })().catch((e) => { console.error(e && e.message ? e.message : e); process.exit(1); });
