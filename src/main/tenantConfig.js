@@ -1,6 +1,6 @@
 'use strict';
 // Baked per-tenant config { tenantId, apiBaseUrl, publicKeyPem, updateFeedUrl, checkoutProviders?,
-// distribution? }; the base build ships it empty,
+// distribution?, storeProductId? }; the base build ships it empty,
 // which leaves licensing inactive. SG_* env vars override it only in unpackaged (dev) runs, so an
 // installed app cannot be pointed at another licensing backend or signing key.
 const fs = require('node:fs');
@@ -49,6 +49,9 @@ function load() {
     .filter((p) => CHECKOUT_PROVIDERS.includes(p)))];
   // 'store' when scripts/build-store.js made this build (see installChannel.js). Baked only, no env.
   const distribution = String(fileCfg.distribution || '').trim().toLowerCase() === 'store' ? 'store' : '';
+  // Store ID of the Microsoft Store product this package belongs to (storeProduct.js validates it).
+  // Baked by scripts/build-store.js --store-product-id only, no env.
+  const storeProductId = String(fileCfg.storeProductId || '').trim();
   return {
     tenantId,
     apiBaseUrl,
@@ -56,6 +59,7 @@ function load() {
     updateFeedUrl,
     checkoutProviders,
     distribution,
+    storeProductId,
     enabled: Boolean(tenantId && apiBaseUrl && publicKeyPem)
   };
 }

@@ -24,7 +24,8 @@
 //
 // Every dependency is injected, so tests drive it with fakes and no real Store call is made.
 
-const STORE_PRODUCT_ID = '9NQZMTHN87CB';
+// The Store product this package belongs to (storeProduct.js; baked per build, default = live listing).
+const STORE_PRODUCT_ID = require('./storeProduct').storeProductId();
 const REVIEW_URI = `ms-windows-store://review/?ProductId=${STORE_PRODUCT_ID}`;
 const STATE_SETTING = 'storeRatingPrompt';
 const MIN_DAYS = 3;
