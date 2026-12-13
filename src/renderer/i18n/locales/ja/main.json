@@ -21,5 +21,22 @@
     "restoreTitle": "ワークスペースのバックアップを復元",
     "exportActivityTitle": "アクティビティログをエクスポート",
     "bindSpreadsheetTitle": "この並列実行に紐付けるスプレッドシートを選択"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookie：{{count}} 件を移行しました。",
+      "none": "Cookie：このプロファイルには Cookie がありませんでした。",
+      "summary": "移行した Cookie：{{profiles}} 件のプロファイルで合計 {{cookies}} 件。",
+      "noApi": "{{platform}} は API で Cookie を提供しないため、Cookie は移行されませんでした。{{platform}} アプリからファイルとして書き出し、そのファイルをプロファイルに取り込んでください。",
+      "freePlan": "Cookie は移行されませんでした：{{platform}} は有料プランにのみ Cookie を提供します。",
+      "notSynced": "Cookie は移行されませんでした：このプロファイルは {{platform}} でクラウド同期がオフです。",
+      "appNotRunning": "Cookie は移行されませんでした：{{platform}} アプリが起動していません。",
+      "failedStopped": "Cookie は移行されませんでした：{{platform}} から取得できませんでした（{{detail}}）。{{platform}} アプリが起動していて、このプロファイルが停止していることを確認してください。",
+      "failed": "Cookie は移行されませんでした：{{platform}} から取得できませんでした（{{detail}}）。",
+      "notAllowed": "Cookie は移行されませんでした：{{platform}} がリクエストを拒否しました（{{detail}}）。",
+      "busy": "Cookie は移行されませんでした：{{platform}} がリクエストを制限しています。1 分後にもう一度お試しください。",
+      "passwordProtected": "Cookie は移行されませんでした：このプロファイルは {{platform}} でパスワード保護されています。",
+      "writeFailed": "Cookie は読み取れましたが、新しいプロファイルに保存できませんでした：{{detail}}"
+    }
   }
 }

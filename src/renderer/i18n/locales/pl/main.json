@@ -21,5 +21,22 @@
     "restoreTitle": "Przywróć kopię zapasową obszaru roboczego",
     "exportActivityTitle": "Eksportuj dziennik aktywności",
     "bindSpreadsheetTitle": "Wybierz arkusz do powiązania z tym uruchomieniem równoległym"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Ciasteczka: przeniesiono {{count}}.",
+      "none": "Ciasteczka: ten profil ich nie miał.",
+      "summary": "Przeniesione ciasteczka: {{cookies}} w profilach: {{profiles}}.",
+      "noApi": "{{platform}} nie udostępnia ciasteczek przez API, więc żadne nie zostały przeniesione. Wyeksportuj je jako plik z aplikacji {{platform}} i zaimportuj ten plik do profilu.",
+      "freePlan": "Ciasteczka nie zostały przeniesione: {{platform}} udostępnia je tylko w planach płatnych.",
+      "notSynced": "Ciasteczka nie zostały przeniesione: synchronizacja z chmurą jest wyłączona dla tego profilu w {{platform}}.",
+      "appNotRunning": "Ciasteczka nie zostały przeniesione: aplikacja {{platform}} nie jest uruchomiona.",
+      "failedStopped": "Ciasteczka nie zostały przeniesione: {{platform}} nie mógł ich przekazać ({{detail}}). Sprawdź, czy aplikacja {{platform}} działa, a ten profil jest tam zatrzymany.",
+      "failed": "Ciasteczka nie zostały przeniesione: {{platform}} nie mógł ich przekazać ({{detail}}).",
+      "notAllowed": "Ciasteczka nie zostały przeniesione: {{platform}} odrzucił żądanie ({{detail}}).",
+      "busy": "Ciasteczka nie zostały przeniesione: {{platform}} ogranicza liczbę żądań. Spróbuj ponownie za minutę.",
+      "passwordProtected": "Ciasteczka nie zostały przeniesione: ten profil jest w {{platform}} chroniony hasłem.",
+      "writeFailed": "Ciasteczka zostały odczytane, ale nie udało się ich zapisać w nowym profilu: {{detail}}"
+    }
   }
 }

@@ -154,6 +154,8 @@
       "ixbrowser": {
         "placeholder": "Clave de API local de ixBrowser"
       }
-    }
+    },
+    "includeCookies": "Transferir también las cookies (mantiene tus cuentas con la sesión iniciada)",
+    "cookiesHint": "Las cookies se leen con la API de la plataforma cuando la ofrece. Los perfiles que están en ejecución allí, o los planes sin acceso a cookies, se omiten con una nota en el registro."
   }
 }

@@ -154,6 +154,8 @@
       "ixbrowser": {
         "placeholder": "ixBrowser Local API anahtarı"
       }
-    }
+    },
+    "includeCookies": "Çerezleri de aktar (hesaplarınız oturum açık kalır)",
+    "cookiesHint": "Çerezler, platform sunuyorsa API üzerinden okunur. Orada çalışan profiller veya çerez erişimi olmayan planlar, günlükte bir notla atlanır."
   }
 }

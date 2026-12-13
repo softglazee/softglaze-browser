@@ -154,6 +154,8 @@
       "ixbrowser": {
         "placeholder": "ixBrowser key (optional, leave empty if you have none)"
       }
-    }
+    },
+    "includeCookies": "Also carry over cookies (keeps your accounts logged in)",
+    "cookiesHint": "Cookies are read through the platform's API where it offers them. Profiles that are running there, or plans without cookie access, are skipped with a note in the log."
   }
 }

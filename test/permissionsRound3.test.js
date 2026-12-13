@@ -300,7 +300,7 @@ function loadCookies() {
   const imported = [];
   const fns = loadMain([...VALIDATORS, 'requirePermission', 'assertCanAccessProfile', 'partitionAccessibleProfileIds', 'assertCanRevealKind',
     'cookieExpirySeconds', 'netscapeToCookies', 'parseJsonCookies', 'toSetCookieParam', 'cookieHealth', 'cookiesToNetscape',
-    'exportProfileCookies', 'importProfileCookies', 'importCookiesToRunning', 'exportProfileArchive'], {
+    'exportProfileCookies', 'importProfileCookies', 'writeCookiesToProfile', 'importCookiesToRunning', 'exportProfileArchive'], {
     ...ws.deps,
     rbacPolicy, BROWSER_CORE, normalizeBrowserCore, path,
     logAudit: async () => {},

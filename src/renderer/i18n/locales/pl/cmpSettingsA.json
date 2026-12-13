@@ -160,6 +160,8 @@
       "ixbrowser": {
         "placeholder": "Klucz Local API ixBrowser"
       }
-    }
+    },
+    "includeCookies": "Przenieś także ciasteczka (konta pozostaną zalogowane)",
+    "cookiesHint": "Ciasteczka są odczytywane przez API platformy, jeśli je udostępnia. Profile uruchomione tam oraz plany bez dostępu do ciasteczek są pomijane z notatką w dzienniku."
   }
 }

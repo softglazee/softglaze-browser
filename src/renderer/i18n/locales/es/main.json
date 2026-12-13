@@ -21,5 +21,22 @@
     "restoreTitle": "Restaurar copia de seguridad del espacio de trabajo",
     "exportActivityTitle": "Exportar registro de actividad",
     "bindSpreadsheetTitle": "Selecciona una hoja de cálculo para vincular a esta ejecución en paralelo"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookies: {{count}} transferidas.",
+      "none": "Cookies: este perfil no tenía ninguna.",
+      "summary": "Cookies transferidas: {{cookies}} en {{profiles}} perfil(es).",
+      "noApi": "{{platform}} no entrega las cookies a través de su API, así que no se transfirió ninguna. Expórtalas como archivo desde la aplicación de {{platform}} e importa ese archivo en el perfil.",
+      "freePlan": "Cookies no transferidas: {{platform}} solo entrega las cookies en los planes de pago.",
+      "notSynced": "Cookies no transferidas: la sincronización en la nube está desactivada para este perfil en {{platform}}.",
+      "appNotRunning": "Cookies no transferidas: la aplicación de {{platform}} no está en ejecución.",
+      "failedStopped": "Cookies no transferidas: {{platform}} no pudo entregarlas ({{detail}}). Comprueba que la aplicación de {{platform}} esté en ejecución y que este perfil esté detenido allí.",
+      "failed": "Cookies no transferidas: {{platform}} no pudo entregarlas ({{detail}}).",
+      "notAllowed": "Cookies no transferidas: {{platform}} rechazó la solicitud ({{detail}}).",
+      "busy": "Cookies no transferidas: {{platform}} está limitando las solicitudes. Inténtalo de nuevo en un minuto.",
+      "passwordProtected": "Cookies no transferidas: este perfil está protegido con contraseña en {{platform}}.",
+      "writeFailed": "Las cookies se leyeron, pero no se pudieron guardar en el perfil nuevo: {{detail}}"
+    }
   }
 }

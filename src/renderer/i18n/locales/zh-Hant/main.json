@@ -21,5 +21,22 @@
     "restoreTitle": "還原工作區備份",
     "exportActivityTitle": "匯出活動記錄",
     "bindSpreadsheetTitle": "選擇要繫結到此並行執行的試算表"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookie：已遷移 {{count}} 個。",
+      "none": "Cookie：此設定檔沒有 Cookie。",
+      "summary": "已遷移的 Cookie：{{profiles}} 個設定檔中共 {{cookies}} 個。",
+      "noApi": "{{platform}} 的 API 不提供 Cookie，因此沒有遷移任何 Cookie。請在 {{platform}} 應用程式中將其匯出為檔案，再把該檔案匯入到設定檔中。",
+      "freePlan": "未遷移 Cookie：{{platform}} 僅向付費方案提供 Cookie。",
+      "notSynced": "未遷移 Cookie：此設定檔在 {{platform}} 中未開啟雲端同步。",
+      "appNotRunning": "未遷移 Cookie：{{platform}} 應用程式未在執行。",
+      "failedStopped": "未遷移 Cookie：{{platform}} 無法提供（{{detail}}）。請確認 {{platform}} 應用程式正在執行，且此設定檔在那裡已停止。",
+      "failed": "未遷移 Cookie：{{platform}} 無法提供（{{detail}}）。",
+      "notAllowed": "未遷移 Cookie：{{platform}} 拒絕了請求（{{detail}}）。",
+      "busy": "未遷移 Cookie：{{platform}} 正在限制請求頻率。請一分鐘後重試。",
+      "passwordProtected": "未遷移 Cookie：此設定檔在 {{platform}} 中設有密碼保護。",
+      "writeFailed": "已讀取 Cookie，但無法儲存到新設定檔：{{detail}}"
+    }
   }
 }

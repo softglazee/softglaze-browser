@@ -24,6 +24,7 @@ export default function MigrationSettings() {
   const [me, setMe] = useState(undefined); // undefined = loading
   const [platformId, setPlatformId] = useState('dolphin');
   const [token, setToken] = useState('');
+  const [includeCookies, setIncludeCookies] = useState(true);
   const [running, setRunning] = useState(false);
   const [log, setLog] = useState([]); // { level, message }
   const [summary, setSummary] = useState(null);
@@ -66,7 +67,7 @@ export default function MigrationSettings() {
     setLog([]);
     setRunning(true);
     try {
-      await softglazeApi.migration.startTransfer({ platform: platformId, token: token.trim() });
+      await softglazeApi.migration.startTransfer({ platform: platformId, token: token.trim(), includeCookies });
     } catch (e) {
       setErr(e.message || t('migration.errors.transferFailed'));
     } finally {
@@ -165,6 +166,19 @@ export default function MigrationSettings() {
               {running ? t('migration.transferring') : t('migration.startTransfer')}
             </button>
           </div>
+          <label className="mt-3 flex items-start gap-2 text-[12px] text-foreground cursor-pointer">
+            <input
+              type="checkbox"
+              checked={includeCookies}
+              onChange={(e) => setIncludeCookies(e.target.checked)}
+              disabled={running}
+              className="mt-0.5 shrink-0"
+            />
+            <span>
+              {t('migration.includeCookies')}
+              <span className="block text-[11px] text-muted-foreground">{t('migration.cookiesHint')}</span>
+            </span>
+          </label>
           <p className="mt-2 text-[11px] text-muted-foreground">
             {t('migration.tokenFootnote')}
           </p>

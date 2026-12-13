@@ -151,6 +151,8 @@
       "ixbrowser": {
         "placeholder": "ixBrowser Local APIキー"
       }
-    }
+    },
+    "includeCookies": "Cookie も移行する（アカウントのログイン状態を維持）",
+    "cookiesHint": "Cookie は、プラットフォームが API で提供している場合にそれを通じて取得します。そちらで実行中のプロファイルや、Cookie にアクセスできないプランはスキップされ、ログに注記が残ります。"
   }
 }

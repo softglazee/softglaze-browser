@@ -6974,16 +6974,23 @@ async function importProfileCookies(payload) {
     throw new Error(`Could not parse ${format} cookies: ${e instanceof Error ? e.message : 'invalid format'}`);
   }
 
+  const result = await writeCookiesToProfile(id, parsed);
+  return { imported: result.imported, parsed: parsed.length, health: cookieHealth(parsed) };
+}
+
+// Writes a parsed cookie list into one profile: through the live session when it is running, else into
+// its stored cookies headlessly. No permission checks here: the callers (cookie import, profile
+// migration) own those.
+async function writeCookiesToProfile(id, parsed) {
   const params = parsed.map(toSetCookieParam).filter(Boolean);
   if (params.length === 0) throw new Error('No valid cookies found to import.');
-
   let result = await importSessionCookies(String(id), params);
   if (result === null) {
     // Profile not running - write the cookies into its persisted store headlessly.
     result = await importStoredCookies(await offlineProfileOpts(id), params).catch(() => null);
     if (result === null) throw new Error('Could not write cookies to this profile\'s store. Try launching it once.');
   }
-  return { imported: result.imported, parsed: parsed.length, health: cookieHealth(parsed) };
+  return result;
 }
 
 // Imports one cookie set into every running profile (injection needs a live CDP session);
@@ -9906,6 +9913,23 @@ async function commitProfileImport(payload, event) {
 // ---- Profile migration from other platforms ----
 // Owner or Super Admin only, enforced here in main. Each profile and its proxy go in their own
 // transaction, so one malformed row cannot abort the transfer; failures are collected.
+// Reads one source profile's cookies through the platform's API and writes them into the new profile.
+// Returns { level, message, count }; the message is in the app language and never throws.
+async function transferMigratedCookies(platform, label, token, raw, profileId) {
+  const t = (key, vars) => i18nMain.t(`migration.cookies.${key}`, vars);
+  const got = await migrationService.fetchProfileCookies(platform, token, raw);
+  if (!got.ok) {
+    return { level: 'warn', count: 0, message: `[WARN] ${t(got.reason, { platform: label, detail: got.detail })}` };
+  }
+  if (got.cookies.length === 0) return { level: 'info', count: 0, message: `[INFO] ${t('none')}` };
+  try {
+    const written = await writeCookiesToProfile(profileId, got.cookies);
+    return { level: 'success', count: written.imported, message: `[SUCCESS] ${t('done', { count: written.imported })}` };
+  } catch (e) {
+    return { level: 'warn', count: 0, message: `[WARN] ${t('writeFailed', { detail: e instanceof Error ? e.message : '' })}` };
+  }
+}
+
 async function migrateProfiles(payload, event) {
   await requireOwnerOrSuper('transfer profiles');
   const input = requireObject(payload);
@@ -9916,6 +9940,8 @@ async function migrateProfiles(payload, event) {
 
   const db = getPrisma();
   const label = (migrationService.getPlatform(platform) || {}).label || platform;
+  // Cookies keep the accounts logged in; on by default, off only when the member unticks it.
+  const wantCookies = input.includeCookies !== false && migrationService.supportsCookies(platform);
   const emit = (data) => { try { event && event.sender && event.sender.send(CHANNELS.MIGRATION_PROGRESS, data); } catch (e) { /* renderer may be gone */ } };
 
   emit({ phase: 'start', level: 'info', message: `[INFO] Connecting to ${label}...` });
@@ -9934,6 +9960,8 @@ async function migrateProfiles(payload, event) {
 
   const stampId = ownerStampId();
   const result = { platform, label, total, createdProfiles: [], createdProxyIds: [], errors: [] };
+  let cookieCount = 0;
+  let cookieProfiles = 0;
   const migrateIdentities = {}; // device names and MACs in use, read once for the run
   let processed = 0;
   // Read outside the per-profile transactions below (a query on the outer client inside one blocks).
@@ -9986,6 +10014,11 @@ async function migrateProfiles(payload, event) {
       if (created.proxy) result.createdProxyIds.push(created.proxy.id);
       await logActivity(db, created.profile.id, 'migrate', `migrated "${created.profile.title}" from ${label}`);
       emit({ phase: 'item', index: processed, total, title: created.profile.title, ok: true, level: 'success', message: `[SUCCESS] Imported "${created.profile.title}".${norm.notices && norm.notices.length ? ` Note: ${norm.notices.join(' ')}` : ''}` });
+      if (wantCookies) {
+        const c = await transferMigratedCookies(platform, label, token, raw, created.profile.id);
+        if (c.count > 0) { cookieCount += c.count; cookieProfiles += 1; }
+        emit({ phase: 'cookies', index: processed, total, title: created.profile.title, level: c.level, message: c.message });
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : 'Unknown error';
       result.errors.push({ index: processed, title: norm.title, message });
@@ -9994,8 +10027,13 @@ async function migrateProfiles(payload, event) {
   }
 
   const uniqueProxies = new Set(result.createdProxyIds).size;
+  if (wantCookies) {
+    emit({ phase: 'cookies-summary', level: 'info', message: `[INFO] ${i18nMain.t('migration.cookies.summary', { profiles: cookieProfiles, cookies: cookieCount })}` });
+  } else if (input.includeCookies !== false && !migrationService.supportsCookies(platform)) {
+    emit({ phase: 'cookies-summary', level: 'info', message: `[INFO] ${i18nMain.t('migration.cookies.noApi', { platform: label })}` });
+  }
   emit({ phase: 'done', total, created: result.createdProfiles.length, proxies: uniqueProxies, errors: result.errors.length, level: 'info', message: `[INFO] Transfer complete - ${result.createdProfiles.length}/${total} imported, ${uniqueProxies} proxies, ${result.errors.length} error(s).` });
-  return { total, created: result.createdProfiles.length, proxies: uniqueProxies, errors: result.errors, profiles: result.createdProfiles };
+  return { total, created: result.createdProfiles.length, proxies: uniqueProxies, cookies: cookieCount, cookieProfiles, errors: result.errors, profiles: result.createdProfiles };
 }
 
 // First platform account creds (username/password/2FA) stored on a profile.
