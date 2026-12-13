@@ -33,10 +33,12 @@ const base = require('./package.json').build;
 
 const env = process.env;
 const identity = {
-  // Copied from Partner Center > SoftGlaze Browser (Store ID 9NQZMTHN87CB) > Product identity.
-  identityName: env.SG_STORE_IDENTITY_NAME || 'SoftGlaze.SoftGlazeBrowser',
-  publisher: env.SG_STORE_PUBLISHER || 'CN=1EBF5ABB-3062-4136-A9B0-C047CD2DEAEF',
-  publisherDisplayName: env.SG_STORE_PUBLISHER_DISPLAY_NAME || 'Soft Glaze',
+  // Copied from Partner Center (Softglaze LLC, seller 97670410) > SoftGlaze Multi Profile Browser
+  // (Store ID 9N50D5MPQJJL) > Product identity. The old listing 9NQZMTHN87CB (identity
+  // SoftGlaze.SoftGlazeBrowser, CN=1EBF5ABB-...) can no longer be updated.
+  identityName: env.SG_STORE_IDENTITY_NAME || 'SoftGlazeLLC.SoftGlazeMultiProfileBrowser',
+  publisher: env.SG_STORE_PUBLISHER || 'CN=3A96C57D-81B7-496E-9828-EC3265E14E2B',
+  publisherDisplayName: env.SG_STORE_PUBLISHER_DISPLAY_NAME || 'SoftGlaze LLC',
 };
 
 const STORE_ADDON = path.join(__dirname, 'dist_store_native', 'softglaze_store.node');
@@ -62,7 +64,7 @@ module.exports = {
     ...identity,
     applicationId: 'SoftGlazeBrowser',
     // Must be a name reserved for the product in Partner Center (Manage app names).
-    displayName: env.SG_STORE_DISPLAY_NAME || 'SoftGlaze Browser',
+    displayName: env.SG_STORE_DISPLAY_NAME || 'SoftGlaze Multi Profile Browser',
     backgroundColor: 'transparent',
     // The package's languages (the first is the default). The Store lists them on the product page;
     // they match the app's own translations (src/renderer/i18n: en, es) and the Spanish Store listing.

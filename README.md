@@ -14,7 +14,7 @@ the account email check and the licence.
 ## Download and demo
 
 - **Website:** [browser.softglaze.com](https://browser.softglaze.com)
-- **Microsoft Store:** [SoftGlaze Browser](https://apps.microsoft.com/detail/9NQZMTHN87CB)
+- **Microsoft Store:** [SoftGlaze Multi Profile Browser](https://apps.microsoft.com/detail/9N50D5MPQJJL)
   (signed by Microsoft)
 - **Download:** the Windows installer and its SHA-256 are on the
   [download page](https://browser.softglaze.com/download).
