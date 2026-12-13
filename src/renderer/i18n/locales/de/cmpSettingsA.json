@@ -171,6 +171,7 @@
       }
     },
     "includeCookies": "Cookies ebenfalls übernehmen (Ihre Konten bleiben angemeldet)",
-    "cookiesHint": "Cookies werden über die API der Plattform gelesen, wo sie angeboten wird. Profile, die dort laufen, und Tarife ohne Cookie-Zugriff werden mit einem Hinweis im Protokoll übersprungen."
+    "cookiesHint": "Cookies werden über die API der Plattform gelesen, wo sie angeboten wird. Profile, die dort laufen, und Tarife ohne Cookie-Zugriff werden mit einem Hinweis im Protokoll übersprungen.",
+    "cookieFileHint": "Keine Cookies über die API erhalten (Octo Browser, MoreLogin oder ein Tarif ohne API-Zugang)? Exportieren Sie sie in der anderen App als JSON oder cookies.txt und hängen Sie die Datei mit diesem Werkzeug an ein Profil an:"
   }
 }

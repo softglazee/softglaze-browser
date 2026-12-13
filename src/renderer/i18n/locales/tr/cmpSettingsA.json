@@ -171,6 +171,7 @@
       }
     },
     "includeCookies": "Çerezleri de aktar (hesaplarınız oturum açık kalır)",
-    "cookiesHint": "Çerezler, platform sunuyorsa API üzerinden okunur. Orada çalışan profiller veya çerez erişimi olmayan planlar, günlükte bir notla atlanır."
+    "cookiesHint": "Çerezler, platform sunuyorsa API üzerinden okunur. Orada çalışan profiller veya çerez erişimi olmayan planlar, günlükte bir notla atlanır.",
+    "cookieFileHint": "API üzerinden çerez gelmedi mi (Octo Browser, MoreLogin veya API erişimi olmayan bir plan)? Bunları diğer uygulamada JSON veya cookies.txt olarak dışa aktarın, ardından dosyayı bu araçla bir profile ekleyin:"
   }
 }

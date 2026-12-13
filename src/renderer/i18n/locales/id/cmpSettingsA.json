@@ -168,6 +168,7 @@
       }
     },
     "includeCookies": "Pindahkan juga cookie (akun Anda tetap masuk)",
-    "cookiesHint": "Cookie dibaca lewat API platform jika tersedia. Profil yang sedang berjalan di sana, atau paket tanpa akses cookie, dilewati dengan catatan di log."
+    "cookiesHint": "Cookie dibaca lewat API platform jika tersedia. Profil yang sedang berjalan di sana, atau paket tanpa akses cookie, dilewati dengan catatan di log.",
+    "cookieFileHint": "Tidak ada cookie yang masuk lewat API (Octo Browser, MoreLogin, atau paket tanpa akses API)? Ekspor di aplikasi lain sebagai JSON atau cookies.txt, lalu lampirkan file ke profil dengan alat ini:"
   }
 }
