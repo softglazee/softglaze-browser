@@ -1842,23 +1842,42 @@ function fingerprintScript(fp, extras) {
   } catch (e) {
     return; // cannot mark this document: skip rather than risk a double patch
   }
-  // Native-toString masking. Detectors (browserscan flags "Canvas Tampering") test
-  // whether overridden methods still report "[native code]" from .toString(). Make
-  // every function we patch - and toString itself - look native, with the right .name.
+  // Patched functions must still report as native, through Function.prototype.toString.call(fn) too.
+  // Function.prototype.toString becomes a Proxy around Chrome's own native toString: it answers
+  // "[native code]" for the functions this script patched and hands every other call to the real one.
+  // Until 1.0.38 it was replaced by a plain JavaScript function, which CreepJS's prototype test reads as
+  // a lie on every built-in (1621 lies in 1508 of 2398 properties, "33% headless", "20% stealth" on the
+  // real Chrome engine). A Proxy keeps the native function's own behaviour (no .prototype, not
+  // constructible, name "toString", same TypeError for a non-function this), so only the properties the
+  // profile really changes are reported (14 Dec 2026).
   const _patched = new WeakSet();
-  const _origFnToString = Function.prototype.toString;
-  // Built as an object method: methods have no .prototype and throw on `new`, like real built-ins.
-  // A plain function has both, which a detector can test in one line.
-  const _fnToString = ({ toString() {
-    if (_patched.has(this)) return 'function ' + (this.name || '') + '() { [native code] }';
-    return _origFnToString.call(this);
-  } }).toString;
+  const _nativeToString = Function.prototype.toString;
+  const _toString = new Proxy(_nativeToString, {
+    apply(target, thisArg, args) {
+      if (_patched.has(thisArg)) return 'function ' + (thisArg.name || '') + '() { [native code] }';
+      try {
+        return Reflect.apply(target, thisArg, args);
+      } catch (err) {
+        // The native TypeError, minus this trap's own frame. Called through an object whose prototype is
+        // toString itself, Chrome names the frame "Function.toString", so say the same.
+        try {
+          const lines = String(err.stack).split('\n').filter((l) => !/^\s*at (Object\.apply|Reflect\.apply) /.test(l));
+          if (lines[1] && Object.getPrototypeOf(thisArg) === _toString) lines[1] = lines[1].replace('at Object.toString ', 'at Function.toString ');
+          Object.defineProperty(err, 'stack', { value: lines.join('\n'), configurable: true, writable: true });
+        } catch (e) { /* keep the error as thrown */ }
+        throw err;
+      }
+    },
+    // A prototype chain that leads back to the function is refused, as Chrome refuses it for the native
+    // one; a Proxy target alone would accept it and then recurse forever on the next lookup.
+    setPrototypeOf(target, proto) {
+      for (let o = proto; o; o = Object.getPrototypeOf(o)) if (o === _toString || o === target) return false;
+      return Reflect.setPrototypeOf(target, proto);
+    }
+  });
+  _patched.add(_toString);
   try {
-    // Real Chrome's Function.prototype.toString.name is 'toString'; pin it, or the helper's own name
-    // leaks as a global automation tell.
-    try { Object.defineProperty(_fnToString, 'name', { value: 'toString', configurable: true }); } catch (e) {}
-    Object.defineProperty(Function.prototype, 'toString', { value: _fnToString, configurable: true, writable: true });
-    _patched.add(_fnToString);
+    Object.defineProperty(Function.prototype, 'toString', { value: _toString, configurable: true, writable: true });
   } catch (e) {}
   const markNative = (fn, name) => {
     try { if (name) Object.defineProperty(fn, 'name', { value: name, configurable: true }); } catch (e) {}

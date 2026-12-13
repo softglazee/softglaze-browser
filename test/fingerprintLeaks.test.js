@@ -132,3 +132,42 @@ test('the script is idempotent (running twice does not double-wrap or throw)', (
   assert.doesNotThrow(() => vm.runInContext(src, s));
   assert.equal(s.Function.prototype.toString.name, 'toString');
 });
+
+test('Function.prototype.toString keeps the native function\'s behaviour (CreepJS reads a stand-in as a lie on every built-in)', () => {
+  const NavProto = {};
+  ['webdriver', 'hardwareConcurrency', 'deviceMemory', 'languages', 'language', 'platform', 'vendor']
+    .forEach((n) => Object.defineProperty(NavProto, n, { get() { return null; }, configurable: true, enumerable: true }));
+  const sandbox = { navigator: Object.create(NavProto), console };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.createContext(sandbox);
+  vm.runInContext(`(${fingerprintScript.toString()})(${JSON.stringify(FP)});`, sandbox);
+  const probe = JSON.parse(vm.runInContext(`JSON.stringify((function () {
+    var ts = Function.prototype.toString, out = {};
+    out.self = ts.call(ts);
+    out.patched = ts.call(Date.prototype.getTimezoneOffset);
+    out.plain = ts.call(function plainFn() { return 1; });
+    out.ownKeys = Object.getOwnPropertyNames(ts).sort().join(',');
+    out.patchedOwnKeys = Object.getOwnPropertyNames(Date.prototype.getTimezoneOffset).sort().join(',');
+    try { Object.create(ts).toString(); out.badThis = 'no throw'; } catch (e) {
+      out.badThis = e.constructor.name; out.trapFrame = /at (Object|Reflect)\\.apply /.test(String(e.stack)); }
+    try { Object.setPrototypeOf(ts, Object.create(ts)); out.cycle = 'accepted'; } catch (e) { out.cycle = e.constructor.name; }
+    out.reflectCycle = Reflect.setPrototypeOf(ts, Object.create(ts));
+    try { new ts(); out.construct = 'no throw'; } catch (e) { out.construct = e.constructor.name; }
+    return out;
+  })())`, sandbox));
+  // What CreepJS does from a clean iframe: read toString with another realm's native toString. A plain
+  // JavaScript stand-in shows its source there (the 1.0.38 lie); a Proxy around the native one does not.
+  const outerNative = Function.prototype.toString;
+  assert.match(outerNative.call(vm.runInContext('Function.prototype.toString', sandbox)), /^function (toString)?\(\) \{ \[native code\] \}$/);
+  assert.equal(probe.self, 'function toString() { [native code] }');
+  assert.equal(probe.patched, 'function getTimezoneOffset() { [native code] }');
+  assert.match(probe.plain, /return 1/, 'other functions keep their real source');
+  assert.equal(probe.ownKeys, 'length,name', 'no extra own properties on toString');
+  assert.doesNotMatch(probe.patchedOwnKeys, /toString/, 'patched functions carry no own toString');
+  assert.equal(probe.badThis, 'TypeError');
+  assert.equal(probe.trapFrame, false, 'the error stack shows no wrapper frame');
+  assert.equal(probe.cycle, 'TypeError', 'a cyclic prototype is refused, as for the native function');
+  assert.equal(probe.reflectCycle, false);
+  assert.equal(probe.construct, 'TypeError');
+});
