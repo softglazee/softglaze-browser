@@ -68,8 +68,8 @@ test('buildInfo holds build facts only', () => {
 });
 
 test('links: fixed list; openLink refuses anything that is not a key', async () => {
-  assert.equal(vi.LINKS.storeWeb, 'https://apps.microsoft.com/detail/9NQZMTHN87CB');
-  assert.equal(vi.LINKS.storeApp, 'ms-windows-store://pdp/?productid=9NQZMTHN87CB');
+  assert.equal(vi.LINKS.storeWeb, 'https://apps.microsoft.com/detail/9N50D5MPQJJL');
+  assert.equal(vi.LINKS.storeApp, 'ms-windows-store://pdp/?productid=9N50D5MPQJJL');
   assert.equal(vi.LINKS.googlePlay, 'https://play.google.com/store/apps/details?id=com.softglaze.mobile');
   for (const [k, u] of Object.entries(vi.LINKS)) assert.ok(/^(https:\/\/|ms-windows-store:\/\/pdp\/)/.test(u), k);
   const opened = [];

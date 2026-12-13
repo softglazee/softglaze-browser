@@ -60,7 +60,7 @@ async function use(h, { days = MIN_DAYS, launches = MIN_LAUNCHES } = {}) {
 
 // ---- when to ask ---------------------------------------------------------------------------------
 test('the review URI is the Store ID form for SoftGlaze Browser', () => {
-  assert.equal(REVIEW_URI, 'ms-windows-store://review/?ProductId=9NQZMTHN87CB');
+  assert.equal(REVIEW_URI, 'ms-windows-store://review/?ProductId=9N50D5MPQJJL');
   assert.equal(MIN_DAYS, 3);
   assert.equal(MIN_LAUNCHES, 5);
   assert.equal(SNOOZE_MS, 30 * DAY);
@@ -244,7 +244,7 @@ test('rate falls back to the Store\'s review page when the dialog is unavailable
     const h = harness(opts);
     const r = await h.sr.rate(hwnd);
     assert.deepEqual(r, { ok: true, via: 'store_page', reason }, label);
-    assert.deepEqual(h.opened, ['ms-windows-store://review/?ProductId=9NQZMTHN87CB'], label);
+    assert.deepEqual(h.opened, ['ms-windows-store://review/?ProductId=9N50D5MPQJJL'], label);
     assert.equal(h.state().done, 'rated', `${label}: never asked again`);
   }
 });

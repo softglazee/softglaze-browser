@@ -1,5 +1,5 @@
 'use strict';
-// The Microsoft Store product this build belongs to (its Store ID, e.g. 9NQZMTHN87CB).
+// The Microsoft Store product this build belongs to (its Store ID, e.g. 9N50D5MPQJJL).
 //
 // Used for the "Rate" fallback link (storeRating.js) and the Store links on the version card
 // (versionInfo.js). A Store package must point at the product it was installed from, so
@@ -10,7 +10,7 @@
 // Baked value only (no env override at runtime), and it must look like a Store ID; anything else is
 // ignored so a typo can never produce a broken ms-windows-store:// link.
 
-const DEFAULT_STORE_PRODUCT_ID = '9NQZMTHN87CB';
+const DEFAULT_STORE_PRODUCT_ID = '9N50D5MPQJJL';
 const STORE_ID_RE = /^9[A-Z0-9]{11}$/;
 
 function resolveStoreProductId(raw) {

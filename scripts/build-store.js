@@ -36,7 +36,7 @@ const storeCommerce = !args.includes('--no-store-commerce');
 const productIdx = args.indexOf('--store-product-id');
 const storeProductId = productIdx >= 0 ? String(args[productIdx + 1] || '').trim().toUpperCase() : '';
 if (productIdx >= 0 && !/^9[A-Z0-9]{11}$/.test(storeProductId)) {
-  console.error(`--store-product-id needs a Store ID like 9NQZMTHN87CB (got "${args[productIdx + 1] || ''}").`);
+  console.error(`--store-product-id needs a Store ID like 9N50D5MPQJJL (got "${args[productIdx + 1] || ''}").`);
   process.exit(1);
 }
 if (storeProductId && baseBuild) {
