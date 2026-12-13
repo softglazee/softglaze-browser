@@ -273,7 +273,7 @@ test('importProfileCookies refuses Firefox profiles instead of reporting a silen
   const writes = [];
   let core = 'Firefox';
   const parsers = ['cookieExpirySeconds', 'netscapeToCookies', 'parseJsonCookies', 'toSetCookieParam', 'cookieHealth'];
-  const { importProfileCookies } = loadMain([...VALIDATORS, ...parsers, 'importProfileCookies'], {
+  const { importProfileCookies } = loadMain([...VALIDATORS, ...parsers, 'writeCookiesToProfile', 'importProfileCookies'], {
     requirePermission: async () => {},
     assertCanAccessProfile: async () => {},
     getPrisma: () => ({ profile: { findUnique: async () => ({ browserCore: core }) } }),

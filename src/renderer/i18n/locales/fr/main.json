@@ -21,5 +21,22 @@
     "restoreTitle": "Restaurer une sauvegarde de l'espace de travail",
     "exportActivityTitle": "Exporter le journal d'activité",
     "bindSpreadsheetTitle": "Choisissez un tableur à lier à cette exécution en parallèle"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookies : {{count}} transférés.",
+      "none": "Cookies : ce profil n'en avait aucun.",
+      "summary": "Cookies transférés : {{cookies}} dans {{profiles}} profil(s).",
+      "noApi": "{{platform}} ne fournit pas les cookies par son API, donc aucun n'a été transféré. Exportez-les en fichier depuis l'application {{platform}}, puis importez ce fichier dans le profil.",
+      "freePlan": "Cookies non transférés : {{platform}} ne les fournit qu'aux forfaits payants.",
+      "notSynced": "Cookies non transférés : la synchronisation cloud est désactivée pour ce profil dans {{platform}}.",
+      "appNotRunning": "Cookies non transférés : l'application {{platform}} n'est pas en cours d'exécution.",
+      "failedStopped": "Cookies non transférés : {{platform}} n'a pas pu les fournir ({{detail}}). Vérifiez que l'application {{platform}} est lancée et que ce profil y est arrêté.",
+      "failed": "Cookies non transférés : {{platform}} n'a pas pu les fournir ({{detail}}).",
+      "notAllowed": "Cookies non transférés : {{platform}} a refusé la requête ({{detail}}).",
+      "busy": "Cookies non transférés : {{platform}} limite les requêtes. Réessayez dans une minute.",
+      "passwordProtected": "Cookies non transférés : ce profil est protégé par mot de passe dans {{platform}}.",
+      "writeFailed": "Les cookies ont été lus, mais n'ont pas pu être enregistrés dans le nouveau profil : {{detail}}"
+    }
   }
 }

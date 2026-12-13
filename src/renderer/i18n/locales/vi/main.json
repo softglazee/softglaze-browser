@@ -21,5 +21,22 @@
     "restoreTitle": "Khôi phục bản sao lưu không gian làm việc",
     "exportActivityTitle": "Xuất nhật ký hoạt động",
     "bindSpreadsheetTitle": "Chọn bảng tính để gắn với lượt chạy song song này"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookie: đã chuyển {{count}}.",
+      "none": "Cookie: hồ sơ này không có cookie nào.",
+      "summary": "Cookie đã chuyển: {{cookies}} trong {{profiles}} hồ sơ.",
+      "noApi": "{{platform}} không cung cấp cookie qua API nên không có cookie nào được chuyển. Hãy xuất cookie thành tệp từ ứng dụng {{platform}} rồi nhập tệp đó vào hồ sơ.",
+      "freePlan": "Chưa chuyển cookie: {{platform}} chỉ cung cấp cookie cho các gói trả phí.",
+      "notSynced": "Chưa chuyển cookie: đồng bộ đám mây của hồ sơ này đang tắt trong {{platform}}.",
+      "appNotRunning": "Chưa chuyển cookie: ứng dụng {{platform}} chưa chạy.",
+      "failedStopped": "Chưa chuyển cookie: {{platform}} không cung cấp được ({{detail}}). Hãy kiểm tra ứng dụng {{platform}} đang chạy và hồ sơ này đã được dừng ở đó.",
+      "failed": "Chưa chuyển cookie: {{platform}} không cung cấp được ({{detail}}).",
+      "notAllowed": "Chưa chuyển cookie: {{platform}} đã từ chối yêu cầu ({{detail}}).",
+      "busy": "Chưa chuyển cookie: {{platform}} đang giới hạn số yêu cầu. Hãy thử lại sau một phút.",
+      "passwordProtected": "Chưa chuyển cookie: hồ sơ này được bảo vệ bằng mật khẩu trong {{platform}}.",
+      "writeFailed": "Đã đọc được cookie nhưng không lưu được vào hồ sơ mới: {{detail}}"
+    }
   }
 }

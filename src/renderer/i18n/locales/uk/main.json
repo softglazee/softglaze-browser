@@ -21,5 +21,22 @@
     "restoreTitle": "Відновити резервну копію робочого простору",
     "exportActivityTitle": "Експорт журналу активності",
     "bindSpreadsheetTitle": "Оберіть таблицю для прив'язки до цього паралельного запуску"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookie: перенесено {{count}}.",
+      "none": "Cookie: у цьому профілі їх не було.",
+      "summary": "Перенесено cookie: {{cookies}} у профілях: {{profiles}}.",
+      "noApi": "{{platform}} не віддає cookie через свій API, тому їх не перенесено. Експортуйте їх файлом із застосунку {{platform}} і імпортуйте цей файл у профіль.",
+      "freePlan": "Cookie не перенесено: {{platform}} віддає cookie лише на платних тарифах.",
+      "notSynced": "Cookie не перенесено: для цього профілю в {{platform}} вимкнено хмарну синхронізацію.",
+      "appNotRunning": "Cookie не перенесено: застосунок {{platform}} не запущено.",
+      "failedStopped": "Cookie не перенесено: {{platform}} не зміг їх віддати ({{detail}}). Перевірте, що застосунок {{platform}} запущено, а цей профіль там зупинено.",
+      "failed": "Cookie не перенесено: {{platform}} не зміг їх віддати ({{detail}}).",
+      "notAllowed": "Cookie не перенесено: {{platform}} відхилив запит ({{detail}}).",
+      "busy": "Cookie не перенесено: {{platform}} обмежує кількість запитів. Спробуйте ще раз через хвилину.",
+      "passwordProtected": "Cookie не перенесено: цей профіль захищено паролем у {{platform}}.",
+      "writeFailed": "Cookie прочитано, але не вдалося зберегти їх у новому профілі: {{detail}}"
+    }
   }
 }

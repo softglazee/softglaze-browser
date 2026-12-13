@@ -3,6 +3,8 @@
 // the IPC handler owns persistence, gating and progress. Response shapes vary by API version, so
 // normalizers read defensively. Validate each adapter against the live API before calling it stable.
 
+const { normalizeCookies } = require('./migrationCookies');
+
 const PLATFORMS = [
   {
     id: 'dolphin',
@@ -98,6 +100,8 @@ async function httpJsonRetry(url, options, tries = 3) {
 // `_notices` (plain-English notes for this profile) that normalizeProfile passes on.
 
 const DOLPHIN_HOST = 'https://dolphin-anty-api.com';
+const ADSPOWER_BASE = 'http://local.adspower.net:50325';
+const IXBROWSER_BASE = 'http://127.0.0.1:53200';
 
 // Dolphin{anty} - cloud. GET /browser_profiles/list-cursor (the old /browser_profiles list
 // answers 410 since 1 Nov 2026), then GET /browser_profiles/{id} per profile for the full proxy.
@@ -196,7 +200,7 @@ async function fetchMultiloginProfiles(token) {
 // AdsPower: local loopback API; the app must be running with its Local API on.
 // POST /api/v2/browser-profile/list, Bearer key, 1 request per second.
 async function fetchAdsPowerProfiles(token) {
-  const base = 'http://local.adspower.net:50325';
+  const base = ADSPOWER_BASE;
   const limit = 100;
   const out = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
@@ -222,7 +226,7 @@ async function fetchAdsPowerProfiles(token) {
 async function fetchIxBrowserProfiles(token) {
   const out = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const json = await httpJson('http://127.0.0.1:53200/api/v2/profile-list', {
+    const json = await httpJson(`${IXBROWSER_BASE}/api/v2/profile-list`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Api-Key': token } : {}) },
       body: JSON.stringify({ page, limit: 100 })
@@ -247,6 +251,135 @@ async function fetchProfiles(platform, token) {
     case 'adspower': return fetchAdsPowerProfiles(token);
     case 'ixbrowser': return fetchIxBrowserProfiles(token);
     default: throw new Error(`Unsupported source platform: ${platform}`);
+  }
+}
+
+// ---- Cookies ----
+// fetchProfileCookies never throws. It returns { ok: true, cookies } (SoftGlaze cookie shape, see
+// migrationCookies.js) or { ok: false, reason, detail }. The reason is a code the IPC layer turns into
+// a message in the app language (main.json, migration.cookies.<reason>).
+
+function cookieFail(reason, detail) {
+  return { ok: false, reason, detail: detail ? String(detail).slice(0, 200) : '' };
+}
+
+// Maps an HTTP failure to a reason code. A request that never connected means the app is not running.
+function classifyCookieError(e, stoppedHint) {
+  const status = e && e.status;
+  if (status === 401 || status === 403) return cookieFail('notAllowed', e.message);
+  if (status === 429) return cookieFail('busy', e.message);
+  if (!status && e && (e instanceof TypeError || /fetch failed|ECONNREFUSED/i.test(String(e.message)))) return cookieFail('appNotRunning');
+  return cookieFail(stoppedHint ? 'failedStopped' : 'failed', e && e.message);
+}
+
+// Cookie list from a platform reply: parsed, converted, and judged. A list with items but none usable
+// means the format is not the one the docs describe, which is reported rather than hidden.
+function cookieResult(input) {
+  let parsed;
+  try { parsed = normalizeCookies(input); } catch (e) { return cookieFail('failed', 'The cookie data could not be read.'); }
+  if (parsed.cookies.length === 0 && parsed.skipped > 0) return cookieFail('failed', 'The cookie format was not recognised.');
+  return { ok: true, cookies: parsed.cookies, skipped: parsed.skipped };
+}
+
+function sourceIdOf(raw) { return pick(raw, 'id', 'profile_id', 'user_id', 'uuid', '_id'); }
+
+// Dolphin{anty} - cloud, paid plans only (402 on Free), cloud sync must be on for the profile (400).
+async function fetchDolphinCookies(token, raw) {
+  if (raw.requirePassword === true) return cookieFail('passwordProtected');
+  const id = Number(sourceIdOf(raw));
+  if (!Number.isFinite(id)) return cookieFail('failed', 'No profile id.');
+  try {
+    const json = await httpJsonRetry('https://darkwing.dolphin-anty-api.com/api/v1/cookies/export', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ browserProfileId: id, browserProfilePassword: null })
+    });
+    if (json && json.success === false) return cookieFail('failed', json.message);
+    return cookieResult(json && json.cookies);
+  } catch (e) {
+    if (e && e.status === 402) return cookieFail('freePlan');
+    if (e && e.status === 400) return cookieFail('notSynced', e.message);
+    return classifyCookieError(e);
+  }
+}
+
+// GoLogin - cloud, read from the profile database (no app needed).
+async function fetchGoLoginCookies(token, raw) {
+  try {
+    const json = await httpJsonRetry(`https://api.gologin.com/browser/${encodeURIComponent(sourceIdOf(raw))}/cookies`, {
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' }
+    });
+    return cookieResult(json);
+  } catch (e) {
+    return classifyCookieError(e);
+  }
+}
+
+// Multilogin X - the launcher on this computer (the Multilogin app must be running, the profile
+// stopped). data.cookies is a JSON string. folder_id comes from the profile search result.
+async function fetchMultiloginCookies(token, raw) {
+  const folderId = pick(raw, 'folder_id', 'folderId');
+  if (!folderId) return cookieFail('failed', 'No folder id for this profile.');
+  try {
+    const json = await httpJson('https://launcher.mlx.yt:45001/api/v1/cookies/export', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ profile_id: sourceIdOf(raw), folder_id: folderId })
+    });
+    return cookieResult(json && json.data && json.data.cookies);
+  } catch (e) {
+    return classifyCookieError(e, true);
+  }
+}
+
+// AdsPower - local API, one profile per request, one request per second. data.cookies is a JSON string.
+async function fetchAdsPowerCookies(token, raw) {
+  await sleep(config.adsPowerPaceMs);
+  try {
+    const json = await httpJson(`${ADSPOWER_BASE}/api/v2/browser-profile/cookies?profile_id=${encodeURIComponent(sourceIdOf(raw))}`, {
+      headers: { Accept: 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }
+    });
+    if (json && json.code !== undefined && json.code !== 0) return cookieFail('failed', json.msg);
+    return cookieResult(json && json.data && json.data.cookies);
+  } catch (e) {
+    return classifyCookieError(e);
+  }
+}
+
+// ixBrowser - local API. The reply format is not documented, so the data is read as an array, a JSON
+// string or an object holding the array.
+async function fetchIxBrowserCookies(token, raw) {
+  try {
+    const json = await httpJson(`${IXBROWSER_BASE}/api/v2/profile-get-cookies`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Api-Key': token } : {}) },
+      body: JSON.stringify({ profile_id: sourceIdOf(raw) })
+    });
+    if (json && json.error && json.error.code) return cookieFail('failed', json.error.message);
+    return cookieResult(json && json.data);
+  } catch (e) {
+    return classifyCookieError(e);
+  }
+}
+
+const COOKIE_FETCHERS = {
+  dolphin: fetchDolphinCookies,
+  gologin: fetchGoLoginCookies,
+  multilogin: fetchMultiloginCookies,
+  adspower: fetchAdsPowerCookies,
+  ixbrowser: fetchIxBrowserCookies
+};
+
+// Platforms whose cookies can be read through an API.
+function supportsCookies(platform) { return Boolean(COOKIE_FETCHERS[platform]); }
+
+async function fetchProfileCookies(platform, token, raw) {
+  const fn = COOKIE_FETCHERS[platform];
+  if (!fn) return cookieFail('noApi');
+  try {
+    return await fn(token, raw || {});
+  } catch (e) {
+    return cookieFail('failed', e && e.message);
   }
 }
 
@@ -368,4 +501,4 @@ function normalizeProfile(platform, raw) {
   };
 }
 
-module.exports = { PLATFORMS, isValidPlatform, getPlatform, fetchProfiles, normalizeProfile, _config: config };
+module.exports = { PLATFORMS, isValidPlatform, getPlatform, fetchProfiles, normalizeProfile, fetchProfileCookies, supportsCookies, _config: config };

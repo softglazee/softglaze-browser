@@ -21,5 +21,22 @@
     "restoreTitle": "Restore workspace backup",
     "exportActivityTitle": "Export activity log",
     "bindSpreadsheetTitle": "Select a spreadsheet to bind to this parallel run"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookies: {{count}} carried over.",
+      "none": "Cookies: this profile had none.",
+      "summary": "Cookies carried over: {{cookies}} in {{profiles}} profile(s).",
+      "noApi": "{{platform}} does not give out cookies through its API, so none were carried over. Export them from the {{platform}} app as a file and import that file into the profile.",
+      "freePlan": "Cookies not carried over: {{platform}} only gives cookies to paid plans.",
+      "notSynced": "Cookies not carried over: cloud sync is off for this profile in {{platform}}.",
+      "appNotRunning": "Cookies not carried over: the {{platform}} app is not running.",
+      "failedStopped": "Cookies not carried over: {{platform}} could not give them ({{detail}}). Check that the {{platform}} app is running and this profile is stopped there.",
+      "failed": "Cookies not carried over: {{platform}} could not give them ({{detail}}).",
+      "notAllowed": "Cookies not carried over: {{platform}} refused the request ({{detail}}).",
+      "busy": "Cookies not carried over: {{platform}} is limiting requests. Try again in a minute.",
+      "passwordProtected": "Cookies not carried over: this profile is password protected in {{platform}}.",
+      "writeFailed": "The cookies were read, but could not be saved in the new profile: {{detail}}"
+    }
   }
 }

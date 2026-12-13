@@ -154,6 +154,8 @@
       "ixbrowser": {
         "placeholder": "ixBrowser Local API Key"
       }
-    }
+    },
+    "includeCookies": "Cookies ebenfalls übernehmen (Ihre Konten bleiben angemeldet)",
+    "cookiesHint": "Cookies werden über die API der Plattform gelesen, wo sie angeboten wird. Profile, die dort laufen, und Tarife ohne Cookie-Zugriff werden mit einem Hinweis im Protokoll übersprungen."
   }
 }

@@ -21,5 +21,22 @@
     "restoreTitle": "恢复工作区备份",
     "exportActivityTitle": "导出活动日志",
     "bindSpreadsheetTitle": "选择要绑定到此并行运行的电子表格"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookie：已迁移 {{count}} 个。",
+      "none": "Cookie：此配置文件没有 Cookie。",
+      "summary": "已迁移的 Cookie：{{profiles}} 个配置文件中共 {{cookies}} 个。",
+      "noApi": "{{platform}} 的 API 不提供 Cookie，因此没有迁移任何 Cookie。请在 {{platform}} 应用中将其导出为文件，再把该文件导入到配置文件中。",
+      "freePlan": "未迁移 Cookie：{{platform}} 仅向付费套餐提供 Cookie。",
+      "notSynced": "未迁移 Cookie：此配置文件在 {{platform}} 中未开启云同步。",
+      "appNotRunning": "未迁移 Cookie：{{platform}} 应用未在运行。",
+      "failedStopped": "未迁移 Cookie：{{platform}} 无法提供（{{detail}}）。请确认 {{platform}} 应用正在运行，并且此配置文件在那里已停止。",
+      "failed": "未迁移 Cookie：{{platform}} 无法提供（{{detail}}）。",
+      "notAllowed": "未迁移 Cookie：{{platform}} 拒绝了请求（{{detail}}）。",
+      "busy": "未迁移 Cookie：{{platform}} 正在限制请求频率。请一分钟后重试。",
+      "passwordProtected": "未迁移 Cookie：此配置文件在 {{platform}} 中设置了密码保护。",
+      "writeFailed": "已读取 Cookie，但无法保存到新配置文件：{{detail}}"
+    }
   }
 }

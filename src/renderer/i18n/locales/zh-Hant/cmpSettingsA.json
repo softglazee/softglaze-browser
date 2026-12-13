@@ -154,6 +154,8 @@
       "ixbrowser": {
         "placeholder": "ixBrowser Local API 金鑰"
       }
-    }
+    },
+    "includeCookies": "同時遷移 Cookie（保持帳號登入狀態）",
+    "cookiesHint": "Cookie 會透過平台 API 讀取（平台提供時）。在對方平台上正在執行的設定檔，或沒有 Cookie 權限的方案，會被略過，並在記錄中說明。"
   }
 }

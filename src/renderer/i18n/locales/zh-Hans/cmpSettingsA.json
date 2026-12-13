@@ -154,6 +154,8 @@
       "ixbrowser": {
         "placeholder": "ixBrowser Local API 密钥"
       }
-    }
+    },
+    "includeCookies": "同时迁移 Cookie（保持账号登录状态）",
+    "cookiesHint": "Cookie 会通过平台 API 读取（平台提供时）。在对方平台上正在运行的配置文件，或没有 Cookie 权限的套餐，会被跳过，并在日志中说明。"
   }
 }

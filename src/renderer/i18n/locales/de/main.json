@@ -21,5 +21,22 @@
     "restoreTitle": "Arbeitsbereich-Backup wiederherstellen",
     "exportActivityTitle": "Aktivitätsprotokoll exportieren",
     "bindSpreadsheetTitle": "Tabelle für diesen parallelen Lauf wählen"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookies: {{count}} übernommen.",
+      "none": "Cookies: Dieses Profil hatte keine.",
+      "summary": "Übernommene Cookies: {{cookies}} in {{profiles}} Profil(en).",
+      "noApi": "{{platform}} gibt Cookies nicht über seine API heraus, daher wurden keine übernommen. Exportieren Sie sie in der {{platform}}-App als Datei und importieren Sie diese Datei in das Profil.",
+      "freePlan": "Cookies nicht übernommen: {{platform}} gibt Cookies nur in bezahlten Tarifen heraus.",
+      "notSynced": "Cookies nicht übernommen: Die Cloud-Synchronisierung ist für dieses Profil in {{platform}} ausgeschaltet.",
+      "appNotRunning": "Cookies nicht übernommen: Die {{platform}}-App läuft nicht.",
+      "failedStopped": "Cookies nicht übernommen: {{platform}} konnte sie nicht liefern ({{detail}}). Prüfen Sie, ob die {{platform}}-App läuft und dieses Profil dort gestoppt ist.",
+      "failed": "Cookies nicht übernommen: {{platform}} konnte sie nicht liefern ({{detail}}).",
+      "notAllowed": "Cookies nicht übernommen: {{platform}} hat die Anfrage abgelehnt ({{detail}}).",
+      "busy": "Cookies nicht übernommen: {{platform}} begrenzt die Anfragen. Versuchen Sie es in einer Minute erneut.",
+      "passwordProtected": "Cookies nicht übernommen: Dieses Profil ist in {{platform}} passwortgeschützt.",
+      "writeFailed": "Die Cookies wurden gelesen, konnten aber nicht im neuen Profil gespeichert werden: {{detail}}"
+    }
   }
 }

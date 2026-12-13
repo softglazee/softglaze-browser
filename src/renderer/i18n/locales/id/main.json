@@ -21,5 +21,22 @@
     "restoreTitle": "Pulihkan cadangan ruang kerja",
     "exportActivityTitle": "Ekspor log aktivitas",
     "bindSpreadsheetTitle": "Pilih spreadsheet untuk dihubungkan ke proses paralel ini"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Cookie: {{count}} dipindahkan.",
+      "none": "Cookie: profil ini tidak memilikinya.",
+      "summary": "Cookie dipindahkan: {{cookies}} di {{profiles}} profil.",
+      "noApi": "{{platform}} tidak memberikan cookie lewat API-nya, jadi tidak ada yang dipindahkan. Ekspor sebagai file dari aplikasi {{platform}}, lalu impor file itu ke profil.",
+      "freePlan": "Cookie tidak dipindahkan: {{platform}} hanya memberikan cookie untuk paket berbayar.",
+      "notSynced": "Cookie tidak dipindahkan: sinkronisasi cloud untuk profil ini dimatikan di {{platform}}.",
+      "appNotRunning": "Cookie tidak dipindahkan: aplikasi {{platform}} tidak berjalan.",
+      "failedStopped": "Cookie tidak dipindahkan: {{platform}} tidak dapat memberikannya ({{detail}}). Pastikan aplikasi {{platform}} berjalan dan profil ini dihentikan di sana.",
+      "failed": "Cookie tidak dipindahkan: {{platform}} tidak dapat memberikannya ({{detail}}).",
+      "notAllowed": "Cookie tidak dipindahkan: {{platform}} menolak permintaan ({{detail}}).",
+      "busy": "Cookie tidak dipindahkan: {{platform}} membatasi permintaan. Coba lagi satu menit lagi.",
+      "passwordProtected": "Cookie tidak dipindahkan: profil ini dilindungi kata sandi di {{platform}}.",
+      "writeFailed": "Cookie berhasil dibaca, tetapi tidak dapat disimpan di profil baru: {{detail}}"
+    }
   }
 }

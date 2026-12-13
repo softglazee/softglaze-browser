@@ -21,5 +21,22 @@
     "restoreTitle": "Çalışma alanı yedeğini geri yükle",
     "exportActivityTitle": "Etkinlik günlüğünü dışa aktar",
     "bindSpreadsheetTitle": "Bu paralel çalıştırmaya bağlanacak tabloyu seçin"
+  },
+  "migration": {
+    "cookies": {
+      "done": "Çerezler: {{count}} aktarıldı.",
+      "none": "Çerezler: bu profilde hiç çerez yoktu.",
+      "summary": "Aktarılan çerezler: {{profiles}} profilde {{cookies}}.",
+      "noApi": "{{platform}} çerezleri API üzerinden vermiyor, bu yüzden hiçbiri aktarılmadı. Bunları {{platform}} uygulamasından dosya olarak dışa aktarın ve o dosyayı profile içe aktarın.",
+      "freePlan": "Çerezler aktarılmadı: {{platform}} çerezleri yalnızca ücretli planlara veriyor.",
+      "notSynced": "Çerezler aktarılmadı: bu profil için {{platform}} içinde bulut senkronizasyonu kapalı.",
+      "appNotRunning": "Çerezler aktarılmadı: {{platform}} uygulaması çalışmıyor.",
+      "failedStopped": "Çerezler aktarılmadı: {{platform}} bunları veremedi ({{detail}}). {{platform}} uygulamasının çalıştığını ve bu profilin orada durdurulmuş olduğunu kontrol edin.",
+      "failed": "Çerezler aktarılmadı: {{platform}} bunları veremedi ({{detail}}).",
+      "notAllowed": "Çerezler aktarılmadı: {{platform}} isteği reddetti ({{detail}}).",
+      "busy": "Çerezler aktarılmadı: {{platform}} istekleri sınırlıyor. Bir dakika sonra tekrar deneyin.",
+      "passwordProtected": "Çerezler aktarılmadı: bu profil {{platform}} içinde parolayla korunuyor.",
+      "writeFailed": "Çerezler okundu ancak yeni profile kaydedilemedi: {{detail}}"
+    }
   }
 }
