@@ -125,7 +125,7 @@
     "tokenSectionTitle": "Token de API de {{platform}}",
     "transferring": "Transfiriendo…",
     "startTransfer": "Iniciar transferencia",
-    "tokenFootnote": "Tu token se usa una sola vez para esta transferencia y nunca se almacena. Las plataformas locales (AdsPower, ixBrowser) deben estar en ejecución con su API local activada.",
+    "tokenFootnote": "Tu token se usa una sola vez para esta transferencia y nunca se almacena. Las plataformas locales deben estar en ejecución con su API local activada.",
     "errors": {
       "tokenRequired": "Introduce tu {{placeholder}} de {{platform}}.",
       "transferFailed": "La transferencia falló."
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "Clave de API local de ixBrowser"
+      },
+      "morelogin": {
+        "placeholder": "Token de la API local de MoreLogin (opcional, déjalo vacío si la autenticación está desactivada)"
+      },
+      "octo": {
+        "placeholder": "Token de API de Octo Browser (requiere el plan Base o superior)"
+      },
+      "incogniton": {
+        "placeholder": "No hace falta clave. Mantén la aplicación de Incogniton en ejecución."
+      },
+      "kameleo": {
+        "placeholder": "No hace falta clave. Mantén la aplicación de Kameleo en ejecución."
+      },
+      "undetectable": {
+        "placeholder": "No hace falta clave. Mantén la aplicación en ejecución."
       }
     },
     "includeCookies": "Transferir también las cookies (mantiene tus cuentas con la sesión iniciada)",

@@ -123,7 +123,7 @@
     "tokenSectionTitle": "{{platform}} APIトークン",
     "transferring": "移行中…",
     "startTransfer": "移行を開始",
-    "tokenFootnote": "トークンはこの移行で一度だけ使用され、保存されることはありません。ローカル型のプラットフォーム（AdsPower、ixBrowser）は、Local APIを有効にした状態で起動している必要があります。",
+    "tokenFootnote": "トークンはこの移行で一度だけ使用され、保存されることはありません。ローカル型のプラットフォームは、Local APIを有効にした状態で起動している必要があります。",
     "errors": {
       "tokenRequired": "{{platform}}の{{placeholder}}を入力してください。",
       "transferFailed": "移行に失敗しました。"
@@ -150,6 +150,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local APIキー"
+      },
+      "morelogin": {
+        "placeholder": "MoreLogin のローカル API トークン（任意。認証がオフなら空欄のまま）"
+      },
+      "octo": {
+        "placeholder": "Octo Browser の API トークン（Base 以上のプランが必要）"
+      },
+      "incogniton": {
+        "placeholder": "キーは不要です。Incogniton アプリを起動したままにしてください。"
+      },
+      "kameleo": {
+        "placeholder": "キーは不要です。Kameleo アプリを起動したままにしてください。"
+      },
+      "undetectable": {
+        "placeholder": "キーは不要です。アプリを起動したままにしてください。"
       }
     },
     "includeCookies": "Cookie も移行する（アカウントのログイン状態を維持）",

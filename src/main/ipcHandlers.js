@@ -9934,9 +9934,9 @@ async function migrateProfiles(payload, event) {
   await requireOwnerOrSuper('transfer profiles');
   const input = requireObject(payload);
   const platform = requiredString(input.platform, 'Source platform');
-  // ixBrowser's local API needs no key, so an empty one is fine there.
-  const token = platform === 'ixbrowser' ? String(input.token || '').trim() : requiredString(input.token, 'API token');
   if (!migrationService.isValidPlatform(platform)) throw new Error('Unsupported source platform.');
+  // Local APIs that need no key (ixBrowser, MoreLogin, Incogniton, Kameleo, Undetectable.io) take an empty one.
+  const token = (migrationService.getPlatform(platform) || {}).tokenOptional ? String(input.token || '').trim() : requiredString(input.token, 'API token');
 
   const db = getPrisma();
   const label = (migrationService.getPlatform(platform) || {}).label || platform;

@@ -36,7 +36,8 @@
       "notAllowed": "Cookie は移行されませんでした：{{platform}} がリクエストを拒否しました（{{detail}}）。",
       "busy": "Cookie は移行されませんでした：{{platform}} がリクエストを制限しています。1 分後にもう一度お試しください。",
       "passwordProtected": "Cookie は移行されませんでした：このプロファイルは {{platform}} でパスワード保護されています。",
-      "writeFailed": "Cookie は読み取れましたが、新しいプロファイルに保存できませんでした：{{detail}}"
+      "writeFailed": "Cookie は読み取れましたが、新しいプロファイルに保存できませんでした：{{detail}}",
+      "profileRunning": "Cookie は移行されませんでした：このプロファイルは {{platform}} で実行中です。そちらで停止してからもう一度お試しください。"
     }
   }
 }

@@ -9,7 +9,12 @@ const PLATFORMS = [
   { id: 'gologin', label: 'GoLogin', placeholderKey: 'migration.platforms.gologin.placeholder', instructionsUrl: 'https://gologin.com/docs/api-reference/quick-start' },
   { id: 'multilogin', label: 'Multilogin', placeholderKey: 'migration.platforms.multilogin.placeholder', instructionsUrl: 'https://documentation.multilogin.com/docs/quick-start-guide' },
   { id: 'adspower', label: 'AdsPower', placeholderKey: 'migration.platforms.adspower.placeholder', instructionsUrl: 'https://localapi-doc-en.adspower.com/' },
-  { id: 'ixbrowser', label: 'ixBrowser', placeholderKey: 'migration.platforms.ixbrowser.placeholder', instructionsUrl: 'https://ixbrowser.com/' }
+  { id: 'ixbrowser', label: 'ixBrowser', placeholderKey: 'migration.platforms.ixbrowser.placeholder', instructionsUrl: 'https://ixbrowser.com/', tokenOptional: true },
+  { id: 'morelogin', label: 'MoreLogin', placeholderKey: 'migration.platforms.morelogin.placeholder', instructionsUrl: 'https://guide.morelogin.com/api-reference/local-api', tokenOptional: true },
+  { id: 'octo', label: 'Octo Browser', placeholderKey: 'migration.platforms.octo.placeholder', instructionsUrl: 'https://docs.octobrowser.net/api/profiles.md' },
+  { id: 'incogniton', label: 'Incogniton', placeholderKey: 'migration.platforms.incogniton.placeholder', instructionsUrl: 'https://api-docs.incogniton.com/', tokenOptional: true },
+  { id: 'kameleo', label: 'Kameleo', placeholderKey: 'migration.platforms.kameleo.placeholder', instructionsUrl: 'https://developer.kameleo.io/', tokenOptional: true },
+  { id: 'undetectable', label: 'Undetectable.io', placeholderKey: 'migration.platforms.undetectable.placeholder', instructionsUrl: 'https://api-docs.undetectable.io/', tokenOptional: true }
 ];
 
 const LEVEL_CLASS = {
@@ -63,7 +68,7 @@ export default function MigrationSettings() {
     if (running) return;
     setErr('');
     setSummary(null);
-    if (!token.trim() && platformId !== 'ixbrowser') { setErr(t('migration.errors.tokenRequired', { platform: platform.label, placeholder: platformPlaceholder })); return; }
+    if (!token.trim() && !platform.tokenOptional) { setErr(t('migration.errors.tokenRequired', { platform: platform.label, placeholder: platformPlaceholder })); return; }
     setLog([]);
     setRunning(true);
     try {
@@ -159,7 +164,7 @@ export default function MigrationSettings() {
             />
             <button
               onClick={startTransfer}
-              disabled={running || (!token.trim() && platformId !== 'ixbrowser')}
+              disabled={running || (!token.trim() && !platform.tokenOptional)}
               className="shrink-0 h-9 px-4 rounded-lg text-[13px] font-semibold text-white bg-gradient-to-br from-sky-500 to-indigo-600 hover:from-sky-400 hover:to-indigo-500 disabled:opacity-50 inline-flex items-center justify-center gap-2"
             >
               {running ? <Loader2 className="w-4 h-4 animate-spin" /> : <FolderSync className="w-4 h-4" />}

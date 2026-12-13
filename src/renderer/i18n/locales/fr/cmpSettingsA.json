@@ -127,7 +127,7 @@
     "tokenSectionTitle": "Jeton API {{platform}}",
     "transferring": "Transfert…",
     "startTransfer": "Lancer le transfert",
-    "tokenFootnote": "Votre jeton est utilisé une seule fois pour ce transfert et n'est jamais enregistré. Les plateformes locales (AdsPower, ixBrowser) doivent être lancées avec leur Local API activée.",
+    "tokenFootnote": "Votre jeton est utilisé une seule fois pour ce transfert et n'est jamais enregistré. Les plateformes locales doivent être lancées avec leur Local API activée.",
     "errors": {
       "tokenRequired": "Saisissez votre {{placeholder}} {{platform}}.",
       "transferFailed": "Le transfert a échoué."
@@ -156,6 +156,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local API Key"
+      },
+      "morelogin": {
+        "placeholder": "Jeton de la Local API MoreLogin (facultatif, laissez vide si l'authentification est désactivée)"
+      },
+      "octo": {
+        "placeholder": "Jeton d'API Octo Browser (nécessite le forfait Base ou supérieur)"
+      },
+      "incogniton": {
+        "placeholder": "Aucune clé nécessaire. Gardez l'application Incogniton lancée."
+      },
+      "kameleo": {
+        "placeholder": "Aucune clé nécessaire. Gardez l'application Kameleo lancée."
+      },
+      "undetectable": {
+        "placeholder": "Aucune clé nécessaire. Gardez l'application lancée."
       }
     },
     "includeCookies": "Transférer aussi les cookies (vos comptes restent connectés)",

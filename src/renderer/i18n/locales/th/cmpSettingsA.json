@@ -123,7 +123,7 @@
     "tokenSectionTitle": "โทเค็น API ของ {{platform}}",
     "transferring": "กำลังย้าย…",
     "startTransfer": "เริ่มย้าย",
-    "tokenFootnote": "โทเค็นของคุณใช้ครั้งเดียวสำหรับการย้ายนี้และจะไม่ถูกจัดเก็บ แพลตฟอร์มในเครื่อง (AdsPower, ixBrowser) ต้องเปิดอยู่และเปิดใช้ Local API",
+    "tokenFootnote": "โทเค็นของคุณใช้ครั้งเดียวสำหรับการย้ายนี้และจะไม่ถูกจัดเก็บ แพลตฟอร์มในเครื่อง ต้องเปิดอยู่และเปิดใช้ Local API",
     "errors": {
       "tokenRequired": "ป้อน {{placeholder}} ของ {{platform}}",
       "transferFailed": "การย้ายล้มเหลว"
@@ -150,6 +150,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local API Key"
+      },
+      "morelogin": {
+        "placeholder": "โทเค็น Local API ของ MoreLogin (ไม่บังคับ เว้นว่างไว้หากปิดการยืนยันตัวตน)"
+      },
+      "octo": {
+        "placeholder": "โทเค็น API ของ Octo Browser (ต้องใช้แผน Base ขึ้นไป)"
+      },
+      "incogniton": {
+        "placeholder": "ไม่ต้องใช้คีย์ เปิดแอป Incogniton ค้างไว้"
+      },
+      "kameleo": {
+        "placeholder": "ไม่ต้องใช้คีย์ เปิดแอป Kameleo ค้างไว้"
+      },
+      "undetectable": {
+        "placeholder": "ไม่ต้องใช้คีย์ เปิดแอปค้างไว้"
       }
     },
     "includeCookies": "ย้ายคุกกี้ด้วย (บัญชีของคุณจะยังล็อกอินอยู่)",

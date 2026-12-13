@@ -123,7 +123,7 @@
     "tokenSectionTitle": "Token API {{platform}}",
     "transferring": "Memindahkan…",
     "startTransfer": "Mulai pemindahan",
-    "tokenFootnote": "Token Anda dipakai sekali untuk pemindahan ini dan tidak pernah disimpan. Platform lokal (AdsPower, ixBrowser) harus berjalan dengan Local API aktif.",
+    "tokenFootnote": "Token Anda dipakai sekali untuk pemindahan ini dan tidak pernah disimpan. Platform lokal harus berjalan dengan Local API aktif.",
     "errors": {
       "tokenRequired": "Masukkan {{placeholder}} {{platform}} Anda.",
       "transferFailed": "Pemindahan gagal."
@@ -150,6 +150,21 @@
       },
       "ixbrowser": {
         "placeholder": "Kunci Local API ixBrowser"
+      },
+      "morelogin": {
+        "placeholder": "Token Local API MoreLogin (opsional, kosongkan jika autentikasi mati)"
+      },
+      "octo": {
+        "placeholder": "Token API Octo Browser (perlu paket Base atau lebih tinggi)"
+      },
+      "incogniton": {
+        "placeholder": "Tidak perlu kunci. Biarkan aplikasi Incogniton tetap berjalan."
+      },
+      "kameleo": {
+        "placeholder": "Tidak perlu kunci. Biarkan aplikasi Kameleo tetap berjalan."
+      },
+      "undetectable": {
+        "placeholder": "Tidak perlu kunci. Biarkan aplikasi tetap berjalan."
       }
     },
     "includeCookies": "Pindahkan juga cookie (akun Anda tetap masuk)",

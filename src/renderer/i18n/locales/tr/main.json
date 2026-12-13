@@ -36,7 +36,8 @@
       "notAllowed": "Çerezler aktarılmadı: {{platform}} isteği reddetti ({{detail}}).",
       "busy": "Çerezler aktarılmadı: {{platform}} istekleri sınırlıyor. Bir dakika sonra tekrar deneyin.",
       "passwordProtected": "Çerezler aktarılmadı: bu profil {{platform}} içinde parolayla korunuyor.",
-      "writeFailed": "Çerezler okundu ancak yeni profile kaydedilemedi: {{detail}}"
+      "writeFailed": "Çerezler okundu ancak yeni profile kaydedilemedi: {{detail}}",
+      "profileRunning": "Çerezler aktarılmadı: bu profil {{platform}} içinde çalışıyor. Orada durdurup tekrar deneyin."
     }
   }
 }

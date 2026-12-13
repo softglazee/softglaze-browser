@@ -129,7 +129,7 @@
     "tokenSectionTitle": "Token API {{platform}}",
     "transferring": "Przenoszenie…",
     "startTransfer": "Rozpocznij przenoszenie",
-    "tokenFootnote": "Token jest użyty jednorazowo do tego przeniesienia i nigdy nie jest zapisywany. Platformy lokalne (AdsPower, ixBrowser) muszą być uruchomione z włączonym Local API.",
+    "tokenFootnote": "Token jest użyty jednorazowo do tego przeniesienia i nigdy nie jest zapisywany. Platformy lokalne muszą być uruchomione z włączonym Local API.",
     "errors": {
       "tokenRequired": "Wpisz {{placeholder}} dla {{platform}}.",
       "transferFailed": "Przenoszenie nie powiodło się."
@@ -159,6 +159,21 @@
       },
       "ixbrowser": {
         "placeholder": "Klucz Local API ixBrowser"
+      },
+      "morelogin": {
+        "placeholder": "Token Local API MoreLogin (opcjonalny, zostaw puste, jeśli uwierzytelnianie jest wyłączone)"
+      },
+      "octo": {
+        "placeholder": "Token API Octo Browser (wymaga planu Base lub wyższego)"
+      },
+      "incogniton": {
+        "placeholder": "Klucz nie jest potrzebny. Zostaw uruchomioną aplikację Incogniton."
+      },
+      "kameleo": {
+        "placeholder": "Klucz nie jest potrzebny. Zostaw uruchomioną aplikację Kameleo."
+      },
+      "undetectable": {
+        "placeholder": "Klucz nie jest potrzebny. Zostaw uruchomioną aplikację."
       }
     },
     "includeCookies": "Przenieś także ciasteczka (konta pozostaną zalogowane)",
