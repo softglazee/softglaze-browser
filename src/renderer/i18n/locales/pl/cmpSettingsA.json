@@ -177,6 +177,7 @@
       }
     },
     "includeCookies": "Przenieś także ciasteczka (konta pozostaną zalogowane)",
-    "cookiesHint": "Ciasteczka są odczytywane przez API platformy, jeśli je udostępnia. Profile uruchomione tam oraz plany bez dostępu do ciasteczek są pomijane z notatką w dzienniku."
+    "cookiesHint": "Ciasteczka są odczytywane przez API platformy, jeśli je udostępnia. Profile uruchomione tam oraz plany bez dostępu do ciasteczek są pomijane z notatką w dzienniku.",
+    "cookieFileHint": "Żadne ciasteczka nie dotarły przez API (Octo Browser, MoreLogin lub plan bez dostępu do API)? Wyeksportuj je w drugiej aplikacji jako JSON lub cookies.txt, a potem dołącz plik do profilu za pomocą tego narzędzia:"
   }
 }

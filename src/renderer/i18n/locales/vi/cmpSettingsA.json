@@ -171,6 +171,7 @@
       }
     },
     "includeCookies": "Chuyển cả cookie (giữ các tài khoản ở trạng thái đã đăng nhập)",
-    "cookiesHint": "Cookie được đọc qua API của nền tảng nếu có. Hồ sơ đang chạy ở đó, hoặc gói không có quyền truy cập cookie, sẽ bị bỏ qua kèm ghi chú trong nhật ký."
+    "cookiesHint": "Cookie được đọc qua API của nền tảng nếu có. Hồ sơ đang chạy ở đó, hoặc gói không có quyền truy cập cookie, sẽ bị bỏ qua kèm ghi chú trong nhật ký.",
+    "cookieFileHint": "Không có cookie nào qua API (Octo Browser, MoreLogin hoặc gói không có quyền dùng API)? Hãy xuất cookie ở ứng dụng kia dưới dạng JSON hoặc cookies.txt, rồi gắn tệp vào một hồ sơ bằng công cụ này:"
   }
 }

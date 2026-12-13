@@ -171,6 +171,7 @@
       }
     },
     "includeCookies": "Transferir también las cookies (mantiene tus cuentas con la sesión iniciada)",
-    "cookiesHint": "Las cookies se leen con la API de la plataforma cuando la ofrece. Los perfiles que están en ejecución allí, o los planes sin acceso a cookies, se omiten con una nota en el registro."
+    "cookiesHint": "Las cookies se leen con la API de la plataforma cuando la ofrece. Los perfiles que están en ejecución allí, o los planes sin acceso a cookies, se omiten con una nota en el registro.",
+    "cookieFileHint": "¿No llegaron cookies por la API (Octo Browser, MoreLogin o un plan sin acceso a la API)? Expórtalas en la otra aplicación como JSON o cookies.txt y adjunta el archivo a un perfil con esta herramienta:"
   }
 }

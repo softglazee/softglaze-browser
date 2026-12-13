@@ -171,6 +171,7 @@
       }
     },
     "includeCookies": "Also carry over cookies (keeps your accounts logged in)",
-    "cookiesHint": "Cookies are read through the platform's API where it offers them. Profiles that are running there, or plans without cookie access, are skipped with a note in the log."
+    "cookiesHint": "Cookies are read through the platform's API where it offers them. Profiles that are running there, or plans without cookie access, are skipped with a note in the log.",
+    "cookieFileHint": "No cookies came through the API (Octo Browser, MoreLogin, or a plan without API access)? Export them in the other app as JSON or cookies.txt, then attach the file to a profile with this tool:"
   }
 }

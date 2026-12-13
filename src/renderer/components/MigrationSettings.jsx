@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FolderSync, ShieldCheck, AlertTriangle, KeyRound, Terminal, CheckCircle2, Loader2, Globe2 } from 'lucide-react';
 import { softglazeApi } from '@/lib/softglazeApi.js';
@@ -26,6 +27,7 @@ const LEVEL_CLASS = {
 
 export default function MigrationSettings() {
   const { t } = useTranslation('cmpSettingsA');
+  const { t: tTools } = useTranslation('tools');
   const [me, setMe] = useState(undefined); // undefined = loading
   const [platformId, setPlatformId] = useState('dolphin');
   const [token, setToken] = useState('');
@@ -186,6 +188,10 @@ export default function MigrationSettings() {
           </label>
           <p className="mt-2 text-[11px] text-muted-foreground">
             {t('migration.tokenFootnote')}
+          </p>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {t('migration.cookieFileHint')}{' '}
+            <Link to="/tools/cookie-converter" className="font-medium text-foreground underline decoration-border hover:decoration-foreground">{tTools('cookieConverter.title')}</Link>
           </p>
         </div>
 
