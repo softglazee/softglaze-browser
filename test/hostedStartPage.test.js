@@ -51,13 +51,14 @@ const fakePage = (behaviour) => ({
   async goto(url) {
     if (behaviour === 'timeout') throw new Error('Navigation timeout of 12000 ms exceeded');
     this._url = url;
-    return { ok: () => behaviour === 'ok', status: () => (behaviour === 'ok' ? 200 : 503) };
+    return { ok: () => behaviour === 'ok', status: () => ({ ok: 200, cached: 304 }[behaviour] || 503) };
   }
 });
 
-test('launcher: hosted page used when it loads, local copy when it errors or times out', async () => {
+test('launcher: hosted page used when it loads (fresh or cached 304), local copy when it errors or times out', async () => {
   const url = hostedStartUrl({ title: 'P', profileId: 1 });
   assert.equal(await openHostedStartPage(fakePage('ok'), url), true);
+  assert.equal(await openHostedStartPage(fakePage('cached'), url), true);
   assert.equal(await openHostedStartPage(fakePage('503'), url), false);
   assert.equal(await openHostedStartPage(fakePage('timeout'), url), false);
 });

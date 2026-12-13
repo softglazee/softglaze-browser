@@ -2670,7 +2670,9 @@ function attachOmniboxSearchGuard(page, engine, opts = {}) {
 async function openHostedStartPage(page, url, timeoutMs = 12000) {
   try {
     const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
-    const ok = Boolean(res && res.ok() && String(page.url()).startsWith(HOSTED_START_URL));
+    // 304 Not Modified is the browser's cached copy of the page: as good as a 200. Without it every
+    // launch after the first fell back to the local copy.
+    const ok = Boolean(res && (res.ok() || res.status() === 304) && String(page.url()).startsWith(HOSTED_START_URL));
     if (!ok) console.warn(`[SG][launch] hosted start page answered ${res ? res.status() : 'nothing'}; using the local copy`);
     return ok;
   } catch (e) {
