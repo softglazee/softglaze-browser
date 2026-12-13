@@ -125,7 +125,7 @@
     "tokenSectionTitle": "{{platform}} API टोकन",
     "transferring": "ट्रांसफ़र हो रहा है…",
     "startTransfer": "ट्रांसफ़र शुरू करें",
-    "tokenFootnote": "आपका टोकन सिर्फ़ इस ट्रांसफ़र के लिए एक बार इस्तेमाल होता है और कभी सेव नहीं होता। लोकल प्लेटफ़ॉर्म (AdsPower, ixBrowser) चालू होने चाहिए और उनका Local API चालू होना चाहिए।",
+    "tokenFootnote": "आपका टोकन सिर्फ़ इस ट्रांसफ़र के लिए एक बार इस्तेमाल होता है और कभी सेव नहीं होता। लोकल प्लेटफ़ॉर्म चालू होने चाहिए और उनका Local API चालू होना चाहिए।",
     "errors": {
       "tokenRequired": "अपना {{platform}} {{placeholder}} डालें।",
       "transferFailed": "ट्रांसफ़र नहीं हो सका।"
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local API की"
+      },
+      "morelogin": {
+        "placeholder": "MoreLogin Local API टोकन (वैकल्पिक, प्रमाणीकरण बंद हो तो खाली छोड़ें)"
+      },
+      "octo": {
+        "placeholder": "Octo Browser API टोकन (Base या उससे ऊपर का प्लान चाहिए)"
+      },
+      "incogniton": {
+        "placeholder": "कुंजी की ज़रूरत नहीं। Incogniton ऐप को चालू रखें।"
+      },
+      "kameleo": {
+        "placeholder": "कुंजी की ज़रूरत नहीं। Kameleo ऐप को चालू रखें।"
+      },
+      "undetectable": {
+        "placeholder": "कुंजी की ज़रूरत नहीं। ऐप को चालू रखें।"
       }
     },
     "includeCookies": "कुकीज़ भी ट्रांसफ़र करें (आपके अकाउंट लॉग-इन रहते हैं)",

@@ -125,7 +125,7 @@
     "tokenSectionTitle": "{{platform}} API token",
     "transferring": "Transferring…",
     "startTransfer": "Start transfer",
-    "tokenFootnote": "Your token is used once for this transfer and is never stored. Local platforms (AdsPower, ixBrowser) must be running with their Local API enabled.",
+    "tokenFootnote": "Your token is used once for this transfer and is never stored. Local platforms must be running with their Local API enabled.",
     "errors": {
       "tokenRequired": "Enter your {{platform}} {{placeholder}}.",
       "transferFailed": "Transfer failed."
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser key (optional, leave empty if you have none)"
+      },
+      "morelogin": {
+        "placeholder": "MoreLogin Local API token (optional, leave empty if authentication is off)"
+      },
+      "octo": {
+        "placeholder": "Octo Browser API token (needs the Base plan or higher)"
+      },
+      "incogniton": {
+        "placeholder": "No key needed. Keep the Incogniton app running."
+      },
+      "kameleo": {
+        "placeholder": "No key needed. Keep the Kameleo app running."
+      },
+      "undetectable": {
+        "placeholder": "No key needed. Keep the app running."
       }
     },
     "includeCookies": "Also carry over cookies (keeps your accounts logged in)",

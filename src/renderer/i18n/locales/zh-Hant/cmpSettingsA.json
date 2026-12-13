@@ -125,7 +125,7 @@
     "tokenSectionTitle": "{{platform}} API 權杖",
     "transferring": "正在遷移…",
     "startTransfer": "開始遷移",
-    "tokenFootnote": "你的權杖僅用於本次遷移，絕不會被儲存。本機平台（AdsPower、ixBrowser）必須處於執行狀態，並已啟用其 Local API。",
+    "tokenFootnote": "你的權杖僅用於本次遷移，絕不會被儲存。本機平台必須處於執行狀態，並已啟用其 Local API。",
     "errors": {
       "tokenRequired": "請輸入你的 {{platform}} {{placeholder}}。",
       "transferFailed": "遷移失敗。"
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local API 金鑰"
+      },
+      "morelogin": {
+        "placeholder": "MoreLogin 本機 API 權杖（選填，未開啟驗證時留空）"
+      },
+      "octo": {
+        "placeholder": "Octo Browser API 權杖（需要 Base 或更高方案）"
+      },
+      "incogniton": {
+        "placeholder": "不需要金鑰。請保持 Incogniton 應用程式執行。"
+      },
+      "kameleo": {
+        "placeholder": "不需要金鑰。請保持 Kameleo 應用程式執行。"
+      },
+      "undetectable": {
+        "placeholder": "不需要金鑰。請保持應用程式執行。"
       }
     },
     "includeCookies": "同時遷移 Cookie（保持帳號登入狀態）",

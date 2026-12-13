@@ -133,7 +133,7 @@
     "tokenSectionTitle": "رمز API لـ {{platform}}",
     "transferring": "جارٍ النقل…",
     "startTransfer": "بدء النقل",
-    "tokenFootnote": "يُستخدم رمزك مرة واحدة لهذا النقل ولا يُخزَّن أبدًا. يجب أن تكون المنصات المحلية (AdsPower وixBrowser) قيد التشغيل مع تفعيل Local API فيها.",
+    "tokenFootnote": "يُستخدم رمزك مرة واحدة لهذا النقل ولا يُخزَّن أبدًا. يجب أن تكون المنصات المحلية قيد التشغيل مع تفعيل Local API فيها.",
     "errors": {
       "tokenRequired": "أدخل {{placeholder}} ({{platform}}).",
       "transferFailed": "فشل النقل."
@@ -165,6 +165,21 @@
       },
       "ixbrowser": {
         "placeholder": "مفتاح Local API لـ ixBrowser"
+      },
+      "morelogin": {
+        "placeholder": "رمز Local API الخاص بـ MoreLogin (اختياري، اتركه فارغًا إذا كانت المصادقة متوقفة)"
+      },
+      "octo": {
+        "placeholder": "رمز API الخاص بـ Octo Browser (يتطلب خطة Base أو أعلى)"
+      },
+      "incogniton": {
+        "placeholder": "لا حاجة إلى مفتاح. أبقِ تطبيق Incogniton قيد التشغيل."
+      },
+      "kameleo": {
+        "placeholder": "لا حاجة إلى مفتاح. أبقِ تطبيق Kameleo قيد التشغيل."
+      },
+      "undetectable": {
+        "placeholder": "لا حاجة إلى مفتاح. أبقِ التطبيق قيد التشغيل."
       }
     },
     "includeCookies": "نقل ملفات تعريف الارتباط أيضًا (تُبقي حساباتك مسجّلة الدخول)",

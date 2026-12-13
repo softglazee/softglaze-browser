@@ -36,7 +36,8 @@
       "notAllowed": "未遷移 Cookie：{{platform}} 拒絕了請求（{{detail}}）。",
       "busy": "未遷移 Cookie：{{platform}} 正在限制請求頻率。請一分鐘後重試。",
       "passwordProtected": "未遷移 Cookie：此設定檔在 {{platform}} 中設有密碼保護。",
-      "writeFailed": "已讀取 Cookie，但無法儲存到新設定檔：{{detail}}"
+      "writeFailed": "已讀取 Cookie，但無法儲存到新設定檔：{{detail}}",
+      "profileRunning": "未遷移 Cookie：此設定檔正在 {{platform}} 中執行。請在那裡將其停止後重試。"
     }
   }
 }

@@ -40,7 +40,47 @@ const PLATFORMS = [
     label: 'ixBrowser',
     kind: 'local',
     tokenPlaceholder: 'ixBrowser Local API Key',
-    instructionsUrl: 'https://ixbrowser.com/'
+    instructionsUrl: 'https://ixbrowser.com/',
+    tokenOptional: true
+  },
+  {
+    id: 'morelogin',
+    label: 'MoreLogin',
+    kind: 'local',
+    tokenPlaceholder: 'MoreLogin Local API token (optional)',
+    instructionsUrl: 'https://guide.morelogin.com/api-reference/local-api',
+    tokenOptional: true
+  },
+  {
+    id: 'octo',
+    label: 'Octo Browser',
+    kind: 'cloud',
+    tokenPlaceholder: 'Octo Browser API token',
+    instructionsUrl: 'https://docs.octobrowser.net/api/profiles.md'
+  },
+  {
+    id: 'incogniton',
+    label: 'Incogniton',
+    kind: 'local',
+    tokenPlaceholder: 'Incogniton (no key needed)',
+    instructionsUrl: 'https://api-docs.incogniton.com/',
+    tokenOptional: true
+  },
+  {
+    id: 'kameleo',
+    label: 'Kameleo',
+    kind: 'local',
+    tokenPlaceholder: 'Kameleo (no key needed)',
+    instructionsUrl: 'https://developer.kameleo.io/',
+    tokenOptional: true
+  },
+  {
+    id: 'undetectable',
+    label: 'Undetectable.io',
+    kind: 'local',
+    tokenPlaceholder: 'Undetectable.io (no key needed)',
+    instructionsUrl: 'https://api-docs.undetectable.io/',
+    tokenOptional: true
   }
 ];
 
@@ -52,7 +92,9 @@ const FETCH_TIMEOUT_MS = 30000;
 const MAX_PAGES = 500; // hard cap so a paginated API can never loop forever
 
 // Tunables kept in one object so tests can set the waits to zero.
-const config = { adsPowerPaceMs: 1100, retryDelayMs: 2000 };
+// octoPaceMs: Octo's Base plan allows 50 requests a minute; octoMaxWaitMs caps how long a 429 is waited out;
+// octoRequestBudget stays under the Base plan's 500 requests an hour.
+const config = { adsPowerPaceMs: 1100, retryDelayMs: 2000, octoPaceMs: 1300, octoMaxWaitMs: 90000, octoRequestBudget: 450 };
 const sleep = (ms) => (ms > 0 ? new Promise((r) => setTimeout(r, ms)) : Promise.resolve());
 
 // Small fetch wrapper: JSON in/out, timeout, and a clean error message.
@@ -71,6 +113,8 @@ async function httpJson(url, options = {}) {
       if (res.status === 401 || res.status === 403) msg = `${msg}. The token was not accepted. Check that it is correct and has not expired.`;
       const err = new Error(String(msg));
       err.status = res.status;
+      const retryAfter = res.headers && typeof res.headers.get === 'function' ? Number(res.headers.get('retry-after')) : NaN;
+      if (Number.isFinite(retryAfter) && retryAfter > 0) err.retryAfter = retryAfter;
       throw err;
     }
     return json;
@@ -243,6 +287,152 @@ async function fetchIxBrowserProfiles(token) {
   return out;
 }
 
+// MoreLogin - local API (app v2.15+ running and signed in). POST /api/env/page, 100 per page. The
+// Local API token is optional and is sent without "Bearer". The page list carries name, notes, tags
+// and the proxy; user agent and OS are only in /api/env/detail (OS is a numeric id), so they are not read.
+async function fetchMoreLoginProfiles(token) {
+  const out = [];
+  const pageSize = 100;
+  for (let pageNo = 1; pageNo <= MAX_PAGES; pageNo++) {
+    const json = await httpJsonRetry('http://127.0.0.1:40000/api/env/page', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...(token ? { Authorization: token } : {}) },
+      body: JSON.stringify({ pageNo, pageSize })
+    });
+    if (json && json.code !== undefined && json.code !== null && Number(json.code) !== 0) {
+      throw new Error(json.msg || 'MoreLogin rejected the request. Is MoreLogin running and signed in, with the Local API on?');
+    }
+    const data = (json && json.data) || {};
+    const list = data.dataList || [];
+    out.push(...list);
+    const total = Number(data.total) || 0;
+    if (list.length < pageSize || (total && out.length >= total)) break;
+  }
+  return out;
+}
+
+// Octo Browser - cloud, X-Octo-Api-Token. Rate limit 50 requests a minute and 500 an hour on the Base
+// plan, so every request is paced, a 429 waits for Retry-After, and the number of requests is capped.
+// The list does not return the fingerprint (OS, user agent), so one GET per profile reads it while the
+// request budget lasts.
+async function octoGet(url, headers, state) {
+  for (let attempt = 1; ; attempt++) {
+    if (state.requests > 0) await sleep(config.octoPaceMs);
+    state.requests += 1;
+    try {
+      return await httpJson(url, { headers });
+    } catch (e) {
+      if (!(e && e.status === 429) || attempt >= 3) throw e;
+      await sleep(Math.min((e.retryAfter || 60) * 1000, config.octoMaxWaitMs));
+    }
+  }
+}
+
+async function fetchOctoProfiles(token) {
+  const base = 'https://app.octobrowser.net/api/v2/automation';
+  const headers = { 'X-Octo-Api-Token': token, Accept: 'application/json' };
+  const state = { requests: 0 };
+  const pageLen = 100;
+  const list = [];
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const json = await octoGet(`${base}/profiles?page_len=${pageLen}&page=${page}&fields=title,description,proxy,tags`, headers, state);
+    const batch = (json && json.data) || [];
+    list.push(...batch);
+    const total = Number(json && json.total_count) || 0;
+    if (batch.length < pageLen || (total && list.length >= total)) break;
+  }
+  const out = [];
+  let stopped = null; // why the fingerprint reads stopped, once
+  for (const item of list) {
+    const merged = { ...item };
+    if (!stopped && state.requests >= config.octoRequestBudget) {
+      stopped = "Octo Browser limits requests per hour, so the operating system and user agent could not be read for this profile. It got a new SoftGlaze fingerprint.";
+    }
+    if (stopped) {
+      merged._notices = [stopped];
+    } else {
+      try {
+        const detail = await octoGet(`${base}/profiles/${encodeURIComponent(item.uuid)}`, headers, state);
+        const d = (detail && detail.data && !detail.fingerprint) ? detail.data : detail;
+        if (d && d.fingerprint) merged.fingerprint = d.fingerprint;
+      } catch (e) {
+        if (e && e.status === 429) {
+          stopped = "Octo Browser is limiting requests, so the operating system and user agent could not be read for this profile. It got a new SoftGlaze fingerprint.";
+          merged._notices = [stopped];
+        } else {
+          merged._notices = [`Could not read the fingerprint from Octo Browser (${e.message}), so this profile got a new SoftGlaze fingerprint.`];
+        }
+      }
+    }
+    out.push(merged);
+  }
+  return out;
+}
+
+// Incogniton - local API on port 35000 (app running, no key). GET /profile/all returns everything.
+async function fetchIncognitonProfiles() {
+  const json = await httpJson('http://localhost:35000/profile/all', { headers: { Accept: 'application/json' } });
+  if (json && typeof json.status === 'string' && /err|fail/i.test(json.status)) {
+    throw new Error(json.message || 'Incogniton rejected the request. Is the Incogniton app running?');
+  }
+  return (json && (json.profileData || json.data)) || [];
+}
+
+// Kameleo - local API on port 5050 (app running, no key). GET /profiles for the list, then
+// GET /profiles/{id} for notes and the user agent (neither is in the list items).
+async function fetchKameleoProfiles() {
+  const base = 'http://localhost:5050';
+  const list = await httpJson(`${base}/profiles`, { headers: { Accept: 'application/json' } });
+  const out = [];
+  for (const item of Array.isArray(list) ? list : []) {
+    const merged = { ...item };
+    try {
+      const d = await httpJson(`${base}/profiles/${encodeURIComponent(item.id)}`, { headers: { Accept: 'application/json' } });
+      if (d && typeof d === 'object') {
+        if (d.notes !== undefined) merged.notes = d.notes;
+        if (d.fingerprint) merged.fingerprint = d.fingerprint;
+      }
+    } catch (e) {
+      merged._notices = [`Could not read the full profile from Kameleo (${e.message}), so notes and user agent are missing.`];
+    }
+    out.push(merged);
+  }
+  return out;
+}
+
+// Undetectable.io - local API on port 25325 (app running, Chromium profiles only). The reply shapes
+// are not documented, so the list is read as an array or as an object keyed by profile id, and each
+// profile is completed with GET /profile/getinfo/{id}.
+const UNDETECTABLE_BASE = 'http://127.0.0.1:25325';
+function undetectableUnwrap(json) {
+  return json && typeof json === 'object' && !Array.isArray(json) && json.data !== undefined ? json.data : json;
+}
+
+async function fetchUndetectableProfiles() {
+  const json = await httpJson(`${UNDETECTABLE_BASE}/list`, { headers: { Accept: 'application/json' } });
+  const data = undetectableUnwrap(json);
+  let items = [];
+  if (Array.isArray(data)) items = data;
+  else if (data && typeof data === 'object') {
+    items = Object.entries(data).filter(([, v]) => v && typeof v === 'object').map(([k, v]) => ({ id: k, ...v }));
+  }
+  const out = [];
+  for (const item of items) {
+    const merged = { ...item };
+    const id = pick(item, 'id', 'profile_id');
+    if (id !== undefined) {
+      try {
+        const d = undetectableUnwrap(await httpJson(`${UNDETECTABLE_BASE}/profile/getinfo/${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' } }));
+        if (d && typeof d === 'object' && !Array.isArray(d)) Object.assign(merged, d, { id });
+      } catch (e) {
+        merged._notices = [`Could not read the full profile from Undetectable.io (${e.message}).`];
+      }
+    }
+    out.push(merged);
+  }
+  return out;
+}
+
 async function fetchProfiles(platform, token) {
   switch (platform) {
     case 'dolphin': return fetchDolphinProfiles(token);
@@ -250,6 +440,11 @@ async function fetchProfiles(platform, token) {
     case 'multilogin': return fetchMultiloginProfiles(token);
     case 'adspower': return fetchAdsPowerProfiles(token);
     case 'ixbrowser': return fetchIxBrowserProfiles(token);
+    case 'morelogin': return fetchMoreLoginProfiles(token);
+    case 'octo': return fetchOctoProfiles(token);
+    case 'incogniton': return fetchIncognitonProfiles();
+    case 'kameleo': return fetchKameleoProfiles();
+    case 'undetectable': return fetchUndetectableProfiles();
     default: throw new Error(`Unsupported source platform: ${platform}`);
   }
 }
@@ -281,7 +476,7 @@ function cookieResult(input) {
   return { ok: true, cookies: parsed.cookies, skipped: parsed.skipped };
 }
 
-function sourceIdOf(raw) { return pick(raw, 'id', 'profile_id', 'user_id', 'uuid', '_id'); }
+function sourceIdOf(raw) { return pick(raw, 'id', 'profile_id', 'user_id', 'uuid', '_id', 'general_profile_information.profile_id'); }
 
 // Dolphin{anty} - cloud, paid plans only (402 on Free), cloud sync must be on for the profile (400).
 async function fetchDolphinCookies(token, raw) {
@@ -362,7 +557,50 @@ async function fetchIxBrowserCookies(token, raw) {
   }
 }
 
+// Incogniton - local API. The reply key has a trailing space: "CookieData ".
+async function fetchIncognitonCookies(token, raw) {
+  const id = sourceIdOf(raw);
+  if (id === undefined) return cookieFail('failed', 'No profile id.');
+  try {
+    const json = await httpJson(`http://localhost:35000/profile/cookie/${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' } });
+    if (json && typeof json.status === 'string' && /err|fail/i.test(json.status)) return cookieFail('failed', json.message);
+    const list = json && (json['CookieData '] !== undefined ? json['CookieData '] : json.CookieData);
+    return cookieResult(list === undefined ? [] : list);
+  } catch (e) {
+    return classifyCookieError(e);
+  }
+}
+
+// Kameleo - local API. The profile must be stopped (409 otherwise). Session cookies are not included.
+async function fetchKameleoCookies(token, raw) {
+  try {
+    const json = await httpJson(`http://localhost:5050/profiles/${encodeURIComponent(sourceIdOf(raw))}/cookies`, { headers: { Accept: 'application/json' } });
+    return cookieResult(json);
+  } catch (e) {
+    if (e && e.status === 409) return cookieFail('profileRunning');
+    return classifyCookieError(e);
+  }
+}
+
+// Undetectable.io - local API. The profile must be stopped; running gives "Unable to init cookies storage".
+async function fetchUndetectableCookies(token, raw) {
+  try {
+    const json = await httpJson(`${UNDETECTABLE_BASE}/profile/cookies/${encodeURIComponent(sourceIdOf(raw))}`, { headers: { Accept: 'application/json' } });
+    const data = undetectableUnwrap(json);
+    if (json && typeof json === 'object' && !Array.isArray(json) && json.code !== undefined && Number(json.code) !== 0) {
+      return /unable to init cookies storage/i.test(String(json.message || json.msg || '')) ? cookieFail('profileRunning') : cookieFail('failed', json.message || json.msg);
+    }
+    return cookieResult(data);
+  } catch (e) {
+    if (/unable to init cookies storage/i.test(String(e && e.message))) return cookieFail('profileRunning');
+    return classifyCookieError(e, true);
+  }
+}
+
 const COOKIE_FETCHERS = {
+  incogniton: fetchIncognitonCookies,
+  kameleo: fetchKameleoCookies,
+  undetectable: fetchUndetectableCookies,
   dolphin: fetchDolphinCookies,
   gologin: fetchGoLoginCookies,
   multilogin: fetchMultiloginCookies,
@@ -428,6 +666,17 @@ function proxyNotice(type) {
 
 // Each platform nests proxy data differently. Returns { proxyRaw, proxyType, notice }:
 // proxyRaw is the host:port:user:pass string (or null) and notice explains a proxy that was left out.
+// "TYPE://host:port:login:pass" (Undetectable's format) or "host:port" (Incogniton's proxy_url): the optional
+// scheme is the type, the rest splits on ":" (the password may hold colons).
+function splitProxyString(value) {
+  const text = String(value || '').trim();
+  if (!text) return {};
+  const m = text.match(/^([a-z0-9]+):\/\/(.*)$/i);
+  const rest = m ? m[2] : text;
+  const parts = rest.split(':');
+  return { type: m ? m[1] : undefined, host: parts[0] || undefined, port: parts[1] || undefined, username: parts[2] || undefined, password: parts.length > 3 ? parts.slice(3).join(':') : undefined };
+}
+
 function normalizeProxy(platform, raw) {
   let p = null;
   if (platform === 'adspower') {
@@ -443,6 +692,33 @@ function normalizeProxy(platform, raw) {
   } else if (platform === 'multilogin') {
     const c = (raw.parameters && raw.parameters.proxy) || raw.proxy || {};
     p = { type: c.type || c.protocol || c.proxy_type || c.mode, host: c.host || c.address || c.ip, port: c.port, username: c.username || c.login || c.user, password: c.password || c.pass };
+  } else if (platform === 'morelogin') {
+    const c = raw.proxy || {};
+    p = { type: c.proxyIp ? c.proxyType : '', host: c.proxyIp, port: c.proxyPort, username: c.username, password: c.password };
+  } else if (platform === 'kameleo') {
+    const c = raw.proxy || {};
+    const x = c.extra || {};
+    p = { type: c.value, host: x.host, port: x.port, username: x.id, password: x.secret };
+  } else if (platform === 'incogniton') {
+    const c = raw.Proxy || {};
+    const parsed = splitProxyString(c.proxy_url);
+    const ct = String(c.connection_type || '').toLowerCase();
+    let type = parsed.type || '';
+    if (!parsed.host) type = 'none'; // no proxy address: no proxy, whatever the connection type says
+    else if (/socks5/.test(ct)) type = 'socks5';
+    else if (/socks4/.test(ct)) type = 'socks4';
+    else if (/https?/.test(ct)) type = 'http';
+    else if (ct && !/direct|no ?proxy|none/.test(ct) && !type) type = ct;
+    p = { type, host: parsed.host, port: parsed.port, username: c.proxy_username || parsed.username, password: c.proxy_password || parsed.password };
+  } else if (platform === 'undetectable') {
+    const c = raw.proxy;
+    if (typeof c === 'string') {
+      const parsed = splitProxyString(c);
+      p = { type: parsed.type, host: parsed.host, port: parsed.port, username: parsed.username, password: parsed.password };
+    } else {
+      const o = c || {};
+      p = { type: o.type || o.mode, host: o.host, port: o.port, username: o.username || o.login, password: o.password };
+    }
   } else {
     const c = raw.proxy || {};
     p = { type: c.type || c.mode, host: c.host, port: c.port, username: c.username || c.login, password: c.password };
@@ -462,9 +738,10 @@ function normalizeProxy(platform, raw) {
 }
 
 function normalizeProfile(platform, raw) {
-  const name = pick(raw, 'name', 'title', 'profile_name', 'profileName') || 'Imported Profile';
+  const name = pick(raw, 'name', 'title', 'envName', 'general_profile_information.profile_name', 'profile_name', 'profileName') || 'Imported Profile';
   // AdsPower "platform" is the account website, not an operating system, so it is never read as one.
-  const osKeys = ['os', 'os_type', 'osName', 'fingerprint.os', 'browser_fingerprint.os'];
+  const osKeys = ['os', 'os_type', 'osName', 'os_name', 'fingerprint.os', 'browser_fingerprint.os', 'general_profile_information.simulated_operating_system', 'simulated_operating_system'];
+  if (platform === 'kameleo') osKeys.unshift('os.family'); // os is an object there
   if (platform === 'dolphin') osKeys.unshift('platform');
   if (platform === 'adspower') osKeys.length = 0;
   const os = normalizeOs(pick(raw, ...osKeys));
@@ -476,14 +753,14 @@ function normalizeProfile(platform, raw) {
     if (mode !== 'default' && mode !== 'auto') userAgent = textOf(ua.value);
   } else {
     userAgent = pick(raw, 'useragent', 'userAgent', 'user_agent', 'navigator.userAgent', 'navigator.user_agent',
-      'parameters.fingerprint.navigator.user_agent', 'fingerprint.userAgent', 'browser_fingerprint.ua');
+      'parameters.fingerprint.navigator.user_agent', 'fingerprint.userAgent', 'fingerprint.user_agent', 'Navigator.user_agent', 'browser_fingerprint.ua');
   }
 
   const proxy = normalizeProxy(platform, raw);
-  const notes = textOf(pick(raw, 'notes', 'note', 'remark')) || `Migrated from ${(getPlatform(platform) || {}).label || platform}`;
-  const tagsRaw = pick(raw, 'tags', 'tag');
+  const notes = textOf(pick(raw, 'notes', 'note', 'remark', 'description', 'envRemark', 'general_profile_information.profile_notes', 'profile_notes')) || `Migrated from ${(getPlatform(platform) || {}).label || platform}`;
+  const tagsRaw = pick(raw, 'tags', 'tagInfos', 'tag');
   const tags = Array.isArray(tagsRaw)
-    ? tagsRaw.map((t) => (typeof t === 'string' ? t : (t && (t.name || t.title)))).filter(Boolean)
+    ? tagsRaw.map((t) => (typeof t === 'string' ? t : (t && (t.name || t.title || t.tagName)))).filter(Boolean)
     : [];
   const notices = [...(Array.isArray(raw._notices) ? raw._notices : [])];
   if (proxy.notice) notices.push(proxy.notice);
@@ -497,7 +774,7 @@ function normalizeProfile(platform, raw) {
     proxyType: proxy.proxyType,
     tags,
     notices,
-    sourceId: pick(raw, 'id', 'profile_id', 'user_id', 'uuid', '_id')
+    sourceId: sourceIdOf(raw)
   };
 }
 

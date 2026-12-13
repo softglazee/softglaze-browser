@@ -125,7 +125,7 @@
     "tokenSectionTitle": "Token API của {{platform}}",
     "transferring": "Đang chuyển…",
     "startTransfer": "Bắt đầu chuyển",
-    "tokenFootnote": "Token của bạn chỉ dùng một lần cho lần chuyển này và không bao giờ được lưu. Nền tảng cục bộ (AdsPower, ixBrowser) phải đang chạy và đã bật Local API.",
+    "tokenFootnote": "Token của bạn chỉ dùng một lần cho lần chuyển này và không bao giờ được lưu. Nền tảng cục bộ phải đang chạy và đã bật Local API.",
     "errors": {
       "tokenRequired": "Hãy nhập {{placeholder}} của {{platform}}.",
       "transferFailed": "Chuyển thất bại."
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "Khóa Local API ixBrowser"
+      },
+      "morelogin": {
+        "placeholder": "Token Local API của MoreLogin (không bắt buộc, để trống nếu tắt xác thực)"
+      },
+      "octo": {
+        "placeholder": "Token API của Octo Browser (cần gói Base trở lên)"
+      },
+      "incogniton": {
+        "placeholder": "Không cần khóa. Hãy để ứng dụng Incogniton luôn chạy."
+      },
+      "kameleo": {
+        "placeholder": "Không cần khóa. Hãy để ứng dụng Kameleo luôn chạy."
+      },
+      "undetectable": {
+        "placeholder": "Không cần khóa. Hãy để ứng dụng luôn chạy."
       }
     },
     "includeCookies": "Chuyển cả cookie (giữ các tài khoản ở trạng thái đã đăng nhập)",

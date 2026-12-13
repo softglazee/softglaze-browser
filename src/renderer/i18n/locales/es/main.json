@@ -36,7 +36,8 @@
       "notAllowed": "Cookies no transferidas: {{platform}} rechazó la solicitud ({{detail}}).",
       "busy": "Cookies no transferidas: {{platform}} está limitando las solicitudes. Inténtalo de nuevo en un minuto.",
       "passwordProtected": "Cookies no transferidas: este perfil está protegido con contraseña en {{platform}}.",
-      "writeFailed": "Las cookies se leyeron, pero no se pudieron guardar en el perfil nuevo: {{detail}}"
+      "writeFailed": "Las cookies se leyeron, pero no se pudieron guardar en el perfil nuevo: {{detail}}",
+      "profileRunning": "Cookies no transferidas: este perfil está en ejecución en {{platform}}. Deténlo allí e inténtalo de nuevo."
     }
   }
 }

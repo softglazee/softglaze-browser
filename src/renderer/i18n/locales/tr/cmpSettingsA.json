@@ -125,7 +125,7 @@
     "tokenSectionTitle": "{{platform}} API token'ı",
     "transferring": "Aktarılıyor…",
     "startTransfer": "Aktarımı başlat",
-    "tokenFootnote": "Token'ınız bu aktarım için bir kez kullanılır ve asla saklanmaz. Yerel platformlar (AdsPower, ixBrowser) Local API etkin şekilde çalışıyor olmalıdır.",
+    "tokenFootnote": "Token'ınız bu aktarım için bir kez kullanılır ve asla saklanmaz. Yerel platformlar Local API etkin şekilde çalışıyor olmalıdır.",
     "errors": {
       "tokenRequired": "{{platform}} {{placeholder}} değerini girin.",
       "transferFailed": "Aktarım başarısız oldu."
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local API anahtarı"
+      },
+      "morelogin": {
+        "placeholder": "MoreLogin Local API token'ı (isteğe bağlı, kimlik doğrulama kapalıysa boş bırakın)"
+      },
+      "octo": {
+        "placeholder": "Octo Browser API token'ı (Base veya daha üst plan gerekir)"
+      },
+      "incogniton": {
+        "placeholder": "Anahtar gerekmez. Incogniton uygulamasını açık tutun."
+      },
+      "kameleo": {
+        "placeholder": "Anahtar gerekmez. Kameleo uygulamasını açık tutun."
+      },
+      "undetectable": {
+        "placeholder": "Anahtar gerekmez. Uygulamayı açık tutun."
       }
     },
     "includeCookies": "Çerezleri de aktar (hesaplarınız oturum açık kalır)",

@@ -125,7 +125,7 @@
     "tokenSectionTitle": "{{platform}} API ٹوکن",
     "transferring": "منتقل ہو رہا ہے…",
     "startTransfer": "منتقلی شروع کریں",
-    "tokenFootnote": "آپ کا ٹوکن صرف اس منتقلی کے لیے ایک بار استعمال ہوتا ہے اور کبھی محفوظ نہیں کیا جاتا۔ لوکل پلیٹ فارمز (AdsPower، ixBrowser) چل رہے ہونے چاہییں اور ان کی Local API فعال ہونی چاہیے۔",
+    "tokenFootnote": "آپ کا ٹوکن صرف اس منتقلی کے لیے ایک بار استعمال ہوتا ہے اور کبھی محفوظ نہیں کیا جاتا۔ لوکل پلیٹ فارمز چل رہے ہونے چاہییں اور ان کی Local API فعال ہونی چاہیے۔",
     "errors": {
       "tokenRequired": "اپنا {{platform}} {{placeholder}} درج کریں۔",
       "transferFailed": "منتقلی ناکام ہو گئی۔"
@@ -153,6 +153,21 @@
       },
       "ixbrowser": {
         "placeholder": "ixBrowser Local API Key"
+      },
+      "morelogin": {
+        "placeholder": "MoreLogin Local API ٹوکن (اختیاری، اگر تصدیق بند ہو تو خالی چھوڑیں)"
+      },
+      "octo": {
+        "placeholder": "Octo Browser API ٹوکن (Base یا اس سے اوپر کا پلان درکار ہے)"
+      },
+      "incogniton": {
+        "placeholder": "کلید کی ضرورت نہیں۔ Incogniton ایپ کو چلتا رہنے دیں۔"
+      },
+      "kameleo": {
+        "placeholder": "کلید کی ضرورت نہیں۔ Kameleo ایپ کو چلتا رہنے دیں۔"
+      },
+      "undetectable": {
+        "placeholder": "کلید کی ضرورت نہیں۔ ایپ کو چلتا رہنے دیں۔"
       }
     },
     "includeCookies": "کوکیز بھی منتقل کریں (آپ کے اکاؤنٹس لاگ اِن رہتے ہیں)",

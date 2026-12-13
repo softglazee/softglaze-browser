@@ -36,7 +36,8 @@
       "notAllowed": "Cookie tidak dipindahkan: {{platform}} menolak permintaan ({{detail}}).",
       "busy": "Cookie tidak dipindahkan: {{platform}} membatasi permintaan. Coba lagi satu menit lagi.",
       "passwordProtected": "Cookie tidak dipindahkan: profil ini dilindungi kata sandi di {{platform}}.",
-      "writeFailed": "Cookie berhasil dibaca, tetapi tidak dapat disimpan di profil baru: {{detail}}"
+      "writeFailed": "Cookie berhasil dibaca, tetapi tidak dapat disimpan di profil baru: {{detail}}",
+      "profileRunning": "Cookie tidak dipindahkan: profil ini sedang berjalan di {{platform}}. Hentikan di sana lalu coba lagi."
     }
   }
 }

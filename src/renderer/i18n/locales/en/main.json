@@ -36,7 +36,8 @@
       "notAllowed": "Cookies not carried over: {{platform}} refused the request ({{detail}}).",
       "busy": "Cookies not carried over: {{platform}} is limiting requests. Try again in a minute.",
       "passwordProtected": "Cookies not carried over: this profile is password protected in {{platform}}.",
-      "writeFailed": "The cookies were read, but could not be saved in the new profile: {{detail}}"
+      "writeFailed": "The cookies were read, but could not be saved in the new profile: {{detail}}",
+      "profileRunning": "Cookies not carried over: this profile is running in {{platform}}. Stop it there and try again."
     }
   }
 }

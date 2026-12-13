@@ -36,7 +36,8 @@
       "notAllowed": "Ciasteczka nie zostały przeniesione: {{platform}} odrzucił żądanie ({{detail}}).",
       "busy": "Ciasteczka nie zostały przeniesione: {{platform}} ogranicza liczbę żądań. Spróbuj ponownie za minutę.",
       "passwordProtected": "Ciasteczka nie zostały przeniesione: ten profil jest w {{platform}} chroniony hasłem.",
-      "writeFailed": "Ciasteczka zostały odczytane, ale nie udało się ich zapisać w nowym profilu: {{detail}}"
+      "writeFailed": "Ciasteczka zostały odczytane, ale nie udało się ich zapisać w nowym profilu: {{detail}}",
+      "profileRunning": "Ciasteczka nie zostały przeniesione: ten profil działa w {{platform}}. Zatrzymaj go tam i spróbuj ponownie."
     }
   }
 }

@@ -36,7 +36,8 @@
       "notAllowed": "未迁移 Cookie：{{platform}} 拒绝了请求（{{detail}}）。",
       "busy": "未迁移 Cookie：{{platform}} 正在限制请求频率。请一分钟后重试。",
       "passwordProtected": "未迁移 Cookie：此配置文件在 {{platform}} 中设置了密码保护。",
-      "writeFailed": "已读取 Cookie，但无法保存到新配置文件：{{detail}}"
+      "writeFailed": "已读取 Cookie，但无法保存到新配置文件：{{detail}}",
+      "profileRunning": "未迁移 Cookie：此配置文件正在 {{platform}} 中运行。请在那里将其停止后重试。"
     }
   }
 }

@@ -36,7 +36,8 @@
       "notAllowed": "Cookies non transférés : {{platform}} a refusé la requête ({{detail}}).",
       "busy": "Cookies non transférés : {{platform}} limite les requêtes. Réessayez dans une minute.",
       "passwordProtected": "Cookies non transférés : ce profil est protégé par mot de passe dans {{platform}}.",
-      "writeFailed": "Les cookies ont été lus, mais n'ont pas pu être enregistrés dans le nouveau profil : {{detail}}"
+      "writeFailed": "Les cookies ont été lus, mais n'ont pas pu être enregistrés dans le nouveau profil : {{detail}}",
+      "profileRunning": "Cookies non transférés : ce profil est en cours d'exécution dans {{platform}}. Arrêtez-le là-bas puis réessayez."
     }
   }
 }

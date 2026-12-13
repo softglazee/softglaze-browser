@@ -129,7 +129,7 @@
     "tokenSectionTitle": "Токен API {{platform}}",
     "transferring": "Перенос…",
     "startTransfer": "Начать перенос",
-    "tokenFootnote": "Токен используется один раз для этого переноса и не сохраняется. Локальные платформы (AdsPower, ixBrowser) должны быть запущены с включённым Local API.",
+    "tokenFootnote": "Токен используется один раз для этого переноса и не сохраняется. Локальные платформы должны быть запущены с включённым Local API.",
     "errors": {
       "tokenRequired": "Введите {{placeholder}} для {{platform}}.",
       "transferFailed": "Не удалось выполнить перенос."
@@ -159,6 +159,21 @@
       },
       "ixbrowser": {
         "placeholder": "Ключ Local API ixBrowser"
+      },
+      "morelogin": {
+        "placeholder": "Токен Local API MoreLogin (необязательно, оставьте пустым, если аутентификация выключена)"
+      },
+      "octo": {
+        "placeholder": "API-токен Octo Browser (нужен тариф Base или выше)"
+      },
+      "incogniton": {
+        "placeholder": "Ключ не нужен. Оставьте приложение Incogniton запущенным."
+      },
+      "kameleo": {
+        "placeholder": "Ключ не нужен. Оставьте приложение Kameleo запущенным."
+      },
+      "undetectable": {
+        "placeholder": "Ключ не нужен. Оставьте приложение запущенным."
       }
     },
     "includeCookies": "Перенести также cookie (аккаунты останутся в системе)",

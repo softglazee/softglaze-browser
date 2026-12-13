@@ -36,7 +36,8 @@
       "notAllowed": "Chưa chuyển cookie: {{platform}} đã từ chối yêu cầu ({{detail}}).",
       "busy": "Chưa chuyển cookie: {{platform}} đang giới hạn số yêu cầu. Hãy thử lại sau một phút.",
       "passwordProtected": "Chưa chuyển cookie: hồ sơ này được bảo vệ bằng mật khẩu trong {{platform}}.",
-      "writeFailed": "Đã đọc được cookie nhưng không lưu được vào hồ sơ mới: {{detail}}"
+      "writeFailed": "Đã đọc được cookie nhưng không lưu được vào hồ sơ mới: {{detail}}",
+      "profileRunning": "Chưa chuyển cookie: hồ sơ này đang chạy trong {{platform}}. Hãy dừng nó ở đó rồi thử lại."
     }
   }
 }
