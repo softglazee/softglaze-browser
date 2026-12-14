@@ -26,6 +26,8 @@ model Tenant {
 
   paymentConfigs TenantPaymentConfig[]
   plans          Plan[]
+  addons         Addon[]
+  addonGrants    AddonGrant[]
   installs       Install[]
   licenses       License[]
   payments       Payment[]
@@ -105,6 +107,54 @@ model Plan {
   tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
 
   @@unique([tenantId, key])
+}
+
+// Purchasable add-ons, separate from the tier plans (Plan stays "what tier am I"; an Addon is "what extra did I buy on
+// top"). kind 'social' = Social Publisher; maxAccounts = connected accounts it allows (null = unlimited). Prices live
+// here (admin API), never in the app. Bought as a fixed term (months) through the normal checkout providers.
+// Migration 20261215120000_social_addons.
+model Addon {
+  id          String   @id @default(cuid())
+  tenantId    String
+  key         String   @db.VarChar(60) // stable id, e.g. "social-25", "social-25-yearly"
+  kind        String   @default("social") @db.VarChar(30)
+  name        String   @db.VarChar(120)
+  maxAccounts Int? // null = unlimited
+  amount      Int // minor units (cents)
+  currency    String   @default("USD") @db.VarChar(3)
+  interval    String   @default("month") @db.VarChar(10) // month | year
+  months      Int      @default(1)
+  active      Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  description String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, key])
+}
+
+// What an install has bought: one row per (install, addon key); buying the same key again extends it. maxAccounts is
+// copied from the add-on at purchase, so a later catalogue change does not alter what was paid for. The lease carries
+// the best active grant per kind (src/addons/service.js).
+model AddonGrant {
+  id               String   @id @default(cuid())
+  tenantId         String
+  installId        String
+  addonKey         String   @db.VarChar(60)
+  kind             String   @default("social") @db.VarChar(30)
+  maxAccounts      Int?
+  status           String   @default("active") @db.VarChar(12) // active | canceled
+  currentPeriodEnd DateTime
+  providerRef      String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @default(now()) @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, installId])
+  @@index([tenantId, providerRef])
 }
 
 model Install {

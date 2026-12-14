@@ -1,5 +1,10 @@
 'use strict';
 // POST /v1/checkout { tenantId, planKey, installId?, account?, provider='stripe' } -> { url, ref }
+// Add-on (Social Publisher, src/addons/service.js): send addonKey (e.g. "social-25") instead of planKey, with the
+// installId. The install must hold an active PAID Pro or Enterprise licence (own or its signed-in account's): a
+// trial or Free install gets 409 paid_plan_required, an unknown or inactive add-on 404 unknown_addon, no installId
+// 400 install_required (an add-on is never sold on the website). Same providers, same Payment row (method 'addon');
+// the webhook then writes the grant. Prices come from the Addon table (GET /v1/addons/public).
 // Uses the tenant's own sealed provider keys and records a pending Payment for the webhook to claim.
 // GET /v1/checkout/methods?tenantId=... (no auth) -> { providers: [{ id, label, kind }], store: { salesEnabled } }:
 // the payment methods the app offers (src/providers/checkoutProviders.js). CORS open, cached 60 s.
@@ -29,6 +34,7 @@ const { isPurchasable } = require('../plans/service');
 const { saleBlock, invalidateOffers, isLifetime } = require('../plans/sales');
 const lifetimeGuard = require('../plans/lifetimeGuard');
 const { provisionFromPaymentRef } = require('../licensing');
+const addonsService = require('../addons/service');
 const { recordConsent } = require('../lifetimeTerms');
 const { handleOnce } = require('../webhookOnce');
 
@@ -85,10 +91,12 @@ function webCheckoutGate(req, res, next) {
 }
 
 router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
-  const { tenantId, planKey, installId } = req.body || {};
+  const { tenantId, planKey, installId, addonKey } = req.body || {};
   let { account } = req.body || {};
   const provider = String((req.body && req.body.provider) || 'stripe').toLowerCase();
-  if (!tenantId || !planKey) return res.status(400).json({ error: 'tenantId and planKey are required.' });
+  const isAddon = addonKey !== undefined && addonKey !== null && addonKey !== '';
+  if (!tenantId || (!planKey && !isAddon)) return res.status(400).json({ error: 'tenantId and planKey (or addonKey) are required.' });
+  if (isAddon && !installId) return res.status(400).json({ error: 'install_required', message: 'Add-ons are bought in the app, for a registered install.' });
   if (!SUPPORTED.has(provider)) return res.status(400).json({ error: `Unsupported provider "${provider}".` });
   const web = !installId;
   let webEmail = null;
@@ -110,20 +118,32 @@ router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
   const tenant = await prisma.tenant.findUnique({ where: { id: String(tenantId) } });
   if (!tenant || tenant.status !== 'active') return res.status(404).json({ error: 'Unknown tenant.' });
 
-  const plan = await prisma.plan.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: String(planKey) } } });
-  if (!plan || !plan.active) return res.status(404).json({ error: 'Unknown or inactive plan.' });
-  // The Free plan (or any US$0 plan) is never sold: there is nothing to pay and no licence to grant.
-  if (!isPurchasable(plan)) return res.status(409).json({ error: 'plan_not_purchasable', message: 'This plan is free and cannot be bought.' });
+  let plan;
+  if (isAddon) {
+    const addon = await prisma.addon.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: String(addonKey) } } });
+    if (!addonsService.isPurchasableAddon(addon)) return res.status(404).json({ error: 'unknown_addon', message: 'Unknown or inactive add-on.' });
+    const install = await prisma.install.findUnique({ where: { id: String(installId) } });
+    if (!install || install.tenantId !== tenant.id) return res.status(404).json({ error: 'unknown_install', message: 'Unknown install.' });
+    if (!(await addonsService.paidLicenceFor(prisma, tenant.id, install))) {
+      return res.status(409).json({ error: 'paid_plan_required', message: 'Add-ons need an active paid Pro or Enterprise plan. Buy a plan first (a trial does not count).' });
+    }
+    plan = addonsService.asCheckoutPlan(addon);
+  } else {
+    plan = await prisma.plan.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: String(planKey) } } });
+    if (!plan || !plan.active) return res.status(404).json({ error: 'Unknown or inactive plan.' });
+    // The Free plan (or any US$0 plan) is never sold: there is nothing to pay and no licence to grant.
+    if (!isPurchasable(plan)) return res.status(409).json({ error: 'plan_not_purchasable', message: 'This plan is free and cannot be bought.' });
+  }
   // Lifetime guard: an install with a lifetime licence buys nothing but a higher-tier lifetime plan.
-  // 409 lifetime_active before any provider call or Payment row (src/plans/lifetimeGuard.js).
-  if (installId) {
+  // 409 lifetime_active before any provider call or Payment row (src/plans/lifetimeGuard.js). Not for add-ons.
+  if (installId && !isAddon) {
     const life = await lifetimeGuard.findLifetimeLicence(prisma, tenant.id, installId);
     if (life && !lifetimeGuard.allowedOnLifetime(life, { tier: plan.tier, lifetime: isLifetime(plan) })) {
       return res.status(409).json(lifetimeGuard.blockedBody(life, 'checkout'));
     }
   }
   // Sale window and cap (lifetime offers): 409 sale_not_open | sale_ended | sold_out (src/plans/sales.js).
-  const blocked = await saleBlock(prisma, tenant.id, plan);
+  const blocked = isAddon ? null : await saleBlock(prisma, tenant.id, plan);
   if (blocked) return res.status(409).json({ error: blocked.error, message: blocked.message, remaining: blocked.availability.remaining });
   if (web) {
     // A code is a fixed term; a subscription needs an install to renew. Stripe sells a monthly or yearly
@@ -179,7 +199,7 @@ router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
     data: {
       tenantId: tenant.id, provider, providerRef: ref ? String(ref) : null, amount: plan.amount, currency: plan.currency,
       status: 'pending', account: account ? String(account) : null, plan: plan.key, installId: installId ? String(installId) : null,
-      ...(web ? { method: WEB_METHOD } : {})
+      ...(web ? { method: WEB_METHOD } : isAddon ? { method: addonsService.ADDON_METHOD } : {})
     }
   });
   invalidateOffers(tenant.id); // the pending payment now holds a place in a capped offer

@@ -33,6 +33,8 @@ async function main() {
   await ensureDefaultTemplates(prisma, tenant.id);
   // The Free plan (tier free, US$0): every tenant has one; the paid plans are added in step 3 below.
   await ensureFreePlan(prisma, tenant.id);
+  // The Social Publisher add-on offers (default prices, changed in the admin).
+  await require('../src/addons/service').ensureAddons(prisma, tenant.id);
 
   const config = { tenantId: tenant.id, apiBaseUrl: publicBaseUrl, publicKeyPem };
   const outDir = path.join(__dirname, '..', 'tenants');

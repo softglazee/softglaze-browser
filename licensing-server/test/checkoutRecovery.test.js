@@ -371,5 +371,5 @@ test('the migration is additive, IF NOT EXISTS, MariaDB safe (no CAST AS JSON, n
   for (const c of creates) assert.match(c, /IF NOT EXISTS/);
   assert.ok(!/ALTER TABLE `(?!CheckoutRecovery|RecoverySuppression|CheckoutFeedback)/.test(code), 'no existing table is altered');
   const all = fs.readdirSync(path.join(dir, '..')).filter((d) => /^\d{14}_/.test(d)).sort();
-  assert.equal(all.at(-1), '20261210120000_checkout_recovery', 'the newest migration');
+  assert.ok(all.includes('20261210120000_checkout_recovery'), 'the migration is still in the list');
 });
