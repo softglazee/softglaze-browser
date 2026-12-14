@@ -62,6 +62,17 @@ const LINUX_RES = [
   '3840x2160', '1920x1200', '1440x900'
 ];
 
+// A random desktop screen is never smaller than this (width x height, CSS pixels): below it the window
+// opens tiny next to the others in a batch, and almost no current desktop reports it.
+const MIN_DESKTOP_SCREEN = Object.freeze({ width: 1366, height: 768 });
+function realisticDesktopRes(list) {
+  const ok = list.filter((r) => {
+    const [w, h] = String(r).split('x').map(Number);
+    return w >= MIN_DESKTOP_SCREEN.width && h >= MIN_DESKTOP_SCREEN.height;
+  });
+  return ok.length ? ok : list;
+}
+
 const WIN_GPU = [
   ['Google Inc. (NVIDIA)', 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4090 Direct3D11 vs_5_0 ps_5_0, D3D11)'],
   ['Google Inc. (NVIDIA)', 'ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 Direct3D11 vs_5_0 ps_5_0, D3D11)'],
@@ -345,15 +356,15 @@ function generateFingerprint(opts = {}) {
   let gpu;
   if (os === 'Windows') {
     osVersion = weighted([['11', 70], ['10', 30]]);
-    res = choice(preferForDpr(WIN_RES, dpr));
+    res = choice(preferForDpr(realisticDesktopRes(WIN_RES), dpr));
     gpu = choice(WIN_GPU);
   } else if (os === 'macOS') {
     osVersion = choice(['15', '14', '13']);
-    res = choice(preferForDpr(MAC_RES, dpr));
+    res = choice(preferForDpr(realisticDesktopRes(MAC_RES), dpr));
     gpu = choice(MAC_GPU);
   } else {
     osVersion = choice(['Ubuntu', 'Debian', 'Fedora']);
-    res = choice(preferForDpr(LINUX_RES, dpr));
+    res = choice(preferForDpr(realisticDesktopRes(LINUX_RES), dpr));
     gpu = choice(LINUX_GPU);
   }
 
@@ -494,6 +505,7 @@ module.exports = {
   deviceGpuCoherence,
   fingerprintSignature,
   CHROME_VERSIONS,
+  MIN_DESKTOP_SCREEN,
   normalizeBrand,
   buildBrandIdentity
 };

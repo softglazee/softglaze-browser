@@ -136,7 +136,7 @@ function loadBatchGenerate(stubs) {
   const chromium = /const CHROMIUM_PROXY_TYPES = [^\n]+\n/.exec(IPC);
   assert.ok(chromium, 'CHROMIUM_PROXY_TYPES must exist');
   const ctx = {
-    proxyGate: gate,
+    proxyGate: gate, batchOptions: require('../src/main/batchOptions'),
     proxyScope,
     requireObject: (v) => { if (!v || typeof v !== 'object') throw new TypeError('payload'); return v; },
     requirePermission: async () => {},

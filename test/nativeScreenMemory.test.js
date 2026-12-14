@@ -98,7 +98,10 @@ test('a Real resolution sets no screen values', () => {
 test('launch window never exceeds the avail area', () => {
   assert.deepEqual(be.launchWindowSize(1366, 768, { availW: 1366, availH: 720 }), { width: 1366, height: 720 });
   assert.deepEqual(be.launchWindowSize(1920, 1080, { availW: 1920, availH: 1032 }), { width: 1920, height: 1032 });
-  assert.deepEqual(be.launchWindowSize(1000, 600, { availW: 1920, availH: 1032 }), { width: 1000, height: 600 });
+  // A window is never tiny (the floor), but never past the screen the profile reports.
+  assert.deepEqual(be.launchWindowSize(1000, 600, { availW: 1920, availH: 1032 }), { width: 1024, height: 640 });
+  assert.deepEqual(be.launchWindowSize(800, 500, { availW: 800, availH: 452 }), { width: 800, height: 452 });
+  assert.deepEqual(be.launchWindowSize(300, 200, null), { width: 1024, height: 640 });
   assert.deepEqual(be.launchWindowSize(1366, 768, null), { width: 1366, height: 768 });
 });
 
