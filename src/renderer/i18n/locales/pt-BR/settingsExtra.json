@@ -74,6 +74,28 @@
     "noteLabel": "Observação:",
     "noteBody": "Esta tarefa em segundo plano roda no processo principal do Electron, então as verificações continuam normalmente mesmo com o app minimizado ou enquanto você navega entre páginas. Os resultados aparecem como selos de status no Pool de proxies."
   },
+  "windows": {
+    "stackedTitle": "Janelas empilhadas",
+    "stackedDesc": "As janelas dos perfis abrem em uma posição e um tamanho compartilhados em vez de espalhadas, para que muitos perfis abertos fiquem organizados. Cada perfil pode alterar isso. As janelas do Firefox são movidas depois de abrir (somente Windows).",
+    "taskbarTitle": "Um único botão da barra de tarefas para todos os perfis (Windows)",
+    "taskbarDesc": "Todas as janelas de perfil abertas compartilham um botão da barra de tarefas em vez de um cada. Experimental: o Windows mostra os perfis dentro desse botão, e o alternador de perfis é a forma rápida de achar um.",
+    "switcherTitle": "Alternador de perfis",
+    "switcherDesc": "Uma lista pesquisável dos perfis abertos, aberta pela página Perfis ou por um atalho de teclado que funciona em qualquer programa.",
+    "shortcutLabel": "Atalho",
+    "shortcutHint": "Clique na caixa e pressione as teclas desejadas.",
+    "shortcutPress": "Pressione as teclas...",
+    "shortcutReset": "Usar o padrão",
+    "shortcutActive": "Ativo: {{shortcut}}",
+    "shortcutOff": "O atalho está desativado. O botão da página Perfis ainda abre o alternador.",
+    "errEmpty": "Pressione uma combinação de teclas.",
+    "errFormat": "Essa combinação não é válida.",
+    "errNoModifier": "Use pelo menos Ctrl, Alt ou Cmd junto com uma tecla.",
+    "errNoKey": "Adicione uma tecla à combinação.",
+    "errReserved": "O sistema usa essa combinação. Escolha outra.",
+    "errInUse": "Outro programa já usa essa combinação. Escolha outra.",
+    "onlyActiveTitle": "Mostrar só o perfil ativo",
+    "onlyActiveDesc": "Ao trocar para um perfil, as outras janelas empilhadas são minimizadas."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Aplicado ao abrir"
   },

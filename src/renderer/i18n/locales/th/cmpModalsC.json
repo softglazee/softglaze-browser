@@ -57,6 +57,8 @@
     "tags": "แท็ก",
     "tagsHint": "(ไม่บังคับ คั่นด้วยเครื่องหมายจุลภาค)",
     "tagsPlaceholder": "เช่น batch1, vip",
+    "stackedWindows": "เปิดหน้าต่างแบบซ้อนกัน",
+    "stackedWindowsHint": "(ตำแหน่งและขนาดร่วมกัน)",
     "newGroupName": "ชื่อกลุ่มใหม่",
     "newGroupPlaceholder": "เช่น ชุด Facebook US",
     "save": "บันทึก",

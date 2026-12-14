@@ -74,6 +74,28 @@
     "noteLabel": "Not:",
     "noteBody": "Bu arka plan görevi Electron ana işleminde çalışır; bu yüzden uygulama simge durumundayken veya sayfalar arasında gezinirken bile kontroller kesintisiz sürer. Sağlık sonuçları doğrudan Proxy havuzu içinde durum rozetleri olarak gösterilir."
   },
+  "windows": {
+    "stackedTitle": "Üst üste pencereler",
+    "stackedDesc": "Profil pencereleri dağınık yerine ortak bir konumda ve boyutta açılır, böylece çok sayıda açık profil düzenli kalır. Her profil bunu değiştirebilir. Firefox pencereleri açıldıktan sonra taşınır (yalnızca Windows).",
+    "taskbarTitle": "Tüm profiller için tek görev çubuğu düğmesi (Windows)",
+    "taskbarDesc": "Açık tüm profil pencereleri, her biri için ayrı düğme yerine tek bir görev çubuğu düğmesini paylaşır. Deneysel: Windows profilleri bu tek düğmenin içinde gösterir; profil değiştirici de birini bulmanın hızlı yoludur.",
+    "switcherTitle": "Profil değiştirici",
+    "switcherDesc": "Açık profillerin aranabilir listesi; Profiller sayfasından ya da her programda çalışan bir klavye kısayoluyla açılır.",
+    "shortcutLabel": "Kısayol",
+    "shortcutHint": "Kutuya tıklayın ve istediğiniz tuşlara basın.",
+    "shortcutPress": "Tuşlara basın...",
+    "shortcutReset": "Varsayılanı kullan",
+    "shortcutActive": "Etkin: {{shortcut}}",
+    "shortcutOff": "Kısayol kapalı. Profiller sayfasındaki düğme değiştiriciyi yine açar.",
+    "errEmpty": "Bir tuş birleşimine basın.",
+    "errFormat": "Bu birleşim geçerli değil.",
+    "errNoModifier": "Bir tuşla birlikte en az Ctrl, Alt veya Cmd kullanın.",
+    "errNoKey": "Birleşime bir tuş ekleyin.",
+    "errReserved": "Sistem bu birleşimi kullanıyor. Başka bir tane seçin.",
+    "errInUse": "Başka bir program bu birleşimi zaten kullanıyor. Başka bir tane seçin.",
+    "onlyActiveTitle": "Yalnızca etkin profili göster",
+    "onlyActiveDesc": "Bir profile geçtiğinizde diğer üst üste pencereler küçültülür."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Başlatmada uygulanır"
   },

@@ -57,6 +57,8 @@
     "tags": "Tagi",
     "tagsHint": "(opcjonalnie, rozdzielone przecinkami)",
     "tagsPlaceholder": "np. partia1, vip",
+    "stackedWindows": "Otwieraj okna w stosie",
+    "stackedWindowsHint": "(jedno wspólne miejsce i rozmiar)",
     "newGroupName": "Nazwa nowej grupy",
     "newGroupPlaceholder": "np. Facebook US partia",
     "save": "Zapisz",

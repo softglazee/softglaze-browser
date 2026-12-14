@@ -74,6 +74,28 @@
     "noteLabel": "Remarque :",
     "noteBody": "Cette tâche d'arrière-plan s'exécute dans le processus principal d'Electron : les vérifications continuent donc sans interruption même si l'application est réduite ou si vous changez de page. Les résultats s'affichent directement sous forme de badges d'état dans le pool de proxys."
   },
+  "windows": {
+    "stackedTitle": "Fenêtres empilées",
+    "stackedDesc": "Les fenêtres de profil s'ouvrent à une même position et à une même taille au lieu d'être dispersées, pour que de nombreux profils ouverts restent ordonnés. Chaque profil peut modifier ce choix. Les fenêtres Firefox sont déplacées après leur ouverture (Windows uniquement).",
+    "taskbarTitle": "Un seul bouton de barre des tâches pour tous les profils (Windows)",
+    "taskbarDesc": "Toutes les fenêtres de profil ouvertes partagent un bouton de la barre des tâches au lieu d'un chacune. Expérimental : Windows affiche les profils dans ce bouton, et le sélecteur de profil est le moyen rapide d'en trouver un.",
+    "switcherTitle": "Sélecteur de profil",
+    "switcherDesc": "Une liste avec recherche des profils ouverts, accessible depuis la page Profils ou par un raccourci clavier qui fonctionne depuis n'importe quel programme.",
+    "shortcutLabel": "Raccourci",
+    "shortcutHint": "Cliquez dans la zone et appuyez sur les touches voulues.",
+    "shortcutPress": "Appuyez sur les touches...",
+    "shortcutReset": "Utiliser celui par défaut",
+    "shortcutActive": "Actif : {{shortcut}}",
+    "shortcutOff": "Le raccourci est désactivé. Le bouton de la page Profils ouvre toujours le sélecteur.",
+    "errEmpty": "Appuyez sur une combinaison de touches.",
+    "errFormat": "Cette combinaison n'est pas valide.",
+    "errNoModifier": "Utilisez au moins Ctrl, Alt ou Cmd avec une touche.",
+    "errNoKey": "Ajoutez une touche à la combinaison.",
+    "errReserved": "Le système utilise cette combinaison. Choisissez-en une autre.",
+    "errInUse": "Un autre programme utilise déjà cette combinaison. Choisissez-en une autre.",
+    "onlyActiveTitle": "Afficher seulement le profil actif",
+    "onlyActiveDesc": "Quand vous passez à un profil, les autres fenêtres empilées sont réduites."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Appliqué au lancement"
   },

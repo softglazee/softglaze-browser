@@ -15,6 +15,8 @@ const { applyBrandWindowIcon } = require('./windowIcon');
 const { renderStartPage, hostedStartUrl, profileSummary, HOSTED_START_URL } = require('./startPage');
 const platform = require('./platform');
 const { launchChrome, describeLaunchError } = require('./launchEndpoint');
+const windowLayout = require('./windowLayout');
+const hostDisplay = require('./hostDisplay');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
 // (userData when packaged, project root in dev). browserDownloader does not require this module.
 const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT, FP_CHROMIUM_VERSION, fpChromiumCatalog, pinnedFpChromiumBinary } = require('./browserDownloader');
@@ -4026,8 +4028,18 @@ async function launchProfileSessionNow(options = {}) {
   // Extensions load only into this profile via launch args; nothing is written to system policy.
   const extensionArg = extensionDirs.join(',');
 
+  // Stacked windows: every stacked profile opens at the same rectangle, centred in the work area, in
+  // place of where Chrome would put it. Never larger than the screen the profile reports, so the
+  // window stays inside it. Without a readable work area (no display yet) only the size is set.
+  let stackedWin = null;
+  if (browserSettings.windowStacked === true && !headless) {
+    const workArea = hostDisplay.hostWorkArea();
+    const reported = fpConfig.availW ? { availW: fpConfig.availW, availH: fpConfig.availH } : null;
+    stackedWin = workArea ? windowLayout.stackedRect(workArea, reported) : null;
+  }
   const args = [
-    `--window-size=${launchWin.width},${launchWin.height}`,
+    `--window-size=${stackedWin ? stackedWin.width : launchWin.width},${stackedWin ? stackedWin.height : launchWin.height}`,
+    ...(stackedWin ? [`--window-position=${stackedWin.x},${stackedWin.y}`] : []),
     '--no-first-run',
     '--no-default-browser-check',
     '--disable-dev-shm-usage',
@@ -4610,6 +4622,7 @@ async function launchProfileSessionNow(options = {}) {
     // The profile's screen (and Android viewport) override, or null: a full-page screenshot resets
     // device metrics, and the AI page tools put this back (reapplyScreenMetrics).
     screenMetrics: fpLate.deviceMetrics || null,
+    windowStacked: Boolean(stackedWin), // opened in the deck: "only the active profile" minimises these
     createdAt: new Date()
   });
   sessionRegistered = true;
@@ -5822,6 +5835,68 @@ async function reapplyScreenMetrics(page, metrics) {
   try { await client.send('Emulation.setDeviceMetricsOverride', metrics); return true; } catch (e) { return false; }
 }
 
+// ---- Window control (the window of a running Chromium profile, over CDP) ----
+// The window's CDP id and bounds, from a live page of the session.
+async function sessionWindow(session) {
+  const cdp = await sessionCdpSession(session);
+  try {
+    const { windowId, bounds } = await cdp.send('Browser.getWindowForTarget');
+    return { cdp, windowId, bounds };
+  } catch (e) {
+    try { await cdp.detach(); } catch (e2) { /* gone */ }
+    throw e;
+  }
+}
+
+// Moves and resizes the window. A minimised, maximised or full-screen window is first returned to the
+// normal state, because CDP refuses a rectangle together with another state.
+async function setSessionWindowRect(sessionId, rect) {
+  const session = activeSessions.get(String(sessionId || '').trim());
+  if (!session || !session.browser) return false;
+  const { cdp, windowId, bounds } = await sessionWindow(session);
+  try {
+    if (bounds && bounds.windowState && bounds.windowState !== 'normal') {
+      await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'normal' } });
+    }
+    await cdp.send('Browser.setWindowBounds', { windowId, bounds: {
+      left: Math.round(rect.x), top: Math.round(rect.y), width: Math.round(rect.width), height: Math.round(rect.height)
+    } });
+    return true;
+  } finally { try { await cdp.detach(); } catch (e) { /* gone */ } }
+}
+
+async function setSessionWindowState(sessionId, state) {
+  const session = activeSessions.get(String(sessionId || '').trim());
+  if (!session || !session.browser) return false;
+  const { cdp, windowId, bounds } = await sessionWindow(session);
+  try {
+    if (!bounds || bounds.windowState !== state) await cdp.send('Browser.setWindowBounds', { windowId, bounds: { windowState: state } });
+    return true;
+  } finally { try { await cdp.detach(); } catch (e) { /* gone */ } }
+}
+
+// Brings the profile's window to the front: restores it when minimised, then raises the tab the user
+// was looking at (the one whose page is visible), so switching never changes the tab.
+async function focusSession(sessionId) {
+  const session = activeSessions.get(String(sessionId || '').trim());
+  if (!session || !session.browser) return false;
+  try { await setSessionWindowState(sessionId, 'normal'); } catch (e) { /* the raise below still works */ }
+  let pages = [];
+  try { pages = (await session.browser.pages()).filter((p) => { try { return !p.isClosed(); } catch (e) { return false; } }); } catch (e) { pages = []; }
+  const visible = await Promise.all(pages.map((p) => Promise.race([
+    p.evaluate(() => document.visibilityState === 'visible').catch(() => false),
+    new Promise((resolve) => setTimeout(() => resolve(false), 800))
+  ])));
+  const target = pages[visible.findIndex(Boolean)] || pages[pages.length - 1] || session.page;
+  if (!target) return false;
+  try { await target.bringToFront(); return true; } catch (e) { return false; }
+}
+
+// For the arrange and switcher commands: who is running and how to reach each window.
+function listWindowSessions() {
+  return Array.from(activeSessions.entries()).map(([sessionId, s]) => ({ sessionId, pid: s.pid || null, stacked: Boolean(s.windowStacked), engine: 'chromium' }));
+}
+
 function listActiveSessions() {
   return Array.from(activeSessions.entries()).map(([sessionId, session]) => ({
     id: sessionId,
@@ -5848,6 +5923,10 @@ module.exports = {
   PUPPETEER_DEFAULT_ARGS_TO_DROP,
   // Exported for tests: whether a Chromium launch uses the anti-detect engine.
   resolveEngineMode,
+  setSessionWindowRect,
+  setSessionWindowState,
+  focusSession,
+  listWindowSessions,
   // Shared with the Firefox engine (and tests): how a profile browser ended.
   classifyBrowserExit,
   waitForProcessExit,

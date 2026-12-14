@@ -57,6 +57,8 @@
     "tags": "Теги",
     "tagsHint": "(необов'язково, через кому)",
     "tagsPlaceholder": "наприклад, партія1, vip",
+    "stackedWindows": "Відкривати вікна стосом",
+    "stackedWindowsHint": "(одне спільне місце й розмір)",
     "newGroupName": "Назва нової групи",
     "newGroupPlaceholder": "напр., Facebook US партія",
     "save": "Зберегти",

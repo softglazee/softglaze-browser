@@ -1,7 +1,7 @@
 'use strict';
 const path = require('node:path');
 const fs = require('node:fs');
-const { app, BrowserWindow, shell, session, protocol, ipcMain } = require('electron');
+const { app, BrowserWindow, shell, session, protocol, ipcMain, globalShortcut, screen } = require('electron');
 const { attachContextMenu } = require('./contextMenu');
 const { killTrackedOrphans } = require('./orphanCleanup');
 
@@ -231,9 +231,97 @@ function createMainWindow() {
 
   mainWindow.on('closed', () => {
     mainWindow = null;
+    // A hidden switcher would keep the app alive after the last visible window closed.
+    if (switcherWindow && !switcherWindow.isDestroyed()) switcherWindow.destroy();
+    switcherWindow = null;
   });
 
   return mainWindow;
+}
+
+// ---- Profile switcher: a small always-on-top window with the running profiles, opened by a global
+// shortcut (works while the main window is hidden or minimised) or from the Profiles page. It loads the
+// same app at #/switcher; ipcHandlers.js decides what it lists and does (switcher:* channels).
+let switcherWindow = null;
+let switcherAccelerator = null; // the shortcut currently registered
+let switcherError = null;
+const SWITCHER_SIZE = { width: 480, height: 580 };
+
+function createSwitcherWindow() {
+  const win = new BrowserWindow({
+    ...SWITCHER_SIZE,
+    show: false,
+    frame: false,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    alwaysOnTop: true,
+    title: 'SoftGlaze profile switcher',
+    backgroundColor: '#020617',
+    webPreferences: {
+      preload: getPreloadPath(),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+      allowRunningInsecureContent: false,
+      devTools: isDev
+    }
+  });
+  win.setAlwaysOnTop(true, 'pop-up-menu');
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (event) => event.preventDefault());
+  // Clicking anywhere else closes it, as a menu does.
+  win.on('blur', () => {
+    setTimeout(() => { if (!win.isDestroyed() && !win.isFocused()) win.hide(); }, 150);
+  });
+  win.on('closed', () => { if (switcherWindow === win) switcherWindow = null; });
+  const base = isDev ? (process.env.VITE_DEV_SERVER_URL || 'http://127.0.0.1:5173') : `${APP_SCHEME}://local/index.html`;
+  win.loadURL(`${base}#/switcher`);
+  return win;
+}
+
+function showSwitcher() {
+  if (!switcherWindow || switcherWindow.isDestroyed()) switcherWindow = createSwitcherWindow();
+  const win = switcherWindow;
+  // On the display where the pointer is, in the middle of its work area.
+  try {
+    const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+    win.setPosition(Math.round(area.x + (area.width - SWITCHER_SIZE.width) / 2), Math.round(area.y + (area.height - SWITCHER_SIZE.height) / 3));
+  } catch (e) { /* keep the last position */ }
+  const reveal = () => {
+    if (win.isDestroyed()) return;
+    win.show();
+    win.focus();
+    require('./ipcHandlers').announceSwitcherShown(win.webContents);
+  };
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', reveal); else reveal();
+}
+
+function hideSwitcher() {
+  if (switcherWindow && !switcherWindow.isDestroyed()) switcherWindow.hide();
+}
+
+function toggleSwitcher() {
+  if (switcherWindow && !switcherWindow.isDestroyed() && switcherWindow.isVisible() && switcherWindow.isFocused()) { hideSwitcher(); return false; }
+  showSwitcher();
+  return true;
+}
+
+// Registers (or removes) the global shortcut for the saved settings: { enabled, shortcut }.
+function applySwitcherSettings(settings) {
+  if (switcherAccelerator) { try { globalShortcut.unregister(switcherAccelerator); } catch (e) { /* already gone */ } switcherAccelerator = null; }
+  switcherError = null;
+  if (!settings || settings.enabled === false) return { registered: false, error: null };
+  try {
+    if (globalShortcut.register(settings.shortcut, toggleSwitcher)) { switcherAccelerator = settings.shortcut; return { registered: true, error: null }; }
+    switcherError = 'inUse';
+  } catch (e) {
+    switcherError = 'invalid';
+  }
+  return { registered: false, error: switcherError };
 }
 
 function configureSessionSecurity() {
@@ -338,6 +426,18 @@ try {
 
   createMainWindow();
 
+  // The profile switcher: its window and global shortcut are Electron's, what it lists and does is ipcHandlers'.
+  {
+    const ipc = require('./ipcHandlers');
+    ipc.setSwitcherHost({
+      toggle: toggleSwitcher,
+      hide: hideSwitcher,
+      apply: applySwitcherSettings,
+      state: () => ({ registered: Boolean(switcherAccelerator), error: switcherError })
+    });
+    ipc.startSwitcher().catch((e) => console.warn('[switcher] start failed:', e && e.message));
+  }
+
   // Off unless the build is packaged, code-signed and has an update feed (see updater.js). Starts a
   // few seconds after launch so it never delays the window.
   setTimeout(() => {
@@ -366,6 +466,8 @@ try {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
   });
 });
+
+app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) { /* closing anyway */ } });
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

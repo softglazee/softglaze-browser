@@ -74,6 +74,28 @@
     "noteLabel": "注意：",
     "noteBody": "此后台任务在 Electron 主进程中运行，因此即使应用最小化或你在页面间切换，检测也会持续进行。健康结果会直接以状态标记的形式显示在代理池中。"
   },
+  "windows": {
+    "stackedTitle": "堆叠窗口",
+    "stackedDesc": "配置文件窗口在同一位置以同一大小打开，而不是散乱分布，使许多已打开的配置文件保持整洁。每个配置文件都可以覆盖此设置。Firefox 窗口在打开后移动（仅 Windows）。",
+    "taskbarTitle": "所有配置文件共用一个任务栏按钮 (Windows)",
+    "taskbarDesc": "所有已打开的配置文件窗口共用一个任务栏按钮，而不是每个一个。实验性功能：Windows 会在这一个按钮内显示这些配置文件，配置文件切换器是快速找到某一个的方式。",
+    "switcherTitle": "配置文件切换器",
+    "switcherDesc": "可搜索的已打开配置文件列表，可从配置文件页面打开，或使用在任何程序中都有效的键盘快捷键。",
+    "shortcutLabel": "快捷键",
+    "shortcutHint": "点击输入框并按下你想要的按键。",
+    "shortcutPress": "请按下按键...",
+    "shortcutReset": "使用默认值",
+    "shortcutActive": "已启用：{{shortcut}}",
+    "shortcutOff": "快捷键已关闭。配置文件页面上的按钮仍可打开切换器。",
+    "errEmpty": "请按下一个组合键。",
+    "errFormat": "该组合键无效。",
+    "errNoModifier": "请使用 Ctrl、Alt 或 Cmd 中至少一个，再加一个按键。",
+    "errNoKey": "请在组合中加入一个按键。",
+    "errReserved": "系统正在使用该组合键。请选择其他组合。",
+    "errInUse": "其他程序已在使用该组合键。请选择其他组合。",
+    "onlyActiveTitle": "只显示当前配置文件",
+    "onlyActiveDesc": "切换到某个配置文件时，其他堆叠的窗口会被最小化。"
+  },
   "toggleRow": {
     "appliedAtLaunch": "启动时应用"
   },

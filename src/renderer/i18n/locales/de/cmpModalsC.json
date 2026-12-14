@@ -57,6 +57,8 @@
     "tags": "Tags",
     "tagsHint": "(optional, durch Kommas getrennt)",
     "tagsPlaceholder": "z. B. batch1, vip",
+    "stackedWindows": "Fenster gestapelt öffnen",
+    "stackedWindowsHint": "(eine gemeinsame Position und Größe)",
     "newGroupName": "Name der neuen Gruppe",
     "newGroupPlaceholder": "z. B. Facebook-US-Serie",
     "save": "Speichern",

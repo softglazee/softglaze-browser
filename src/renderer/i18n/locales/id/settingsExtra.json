@@ -74,6 +74,28 @@
     "noteLabel": "Catatan:",
     "noteBody": "Tugas latar belakang ini berjalan di proses utama Electron, jadi pengecekan tetap berlanjut meski aplikasi diminimalkan atau Anda berpindah halaman. Hasil kesehatan ditampilkan langsung sebagai lencana status di Kumpulan proxy."
   },
+  "windows": {
+    "stackedTitle": "Jendela bertumpuk",
+    "stackedDesc": "Jendela profil terbuka di satu posisi dan ukuran bersama, bukan tersebar, agar banyak profil terbuka tetap rapi. Setiap profil dapat menggantinya. Jendela Firefox dipindahkan setelah terbuka (hanya Windows).",
+    "taskbarTitle": "Satu tombol bilah tugas untuk semua profil (Windows)",
+    "taskbarDesc": "Semua jendela profil yang terbuka berbagi satu tombol bilah tugas, bukan satu per profil. Eksperimental: Windows menampilkan profil di dalam satu tombol itu, dan pengalih profil adalah cara cepat untuk menemukannya.",
+    "switcherTitle": "Pengalih profil",
+    "switcherDesc": "Daftar profil terbuka yang dapat dicari, dibuka dari halaman Profil atau dengan pintasan keyboard yang bekerja dari program apa pun.",
+    "shortcutLabel": "Pintasan",
+    "shortcutHint": "Klik kotak lalu tekan tombol yang diinginkan.",
+    "shortcutPress": "Tekan tombolnya...",
+    "shortcutReset": "Pakai default",
+    "shortcutActive": "Aktif: {{shortcut}}",
+    "shortcutOff": "Pintasan nonaktif. Tombol di halaman Profil tetap membuka pengalih.",
+    "errEmpty": "Tekan kombinasi tombol.",
+    "errFormat": "Kombinasi itu tidak valid.",
+    "errNoModifier": "Gunakan setidaknya Ctrl, Alt, atau Cmd bersama satu tombol.",
+    "errNoKey": "Tambahkan satu tombol ke kombinasi.",
+    "errReserved": "Sistem memakai kombinasi itu. Pilih yang lain.",
+    "errInUse": "Program lain sudah memakai kombinasi itu. Pilih yang lain.",
+    "onlyActiveTitle": "Hanya tampilkan profil aktif",
+    "onlyActiveDesc": "Saat beralih ke profil, jendela bertumpuk lainnya diminimalkan."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Berlaku saat dibuka"
   },

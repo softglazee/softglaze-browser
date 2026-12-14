@@ -74,6 +74,28 @@
     "noteLabel": "Lưu ý:",
     "noteBody": "Tác vụ nền này chạy trong tiến trình chính của Electron, nên việc kiểm tra vẫn tiếp tục ngay cả khi ứng dụng thu nhỏ hoặc bạn chuyển giữa các trang. Kết quả tình trạng hiện trực tiếp dưới dạng huy hiệu trạng thái trong Kho proxy."
   },
+  "windows": {
+    "stackedTitle": "Cửa sổ xếp chồng",
+    "stackedDesc": "Cửa sổ hồ sơ mở ở một vị trí và kích thước chung thay vì rải rác, để nhiều hồ sơ đang mở vẫn gọn gàng. Mỗi hồ sơ có thể ghi đè. Cửa sổ Firefox được di chuyển sau khi mở (chỉ Windows).",
+    "taskbarTitle": "Một nút thanh tác vụ cho mọi hồ sơ (Windows)",
+    "taskbarDesc": "Mọi cửa sổ hồ sơ đang mở dùng chung một nút trên thanh tác vụ thay vì mỗi hồ sơ một nút. Thử nghiệm: Windows hiển thị các hồ sơ bên trong nút đó, và trình chuyển hồ sơ là cách nhanh để tìm một hồ sơ.",
+    "switcherTitle": "Trình chuyển hồ sơ",
+    "switcherDesc": "Danh sách hồ sơ đang mở có tìm kiếm, mở từ trang Hồ sơ hoặc bằng phím tắt hoạt động từ mọi chương trình.",
+    "shortcutLabel": "Phím tắt",
+    "shortcutHint": "Nhấp vào ô và nhấn các phím bạn muốn.",
+    "shortcutPress": "Nhấn các phím...",
+    "shortcutReset": "Dùng mặc định",
+    "shortcutActive": "Đang bật: {{shortcut}}",
+    "shortcutOff": "Phím tắt đang tắt. Nút ở trang Hồ sơ vẫn mở trình chuyển.",
+    "errEmpty": "Nhấn một tổ hợp phím.",
+    "errFormat": "Tổ hợp đó không hợp lệ.",
+    "errNoModifier": "Dùng ít nhất một trong Ctrl, Alt hoặc Cmd cùng một phím.",
+    "errNoKey": "Thêm một phím vào tổ hợp.",
+    "errReserved": "Hệ thống đang dùng tổ hợp đó. Hãy chọn tổ hợp khác.",
+    "errInUse": "Chương trình khác đã dùng tổ hợp đó. Hãy chọn tổ hợp khác.",
+    "onlyActiveTitle": "Chỉ hiện hồ sơ đang dùng",
+    "onlyActiveDesc": "Khi chuyển sang một hồ sơ, các cửa sổ xếp chồng còn lại được thu nhỏ."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Áp dụng khi khởi chạy"
   },

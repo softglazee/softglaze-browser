@@ -57,6 +57,8 @@
     "tags": "标签",
     "tagsHint": "（可选，用逗号分隔）",
     "tagsPlaceholder": "例如 batch1, vip",
+    "stackedWindows": "堆叠打开窗口",
+    "stackedWindowsHint": "（同一位置和大小）",
     "newGroupName": "新分组名称",
     "newGroupPlaceholder": "例如：Facebook 美国批次",
     "save": "保存",

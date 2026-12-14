@@ -74,6 +74,28 @@
     "noteLabel": "注意：",
     "noteBody": "此背景任務在 Electron 主處理程序中執行，因此即使應用程式最小化或你在頁面間切換，檢測也會持續進行。健康結果會直接以狀態標記的形式顯示在代理池中。"
   },
+  "windows": {
+    "stackedTitle": "堆疊視窗",
+    "stackedDesc": "設定檔視窗在同一位置以同一大小開啟，而不是散亂分布，讓許多已開啟的設定檔保持整齊。每個設定檔都可以覆寫此設定。Firefox 視窗在開啟後移動（僅 Windows）。",
+    "taskbarTitle": "所有設定檔共用一個工作列按鈕 (Windows)",
+    "taskbarDesc": "所有已開啟的設定檔視窗共用一個工作列按鈕，而不是每個一個。實驗性功能：Windows 會在這一個按鈕內顯示這些設定檔，設定檔切換器是快速找到某一個的方式。",
+    "switcherTitle": "設定檔切換器",
+    "switcherDesc": "可搜尋的已開啟設定檔清單，可從設定檔頁面開啟，或使用在任何程式中都有效的鍵盤快速鍵。",
+    "shortcutLabel": "快速鍵",
+    "shortcutHint": "點擊輸入框並按下你想要的按鍵。",
+    "shortcutPress": "請按下按鍵...",
+    "shortcutReset": "使用預設值",
+    "shortcutActive": "已啟用：{{shortcut}}",
+    "shortcutOff": "快速鍵已關閉。設定檔頁面上的按鈕仍可開啟切換器。",
+    "errEmpty": "請按下一個組合鍵。",
+    "errFormat": "該組合鍵無效。",
+    "errNoModifier": "請使用 Ctrl、Alt 或 Cmd 中至少一個，再加一個按鍵。",
+    "errNoKey": "請在組合中加入一個按鍵。",
+    "errReserved": "系統正在使用該組合鍵。請選擇其他組合。",
+    "errInUse": "其他程式已在使用該組合鍵。請選擇其他組合。",
+    "onlyActiveTitle": "只顯示目前的設定檔",
+    "onlyActiveDesc": "切換到某個設定檔時，其他堆疊的視窗會被最小化。"
+  },
   "toggleRow": {
     "appliedAtLaunch": "啟動時套用"
   },

@@ -42,7 +42,11 @@ const {
   retryBlockedPage,
   isRecordingMacro,
   getAutomationPage,
-  reapplyScreenMetrics
+  reapplyScreenMetrics,
+  focusSession,
+  setSessionWindowRect,
+  setSessionWindowState,
+  listWindowSessions
 } = require('./browserEngine');
 const i18nMain = require('./i18nMain');
 const blockDetect = require('./blockDetect');
@@ -70,6 +74,8 @@ const { doNotTrackChoice } = require('./doNotTrack');
 const profileOptions = require('./profileOptions');
 const batchOptions = require('./batchOptions');
 const profileTags = require('./profileTags');
+const windowLayout = require('./windowLayout');
+const windowControl = require('./windowControl');
 const migrationService = require('./migrationService');
 const extensionManager = require('./extensionManager');
 const profileArchive = require('./profileArchive');
@@ -420,6 +426,15 @@ const CHANNELS = Object.freeze({
   PROFILE_TAG_ASSIGN: 'profile:tag-assign',
   PROFILE_BULK_RENAME: 'profile:bulk-rename',
   PROFILE_RENAME: 'profile:rename',
+  PROFILE_SET_WINDOW_MODE: 'profile:set-window-mode',
+  SWITCHER_LIST: 'switcher:list',
+  SWITCHER_FOCUS: 'switcher:focus',
+  SWITCHER_ARRANGE: 'switcher:arrange',
+  SWITCHER_TOGGLE: 'switcher:toggle',
+  SWITCHER_HIDE: 'switcher:hide',
+  SWITCHER_STATE: 'switcher:state',
+  SWITCHER_CONFIGURE: 'switcher:configure',
+  SWITCHER_SHOWN: 'switcher:shown', // main -> switcher window push
 
   SESSION_LIST: 'session:list',
   SESSION_CLOSE: 'session:close',
@@ -7812,6 +7827,8 @@ async function batchGenerateProfiles(payload, run = {}) {
   // Optional tags for every profile of the run: an array or comma-separated text, cleaned the same way
   // as everywhere else (at most 20, 40 characters each, no duplicates).
   const batchTags = profileTags.cleanTagList(input.tags);
+  // Stacked windows for every profile of the run ('stacked'), or the Settings default ('auto').
+  const batchWindowMode = input.windowMode === 'stacked' ? 'stacked' : 'auto';
   const randomFp = input.randomFingerprint !== false; // on by default
   const distributeVersions = randomFp && !isFirefoxBatch && input.distributeVersions !== false && deviceClass !== 'mobile';
   const startupUrls = normalizeStartupUrls(input.startupUrls);
@@ -8036,6 +8053,7 @@ async function batchGenerateProfiles(payload, run = {}) {
       Object.assign(profilePayload, { browserCore: 'Firefox', browserVersion: 'Auto', antidetectEngine: false });
       delete profilePayload.browserBrand;
     }
+    if (batchWindowMode !== 'auto') profilePayload.browserSettings = { ...(profilePayload.browserSettings || {}), windowMode: batchWindowMode };
 
     try {
       const c = await createProfile(profilePayload);
@@ -9024,6 +9042,205 @@ async function listTags() {
   return collectTags(rows).sort((a, b) => a.localeCompare(b));
 }
 
+// ---- Window mode, the profile switcher and window arrangement ----
+// The Electron side (the always-on-top switcher window and the global shortcut) lives in main.js and is
+// handed over through setSwitcherHost; everything that decides what is listed, focused or arranged is here.
+let switcherHost = null;
+function setSwitcherHost(host) { switcherHost = host || null; }
+// Tells the switcher window it was just shown (it refreshes its list and focuses the search box).
+function announceSwitcherShown(webContents) {
+  try { if (webContents && !webContents.isDestroyed()) webContents.send(CHANNELS.SWITCHER_SHOWN); } catch (e) { /* window gone */ }
+}
+
+// Bulk "Window mode" for selected profiles: auto (follow Settings), stacked, free. Stored in the
+// profile's browserSettingsJson like engineMode, so no migration. Editing: profiles.edit and edit access.
+async function setProfilesWindowMode(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const ids = parseIdArray(input.ids);
+  const mode = String(input.mode || '');
+  if (!windowLayout.WINDOW_MODES.includes(mode)) throw new Error('Window mode must be auto, stacked or free.');
+  const db = getPrisma();
+  const { allowed, denied } = await partitionAccessibleProfileIds(ids, { requireEdit: true });
+  const rows = allowed.length ? await db.profile.findMany({ where: { id: { in: allowed } }, select: { id: true, browserSettingsJson: true } }) : [];
+  let updated = 0;
+  for (const r of rows) {
+    let per = {};
+    try { per = r.browserSettingsJson ? JSON.parse(r.browserSettingsJson) : {}; } catch (e) { per = {}; }
+    if (!per || typeof per !== 'object' || Array.isArray(per)) per = {};
+    if ((per.windowMode || 'auto') === mode) continue;
+    if (mode === 'auto') delete per.windowMode; else per.windowMode = mode;
+    await db.profile.update({ where: { id: r.id }, data: { browserSettingsJson: Object.keys(per).length ? JSON.stringify(per) : null } });
+    await logActivity(db, r.id, 'update', `window mode: ${mode}`).catch(() => {});
+    updated += 1;
+  }
+  return { updated, skipped: denied.length, mode };
+}
+
+// Opt-in (Settings > Windows): every profile window gets the same System.AppUserModel.ID, so Windows
+// shows one taskbar button for all of them instead of one per profile. Windows only; best effort.
+function groupInTaskbar(globalSettings, pid) {
+  if (process.platform !== 'win32' || !pid || !(globalSettings.windows && globalSettings.windows.taskbarGroup)) return;
+  windowControl.run([{ pid, action: 'group' }], { waitMs: 20000 }).catch(() => {});
+}
+
+// Firefox: move its window into the deck once it exists (no CDP, no window-position flag).
+async function placeFirefoxInDeck(sessionId) {
+  const ff = firefoxEngine.listFirefoxSessions().find((s) => String(s.sessionId) === String(sessionId));
+  const wa = require('./hostDisplay').hostWorkArea();
+  if (!ff || !ff.pid || !wa) return;
+  const rect = windowLayout.stackedRect(wa, null);
+  const k = wa.scaleFactor || 1;
+  await windowControl.run([{ pid: ff.pid, action: 'move', rect: { x: rect.x * k, y: rect.y * k, width: rect.width * k, height: rect.height * k } }], { waitMs: 20000 });
+}
+
+// The running sessions this member may see, from both engines, with the pid the window helper needs.
+async function visibleRunningSessions() {
+  const sessions = await listSessionsForViewer();
+  const pids = new Map([...listWindowSessions().map((s) => [String(s.sessionId), s]), ...firefoxEngine.listFirefoxSessions().map((s) => [String(s.sessionId), { pid: s.pid, engine: 'firefox' }])]);
+  return sessions.map((s) => ({ ...s, pid: (pids.get(String(s.sessionId)) || {}).pid || null, engine: s.engine === 'firefox' ? 'firefox' : 'chromium' }));
+}
+
+async function switcherSettingsNow() {
+  try { return windowLayout.switcherSettings(((await getGlobalSettings()).windows || {}).switcher); }
+  catch (e) { return windowLayout.switcherSettings(null); }
+}
+
+// The switcher's rows: running profiles with group, tag chips (colours as in the Profiles page) and
+// the proxy country. An empty list with locked: true while the database is locked or nobody is signed in.
+async function switcherList() {
+  let sessions = [];
+  try { sessions = await visibleRunningSessions(); } catch (e) { return { rows: [], locked: true, settings: await switcherSettingsNow() }; }
+  const settings = await switcherSettingsNow();
+  if (!sessions.length) return { rows: [], locked: false, settings };
+  const db = getPrisma();
+  const ids = sessions.map((s) => Number(s.sessionId)).filter((n) => Number.isInteger(n) && n > 0);
+  const profiles = ids.length ? await db.profile.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, title: true, tags: true, browserCore: true, browserSettingsJson: true, group: { select: { name: true } }, proxy: { select: { host: true, lastCountry: true } } }
+  }) : [];
+  const colors = (await readSetting(profileTags.TAG_COLORS_SETTING, {})) || {};
+  const globalStacked = Boolean(((await getGlobalSettings()).windows || {}).stacked);
+  const rows = windowLayout.shapeSwitcherRows(sessions, profiles, { colors, tagColor: profileTags.tagColor, globalStacked });
+  return { rows, locked: false, settings };
+}
+
+// Brings a running profile's window to the front. Chromium: restore if minimised, then CDP raises the tab
+// the user was on; Windows: the helper then takes the foreground by process id (it is started from the
+// switcher window the user just clicked in, which holds the foreground, so Windows lets it). Firefox:
+// the helper only. "Only show the active profile" then minimises the other stacked windows.
+async function switcherFocus(payload) {
+  const input = requireObject(payload);
+  const id = parseId(input.id);
+  await assertCanAccessProfile(id);
+  const running = await visibleRunningSessions();
+  const target = running.find((s) => String(s.sessionId) === String(id));
+  if (!target) throw new Error('This profile is not open.');
+  const settings = await switcherSettingsNow();
+  if (target.engine === 'chromium') await focusSession(String(id)).catch(() => false);
+  const ops = [];
+  if (target.pid) ops.push({ pid: target.pid, action: 'focus' });
+  if (settings.onlyActive) {
+    const global = Boolean(((await getGlobalSettings()).windows || {}).stacked);
+    const db = getPrisma();
+    const others = running.filter((s) => String(s.sessionId) !== String(id));
+    const rows = others.length ? await db.profile.findMany({ where: { id: { in: others.map((s) => Number(s.sessionId)).filter(Boolean) } }, select: { id: true, browserSettingsJson: true } }) : [];
+    for (const r of rows) {
+      let per = {};
+      try { per = r.browserSettingsJson ? JSON.parse(r.browserSettingsJson) : {}; } catch (e) { per = {}; }
+      if (!windowLayout.resolveWindowMode(global, per)) continue; // only profiles in the deck
+      const s = others.find((x) => String(x.sessionId) === String(r.id));
+      if (!s) continue;
+      if (s.engine === 'chromium') await setSessionWindowState(String(r.id), 'minimized').catch(() => false);
+      else if (s.pid) ops.push({ pid: s.pid, action: 'minimize' });
+    }
+  }
+  if (ops.length) await windowControl.run(ops);
+  if (switcherHost && switcherHost.hide) switcherHost.hide();
+  return { focused: true, id };
+}
+
+// Stack / Cascade / Tile for running profiles (the ids, or every running one this member sees), on the
+// work area of the display under the pointer. Chromium over CDP in DIP; Firefox through the Windows
+// helper in physical pixels. Windows of a profile the member cannot see are never touched.
+async function switcherArrange(payload) {
+  await requirePermission('profiles.launch');
+  const input = requireObject(payload);
+  const mode = String(input.mode || '');
+  if (!['stack', 'cascade', 'tile'].includes(mode)) throw new Error('Arrange must be stack, cascade or tile.');
+  let running = await visibleRunningSessions();
+  if (Array.isArray(input.ids) && input.ids.length) {
+    const want = new Set(input.ids.map((v) => String(parseId(v))));
+    running = running.filter((s) => want.has(String(s.sessionId)));
+  }
+  running = running.sort((a, b) => Number(a.sessionId) - Number(b.sessionId));
+  const wa = require('./hostDisplay').hostWorkArea({ pointer: true });
+  if (!wa) throw new Error('The screen size could not be read.');
+  const rects = windowLayout.arrangeRects(mode, running.length, wa);
+  const k = wa.scaleFactor || 1;
+  const ops = [];
+  let arranged = 0;
+  let unsupported = 0;
+  for (let i = 0; i < running.length; i += 1) {
+    const s = running[i];
+    if (s.engine === 'chromium') {
+      if (await setSessionWindowRect(String(s.sessionId), rects[i]).catch(() => false)) arranged += 1; else unsupported += 1;
+    } else if (s.pid && process.platform === 'win32') {
+      const r = rects[i];
+      ops.push({ pid: s.pid, action: 'move', rect: { x: r.x * k, y: r.y * k, width: r.width * k, height: r.height * k } });
+      arranged += 1;
+    } else unsupported += 1;
+  }
+  if (ops.length) await windowControl.run(ops);
+  return { arranged, unsupported, mode };
+}
+
+async function switcherToggle() {
+  if (!switcherHost || !switcherHost.toggle) return { shown: false };
+  return { shown: Boolean(await switcherHost.toggle()) };
+}
+async function switcherHide() {
+  if (switcherHost && switcherHost.hide) switcherHost.hide();
+  return { hidden: true };
+}
+
+async function switcherState() {
+  const settings = await switcherSettingsNow();
+  const reg = switcherHost && switcherHost.state ? switcherHost.state() : { registered: false, error: null };
+  return { ...settings, registered: Boolean(reg.registered), error: reg.error || null, platform: process.platform, defaultShortcut: windowLayout.DEFAULT_SHORTCUT };
+}
+
+// Settings > Windows: turn the switcher on or off, change its shortcut, "only show the active profile".
+// A shortcut is checked first and registered before it is saved, so a refusal keeps the old one working.
+async function switcherConfigure(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const current = await switcherSettingsNow();
+  const next = { ...current };
+  if (input.enabled !== undefined) next.enabled = input.enabled === true;
+  if (input.onlyActive !== undefined) next.onlyActive = input.onlyActive === true;
+  if (input.shortcut !== undefined) {
+    const n = windowLayout.normalizeShortcut(input.shortcut);
+    if (!n.ok) return { ok: false, reason: n.reason, ...(await switcherState()) };
+    next.shortcut = n.accelerator;
+  }
+  const applied = switcherHost && switcherHost.apply ? switcherHost.apply(next) : { registered: false, error: null };
+  if (next.enabled && !applied.registered && switcherHost) {
+    // The system or another program owns the combination: keep the previous shortcut registered.
+    if (switcherHost.apply) switcherHost.apply(current);
+    return { ok: false, reason: 'inUse', ...(await switcherState()) };
+  }
+  const globalSettings = await getGlobalSettings();
+  await writeSetting('globalSettings', deepMergeSettings(globalSettings, { windows: { switcher: next } }));
+  return { ok: true, ...(await switcherState()) };
+}
+
+// At start-up (main.js, once the window exists): register the saved shortcut.
+async function startSwitcher() {
+  if (!switcherHost || !switcherHost.apply) return;
+  switcherHost.apply(await switcherSettingsNow());
+}
+
 // ---- Tag manager ----
 // Every tag on the profiles this member can see, with how many profiles carry it and its colour. The
 // colours are one workspace-wide map in the settings (tagColors), so Profile.tags stays a plain array.
@@ -9274,6 +9491,16 @@ async function launchProfileNow(payload) {
       // Already open: that browser keeps the member who launched it.
       if (ffSession && ffSession.alreadyRunning) undoLauncher();
       acquireProfileLock(id, ffSession.sessionId, launcher);
+      // Stacked windows: Firefox has no window flags for a position, so the new window is moved into the
+      // deck by its process id once it exists (Windows only; elsewhere it opens where Firefox puts it).
+      if (!ffSession.alreadyRunning) {
+        let ffPer = {};
+        try { ffPer = profile.browserSettingsJson ? JSON.parse(profile.browserSettingsJson) : {}; } catch (e) { ffPer = {}; }
+        if (windowLayout.resolveWindowMode(Boolean(globalSettings.windows && globalSettings.windows.stacked), ffPer)) {
+          placeFirefoxInDeck(ffSession.sessionId).catch(() => {});
+        }
+        groupInTaskbar(globalSettings, (firefoxEngine.listFirefoxSessions().find((s) => String(s.sessionId) === String(ffSession.sessionId)) || {}).pid);
+      }
       await db.profile.update({ where: { id }, data: { lastUsedAt: new Date(), launchCount: { increment: 1 } } }).catch(() => {});
       await logActivity(db, id, 'launch', `firefox session ${ffSession.sessionId}${ffRotated ? ` · rotated ${ffRotated.name}` : ''}`);
       noteStoreRatingLaunch(input);
@@ -9318,6 +9545,8 @@ async function launchProfileNow(payload) {
     browserSettings.profileEngineVersion = perProfileBrowser.engineVersion;
     // 'chrome' / 'engine' override the global anti-detect toggle for this launch; 'auto' or unset follows it.
     browserSettings.profileEngineMode = perProfileBrowser.engineMode;
+    // Stacked windows: this profile's choice (auto follows Settings > Windows) decides if it opens in the deck.
+    browserSettings.windowStacked = windowLayout.resolveWindowMode(Boolean(globalSettings.windows && globalSettings.windows.stacked), perProfileBrowser);
     const globalExtensionDirs = loadExtensions ? await extensionManager.resolveGlobalExtensionDirs() : [];
 
     undoLauncher = recordSessionLauncher(profile.id, launchedBy);
@@ -9343,6 +9572,7 @@ async function launchProfileNow(payload) {
     });
     // Already open: that browser keeps the member who launched it.
     if (session && session.alreadyRunning) undoLauncher();
+    else groupInTaskbar(globalSettings, (listWindowSessions().find((s) => String(s.sessionId) === String(session.sessionId)) || {}).pid);
 
     acquireProfileLock(id, session.sessionId, launcher);
     await db.profile.update({ where: { id }, data: { lastUsedAt: new Date(), launchCount: { increment: 1 } } }).catch(() => {});
@@ -11009,6 +11239,14 @@ const GLOBAL_SETTINGS_DEFAULTS = Object.freeze({
   sessionRestore: { enabled: true },
   crashRecovery: { autoRestart: false, maxRetries: 2 },
   memoryGuard: { enabled: false, lowFreePct: 12, recoverFreePct: 25 },
+  // Stacked windows: profile windows open at one shared rectangle (a deck) instead of scattered; a
+  // profile can follow this, or always / never stack (browserSettings.windowMode). switcher: the
+  // searchable list of running profiles, opened by a global keyboard shortcut.
+  windows: {
+    stacked: false,
+    taskbarGroup: false, // Windows: all profile windows share one taskbar button (opt-in)
+    switcher: { enabled: true, shortcut: 'CommandOrControl+Shift+Space', onlyActive: false } // onlyActive: minimise the other stacked windows
+  },
   // Saved profile-filter presets (name + filter state) - managed from the Profiles page.
   profileFilters: [],
   // `enabled` is the Smart Autofill master toggle; `firefox` also gates the Firefox WebExtension
@@ -18430,6 +18668,14 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.PROFILE_TAG_ASSIGN, assignTagToProfiles);
   registerHandler(CHANNELS.PROFILE_BULK_RENAME, bulkRenameProfiles);
   registerHandler(CHANNELS.PROFILE_RENAME, renameProfile);
+  registerHandler(CHANNELS.PROFILE_SET_WINDOW_MODE, setProfilesWindowMode);
+  registerHandler(CHANNELS.SWITCHER_LIST, switcherList);
+  registerHandler(CHANNELS.SWITCHER_FOCUS, switcherFocus);
+  registerHandler(CHANNELS.SWITCHER_ARRANGE, switcherArrange);
+  registerHandler(CHANNELS.SWITCHER_TOGGLE, switcherToggle);
+  registerHandler(CHANNELS.SWITCHER_HIDE, switcherHide);
+  registerHandler(CHANNELS.SWITCHER_STATE, switcherState);
+  registerHandler(CHANNELS.SWITCHER_CONFIGURE, switcherConfigure);
 
   registerHandler(CHANNELS.SESSION_LIST, () => listSessionsForViewer());
   registerHandler(CHANNELS.SESSION_CLOSE, closeSession);
@@ -18640,5 +18886,8 @@ module.exports = {
   shutdownIpcHandlers,
   attemptRememberedUnlock,
   whenSessionReady,
-  handleAuthProtocolUrl
+  handleAuthProtocolUrl,
+  setSwitcherHost,
+  announceSwitcherShown,
+  startSwitcher
 };

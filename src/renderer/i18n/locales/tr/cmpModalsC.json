@@ -57,6 +57,8 @@
     "tags": "Etiketler",
     "tagsHint": "(isteğe bağlı, virgülle ayırın)",
     "tagsPlaceholder": "örn. grup1, vip",
+    "stackedWindows": "Pencereleri üst üste aç",
+    "stackedWindowsHint": "(ortak bir konum ve boyut)",
     "newGroupName": "Yeni grup adı",
     "newGroupPlaceholder": "örn. Facebook US grubu",
     "save": "Kaydet",

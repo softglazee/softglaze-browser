@@ -74,6 +74,28 @@
     "noteLabel": "Hinweis:",
     "noteBody": "Diese Hintergrundaufgabe läuft im Electron-Hauptprozess, daher laufen die Prüfungen nahtlos weiter, auch wenn die App minimiert ist oder Sie zwischen Seiten wechseln. Die Ergebnisse erscheinen direkt als Status-Badges im Proxy-Pool."
   },
+  "windows": {
+    "stackedTitle": "Gestapelte Fenster",
+    "stackedDesc": "Profilfenster öffnen sich an einer gemeinsamen Position und in einer gemeinsamen Größe statt verstreut, damit viele offene Profile übersichtlich bleiben. Jedes Profil kann das überschreiben. Firefox-Fenster werden nach dem Öffnen verschoben (nur Windows).",
+    "taskbarTitle": "Eine Taskleistenschaltfläche für alle Profile (Windows)",
+    "taskbarDesc": "Alle geöffneten Profilfenster teilen sich eine Schaltfläche in der Taskleiste statt jeweils eine eigene. Experimentell: Windows zeigt die Profile innerhalb dieser einen Schaltfläche, und der Profilwechsler ist der schnelle Weg, eines zu finden.",
+    "switcherTitle": "Profilwechsler",
+    "switcherDesc": "Eine durchsuchbare Liste offener Profile, geöffnet über die Profilseite oder per Tastenkürzel, das in jedem Programm funktioniert.",
+    "shortcutLabel": "Tastenkürzel",
+    "shortcutHint": "Klicken Sie in das Feld und drücken Sie die gewünschten Tasten.",
+    "shortcutPress": "Tasten drücken ...",
+    "shortcutReset": "Standard verwenden",
+    "shortcutActive": "Aktiv: {{shortcut}}",
+    "shortcutOff": "Das Tastenkürzel ist aus. Die Schaltfläche auf der Profilseite öffnet den Wechsler weiterhin.",
+    "errEmpty": "Drücken Sie eine Tastenkombination.",
+    "errFormat": "Diese Kombination ist ungültig.",
+    "errNoModifier": "Verwenden Sie mindestens Strg, Alt oder Cmd zusammen mit einer Taste.",
+    "errNoKey": "Fügen Sie der Kombination eine Taste hinzu.",
+    "errReserved": "Das System verwendet diese Kombination. Wählen Sie eine andere.",
+    "errInUse": "Ein anderes Programm verwendet diese Kombination bereits. Wählen Sie eine andere.",
+    "onlyActiveTitle": "Nur das aktive Profil zeigen",
+    "onlyActiveDesc": "Beim Wechsel zu einem Profil werden die anderen gestapelten Fenster minimiert."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Gilt beim Start"
   },

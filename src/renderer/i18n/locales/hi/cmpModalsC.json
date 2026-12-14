@@ -57,6 +57,8 @@
     "tags": "टैग",
     "tagsHint": "(वैकल्पिक, अल्पविराम से अलग)",
     "tagsPlaceholder": "जैसे batch1, vip",
+    "stackedWindows": "विंडो स्टैक करके खोलें",
+    "stackedWindowsHint": "(एक साझा जगह और आकार)",
     "newGroupName": "नए ग्रुप का नाम",
     "newGroupPlaceholder": "जैसे Facebook US बैच",
     "save": "सेव करें",

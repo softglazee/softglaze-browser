@@ -74,6 +74,28 @@
     "noteLabel": "Nota:",
     "noteBody": "Esta tarea en segundo plano se ejecuta en el proceso principal de Electron, por lo que las comprobaciones continuarán sin interrupciones incluso cuando la aplicación esté minimizada o navegues entre páginas. Los resultados de salud se mostrarán directamente como insignias de estado dentro del Grupo de proxies."
   },
+  "windows": {
+    "stackedTitle": "Ventanas apiladas",
+    "stackedDesc": "Las ventanas de los perfiles se abren en una posición y un tamaño compartidos en lugar de dispersas, para que muchos perfiles abiertos sigan ordenados. Cada perfil puede cambiarlo. Las ventanas de Firefox se mueven después de abrirse (solo Windows).",
+    "taskbarTitle": "Un solo botón de la barra de tareas para todos los perfiles (Windows)",
+    "taskbarDesc": "Todas las ventanas de perfil abiertas comparten un botón de la barra de tareas en lugar de uno cada una. Experimental: Windows muestra los perfiles dentro de ese botón, y el selector de perfiles es la forma rápida de encontrar uno.",
+    "switcherTitle": "Selector de perfiles",
+    "switcherDesc": "Una lista con búsqueda de los perfiles abiertos, que se abre desde la página Perfiles o con un atajo de teclado que funciona desde cualquier programa.",
+    "shortcutLabel": "Atajo",
+    "shortcutHint": "Haz clic en el cuadro y pulsa las teclas que quieras.",
+    "shortcutPress": "Pulsa las teclas...",
+    "shortcutReset": "Usar el predeterminado",
+    "shortcutActive": "Activo: {{shortcut}}",
+    "shortcutOff": "El atajo está desactivado. El botón de la página Perfiles sigue abriendo el selector.",
+    "errEmpty": "Pulsa una combinación de teclas.",
+    "errFormat": "Esa combinación no es válida.",
+    "errNoModifier": "Usa al menos Ctrl, Alt o Cmd junto con una tecla.",
+    "errNoKey": "Añade una tecla a la combinación.",
+    "errReserved": "El sistema usa esa combinación. Elige otra.",
+    "errInUse": "Otro programa ya usa esa combinación. Elige otra.",
+    "onlyActiveTitle": "Mostrar solo el perfil activo",
+    "onlyActiveDesc": "Al cambiar a un perfil, las demás ventanas apiladas se minimizan."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Aplicado al iniciar"
   },

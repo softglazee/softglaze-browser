@@ -74,6 +74,28 @@
     "noteLabel": "Uwaga:",
     "noteBody": "To zadanie działa w tle w głównym procesie Electron, więc testy trwają bez przerwy, nawet gdy aplikacja jest zminimalizowana lub przechodzisz między stronami. Wyniki pojawiają się jako znaczniki stanu bezpośrednio w Puli proxy."
   },
+  "windows": {
+    "stackedTitle": "Okna w stosie",
+    "stackedDesc": "Okna profili otwierają się we wspólnym miejscu i o wspólnym rozmiarze zamiast być rozrzucone, by wiele otwartych profili pozostało uporządkowanych. Każdy profil może to zmienić. Okna Firefoksa są przesuwane po otwarciu (tylko Windows).",
+    "taskbarTitle": "Jeden przycisk na pasku zadań dla wszystkich profili (Windows)",
+    "taskbarDesc": "Wszystkie otwarte okna profili współdzielą jeden przycisk na pasku zadań zamiast jednego na profil. Eksperymentalne: Windows pokazuje profile wewnątrz tego przycisku, a przełącznik profili to szybki sposób na znalezienie właściwego.",
+    "switcherTitle": "Przełącznik profili",
+    "switcherDesc": "Lista otwartych profili z wyszukiwaniem, otwierana ze strony Profile lub skrótem klawiszowym działającym w każdym programie.",
+    "shortcutLabel": "Skrót",
+    "shortcutHint": "Kliknij pole i naciśnij wybrane klawisze.",
+    "shortcutPress": "Naciśnij klawisze...",
+    "shortcutReset": "Użyj domyślnego",
+    "shortcutActive": "Aktywny: {{shortcut}}",
+    "shortcutOff": "Skrót jest wyłączony. Przycisk na stronie Profile nadal otwiera przełącznik.",
+    "errEmpty": "Naciśnij kombinację klawiszy.",
+    "errFormat": "Ta kombinacja jest nieprawidłowa.",
+    "errNoModifier": "Użyj co najmniej jednego z klawiszy Ctrl, Alt lub Cmd razem z innym klawiszem.",
+    "errNoKey": "Dodaj klawisz do kombinacji.",
+    "errReserved": "System używa tej kombinacji. Wybierz inną.",
+    "errInUse": "Inny program już używa tej kombinacji. Wybierz inną.",
+    "onlyActiveTitle": "Pokaż tylko aktywny profil",
+    "onlyActiveDesc": "Po przełączeniu na profil pozostałe okna w stosie są minimalizowane."
+  },
   "toggleRow": {
     "appliedAtLaunch": "Stosowane przy uruchomieniu"
   },

@@ -131,7 +131,7 @@ export default function BatchImportPage() {
   // Same contract as the Profiles page: proxySource ('group:<id>' | 'provider:<key>' | 'free') maps
   // to proxyGroupId/provider or the free source so only that selection is assigned.
   const handleQuickGenerate = async (config, onProgress) => {
-    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced, tags } = config;
+    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced, tags, windowMode } = config;
     if (onProgress) onProgress(0, count);
     const { proxySource: source, proxyGroupId, provider } = quickGenProxyFields(proxySource);
     const result = await softglazeApi.profiles.batchGenerate({
@@ -146,6 +146,7 @@ export default function BatchImportPage() {
       screenSize, // { width, height } for 'fixed'
       advanced, // the Advanced fingerprint choices (batchOptions.js validates them)
       tags, // optional tags for every profile (comma-separated text; main cleans them)
+      windowMode, // 'stacked' to open every window in the deck; 'auto' follows Settings
       randomFingerprint: randomize,
       distributeVersions: randomize,
       startupUrls,
