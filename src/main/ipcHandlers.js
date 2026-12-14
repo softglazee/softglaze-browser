@@ -1162,9 +1162,10 @@ function extractFingerprintData(input) {
     // API caller is joined the same way, each entry whole (an array here was a database error).
     startupUrls: Array.isArray(input.startupUrls) ? normalizeStartupUrls(input.startupUrls) : input.startupUrls,
     platformAccounts: input.platformAccounts ? JSON.stringify(input.platformAccounts) : null,
-    // 2FA seed: undefined leaves it unchanged, '' clears it, otherwise the trimmed base32 secret is
-    // sealed at rest and decrypted only to mint a live token.
-    twoFactorSeed: input.twoFactorSeed === undefined ? undefined : (String(input.twoFactorSeed).trim() ? secretStore.seal(String(input.twoFactorSeed).trim()) : null),
+    // 2FA seed: undefined leaves it unchanged, '' or null clears it (null is how a profile with no seed
+    // comes back from profiles.list, so a caller that saves that record whole must not seal the word
+    // "null"), otherwise the trimmed base32 secret is sealed at rest and decrypted only to mint a live token.
+    twoFactorSeed: input.twoFactorSeed === undefined ? undefined : (input.twoFactorSeed !== null && String(input.twoFactorSeed).trim() ? secretStore.seal(String(input.twoFactorSeed).trim()) : null),
 
     // The editor's words; the retired "Proxy UDP" (and other spellings) become the mode they launch as.
     webrtc: input.webrtc === undefined ? undefined : (profileOptions.parseWebrtc(input.webrtc) || input.webrtc),

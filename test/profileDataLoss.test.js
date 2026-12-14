@@ -224,3 +224,14 @@ test('the builder emits each AnyIP flag exactly once', () => {
   assert.match(out, /sesstime_10080/, "the operator's own sesstime survives");
   assert.equal((out.match(/sesstime_/g) || []).length, 1, 'exactly one sesstime flag');
 });
+
+// A profile with no 2FA seed comes back from profiles.list with twoFactorSeed: null. Saving that
+// record whole (an API caller, a script) must clear the seed, not seal the text "null" as a secret.
+test('a null 2FA seed clears it instead of saving "null" as a secret', () => {
+  const extract = loadExtract();
+  assert.equal(extract({ twoFactorSeed: null }).twoFactorSeed, null);
+  assert.equal(extract({ twoFactorSeed: '' }).twoFactorSeed, null);
+  assert.equal(extract({ twoFactorSeed: '  ' }).twoFactorSeed, null);
+  assert.equal(extract({}).twoFactorSeed, undefined);
+  assert.equal(extract({ twoFactorSeed: ' JBSWY3DPEHPK3PXP ' }).twoFactorSeed, 'sealed:JBSWY3DPEHPK3PXP');
+});
