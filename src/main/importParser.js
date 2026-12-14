@@ -65,6 +65,7 @@ const HEADER_ALIASES = Object.freeze({
   openUrl: ['open the specified url', 'open url', 'startup url', 'startup urls', 'specified url', 'urls'],
 
   enableSystemProxy: ['enable system proxy', 'system proxy'],
+  tags: ['profile tags', 'profile labels'],
   tagManagement: ['tag management', 'tag', 'tags'],
   systemProxyBehavior: ['system proxy behavior', 'proxy behavior'],
   country: ['country', 'country/region', 'region', 'geo', 'location', 'proxy country', 'target country'],
@@ -363,6 +364,9 @@ function parseWorkbookFile(filePath, opts = {}) {
     enableSystemProxy: findColumnIndex(headers, HEADER_ALIASES.enableSystemProxy),
     notes: findColumnIndex(headers, HEADER_ALIASES.notes),
     group: findColumnIndex(headers, HEADER_ALIASES.group),
+    // Profile.tags, written by the exporter as "Profile Tags". Exact names only: the looser legacy "tag"
+    // column below is another tool's group, and its fuzzy match must not claim this column.
+    tags: (() => { const norm = headers.map(normalizeHeader); for (const a of HEADER_ALIASES.tags) { const i = norm.indexOf(normalizeHeader(a)); if (i >= 0) return i; } return -1; })(),
     tagManagement: findColumnIndex(headers, HEADER_ALIASES.tagManagement),
     systemProxyBehavior: findColumnIndex(headers, HEADER_ALIASES.systemProxyBehavior),
     dataDirName: findColumnIndex(headers, HEADER_ALIASES.dataDirName),
@@ -454,8 +458,10 @@ function parseWorkbookFile(filePath, opts = {}) {
         openUrl: getCell(row, columns.openUrl),
         notes: getCell(row, columns.notes),
         // Falls back to a legacy "Group Management"-style tag column.
-        group: getCell(row, columns.group) || getCell(row, columns.tagManagement),
-        tagManagement: parseBooleanInt(getCell(row, columns.tagManagement)),
+        group: getCell(row, columns.group) || ((columns.tags >= 0 && columns.tagManagement === columns.tags) ? '' : getCell(row, columns.tagManagement)),
+        tagManagement: (columns.tags >= 0 && columns.tagManagement === columns.tags) ? 0 : parseBooleanInt(getCell(row, columns.tagManagement)),
+        // "a, b; c" -> ['a', 'b', 'c'] (cleaned again by main when the profile is created)
+        tags: columns.tags >= 0 ? String(getCell(row, columns.tags) || '').split(/[,;|]+/).map((s) => s.trim()).filter(Boolean).slice(0, 20) : [],
         systemProxyBehavior,
         dataDirName: getCell(row, columns.dataDirName) || title,
         country: getCell(row, columns.country),

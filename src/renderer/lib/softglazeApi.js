@@ -163,6 +163,7 @@ export const softglazeApi = {
     bulkAssignProxy: (payload) => getSoftglazeApi().profiles.bulkAssignProxy(payload),
     tagAssign: (ids, tag, mode) => getSoftglazeApi().profiles.tagAssign(ids, tag, mode),
     bulkRename: (payload) => getSoftglazeApi().profiles.bulkRename(payload),
+    rename: (id, title) => getSoftglazeApi().profiles.rename(id, title),
     bulkClose: (ids) => getSoftglazeApi().profiles.bulkClose(ids),
     grantAccess: (payload) => getSoftglazeApi().profiles.grantAccess(payload),
     revokeAccess: (payload) => getSoftglazeApi().profiles.revokeAccess(payload),
@@ -217,10 +218,14 @@ export const softglazeApi = {
     create: (payload) => getSoftglazeApi().groups.create(payload),
     update: (payload) => getSoftglazeApi().groups.update(payload),
     delete: (id) => getSoftglazeApi().groups.delete(id),
-    assign: (ids, groupId) => getSoftglazeApi().groups.assign(ids, groupId)
+    assign: (ids, groupId, newGroupName) => getSoftglazeApi().groups.assign(ids, groupId, newGroupName)
   },
   tags: {
-    list: () => getSoftglazeApi().tags.list()
+    list: () => getSoftglazeApi().tags.list(),
+    summary: () => getSoftglazeApi().tags.summary(),
+    rename: (from, to) => getSoftglazeApi().tags.rename(from, to),
+    recolor: (name, color) => getSoftglazeApi().tags.recolor(name, color),
+    remove: (name) => getSoftglazeApi().tags.remove(name)
   },
   sessions: {
     list: () => getSoftglazeApi().sessions.list(),

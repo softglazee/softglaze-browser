@@ -41,7 +41,7 @@ function runBatch(input) {
   const payloads = [];
   const chromium = /const CHROMIUM_PROXY_TYPES = [^\n]+\n/.exec(IPC);
   const ctx = {
-    batchOptions, proxyGate: require('../src/main/proxyGate'), proxyScope: require('../src/main/proxyScope'),
+    batchOptions, profileTags: require('../src/main/profileTags'), proxyGate: require('../src/main/proxyGate'), proxyScope: require('../src/main/proxyScope'),
     requireObject: (v) => v, requirePermission: async () => {},
     optionalString: (v) => { if (v == null) return null; const s = String(v).trim(); return s || null; },
     parseId: (v) => Number(v), normCountryCode: (v) => v, scopedProxyWhere: async (w) => w, assertCanAccessGroup: async () => {},

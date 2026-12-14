@@ -2,8 +2,11 @@ import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
+import MoveGroupModal from '@/components/MoveGroupModal.jsx';
+import TagManagerModal from '@/components/TagManagerModal.jsx';
+import { colorsFromSummary, matchesTagFilter, presetTags, tagColorOf, textOnColor, visibleTagChips } from '@/lib/profileTags.mjs';
 import { templateCsv } from '@/lib/profileImportTemplate.mjs';
-import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw, Upload } from 'lucide-react';
+import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw, Upload, FolderInput } from 'lucide-react';
 import EmptyState from '@/components/EmptyState.jsx';
 import PageHeader from '@/components/PageHeader.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -28,7 +31,7 @@ import ShareProfileModal from '@/components/ShareProfileModal.jsx';
 import GuardedButton from '@/components/ui/GuardedButton.jsx';
 import { usePermissions } from '@/lib/usePermissions.js';
 import { optionLabel, osVersionLabel } from '@/lib/profileOptionLabels.mjs';
-import { Pencil, GitCompare, Bookmark, Share2, Eye, EyeOff } from 'lucide-react';
+import { X, Pencil, GitCompare, Bookmark, Share2, Eye, EyeOff } from 'lucide-react';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { useDialog } from '@/lib/useDialog.js';
 import NameDialog from '@/components/NameDialog.jsx';
@@ -603,6 +606,11 @@ export default function ProfilesPage() {
   // Profiles that launched without the proxy's timezone because the geo lookup failed.
   // { [profileId]: true }
   const [geoWarnings, setGeoWarnings] = useState({});
+  // Click-to-rename: the profile being renamed, its draft name, and what went wrong.
+  const [renamingId, setRenamingId] = useState(null);
+  const [renameDraft, setRenameDraft] = useState('');
+  const [renameError, setRenameError] = useState('');
+  const [renameBusy, setRenameBusy] = useState(false);
   const [copied2fa, setCopied2fa] = useState(null); // profileId whose code was just copied
   const [leakProfile, setLeakProfile] = useState(null);
   const [captchaProfile, setCaptchaProfile] = useState(null);
@@ -648,7 +656,12 @@ export default function ProfilesPage() {
   // { id, os } the device name and MAC were last generated for, so an OS change gets a new pair.
   const identityOsRef = useRef({ id: undefined, os: undefined });
   const [filterGroup, setFilterGroup] = useState('all');
-  const [filterTag, setFilterTag] = useState('');
+  const [filterTags, setFilterTags] = useState([]); // several tags at once ...
+  const [filterTagMode, setFilterTagMode] = useState('any'); // ... any of them, or all of them
+  const [tagMenuOpen, setTagMenuOpen] = useState(false);
+  const [tagSummary, setTagSummary] = useState([]); // [{ name, count, color }] from main
+  const [showTagManager, setShowTagManager] = useState(false);
+  const [showMoveGroup, setShowMoveGroup] = useState(false);
   const [filterProxy, setFilterProxy] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [captchaFilter, setCaptchaFilter] = useState('all');
@@ -669,7 +682,7 @@ export default function ProfilesPage() {
     let list = profiles;
     if (filterGroup === 'ungrouped') list = list.filter((p) => p.groupId == null);
     else if (filterGroup !== 'all') list = list.filter((p) => p.groupId === Number(filterGroup));
-    if (filterTag) list = list.filter((p) => (p.tags || []).includes(filterTag));
+    if (filterTags.length) list = list.filter((p) => matchesTagFilter(p.tags, filterTags, filterTagMode));
     if (filterProxy === 'none') list = list.filter((p) => !p.proxyId);
     else if (filterProxy) list = list.filter((p) => p.proxyId === Number(filterProxy));
     if (filterStatus === 'running') list = list.filter((p) => runningIds.has(p.id));
@@ -695,7 +708,7 @@ export default function ProfilesPage() {
       });
     }
     return list;
-  }, [profiles, filterGroup, filterTag, filterProxy, filterStatus, runningIds, captchaFilter, captchaSort, captchaScores]);
+  }, [profiles, filterGroup, filterTags, filterTagMode, filterProxy, filterStatus, runningIds, captchaFilter, captchaSort, captchaScores]);
 
   // When the filter changes, drop selected ids that are no longer visible, so a bulk action never
   // touches hidden rows. Keyed on filter inputs only, so a background refresh keeps the selection.
@@ -709,7 +722,7 @@ export default function ProfilesPage() {
       prev.forEach((id) => { if (visible.has(id)) next.add(id); });
       return next.size === prev.size ? prev : next;
     });
-  }, [filterGroup, filterTag, filterProxy, filterStatus, captchaFilter, loadedSearch]);
+  }, [filterGroup, filterTags, filterTagMode, filterProxy, filterStatus, captchaFilter, loadedSearch]);
 
   // Selected ids still visible under the current filters and search, in table order. Bulk handlers
   // use this, never the raw set, so hidden rows are never launched, tagged or deleted.
@@ -722,7 +735,7 @@ export default function ProfilesPage() {
   const pageCount = pageSize === Infinity ? 1 : Math.max(1, Math.ceil(filteredProfiles.length / pageSize));
   const safePage = Math.min(page, pageCount);
   const pagedProfiles = pageSize === Infinity ? filteredProfiles : filteredProfiles.slice((safePage - 1) * pageSize, safePage * pageSize);
-  useEffect(() => { setPage(1); }, [filterGroup, filterTag, filterProxy, filterStatus, captchaFilter, captchaSort, pageSize]);
+  useEffect(() => { setPage(1); }, [filterGroup, filterTags, filterTagMode, filterProxy, filterStatus, captchaFilter, captchaSort, pageSize]);
 
   // CAPTCHA scores for the rows on screen, or for every profile while filtering or sorting by risk;
   // refreshed whenever the list reloads.
@@ -777,10 +790,11 @@ export default function ProfilesPage() {
   const loadData = useCallback(async () => {
     const seq = ++loadSeq.current;
     try {
-      const [profs, grps, tgs, pxs, sess, lockMap, pgs, freePxs] = await Promise.all([
+      const [profs, grps, tgs, tagInfo, pxs, sess, lockMap, pgs, freePxs] = await Promise.all([
         softglazeApi.profiles.list({ search }),
         softglazeApi.groups.list(),
         softglazeApi.tags.list(),
+        softglazeApi.tags.summary().catch(() => []),
         softglazeApi.proxies.list({ scope: 'paid' }),
         softglazeApi.sessions.list(),
         softglazeApi.profiles.getLocks().catch(() => ({})),
@@ -793,6 +807,7 @@ export default function ProfilesPage() {
       setLoadedSearch(search);
       setGroups(grps);
       setAllTags(tgs);
+      setTagSummary(Array.isArray(tagInfo) ? tagInfo : []);
       setAllProxies(pxs);
       setFreeProxies(Array.isArray(freePxs) ? freePxs : []);
       setProxyGroups(Array.isArray(pgs) ? pgs : []);
@@ -899,7 +914,7 @@ export default function ProfilesPage() {
   }, []);
 
   async function handleQuickGenerate(config, onProgress) {
-    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced } = config;
+    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced, tags } = config;
     if (onProgress) onProgress(0, count);
     // proxySource: '' = the paid pool, 'group:<id>', 'provider:<key>', or 'free' (free proxies only).
     const { proxySource: source, proxyGroupId, provider } = quickGenProxyFields(proxySource);
@@ -916,6 +931,7 @@ export default function ProfilesPage() {
       screenMode, // 'random' | 'host' | 'fixed'
       screenSize, // { width, height } for 'fixed'
       advanced, // the Advanced fingerprint choices (batchOptions.js validates them)
+      tags, // optional tags for every profile (comma-separated text; main cleans them)
       randomFingerprint: randomize,
       distributeVersions: randomize,
       startupUrls,
@@ -1501,6 +1517,42 @@ export default function ProfilesPage() {
     } catch (err) { setError(err.message); }
     finally { setBulkBusy(false); }
   }
+  function startRename(p) { setRenamingId(p.id); setRenameDraft(p.title || ''); setRenameError(''); }
+  function cancelRename() { if (renameBusy) return; setRenamingId(null); setRenameError(''); }
+  // Saved only by Enter or the check button, never by leaving the field. The list changes at once and
+  // goes back when main refuses.
+  async function saveRename(p) {
+    const title = renameDraft.trim();
+    if (!title) { setRenameError(t('row.renameEmpty')); return; }
+    if (title.length > 120) { setRenameError(t('row.renameTooLong')); return; }
+    if (title === p.title) { setRenamingId(null); return; }
+    const before = profiles;
+    setRenameBusy(true); setRenameError('');
+    setProfiles((cur) => cur.map((x) => (x.id === p.id ? { ...x, title } : x)));
+    try {
+      await softglazeApi.profiles.rename(p.id, title);
+      setRenamingId(null);
+      loadData();
+    } catch (err) {
+      setProfiles(before);
+      setRenameError((err && err.message) || t('row.renameError'));
+    } finally { setRenameBusy(false); }
+  }
+
+  // Bulk "Move to group": one group per profile (groups drive access); several lists use tags.
+  async function handleMoveToGroup(target) {
+    setBulkBusy(true); setError(''); setNotice('');
+    try {
+      const ids = visibleSelectedIds();
+      const res = await softglazeApi.groups.assign(ids, target.groupId ?? null, target.newGroupName);
+      setShowMoveGroup(false);
+      await loadData();
+      const bits = [t('moveGroup.moved', { count: (res && res.moved) || 0 })];
+      if (res && res.skipped > 0) bits.push(t('permNotes.skipped', { count: res.skipped }));
+      setNotice(bits.join(' '));
+    } catch (err) { setError(err.message); }
+    finally { setBulkBusy(false); }
+  }
   async function handleBulkRename() {
     const prefix = renamePrefix.trim();
     // Send ids in the current visible (filtered) order so the numbering matches the table.
@@ -1539,7 +1591,8 @@ export default function ProfilesPage() {
   function applyPreset(preset) {
     if (!preset) return;
     setFilterGroup(preset.group ?? 'all');
-    setFilterTag(preset.tag ?? '');
+    setFilterTags(presetTags(preset)); // a filter saved with one tag keeps working
+    setFilterTagMode(preset.tagMode === 'all' ? 'all' : 'any');
     setFilterProxy(preset.proxy ?? '');
     setFilterStatus(preset.status ?? 'all');
     setSearch(preset.search ?? '');
@@ -1548,7 +1601,7 @@ export default function ProfilesPage() {
   async function saveCurrentPreset(name) {
     setShowPresetName(false);
     if (!name || !name.trim()) return;
-    const preset = { name: name.trim().slice(0, 40), group: filterGroup, tag: filterTag, proxy: filterProxy, status: filterStatus, search };
+    const preset = { name: name.trim().slice(0, 40), group: filterGroup, tag: filterTags[0] || '', tags: filterTags, tagMode: filterTagMode, proxy: filterProxy, status: filterStatus, search };
     const next = [...filterPresets.filter((p) => p.name !== preset.name), preset];
     setFilterPresets(next);
     try { await softglazeApi.settings.setGlobal({ profileFilters: next }); } catch (err) { setError(err.message); }
@@ -2870,6 +2923,7 @@ export default function ProfilesPage() {
             <GuardedButton deny={perm.deny('profiles.launch')} size="sm" disabled={bulkBusy} onClick={handleBulkLaunch} className="bg-emerald-600 hover:bg-emerald-500 text-white border-transparent">{t('bulk.launch')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.launch')} size="sm" disabled={bulkBusy || selectedIds.size < 2} onClick={handleSynchronize} className="bg-violet-600 hover:bg-violet-500 text-white border-transparent" title={t('bulk.synchronizeTitle')}><Combine className="w-3.5 h-3.5 me-1" /> {t('bulk.synchronize')}</GuardedButton>
             <Button size="sm" variant="secondary" disabled={bulkBusy} onClick={handleBulkClose}>{t('bulk.close')}</Button>
+            <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => setShowMoveGroup(true)} title={t('bulk.moveToGroupTitle')}><FolderInput className="w-3.5 h-3.5 me-1" /> {t('bulk.moveToGroup')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => setShowTagModal(true)} title={t('bulk.tagTitle')}><Tag className="w-3.5 h-3.5 me-1" /> {t('bulk.tag')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => { setRenameStart(1); setShowRenameModal(true); }} title={t('bulk.renameTitle')}><Pencil className="w-3.5 h-3.5 me-1" /> {t('bulk.rename')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => setShowReassignModal(true)} title={t('bulk.reassignProxyTitle')}><Link2 className="w-3.5 h-3.5 me-1" /> {t('bulk.reassignProxy')}</GuardedButton>
@@ -2890,10 +2944,38 @@ export default function ProfilesPage() {
           {groups.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
         </CustomSelect>
 
-        <CustomSelect value={filterTag} onChange={(e) => setFilterTag(e.target.value)} className="w-auto">
-          <option value="">{t('filters.allTags')}</option>
-          {allTags.map((tag) => <option key={tag} value={tag}>{tag}</option>)}
-        </CustomSelect>
+        <div className="relative">
+          <button type="button" aria-haspopup="dialog" aria-expanded={tagMenuOpen} onClick={() => setTagMenuOpen((v) => !v)} className="h-10 px-3 rounded-lg border border-border bg-input-background text-sm text-foreground inline-flex items-center gap-2 hover:border-border-strong">
+            <Tag className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+            {filterTags.length === 0 ? t('filters.allTags') : t('filters.tagsSelected', { count: filterTags.length })}
+            <ChevronDown className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+          </button>
+          {tagMenuOpen && (
+            <>
+              <div className="fixed inset-0 z-30" onClick={() => setTagMenuOpen(false)} aria-hidden="true" />
+              <div role="dialog" aria-label={t('filters.allTags')} onKeyDown={(e) => { if (e.key === 'Escape') setTagMenuOpen(false); }} className="absolute start-0 top-full mt-2 z-40 w-64 max-h-80 overflow-y-auto rounded-lg border border-border bg-card p-3 shadow-xl space-y-2">
+                <div role="group" aria-label={t('filters.matchMode')} className="flex rounded-md border border-border bg-background p-0.5">
+                  {[['any', t('filters.tagsAny')], ['all', t('filters.tagsAll')]].map(([id, label]) => (
+                    <button key={id} type="button" aria-pressed={filterTagMode === id} onClick={() => setFilterTagMode(id)} className={`flex-1 h-7 rounded text-[11.5px] font-medium ${filterTagMode === id ? 'bg-primary/15 text-primary' : 'text-muted hover:text-foreground'}`}>{label}</button>
+                  ))}
+                </div>
+                {tagSummary.length === 0 && <p className="text-xs text-muted py-2">{t('tagManager.empty')}</p>}
+                {tagSummary.map((tg) => (
+                  <label key={tg.name} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input type="checkbox" className="accent-[#6366f1]" checked={filterTags.some((x) => x.toLowerCase() === tg.name.toLowerCase())} onChange={(e) => setFilterTags((cur) => (e.target.checked ? [...cur, tg.name] : cur.filter((x) => x.toLowerCase() !== tg.name.toLowerCase())))} />
+                    <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: tg.color }} aria-hidden="true" />
+                    <span className="truncate flex-1" title={tg.name}>{tg.name}</span>
+                    <span className="text-xs text-muted tabular-nums">{tg.count}</span>
+                  </label>
+                ))}
+                <div className="flex items-center justify-between pt-1">
+                  <button type="button" disabled={filterTags.length === 0} onClick={() => setFilterTags([])} className="text-xs text-muted hover:text-foreground disabled:opacity-40">{t('filters.clearTags')}</button>
+                  <button type="button" onClick={() => { setTagMenuOpen(false); setShowTagManager(true); }} className="text-xs font-medium text-primary hover:text-primary-hover">{t('tagManager.open')}</button>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
 
         <CustomSelect value={filterProxy} onChange={(e) => setFilterProxy(e.target.value)} className="w-auto">
           <option value="">{t('filters.allProxies')}</option>
@@ -2934,8 +3016,8 @@ export default function ProfilesPage() {
           <option value="risk-asc">{tc('sort.riskAsc')}</option>
         </CustomSelect>
 
-        {(filterGroup !== 'all' || filterTag || filterProxy || filterStatus !== 'all' || captchaFilter !== 'all' || captchaSort || search) && (
-          <Button variant="ghost" size="sm" onClick={() => { setFilterGroup('all'); setFilterTag(''); setFilterProxy(''); setFilterStatus('all'); setCaptchaFilter('all'); setCaptchaSort(''); setSearch(''); }}>{t('filters.clearFilters')}</Button>
+        {(filterGroup !== 'all' || filterTags.length > 0 || filterProxy || filterStatus !== 'all' || captchaFilter !== 'all' || captchaSort || search) && (
+          <Button variant="ghost" size="sm" onClick={() => { setFilterGroup('all'); setFilterTags([]); setFilterProxy(''); setFilterStatus('all'); setCaptchaFilter('all'); setCaptchaSort(''); setSearch(''); }}>{t('filters.clearFilters')}</Button>
         )}
         {filterPresets.length > 0 && (
           <CustomSelect value="" onChange={(e) => applyPreset(filterPresets.find((x) => x.name === e.target.value))} className="w-auto">
@@ -3001,7 +3083,50 @@ export default function ProfilesPage() {
                           </span>
                         )}
                         {/* Capped so the name, its badges and the age tag fit at 1440 px with no sideways scroll */}
-                        <span className="truncate max-w-[200px]" title={p.title}>{p.title}</span>
+                        {renamingId === p.id ? (
+                          <span className="shrink-0 inline-flex flex-col">
+                            <span className="inline-flex items-center gap-1">
+                              <input
+                                autoFocus
+                                value={renameDraft}
+                                maxLength={120}
+                                disabled={renameBusy}
+                                aria-label={t('row.renameLabel')}
+                                aria-invalid={renameError ? true : undefined}
+                                onChange={(e) => { setRenameDraft(e.target.value); setRenameError(''); }}
+                                onKeyDown={(e) => {
+                                  e.stopPropagation();
+                                  if (e.key === 'Enter') { e.preventDefault(); saveRename(p); }
+                                  else if (e.key === 'Escape') { e.preventDefault(); cancelRename(); }
+                                }}
+                                className="w-44 bg-input-background border border-border rounded px-2 py-1 text-sm text-foreground outline-none focus:border-primary"
+                              />
+                              <button type="button" disabled={renameBusy} onClick={() => saveRename(p)} aria-label={t('row.renameSave')} title={t('row.renameSave')} className="w-7 h-7 grid place-items-center rounded text-emerald-400 hover:bg-secondary disabled:opacity-50">{renameBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}</button>
+                              <button type="button" disabled={renameBusy} onClick={cancelRename} aria-label={t('row.renameCancel')} title={t('row.renameCancel')} className="w-7 h-7 grid place-items-center rounded text-muted hover:bg-secondary disabled:opacity-50"><X className="w-3.5 h-3.5" /></button>
+                            </span>
+                            {renameError && <span role="alert" className="mt-1 max-w-[260px] whitespace-normal text-[11px] text-red-400">{renameError}</span>}
+                          </span>
+                        ) : (
+                          <>
+                            <span className="truncate max-w-[200px]" title={p.title} onDoubleClick={() => { if (!perm.deny('profiles.edit')) startRename(p); }}>{p.title}</span>
+                            {!perm.deny('profiles.edit') && (
+                              <button type="button" onClick={() => startRename(p)} aria-label={t('row.renameAction', { name: p.title })} title={t('row.renameAction', { name: p.title })} className="shrink-0 w-6 h-6 grid place-items-center rounded text-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-secondary transition-opacity"><Pencil className="w-3 h-3" /></button>
+                            )}
+                          </>
+                        )}
+                        {Array.isArray(p.tags) && p.tags.length > 0 && (() => {
+                          const chips = visibleTagChips(p.tags, 2);
+                          const colors = colorsFromSummary(tagSummary);
+                          return (
+                            <span className="shrink-0 inline-flex items-center gap-1" title={chips.all.join(', ')}>
+                              {chips.shown.map((tag) => {
+                                const bg = tagColorOf(tag, colors);
+                                return <span key={tag} className="max-w-[84px] truncate rounded-full px-2 py-0.5 text-[10px] font-semibold" style={{ background: bg, color: textOnColor(bg) }}>{tag}</span>;
+                              })}
+                              {chips.more > 0 && <span className="rounded-full px-1.5 py-0.5 text-[10px] font-semibold bg-secondary text-muted">+{chips.more}</span>}
+                            </span>
+                          );
+                        })()}
                         {(p.launchCount > 0 || p.lastUsedAt) && (
                           <span
                             title={p.lastUsedAt ? formatDateTime(p.lastUsedAt) : t('row.used', { defaultValue: 'Used' })}
@@ -3218,6 +3343,12 @@ export default function ProfilesPage() {
       )}
       {activityProfile && (
         <ActivityModal profileId={activityProfile.id} profileName={activityProfile.title} onClose={() => setActivityProfile(null)} />
+      )}
+      {showMoveGroup && (
+        <MoveGroupModal count={visibleSelectedIds().length} groups={groups} busy={bulkBusy} onClose={() => setShowMoveGroup(false)} onMove={handleMoveToGroup} />
+      )}
+      {showTagManager && (
+        <TagManagerModal canEdit={!perm.deny('profiles.edit')} onClose={() => setShowTagManager(false)} onChanged={loadData} />
       )}
       {showTagModal && (
         <TagModal
