@@ -7792,8 +7792,15 @@ async function batchGenerateProfiles(payload, run = {}) {
   // still mints a cross-OS spread.
   const os = optionalString(input.os) || '';
   const deviceClass = input.deviceClass === 'mobile' ? 'mobile' : 'desktop';
+  // Browser for every profile of the run: 'auto' (default) keeps what a batch always did (Chromium,
+  // the Settings toggle decides the engine); 'chrome' = standard Chrome even with that toggle on;
+  // 'engine' = the anti-detect engine; 'firefox' = Firefox.
+  const browserChoice = String(optionalString(input.browser) || 'auto').toLowerCase();
+  const batchBrowser = ['chrome', 'engine', 'firefox'].includes(browserChoice) ? browserChoice : 'auto';
+  const isFirefoxBatch = batchBrowser === 'firefox';
+  if (isFirefoxBatch && deviceClass === 'mobile') throw new Error('Mobile profiles need a Chromium browser. Choose Chrome or the anti-detect engine, or set the device to Desktop for Firefox.');
   const randomFp = input.randomFingerprint !== false; // on by default
-  const distributeVersions = randomFp && input.distributeVersions !== false && deviceClass !== 'mobile';
+  const distributeVersions = randomFp && !isFirefoxBatch && input.distributeVersions !== false && deviceClass !== 'mobile';
   const startupUrls = normalizeStartupUrls(input.startupUrls);
   const notes = optionalString(input.notes) || 'Auto-generated batch';
 
@@ -7842,11 +7849,13 @@ async function batchGenerateProfiles(payload, run = {}) {
     if (speedSel !== 'any' || blSel !== 'any') filter.lastStatus = 'ok';
     // Unique mode: only proxies not bound to a live (non-deleted) profile.
     if (proxyMode === 'unique') filter.profiles = { none: { deletedAt: null } };
-    // Generated profiles are Chromium, which cannot use SOCKS4 without leaking DNS.
-    try {
-      socks4Skipped = await db.proxy.count({ where: await scopedProxyWhere(proxyScope.andWhere(sourceWhere, { ...filter, type: 'SOCKS4' })) });
-    } catch (e) { socks4Skipped = 0; }
-    filter.type = { in: CHROMIUM_PROXY_TYPES };
+    // Chromium cannot use SOCKS4 without leaking DNS; Firefox can (see launchCheck.socks4DnsLeak).
+    if (!isFirefoxBatch) {
+      try {
+        socks4Skipped = await db.proxy.count({ where: await scopedProxyWhere(proxyScope.andWhere(sourceWhere, { ...filter, type: 'SOCKS4' })) });
+      } catch (e) { socks4Skipped = 0; }
+      filter.type = { in: CHROMIUM_PROXY_TYPES };
+    }
 
     const pool = await db.proxy.findMany({
       where: await scopedProxyWhere(proxyScope.andWhere(sourceWhere, filter)),
@@ -7927,7 +7936,8 @@ async function batchGenerateProfiles(payload, run = {}) {
     ));
     // A SOCKS4 line (socks4:// or the SOCKS4 type) would give a Chromium profile a DNS leak.
     const pasteSocks4 = /^socks4/i.test(String(input.proxyType || ''));
-    const lines = pastedLines.filter((s) => !(/^socks4a?:\/\//i.test(s) || (pasteSocks4 && !/^[a-z0-9]+:\/\//i.test(s))));
+    const lines = isFirefoxBatch ? pastedLines
+      : pastedLines.filter((s) => !(/^socks4a?:\/\//i.test(s) || (pasteSocks4 && !/^[a-z0-9]+:\/\//i.test(s))));
     socks4Skipped = pastedLines.length - lines.length;
     availableProxies = lines.length;
     effectiveCount = Math.min(count, availableProxies);
@@ -7983,7 +7993,7 @@ async function batchGenerateProfiles(payload, run = {}) {
     if (assign.proxyRaw) { profilePayload.proxyRaw = assign.proxyRaw; if (assign.proxyType) profilePayload.proxyType = assign.proxyType; }
 
     if (randomFp) {
-      const verPin = versionPlan ? versionPlan[i] : (optionalString(input.browserVersion) || undefined);
+      const verPin = versionPlan ? versionPlan[i] : (isFirefoxBatch ? undefined : (optionalString(input.browserVersion) || undefined));
       let fp = null;
       // Retry a few times so the visible hardware tuple stays unique while the pools allow; MAC,
       // device name and canvas seed differ anyway.
@@ -7998,6 +8008,17 @@ async function batchGenerateProfiles(payload, run = {}) {
       // createProfile gives each profile a device name and MAC no other profile uses.
       delete profilePayload.deviceName;
       delete profilePayload.macAddress;
+    }
+
+    // Per-profile browser choice, stored the way the profile editor stores it. 'auto' sets nothing, so
+    // those profiles are stored exactly as before. 'chrome'/'engine' write engineMode into the profile's
+    // browserSettings (read at launch, see browserEngine.resolveEngineMode); 'engine' also keeps the
+    // antidetectEngine column in step. Firefox has no Chrome brand, Chrome version or engine.
+    if (batchBrowser === 'chrome') Object.assign(profilePayload, { browserSettings: { engineMode: 'chrome' }, antidetectEngine: false });
+    else if (batchBrowser === 'engine') Object.assign(profilePayload, { browserSettings: { engineMode: 'engine' }, antidetectEngine: true });
+    else if (isFirefoxBatch) {
+      Object.assign(profilePayload, { browserCore: 'Firefox', browserVersion: 'Auto', antidetectEngine: false });
+      delete profilePayload.browserBrand;
     }
 
     try {
@@ -9168,6 +9189,8 @@ async function launchProfileNow(payload) {
     browserSettings.profileSearchEngine = perProfileBrowser.searchEngine;
     // This profile's anti-detect engine version (editor Advanced tab): 'auto' or unset picks the newest safe one.
     browserSettings.profileEngineVersion = perProfileBrowser.engineVersion;
+    // 'chrome' / 'engine' override the global anti-detect toggle for this launch; 'auto' or unset follows it.
+    browserSettings.profileEngineMode = perProfileBrowser.engineMode;
     const globalExtensionDirs = loadExtensions ? await extensionManager.resolveGlobalExtensionDirs() : [];
 
     undoLauncher = recordSessionLauncher(profile.id, launchedBy);

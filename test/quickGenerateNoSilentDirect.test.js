@@ -42,6 +42,6 @@ test('direct mode is untouched: it still creates every profile without a proxy',
 });
 
 test('Batch Import passes the speed and blocklist filters like the Profiles page', () => {
-  assert.match(BATCH, /proxySource, proxySpeed, proxyBlacklist \} = config;/);
+  assert.match(BATCH, /proxySource, proxySpeed, proxyBlacklist(?:, browser)? \} = config;/);
   assert.match(BATCH, /proxySpeed, \/\/ same pre-filters as the Profiles page[\s\S]*?proxyBlacklist,\s*proxyList: pasted/);
 });

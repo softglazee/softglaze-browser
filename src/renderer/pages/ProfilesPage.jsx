@@ -891,7 +891,7 @@ export default function ProfilesPage() {
   }, []);
 
   async function handleQuickGenerate(config, onProgress) {
-    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist } = config;
+    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser } = config;
     if (onProgress) onProgress(0, count);
     // proxySource: '' = the paid pool, 'group:<id>', 'provider:<key>', or 'free' (free proxies only).
     const { proxySource: source, proxyGroupId, provider } = quickGenProxyFields(proxySource);
@@ -904,6 +904,7 @@ export default function ProfilesPage() {
       startIndex,
       os,
       deviceClass: /android|mobile/i.test(String(os)) ? 'mobile' : 'desktop',
+      browser, // 'auto' | 'chrome' | 'engine' | 'firefox'
       randomFingerprint: randomize,
       distributeVersions: randomize,
       startupUrls,
@@ -1088,6 +1089,16 @@ export default function ProfilesPage() {
 
   const updateNestedPd = (category, k, v) => {
     setPd(prev => ({ ...prev, [category]: { ...prev[category], [k]: v } }));
+  };
+
+  // Engine row (Chromium): engineMode lives in browserSettings (no schema change). 'chrome' = standard Chrome
+  // even when the Settings toggle is on, 'engine' = the anti-detect engine, 'auto' = follow Settings. A
+  // profile saved before engineMode existed shows 'engine' when its antidetectEngine flag is on.
+  const storedEngineMode = pd.browserSettings && pd.browserSettings.engineMode;
+  const engineMode = storedEngineMode === 'chrome' ? 'chrome'
+    : (storedEngineMode === 'engine' || pd.antidetectEngine === true ? 'engine' : 'auto');
+  const setEngineMode = (mode) => {
+    setPd(prev => ({ ...prev, antidetectEngine: mode === 'engine', browserSettings: { ...prev.browserSettings, engineMode: mode } }));
   };
 
   const handleRollAgent = () => {
@@ -1644,28 +1655,30 @@ export default function ProfilesPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-[140px_1fr] items-start gap-2 lg:gap-4">
                       <label className="text-start lg:text-end text-muted font-medium mt-2">{t('general.engine', 'Engine')}</label>
                       <div className="w-full">
-                        <div className="flex items-start gap-3 bg-background border border-border rounded px-4 py-3.5">
-                          <button
-                            type="button"
-                            role="switch"
-                            aria-checked={pd.antidetectEngine === true}
-                            onClick={() => updatePd('antidetectEngine', !pd.antidetectEngine)}
-                            className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors shrink-0 mt-0.5"
-                            style={{ background: pd.antidetectEngine ? '#06b6d4' : 'var(--switch-background, #3f3f46)' }}
-                            aria-label={t('general.antidetectLabel', 'Fingerprint engine (fingerprint-chromium)')}
-                          >
-                            <span
-                              className={`inline-block transform rounded-full bg-white shadow transition-transform ${pd.antidetectEngine ? 'translate-x-5 rtl:-translate-x-5' : 'translate-x-1 rtl:-translate-x-1'}`}
-                              style={{ height: 18, width: 18 }}
-                            />
-                          </button>
-                          <div className="min-w-0">
-                            <span className="text-sm font-medium text-foreground">{t('general.antidetectLabel', 'Fingerprint engine (fingerprint-chromium)')}</span>
-                            <p className="text-xs text-muted mt-1 leading-relaxed">
-                              {t('general.antidetectHelp', 'Launch this profile on the native fingerprint-chromium engine - applies per-profile canvas / WebGL / UA / platform / timezone at the binary level, hides navigator.webdriver, and blocks the WebRTC leak. Requires the engine installed (Browsers page). Off = standard Chrome. The global Settings toggle still applies to profiles left off.')}
-                            </p>
-                          </div>
+                        <div role="radiogroup" aria-label={t('general.engine', 'Engine')} className="flex flex-wrap gap-2">
+                          {[
+                            { id: 'auto', label: t('general.engineModeAuto', 'Follow Settings') },
+                            { id: 'engine', label: t('general.engineModeEngine', 'Anti-detect engine') },
+                            { id: 'chrome', label: t('general.engineModeChrome', 'Standard Chrome') }
+                          ].map(opt => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={engineMode === opt.id}
+                              onClick={() => setEngineMode(opt.id)}
+                              className={`flex items-center gap-2 rounded border px-4 py-2 text-sm font-medium text-foreground transition shadow-sm ${engineMode === opt.id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-muted'}`}
+                            >
+                              <span className={`flex items-center justify-center w-4 h-4 rounded-full border ${engineMode === opt.id ? 'border-primary' : 'border-muted'}`}>
+                                {engineMode === opt.id && <span className="w-2 h-2 rounded-full bg-primary" />}
+                              </span>
+                              {opt.label}
+                            </button>
+                          ))}
                         </div>
+                        <p className="text-xs text-muted mt-2 leading-relaxed">
+                          {engineMode === 'engine' ? t('general.engineModeEngineHelp') : engineMode === 'chrome' ? t('general.engineModeChromeHelp') : t('general.engineModeAutoHelp')}
+                        </p>
                       </div>
                     </div>
                   )}
