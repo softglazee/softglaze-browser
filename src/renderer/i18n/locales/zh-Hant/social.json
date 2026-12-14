@@ -47,7 +47,10 @@
     "comingSoon": "即將推出：需要 SoftGlaze 連接服務",
     "confirmDisconnect": "中斷 {{name}} 的連接？已發布的貼文會保留在平台上。",
     "connected": "已連接 {{platform}}。",
-    "waiting": "正在等待您在剛開啟的 {{platform}} 頁面中允許存取。"
+    "waiting": "正在等待您在剛開啟的 {{platform}} 頁面中允許存取。",
+    "notSetUp": "尚未設定",
+    "instagramLogin": "沒有 Facebook 粉絲專頁?改用 Instagram 登入連結",
+    "connectedMany": "已連結 {{n}} 個 {{platform}} 帳號。"
   },
   "keys": {
     "title": "開發者金鑰",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "這是另一個帳號。請登入同一個帳號後再試一次。",
     "SOCIAL_NO_REFRESH": "平台未授予持久存取權限。請重新連接並允許離線存取。",
     "SOCIAL_NO_CHANNEL": "此 Google 帳號沒有 YouTube 頻道。請先建立頻道，然後重新連接。",
-    "SOCIAL_PROFILE_OPEN_FAILED": "該設定檔未開啟登入頁面。請開啟設定檔後重新連接。"
+    "SOCIAL_PROFILE_OPEN_FAILED": "該設定檔未開啟登入頁面。請開啟設定檔後重新連接。",
+    "SOCIAL_NOT_SET_UP": "SoftGlaze 連線服務尚未設定此平台。",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "你授權的 Facebook 粉絲專頁沒有連結專業 Instagram 帳號。請連結一個,或改用 Instagram 登入連結。",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "此 Instagram 帳號不是專業帳號(商業或創作者)。請在 Instagram 設定中切換後重新連結。",
+    "SOCIAL_PLATFORM_REFUSED": "平台中止了連線。請重試。",
+    "SOCIAL_OFFLINE": "無法連上 SoftGlaze 連線服務。請檢查網路後重試。",
+    "SOCIAL_HANDOFF_EXPIRED": "連線已過期或已被使用。請重新連結。"
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "已達到帳號上限",
       "body": "您的附加元件最多涵蓋 {{limit}} 個帳號。請移除一個帳號或升級附加元件以連接更多。"
     }
+  },
+  "addon": {
+    "title": "附加元件",
+    "expires": "有效期限至 {{date}}",
+    "offersTitle": "選擇規模",
+    "buy": "購買",
+    "buyMore": "購買更多時間",
+    "upgrade": "升級規模",
+    "stackHint": "再次購買同一附加元件,會把時間加到目前到期日之後。",
+    "payWith": "付款方式",
+    "noMethods": "目前沒有可用的付款方式。",
+    "waiting": "正在等待你在已開啟的瀏覽器頁面完成付款。",
+    "reopen": "重新開啟付款頁面",
+    "paid": "已收到付款。你的附加元件已生效。",
+    "planNeeded": "附加元件需要有效的 Pro 或 Enterprise 方案。請先購買方案。"
   }
 }

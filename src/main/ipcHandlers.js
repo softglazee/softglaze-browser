@@ -351,6 +351,9 @@ const CHANNELS = Object.freeze({
   SOCIAL_DISCONNECT: 'social:disconnect',
   SOCIAL_CREDENTIALS_GET: 'social:credentials-get',
   SOCIAL_CREDENTIALS_SET: 'social:credentials-set',
+  SOCIAL_ADDON_METHODS: 'social:addon-methods',
+  SOCIAL_ADDON_BUY: 'social:addon-buy',
+  SOCIAL_ADDON_POLL: 'social:addon-poll',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -18795,7 +18798,8 @@ function registerIpcHandlers() {
     getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows, requirePermission,
     ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
-    newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback
+    newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
+    licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser
   }).handlers;
   registerHandler(CHANNELS.SOCIAL_STATUS, social.status);
   registerHandler(CHANNELS.SOCIAL_OFFERS, social.offers);
@@ -18806,6 +18810,9 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_DISCONNECT, social.disconnect);
   registerHandler(CHANNELS.SOCIAL_CREDENTIALS_GET, social.credentialsGet);
   registerHandler(CHANNELS.SOCIAL_CREDENTIALS_SET, social.credentialsSet);
+  registerHandler(CHANNELS.SOCIAL_ADDON_METHODS, social.addonMethods);
+  registerHandler(CHANNELS.SOCIAL_ADDON_BUY, social.addonBuy);
+  registerHandler(CHANNELS.SOCIAL_ADDON_POLL, social.addonPoll);
   registerHandler(CHANNELS.PLAN_ACK_FREE_WELCOME, ackFreeWelcome);
   registerHandler(CHANNELS.PLAN_SET_OPENABLE, setFreeOpenableProfiles);
   registerHandler(CHANNELS.PARTNER_DEALS_LIST, listPartnerDeals);

@@ -5,6 +5,7 @@ import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2
 import PageHeader from '@/components/PageHeader.jsx';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
+import SocialAddonCard from '@/components/SocialAddonCard.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
 const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
@@ -33,7 +34,22 @@ function Avatar({ url, name }) {
 }
 
 // One platform slot of a person: the connected account(s), or a Connect button.
-function PlatformSlot({ platform, accounts, direct, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+// How a platform can be connected right now: 'direct' (from this app), 'relay' (through the SoftGlaze connect service),
+// 'notSetUp' (the service has no keys for it yet) or 'soon' (this build has no connect service).
+function connectMode(platform, status) {
+  const info = ((status && status.platforms) || []).find((p) => p.id === platform) || {};
+  if (info.direct) return { kind: 'direct' };
+  if (!info.relay) return { kind: 'soon' };
+  const av = status.relayAvailable;
+  if (!av) return { kind: 'relay', variants: platform === 'instagram' ? ['facebook', 'instagram'] : [null] };
+  if (platform === 'instagram') {
+    const variants = ['facebook', 'instagram'].filter((v) => av.instagram && av.instagram[v]);
+    return variants.length ? { kind: 'relay', variants } : { kind: 'notSetUp' };
+  }
+  return av[platform] ? { kind: 'relay', variants: [null] } : { kind: 'notSetUp' };
+}
+
+function PlatformSlot({ platform, accounts, mode, busy, full, onConnect, onReconnect, onDisconnect, t }) {
   const name = PLATFORM_NAMES[platform];
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 border-t border-border first:border-t-0">
@@ -57,15 +73,20 @@ function PlatformSlot({ platform, accounts, direct, busy, full, onConnect, onRec
             </div>
           </div>
         ))}
-        {accounts.length === 0 && (direct
-          ? <button type="button" className={secondaryBtn} disabled={busy || full} onClick={() => onConnect(platform)}><Plus className="w-4 h-4" aria-hidden="true" />{t('actions.connect')}</button>
-          : <span className="text-[12px] text-muted-foreground">{t('actions.comingSoon')}</span>)}
+        {accounts.length === 0 && (mode.kind === 'direct' || mode.kind === 'relay' ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <button type="button" className={secondaryBtn} disabled={busy || full} onClick={() => onConnect(platform, mode.kind === 'relay' && platform === 'instagram' ? mode.variants[0] : undefined)}><Plus className="w-4 h-4" aria-hidden="true" />{t('actions.connect')}</button>
+            {mode.kind === 'relay' && platform === 'instagram' && mode.variants.length > 1 ? (
+              <button type="button" className="text-[12px] text-primary underline underline-offset-2 min-h-8" disabled={busy || full} onClick={() => onConnect(platform, 'instagram')}>{t('actions.instagramLogin')}</button>
+            ) : null}
+          </div>
+        ) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : t('actions.comingSoon')}</span>)}
       </div>
     </li>
   );
 }
 
-function PersonCard({ person, direct, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+function PersonCard({ person, status, busy, full, onConnect, onReconnect, onDisconnect, t }) {
   const unlinked = person.profileId == null;
   return (
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-label={unlinked ? t('people.unlinkedTitle') : person.title}>
@@ -78,8 +99,8 @@ function PersonCard({ person, direct, busy, full, onConnect, onReconnect, onDisc
       </header>
       <ul className="mt-2">
         {PLATFORM_ORDER.map((platform) => (
-          <PlatformSlot key={platform} platform={platform} accounts={person.byPlatform[platform] || []} direct={direct.has(platform)} busy={busy} full={full}
-            onConnect={(p) => onConnect(person.profileId, p)} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
+          <PlatformSlot key={platform} platform={platform} accounts={person.byPlatform[platform] || []} mode={connectMode(platform, status)} busy={busy} full={full}
+            onConnect={(p, variant) => onConnect(person.profileId, p, variant)} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
         ))}
       </ul>
     </section>
@@ -161,38 +182,28 @@ function DeveloperKeys({ status, onSaved, t, errText }) {
   );
 }
 
-function LockedState({ offers, t, lang }) {
+function LockedState({ offers, status, onChanged, errText, t, lang }) {
   const navigate = useNavigate();
   return (
-    <section className="rounded-xl border border-border bg-card p-5 sm:p-7 max-w-3xl" aria-labelledby="social-locked">
-      <div className="flex items-start gap-3">
-        <span className="h-10 w-10 rounded-xl bg-primary/10 text-primary grid place-items-center shrink-0" aria-hidden="true"><Lock className="w-5 h-5" /></span>
-        <div className="min-w-0">
-          <h2 id="social-locked" className="text-[17px] font-semibold text-foreground">{t('locked.title')}</h2>
-          <p className="mt-1.5 text-[13.5px] text-muted-foreground leading-relaxed">{t('locked.body')}</p>
+    <div className="grid gap-6 lg:grid-cols-2 items-start">
+      <section className="rounded-xl border border-border bg-card p-5 sm:p-7" aria-labelledby="social-locked">
+        <div className="flex items-start gap-3">
+          <span className="h-10 w-10 rounded-xl bg-primary/10 text-primary grid place-items-center shrink-0" aria-hidden="true"><Lock className="w-5 h-5" /></span>
+          <div className="min-w-0">
+            <h2 id="social-locked" className="text-[17px] font-semibold text-foreground">{t('locked.title')}</h2>
+            <p className="mt-1.5 text-[13.5px] text-muted-foreground leading-relaxed">{t('locked.body')}</p>
+          </div>
         </div>
-      </div>
-      <ul className="mt-5 space-y-2 text-[13px] text-foreground list-disc ps-5">
-        <li>{t('locked.point1')}</li>
-        <li>{t('locked.point2')}</li>
-        <li>{t('locked.point3')}</li>
-      </ul>
-      {offers.length > 0 && (
-        <div className="mt-5">
-          <h3 className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{t('locked.pricesTitle')}</h3>
-          <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
-            {offers.map((o) => (
-              <li key={o.key || o.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2.5 text-[13px]">
-                <span className="text-foreground">{o.maxAccounts ? t('locked.upTo', { max: o.maxAccounts }) : t('locked.unlimited')}</span>
-                <span className="font-semibold text-foreground">{offerPrice(o, lang)}{o.interval ? ` / ${t(`locked.interval.${o.interval}`, { defaultValue: o.interval })}` : ''}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <p className="mt-5 text-[12.5px] text-muted-foreground">{t('locked.needsPlan')}</p>
-      <div className="mt-4"><button type="button" className={primaryBtn} onClick={() => navigate('/billing')}><Sparkles className="w-4 h-4" aria-hidden="true" />{t('locked.cta')}</button></div>
-    </section>
+        <ul className="mt-5 space-y-2 text-[13px] text-foreground list-disc ps-5">
+          <li>{t('locked.point1')}</li>
+          <li>{t('locked.point2')}</li>
+          <li>{t('locked.point3')}</li>
+        </ul>
+        <p className="mt-5 text-[12.5px] text-muted-foreground">{t('locked.needsPlan')}</p>
+        <div className="mt-4"><button type="button" className={secondaryBtn} onClick={() => navigate('/billing')}><Sparkles className="w-4 h-4" aria-hidden="true" />{t('locked.cta')}</button></div>
+      </section>
+      <SocialAddonCard t={t} lang={lang} offers={offers} addon={null} canBuy={Boolean(status.canBuy)} onChanged={onChanged} errText={errText} />
+    </div>
   );
 }
 
@@ -213,7 +224,7 @@ export default function SocialPage() {
 
   const errText = useCallback((e) => {
     const code = e && e.code;
-    const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED'];
+    const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED', 'SOCIAL_NOT_SET_UP', 'SOCIAL_NO_INSTAGRAM_ACCOUNT', 'SOCIAL_INSTAGRAM_NOT_PROFESSIONAL', 'SOCIAL_PLATFORM_REFUSED', 'SOCIAL_OFFLINE', 'SOCIAL_HANDOFF_EXPIRED'];
     if (known.includes(code)) return t(`errors.${code}`);
     return (e && e.message) || t('errors.generic');
   }, [t]);
@@ -224,14 +235,13 @@ export default function SocialPage() {
       const s = await softglazeApi.social.status();
       if (!live.current) return;
       setStatus(s);
+      const o = await softglazeApi.social.offers().catch(() => ({ offers: [] }));
+      if (live.current) setOffers((o && o.offers) || []);
       if (s.enabled) {
         const [a, p] = await Promise.all([softglazeApi.social.listAccounts(), softglazeApi.profiles.list({}).catch(() => [])]);
         if (!live.current) return;
         setAccounts(a.accounts || []);
         setProfiles(Array.isArray(p) ? p.map((r) => ({ id: r.id, title: r.title })) : []);
-      } else {
-        const o = await softglazeApi.social.offers().catch(() => ({ offers: [] }));
-        if (live.current) setOffers((o && o.offers) || []);
       }
     } catch (e) { if (live.current) setLoadError(errText(e)); }
   }, [errText]);
@@ -240,7 +250,6 @@ export default function SocialPage() {
   const people = useMemo(() => groupByProfile(accounts, profiles, extraIds), [accounts, profiles, extraIds]);
   const shownIds = new Set(people.map((p) => p.profileId));
   const addable = profiles.filter((p) => !shownIds.has(p.id));
-  const direct = useMemo(() => new Set(((status && status.platforms) || []).filter((p) => p.direct).map((p) => p.id)), [status]);
   const usage = status ? usageLabel(status.used, status.maxAccounts) : null;
 
   async function run(label, fn) {
@@ -249,9 +258,10 @@ export default function SocialPage() {
     catch (e) { setError(errText(e)); await load(); }
     finally { if (live.current) setBusy(null); }
   }
-  const onConnect = (profileId, platform) => run(platform, async () => {
-    await softglazeApi.social.connect({ platform, profileId });
-    setNotice(t('actions.connected', { platform: PLATFORM_NAMES[platform] }));
+  const onConnect = (profileId, platform, variant) => run(platform, async () => {
+    const r = await softglazeApi.social.connect({ platform, profileId, ...(variant ? { variant } : {}) });
+    const n = r && r.account && r.account.connectedCount;
+    setNotice(n > 1 ? t('actions.connectedMany', { n, platform: PLATFORM_NAMES[platform] }) : t('actions.connected', { platform: PLATFORM_NAMES[platform] }));
   });
   const onReconnect = (a) => run(a.platform, () => softglazeApi.social.reconnect({ id: a.id }));
   const onDisconnect = (a) => {
@@ -261,13 +271,13 @@ export default function SocialPage() {
   const cancel = () => { softglazeApi.social.cancelConnect().catch(() => {}); };
 
   const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('subtitle')} />;
-  if (!status && !loadError) return <div className="p-6 sm:p-8 max-w-5xl">{header}<p className="text-sm text-muted-foreground">{t('loading')}</p></div>;
-  if (loadError && !status) return <div className="p-6 sm:p-8 max-w-5xl">{header}<p role="alert" className="text-sm" style={{ color: 'var(--destructive)' }}>{loadError}</p></div>;
+  if (!status && !loadError) return <div className="p-4 sm:p-8">{header}<p className="text-sm text-muted-foreground">{t('loading')}</p></div>;
+  if (loadError && !status) return <div className="p-4 sm:p-8">{header}<p role="alert" className="text-sm" style={{ color: 'var(--destructive)' }}>{loadError}</p></div>;
 
   return (
-    <div className="p-4 sm:p-8 max-w-5xl">
+    <div className="p-4 sm:p-8">
       {header}
-      {!status.enabled ? <LockedState offers={offers} t={t} lang={i18n.language} /> : (
+      {!status.enabled ? <LockedState offers={offers} status={status} onChanged={load} errText={errText} t={t} lang={i18n.language} /> : (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] text-foreground" aria-live="polite">
@@ -302,14 +312,17 @@ export default function SocialPage() {
               <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('people.emptyBody')}</p>
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="columns-[34rem] gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
               {people.map((p) => (
-                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} direct={direct} busy={Boolean(busy)} full={usage.full}
+                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} status={status} busy={Boolean(busy)} full={usage.full}
                   onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
               ))}
             </div>
           )}
-          <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
+          <div className="grid gap-4 lg:grid-cols-2 items-start">
+            <SocialAddonCard t={t} lang={i18n.language} offers={offers} addon={status.addon} canBuy={Boolean(status.canBuy)} onChanged={load} errText={errText} />
+            <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
+          </div>
         </div>
       )}
     </div>

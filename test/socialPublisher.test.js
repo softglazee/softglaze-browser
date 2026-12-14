@@ -544,7 +544,7 @@ test('accounts are grouped by profile: one person row with their platforms', asy
 test('every key the page asks for exists in the English social namespace, with matching placeholders', () => {
   const en = JSON.parse(SRC('src/renderer/i18n/locales/en/social.json'));
   const get = (k) => k.split('.').reduce((o, p) => (o == null ? o : o[p]), en);
-  const own = [...SRC('src/renderer/pages/SocialPage.jsx').matchAll(/\bt\('([a-zA-Z_.]+)'/g)].map((m) => m[1]);
+  const own = [...SRC('src/renderer/pages/SocialPage.jsx').matchAll(/\bt\('([a-zA-Z_.]+)'/g), ...SRC('src/renderer/components/SocialAddonCard.jsx').matchAll(/\bt\('([a-zA-Z_.]+)'/g)].map((m) => m[1]);
   for (const k of own) assert.strictEqual(typeof get(k), 'string', `social:${k}`);
   assert.match(get('locked.upTo'), /\{\{max\}\}/);
   assert.match(get('people.count'), /\{\{n\}\}/);
@@ -552,4 +552,16 @@ test('every key the page asks for exists in the English social namespace, with m
   assert.strictEqual(typeof get('errors.SOCIAL_NEEDS_CLIENT_ID'), 'string');
   for (const code of ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED']) assert.strictEqual(typeof get(`errors.${code}`), 'string', code);
   for (const s of ['connected', 'needs_reconnect', 'revoked']) assert.strictEqual(typeof get(`status.${s}`), 'string');
+});
+
+test('every locale has every English social key with the same placeholders', () => {
+  const flat = (o, pre = '') => Object.entries(o).flatMap(([k, v]) => (v && typeof v === 'object' ? flat(v, `${pre}${k}.`) : [[`${pre}${k}`, v]]));
+  const en = new Map(flat(JSON.parse(SRC('src/renderer/i18n/locales/en/social.json'))));
+  const ph = (v) => (String(v).match(/\{\{\w+\}\}/g) || []).sort().join(',');
+  const dirs = fs.readdirSync(path.join(__dirname, '..', 'src/renderer/i18n/locales'));
+  assert.strictEqual(dirs.length, 18);
+  for (const d of dirs) {
+    const loc = new Map(flat(JSON.parse(SRC(`src/renderer/i18n/locales/${d}/social.json`))));
+    for (const [k, v] of en) { assert.ok(loc.has(k), `${d}: ${k}`); assert.strictEqual(ph(loc.get(k)), ph(v), `${d}: ${k} placeholders`); }
+  }
 });

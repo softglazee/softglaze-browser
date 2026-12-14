@@ -47,7 +47,10 @@
     "comingSoon": "Em breve: requer o serviço de conexão do SoftGlaze",
     "confirmDisconnect": "Desconectar {{name}}? As publicações já feitas continuam na plataforma.",
     "connected": "{{platform}} conectado.",
-    "waiting": "Aguardando você permitir o acesso na página do {{platform}} que acabou de abrir."
+    "waiting": "Aguardando você permitir o acesso na página do {{platform}} que acabou de abrir.",
+    "notSetUp": "Ainda não configurado",
+    "instagramLogin": "Sem Página do Facebook? Conectar com o login do Instagram",
+    "connectedMany": "{{n}} contas do {{platform}} conectadas."
   },
   "keys": {
     "title": "Chaves de desenvolvedor",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Essa é outra conta. Entre na mesma conta e tente de novo.",
     "SOCIAL_NO_REFRESH": "A plataforma não concedeu acesso duradouro. Conecte de novo e permita o acesso offline.",
     "SOCIAL_NO_CHANNEL": "Esta conta Google não tem canal do YouTube. Crie um e conecte de novo.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "O perfil não abriu a página de login. Abra o perfil e conecte de novo."
+    "SOCIAL_PROFILE_OPEN_FAILED": "O perfil não abriu a página de login. Abra o perfil e conecte de novo.",
+    "SOCIAL_NOT_SET_UP": "Esta plataforma ainda não está configurada no serviço de conexão da SoftGlaze.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Nenhuma conta profissional do Instagram está vinculada a uma Página do Facebook autorizada. Vincule uma ou conecte com o login do Instagram.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Esta conta do Instagram não é profissional (Comercial ou Criador). Mude nas configurações do Instagram e conecte novamente.",
+    "SOCIAL_PLATFORM_REFUSED": "A plataforma interrompeu a conexão. Tente de novo.",
+    "SOCIAL_OFFLINE": "Não foi possível acessar o serviço de conexão da SoftGlaze. Verifique a internet e tente de novo.",
+    "SOCIAL_HANDOFF_EXPIRED": "A conexão expirou ou já foi usada. Conecte novamente."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Limite de contas atingido",
       "body": "Seu complemento cobre até {{limit}} contas. Remova uma conta ou amplie o complemento para conectar mais."
     }
+  },
+  "addon": {
+    "title": "Complemento",
+    "expires": "Ativo até {{date}}",
+    "offersTitle": "Escolha um tamanho",
+    "buy": "Comprar",
+    "buyMore": "Comprar mais tempo",
+    "upgrade": "Aumentar o tamanho",
+    "stackHint": "Comprar o mesmo complemento de novo soma o tempo depois da data de término atual.",
+    "payWith": "Pagar com",
+    "noMethods": "Nenhuma forma de pagamento está disponível agora.",
+    "waiting": "Aguardando seu pagamento na página do navegador que abriu.",
+    "reopen": "Abrir a página de pagamento de novo",
+    "paid": "Pagamento recebido. Seu complemento está ativo.",
+    "planNeeded": "Complementos exigem um plano Pro ou Enterprise ativo. Compre um plano primeiro."
   }
 }

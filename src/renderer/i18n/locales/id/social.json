@@ -47,7 +47,10 @@
     "comingSoon": "Segera hadir: memerlukan layanan koneksi SoftGlaze",
     "confirmDisconnect": "Putuskan {{name}}? Postingan yang sudah terbit tetap ada di platform.",
     "connected": "{{platform}} terhubung.",
-    "waiting": "Menunggu Anda mengizinkan akses di halaman {{platform}} yang baru terbuka."
+    "waiting": "Menunggu Anda mengizinkan akses di halaman {{platform}} yang baru terbuka.",
+    "notSetUp": "Belum disiapkan",
+    "instagramLogin": "Tidak punya Halaman Facebook? Hubungkan dengan login Instagram",
+    "connectedMany": "{{n}} akun {{platform}} terhubung."
   },
   "keys": {
     "title": "Kunci developer",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Itu akun yang berbeda. Masuk ke akun yang sama lalu coba lagi.",
     "SOCIAL_NO_REFRESH": "Platform tidak memberi akses jangka panjang. Hubungkan ulang dan izinkan akses offline.",
     "SOCIAL_NO_CHANNEL": "Akun Google ini tidak memiliki kanal YouTube. Buat satu, lalu hubungkan lagi.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "Profil tidak membuka halaman masuk. Buka profil, lalu hubungkan lagi."
+    "SOCIAL_PROFILE_OPEN_FAILED": "Profil tidak membuka halaman masuk. Buka profil, lalu hubungkan lagi.",
+    "SOCIAL_NOT_SET_UP": "Platform ini belum disiapkan di layanan koneksi SoftGlaze.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Tidak ada akun profesional Instagram yang terhubung ke Halaman Facebook yang diizinkan. Hubungkan satu, atau sambungkan dengan login Instagram.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Akun Instagram ini bukan akun profesional (Bisnis atau Kreator). Ubah di pengaturan Instagram, lalu hubungkan lagi.",
+    "SOCIAL_PLATFORM_REFUSED": "Platform menghentikan koneksi. Coba lagi.",
+    "SOCIAL_OFFLINE": "Layanan koneksi SoftGlaze tidak dapat dijangkau. Periksa koneksi internet lalu coba lagi.",
+    "SOCIAL_HANDOFF_EXPIRED": "Koneksi kedaluwarsa atau sudah dipakai. Hubungkan lagi."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Batas akun tercapai",
       "body": "Add-on Anda mencakup hingga {{limit}} akun. Hapus satu akun atau tingkatkan add-on untuk menghubungkan lebih banyak."
     }
+  },
+  "addon": {
+    "title": "Add-on",
+    "expires": "Aktif sampai {{date}}",
+    "offersTitle": "Pilih ukuran",
+    "buy": "Beli",
+    "buyMore": "Beli waktu tambahan",
+    "upgrade": "Tingkatkan ukuran",
+    "stackHint": "Membeli add-on yang sama lagi menambah waktunya setelah tanggal berakhir saat ini.",
+    "payWith": "Bayar dengan",
+    "noMethods": "Saat ini tidak ada metode pembayaran.",
+    "waiting": "Menunggu pembayaranmu di halaman browser yang terbuka.",
+    "reopen": "Buka lagi halaman pembayaran",
+    "paid": "Pembayaran diterima. Add-on kamu aktif.",
+    "planNeeded": "Add-on memerlukan paket Pro atau Enterprise yang aktif. Beli paket dulu."
   }
 }

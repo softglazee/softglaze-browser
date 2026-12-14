@@ -12,6 +12,7 @@ const UNIQUE = {
   plan: [['tenantId', 'key']],
   addon: [['tenantId', 'key']],
   addonGrant: [],
+  socialConnect: [['stateHash'], ['handoffHash']],
   install: [['tenantId', 'machineId']],
   license: [],
   payment: [],
@@ -84,6 +85,7 @@ const DEFAULTS = {
   licenseCode: () => ({ tier: 'pro', months: 1, redeemedAt: null, redeemedBy: null }),
   tenantPaymentConfig: () => ({ enabled: false }),
   identity: () => ({ email: null, emailVerified: false, login: null, lastUsedAt: null }),
+  socialConnect: () => ({ variant: null, handoffHash: null, resultSealed: null, claimedAt: null }),
   authState: () => ({ ipHash: null, usedAt: null, clientId: null, refCode: null }),
   authCode: () => ({ usedAt: null }),
   authSession: () => ({
@@ -120,7 +122,7 @@ const DEFAULTS = {
   })
 };
 const HAS_UPDATED_AT = new Set(['addon', 'addonGrant', 'affiliateAccount', 'commission', 'payout', 'plan', 'license', 'customer', 'emailTemplate', 'emailOutbox', 'setting', 'segment', 'metricSnapshot', 'tenantPaymentConfig', 'storeEntitlement', 'partnerDeal', 'syncWorkspace', 'syncRecord']);
-const HAS_CREATED_AT = new Set(['addon', 'addonGrant', 'tenant', 'plan', 'install', 'license', 'payment', 'licenseCode', 'customer', 'customerEvent', 'emailVerification',
+const HAS_CREATED_AT = new Set(['socialConnect', 'addon', 'addonGrant', 'tenant', 'plan', 'install', 'license', 'payment', 'licenseCode', 'customer', 'customerEvent', 'emailVerification',
   'emailTemplate', 'emailOutbox', 'adminKey', 'segment', 'metricSnapshot', 'storeEntitlement', 'identity', 'authState', 'authCode', 'authSession', 'mobileDevice', 'partnerDeal', 'syncWorkspace', 'syncDevice', 'syncEnrolment',
   'affiliateAccount', 'affiliateClick', 'affiliateDownload', 'referral', 'commission', 'payout', 'payoutItem', 'affiliateFlag', 'checkoutRecovery', 'recoverySuppression', 'checkoutFeedback']);
 

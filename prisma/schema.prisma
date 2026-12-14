@@ -551,6 +551,7 @@ model SocialAccount {
   scopes       String? // space separated
   status       String    @default("connected") // connected | needs_reconnect | revoked
   clientRef    String    @default("softglaze")
+  variant      String? // instagram only: facebook (Facebook Login for Business, a Page token) | instagram (Instagram Login)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

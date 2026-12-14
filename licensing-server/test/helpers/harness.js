@@ -71,14 +71,14 @@ async function start() {
 }
 function stop() { return new Promise((r) => server.close(r)); }
 
-async function call(method, url, { body, headers = {}, raw = false } = {}) {
+async function call(method, url, { body, headers = {}, raw = false, redirect } = {}) {
   const h = { ...headers };
   let payload;
   if (body !== undefined) {
     if (typeof body === 'string') payload = body;
     else { payload = JSON.stringify(body); h['content-type'] = 'application/json'; }
   }
-  const r = await fetch(base + url, { method, headers: h, body: payload });
+  const r = await fetch(base + url, { method, headers: h, body: payload, ...(redirect ? { redirect } : {}) });
   const text = await r.text();
   let json = null;
   if (!raw) { try { json = JSON.parse(text); } catch (_) { json = null; } }

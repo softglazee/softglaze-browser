@@ -184,6 +184,9 @@ const CHANNELS = Object.freeze({
   SOCIAL_DISCONNECT: 'social:disconnect',
   SOCIAL_CREDENTIALS_GET: 'social:credentials-get',
   SOCIAL_CREDENTIALS_SET: 'social:credentials-set',
+  SOCIAL_ADDON_METHODS: 'social:addon-methods',
+  SOCIAL_ADDON_BUY: 'social:addon-buy',
+  SOCIAL_ADDON_POLL: 'social:addon-poll',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -769,7 +772,10 @@ const api = Object.freeze({
     reconnect: (payload) => invoke(CHANNELS.SOCIAL_RECONNECT, payload),
     disconnect: (payload) => invoke(CHANNELS.SOCIAL_DISCONNECT, payload),
     getCredentials: () => invoke(CHANNELS.SOCIAL_CREDENTIALS_GET),
-    setCredentials: (payload) => invoke(CHANNELS.SOCIAL_CREDENTIALS_SET, payload)
+    setCredentials: (payload) => invoke(CHANNELS.SOCIAL_CREDENTIALS_SET, payload),
+    addonMethods: () => invoke(CHANNELS.SOCIAL_ADDON_METHODS),
+    addonBuy: (payload) => invoke(CHANNELS.SOCIAL_ADDON_BUY, payload),
+    addonPoll: (payload) => invoke(CHANNELS.SOCIAL_ADDON_POLL, payload)
   }),
   payments: Object.freeze({
     getConfig: () => invoke(CHANNELS.PAYMENT_CONFIG_GET),

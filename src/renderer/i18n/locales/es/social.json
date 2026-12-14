@@ -47,7 +47,10 @@
     "comingSoon": "Próximamente: requiere el servicio de conexión de SoftGlaze",
     "confirmDisconnect": "¿Desconectar {{name}}? Las publicaciones ya hechas permanecen en la plataforma.",
     "connected": "{{platform}} conectada.",
-    "waiting": "Esperando a que permitas el acceso en la página de {{platform}} que se acaba de abrir."
+    "waiting": "Esperando a que permitas el acceso en la página de {{platform}} que se acaba de abrir.",
+    "notSetUp": "Aún no configurado",
+    "instagramLogin": "¿Sin página de Facebook? Conectar con el inicio de sesión de Instagram",
+    "connectedMany": "{{n}} cuentas de {{platform}} conectadas."
   },
   "keys": {
     "title": "Claves de desarrollador",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Es una cuenta distinta. Inicia sesión en la misma cuenta e inténtalo de nuevo.",
     "SOCIAL_NO_REFRESH": "La plataforma no concedió acceso duradero. Conecta de nuevo y permite el acceso sin conexión.",
     "SOCIAL_NO_CHANNEL": "Esta cuenta de Google no tiene canal de YouTube. Crea uno y vuelve a conectar.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "El perfil no abrió la página de inicio de sesión. Abre el perfil y conecta de nuevo."
+    "SOCIAL_PROFILE_OPEN_FAILED": "El perfil no abrió la página de inicio de sesión. Abre el perfil y conecta de nuevo.",
+    "SOCIAL_NOT_SET_UP": "Esta plataforma aún no está configurada en el servicio de conexión de SoftGlaze.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Ninguna cuenta profesional de Instagram está vinculada a una página de Facebook autorizada. Vincula una o conecta con el inicio de sesión de Instagram.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Esta cuenta de Instagram no es profesional (empresa o creador). Cámbiala en la configuración de Instagram y vuelve a conectar.",
+    "SOCIAL_PLATFORM_REFUSED": "La plataforma detuvo la conexión. Inténtalo de nuevo.",
+    "SOCIAL_OFFLINE": "No se pudo contactar con el servicio de conexión de SoftGlaze. Revisa la conexión a internet e inténtalo de nuevo.",
+    "SOCIAL_HANDOFF_EXPIRED": "La conexión caducó o ya se usó. Vuelve a conectar."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Límite de cuentas alcanzado",
       "body": "Tu complemento cubre hasta {{limit}} cuentas. Elimina una cuenta o mejora el complemento para conectar más."
     }
+  },
+  "addon": {
+    "title": "Complemento",
+    "expires": "Activo hasta el {{date}}",
+    "offersTitle": "Elige un tamaño",
+    "buy": "Comprar",
+    "buyMore": "Comprar más tiempo",
+    "upgrade": "Ampliar tamaño",
+    "stackHint": "Si compras de nuevo el mismo complemento, su tiempo se suma después de la fecha de fin actual.",
+    "payWith": "Pagar con",
+    "noMethods": "Ahora no hay ningún método de pago disponible.",
+    "waiting": "Esperando tu pago en la página del navegador que se abrió.",
+    "reopen": "Abrir de nuevo la página de pago",
+    "paid": "Pago recibido. Tu complemento está activo.",
+    "planNeeded": "Los complementos necesitan un plan Pro o Enterprise activo. Compra primero un plan."
   }
 }
