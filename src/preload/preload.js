@@ -257,8 +257,13 @@ const CHANNELS = Object.freeze({
   GROUP_DELETE: 'group:delete',
   GROUP_ASSIGN: 'group:assign',
   TAG_LIST: 'tag:list',
+  TAG_SUMMARY: 'tag:summary',
+  TAG_RENAME: 'tag:rename',
+  TAG_RECOLOR: 'tag:recolor',
+  TAG_DELETE: 'tag:delete',
   PROFILE_TAG_ASSIGN: 'profile:tag-assign',
   PROFILE_BULK_RENAME: 'profile:bulk-rename',
+  PROFILE_RENAME: 'profile:rename',
 
   SESSION_LIST: 'session:list',
   SESSION_CLOSE: 'session:close',
@@ -564,6 +569,7 @@ const api = Object.freeze({
     bulkAssignProxy: (payload) => invoke(CHANNELS.PROFILE_BULK_ASSIGN_PROXY, payload),
     tagAssign: (ids, tag, mode) => invoke(CHANNELS.PROFILE_TAG_ASSIGN, { ids, tag, mode }),
     bulkRename: (payload) => invoke(CHANNELS.PROFILE_BULK_RENAME, payload),
+    rename: (id, title) => invoke(CHANNELS.PROFILE_RENAME, { id, title }),
     bulkClose: (ids) => invoke(CHANNELS.PROFILE_BULK_CLOSE, { ids }),
     grantAccess: (payload) => invoke(CHANNELS.PROFILE_ACCESS_GRANT, payload),
     revokeAccess: (payload) => invoke(CHANNELS.PROFILE_ACCESS_REVOKE, payload),
@@ -616,10 +622,14 @@ const api = Object.freeze({
     create: (payload) => invoke(CHANNELS.GROUP_CREATE, payload),
     update: (payload) => invoke(CHANNELS.GROUP_UPDATE, payload),
     delete: (id) => invoke(CHANNELS.GROUP_DELETE, { id }),
-    assign: (ids, groupId) => invoke(CHANNELS.GROUP_ASSIGN, { ids, groupId })
+    assign: (ids, groupId, newGroupName) => invoke(CHANNELS.GROUP_ASSIGN, { ids, groupId, newGroupName })
   }),
   tags: Object.freeze({
-    list: () => invoke(CHANNELS.TAG_LIST)
+    list: () => invoke(CHANNELS.TAG_LIST),
+    summary: () => invoke(CHANNELS.TAG_SUMMARY),
+    rename: (from, to) => invoke(CHANNELS.TAG_RENAME, { from, to }),
+    recolor: (name, color) => invoke(CHANNELS.TAG_RECOLOR, { name, color }),
+    remove: (name) => invoke(CHANNELS.TAG_DELETE, { name })
   }),
   sessions: Object.freeze({
     list: () => invoke(CHANNELS.SESSION_LIST),

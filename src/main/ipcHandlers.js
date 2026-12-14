@@ -69,6 +69,7 @@ const { generateFingerprint, normalizeBrand, deviceGpuCoherence, fingerprintSign
 const { doNotTrackChoice } = require('./doNotTrack');
 const profileOptions = require('./profileOptions');
 const batchOptions = require('./batchOptions');
+const profileTags = require('./profileTags');
 const migrationService = require('./migrationService');
 const extensionManager = require('./extensionManager');
 const profileArchive = require('./profileArchive');
@@ -412,8 +413,13 @@ const CHANNELS = Object.freeze({
   GROUP_DELETE: 'group:delete',
   GROUP_ASSIGN: 'group:assign',
   TAG_LIST: 'tag:list',
+  TAG_SUMMARY: 'tag:summary',
+  TAG_RENAME: 'tag:rename',
+  TAG_RECOLOR: 'tag:recolor',
+  TAG_DELETE: 'tag:delete',
   PROFILE_TAG_ASSIGN: 'profile:tag-assign',
   PROFILE_BULK_RENAME: 'profile:bulk-rename',
+  PROFILE_RENAME: 'profile:rename',
 
   SESSION_LIST: 'session:list',
   SESSION_CLOSE: 'session:close',
@@ -7803,6 +7809,9 @@ async function batchGenerateProfiles(payload, run = {}) {
   // Screen size and the Advanced fingerprint choices, checked before anything is created. The defaults
   // (random screen, every Advanced choice on its default) add nothing to a generated profile.
   const fpOverrides = batchOptions.batchFingerprintOverrides(input, { deviceClass });
+  // Optional tags for every profile of the run: an array or comma-separated text, cleaned the same way
+  // as everywhere else (at most 20, 40 characters each, no duplicates).
+  const batchTags = profileTags.cleanTagList(input.tags);
   const randomFp = input.randomFingerprint !== false; // on by default
   const distributeVersions = randomFp && !isFirefoxBatch && input.distributeVersions !== false && deviceClass !== 'mobile';
   const startupUrls = normalizeStartupUrls(input.startupUrls);
@@ -8015,6 +8024,7 @@ async function batchGenerateProfiles(payload, run = {}) {
     }
 
     Object.assign(profilePayload, fpOverrides);
+    if (batchTags.length) profilePayload.tags = batchTags;
 
     // Per-profile browser choice, stored the way the profile editor stores it. 'auto' sets nothing, so
     // those profiles are stored exactly as before. 'chrome'/'engine' write engineMode into the profile's
@@ -8585,19 +8595,28 @@ async function assignProfilesToGroup(payload) {
   const input = requireObject(payload);
   const db = getPrisma();
   const ids = parseIdArray(input.ids);
-  const groupId = (input.groupId === null || input.groupId === undefined || input.groupId === '')
+  // newGroupName: "Move to group > New group": made here, only when at least one profile will go in it.
+  const newGroupName = optionalString(input.newGroupName);
+  let groupId = (input.groupId === null || input.groupId === undefined || input.groupId === '')
     ? null
     : parseId(input.groupId, 'groupId');
+  if (newGroupName && groupId !== null) throw new Error('Choose an existing group or a new group name, not both.');
   if (groupId !== null) {
     const group = await db.group.findUnique({ where: { id: groupId } });
     if (!group) throw new Error('Selected group does not exist.');
     await assertCanAccessGroup(groupId);
   }
-  const { allowed } = await partitionAccessibleProfileIds(ids, { requireEdit: true });
+  const { allowed, denied } = await partitionAccessibleProfileIds(ids, { requireEdit: true });
+  if (!allowed.length) return { assigned: 0, moved: 0, skipped: denied.length, groupId };
+  let group = null;
+  if (newGroupName) {
+    group = await db.group.create({ data: { name: newGroupName.slice(0, 80), ownerMemberId: ownerStampId() } });
+    groupId = group.id;
+  }
   const res = await db.profile.updateMany({ where: { id: { in: allowed } }, data: { groupId } });
   const label = groupId === null ? 'removed from group' : 'assigned to a group';
   for (const id of allowed) { await logActivity(db, id, 'assign', label); }
-  return { assigned: res.count, groupId };
+  return { assigned: res.count, moved: res.count, skipped: denied.length, groupId, group: group ? { id: group.id, name: group.name } : null };
 }
 
 // Adds or removes one tag across profiles. Tags are a JSON array per profile, so this is a scoped
@@ -8628,6 +8647,27 @@ async function assignTagToProfiles(payload) {
     updated += 1;
   }
   return { updated, tag, mode, skipped };
+}
+
+// Click-to-rename in the Profiles table: only the title changes (dataDirName, and so the data folder,
+// never does), with the permission and access rules of editing the profile (profiles.edit, and edit
+// access to this profile). The same limits as the bulk rename: not empty, at most 120 characters.
+// Names are not unique in the editor either.
+async function renameProfile(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const id = parseId(input.id);
+  const title = String(input.title == null ? '' : input.title).trim();
+  if (!title) throw new Error('The profile name cannot be empty.');
+  if (title.length > 120) throw new Error('The profile name can have at most 120 characters.');
+  await assertCanAccessProfile(id, { requireEdit: true });
+  const db = getPrisma();
+  const existing = await db.profile.findUnique({ where: { id }, select: { id: true, title: true, deletedAt: true } });
+  if (!existing || existing.deletedAt) throw new Error('Profile not found.');
+  if (existing.title === title) return { id, title };
+  const updated = await db.profile.update({ where: { id }, data: { title }, select: { id: true, title: true } });
+  await logActivity(db, id, 'update', `renamed "${existing.title}" to "${title}"`);
+  return { id, title: updated.title };
 }
 
 // Takes an explicit [{id,title}] list or a { prefix, start } pattern numbered in the renderer's
@@ -8982,6 +9022,87 @@ async function listTags() {
   // Tags of the profiles this member can see only, as in the Groups list.
   const rows = await db.profile.findMany({ where: await scopedProfileWhere({ deletedAt: null }), select: { tags: true } });
   return collectTags(rows).sort((a, b) => a.localeCompare(b));
+}
+
+// ---- Tag manager ----
+// Every tag on the profiles this member can see, with how many profiles carry it and its colour. The
+// colours are one workspace-wide map in the settings (tagColors), so Profile.tags stays a plain array.
+async function tagSummary() {
+  const db = getPrisma();
+  const rows = await db.profile.findMany({ where: await scopedProfileWhere({ deletedAt: null }), select: { tags: true } });
+  const colors = (await readSetting(profileTags.TAG_COLORS_SETTING, {})) || {};
+  const byKey = new Map();
+  for (const r of rows) {
+    const seen = new Set();
+    for (const t of profileTags.parseStoredTags(r.tags)) {
+      const k = t.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      const e = byKey.get(k) || { name: t, count: 0 };
+      e.count += 1;
+      byKey.set(k, e);
+    }
+  }
+  return [...byKey.values()].map((e) => ({ ...e, color: profileTags.tagColor(e.name, colors) })).sort((a, b) => a.name.localeCompare(b.name));
+}
+
+// Applies transform(list) to every profile that carries the tag, but only the ones this member can see
+// AND edit. A profile they cannot see is never read here; one they can see but not edit (shared "use
+// only") is left alone and counted in skipped.
+async function retagProfiles(tag, transform, verb) {
+  const db = getPrisma();
+  const f = tag.toLowerCase();
+  const rows = await db.profile.findMany({ where: await scopedProfileWhere({ deletedAt: null }), select: { id: true, tags: true } });
+  const withTag = rows.filter((r) => profileTags.parseStoredTags(r.tags).some((t) => t.toLowerCase() === f));
+  const { allowed } = await partitionAccessibleProfileIds(withTag.map((r) => r.id), { requireEdit: true });
+  const ok = new Set(allowed);
+  let updated = 0;
+  for (const r of withTag) {
+    if (!ok.has(r.id)) continue;
+    const next = transform(profileTags.parseStoredTags(r.tags));
+    if (!next) continue;
+    await db.profile.update({ where: { id: r.id }, data: { tags: JSON.stringify(next) } });
+    await logActivity(db, r.id, 'tag', `${verb} ${tag}`).catch(() => {});
+    updated += 1;
+  }
+  return { updated, skipped: withTag.length - ok.size };
+}
+
+async function renameTag(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const from = profileTags.normalizeTagName(input.from);
+  const to = profileTags.normalizeTagName(input.to);
+  if (!from || !to) throw new Error('Both the current and the new tag name are required.');
+  const res = await retagProfiles(from, (list) => profileTags.renameTagInList(list, from, to), `renamed to ${to} from`);
+  // The colour goes with the name, unless the new name already has one.
+  const colors = { ...((await readSetting(profileTags.TAG_COLORS_SETTING, {})) || {}) };
+  if (colors[from.toLowerCase()] && !colors[to.toLowerCase()]) {
+    colors[to.toLowerCase()] = colors[from.toLowerCase()];
+    await writeSetting(profileTags.TAG_COLORS_SETTING, colors);
+  }
+  return { ...res, from, to };
+}
+
+async function recolorTag(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const name = profileTags.normalizeTagName(input.name);
+  if (!name) throw new Error('A tag is required.');
+  if (!profileTags.isHexColor(input.color)) throw new Error('The colour must look like #3b82f6.');
+  const colors = { ...((await readSetting(profileTags.TAG_COLORS_SETTING, {})) || {}) };
+  colors[name.toLowerCase()] = String(input.color).toLowerCase();
+  await writeSetting(profileTags.TAG_COLORS_SETTING, colors);
+  return { name, color: colors[name.toLowerCase()] };
+}
+
+async function deleteTag(payload) {
+  await requirePermission('profiles.edit');
+  const input = requireObject(payload);
+  const name = profileTags.normalizeTagName(input.name);
+  if (!name) throw new Error('A tag is required.');
+  const res = await retagProfiles(name, (list) => profileTags.removeTagFromList(list, name), 'untagged');
+  return { ...res, name };
 }
 
 // ---- Profile lock-when-in-use ----
@@ -9904,6 +10025,7 @@ async function commitProfileImport(payload, event) {
           ownerMemberId: stampId,
           assignedMemberId: stampId,
           groupId,
+          ...(Array.isArray(item.tags) && item.tags.length ? { tags: JSON.stringify(profileTags.cleanTagList(item.tags)) } : {}),
           ...(item.openUrl ? { startupUrls: String(item.openUrl).trim() } : {}),
           ...(platformAccounts ? { platformAccounts } : {})
         },
@@ -10081,6 +10203,8 @@ const EXPORT_COLUMNS = [
   ['Profile Title', (p) => p.title || ''],
   ['Group Name', (p) => (p.group ? p.group.name : '')],
   ['Notes', (p) => p.notes || ''],
+  // Read back by batch import ("Profile Tags": comma-separated).
+  ['Profile Tags', (p) => { try { const a = p.tags ? JSON.parse(p.tags) : []; return Array.isArray(a) ? a.map(String).filter(Boolean).join(', ') : ''; } catch (e) { return ''; } }],
   ['Data Dir Name', (p) => p.dataDirName || ''],
   ['Operating System', (p) => p.os || ''],
   ['Browser Core', (p) => p.browserCore || ''],
@@ -18299,8 +18423,13 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.GROUP_DELETE, deleteGroup);
   registerHandler(CHANNELS.GROUP_ASSIGN, assignProfilesToGroup);
   registerHandler(CHANNELS.TAG_LIST, listTags);
+  registerHandler(CHANNELS.TAG_SUMMARY, tagSummary);
+  registerHandler(CHANNELS.TAG_RENAME, renameTag);
+  registerHandler(CHANNELS.TAG_RECOLOR, recolorTag);
+  registerHandler(CHANNELS.TAG_DELETE, deleteTag);
   registerHandler(CHANNELS.PROFILE_TAG_ASSIGN, assignTagToProfiles);
   registerHandler(CHANNELS.PROFILE_BULK_RENAME, bulkRenameProfiles);
+  registerHandler(CHANNELS.PROFILE_RENAME, renameProfile);
 
   registerHandler(CHANNELS.SESSION_LIST, () => listSessionsForViewer());
   registerHandler(CHANNELS.SESSION_CLOSE, closeSession);

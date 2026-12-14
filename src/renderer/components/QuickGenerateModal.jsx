@@ -67,6 +67,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
   const [screenPreset, setScreenPreset] = useState('1920x1080'); // a SCREEN_PRESETS entry or 'custom'
   const [screenW, setScreenW] = useState('1920');
   const [screenH, setScreenH] = useState('1080');
+  const [tagsText, setTagsText] = useState(''); // optional, comma-separated; main cleans and applies them
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [adv, setAdv] = useState({ ...DEFAULT_ADVANCED });
   const setAdvKey = (k, v) => setAdv((prev) => ({ ...prev, [k]: v }));
@@ -210,6 +211,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           screenMode: mobileOs ? 'random' : screenMode,
           screenSize: screenMode === 'fixed' && fixedSize ? fixedSize : null,
           advanced: adv,
+          tags: tagsText,
           randomize,
           startupUrls: startupUrls.trim(),
           proxyMode: resolveProxyMode(),
@@ -332,6 +334,11 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           <div>
             <label className={labelCls}><Link2 className="inline w-3 h-3 me-1 -mt-0.5" />{t('quickGenerate.startupLinks')} <span className="text-muted-dark">{t('quickGenerate.startupLinksHint')}</span></label>
             <textarea rows={2} className={inputCls + ' h-auto py-2 text-[12px] resize-none'} value={startupUrls} onChange={(e) => setStartupUrls(e.target.value)} placeholder={'https://facebook.com\nhttps://mail.google.com'} />
+          </div>
+
+          <div>
+            <label htmlFor="qg-tags" className={labelCls}>{t('quickGenerate.tags')} <span className="text-muted-dark">{t('quickGenerate.tagsHint')}</span></label>
+            <input id="qg-tags" className={inputCls} maxLength={400} value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder={t('quickGenerate.tagsPlaceholder')} />
           </div>
 
           <div className="rounded-lg border border-border">
