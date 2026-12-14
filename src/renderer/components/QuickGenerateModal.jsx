@@ -1,13 +1,14 @@
 import Select from '@/components/ui/Select.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Wand2, X, Loader2, Server, ListPlus, Ban, Link2, AlertTriangle, CheckCircle2, Zap, Turtle, ShieldCheck, ShieldAlert, Gift, Square } from 'lucide-react';
+import { ChevronDown, Wand2, X, Loader2, Server, ListPlus, Ban, Link2, AlertTriangle, CheckCircle2, Zap, Turtle, ShieldCheck, ShieldAlert, Gift, Square } from 'lucide-react';
 import { useDialog } from '@/lib/useDialog.js';
 import { countBuckets } from '@/lib/proxyBuckets.mjs';
 import { healthyFreeProxies } from '@/lib/freeProxies.mjs';
 import { quickGenNumber, quickGenPastedLines, quickGenPlannedCount, quickGenProgressView, quickGenUniqueCandidates } from '@/lib/quickGenProgress.mjs';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { providerTagLabel, pulledProviderNames } from '@/lib/providerTags.mjs';
+import { optionLabel } from '@/lib/profileOptionLabels.mjs';
 import { PROVIDERS, loadCustomProviders, onProvidersChanged, useProvidersVersion } from '@/components/ProxyProviders.jsx';
 
 const inputCls = 'w-full h-10 bg-background border border-border rounded-lg px-3 text-[13px] text-foreground outline-none focus:border-primary transition-colors';
@@ -15,6 +16,31 @@ const labelCls = 'block text-[11px] font-medium text-muted mb-1.5';
 // Hide the native arrow and paint an inset chevron, matching the app's other selects.
 const chevronStyle = { backgroundImage: "url(\"data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa0aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")", backgroundRepeat: 'no-repeat', backgroundPosition: 'right 0.7rem center', backgroundSize: '1rem' };
 const selectCls = inputCls + ' appearance-none pe-9 cursor-pointer';
+
+// Common desktop sizes for "One size for all"; the server accepts 1024x640 to 7680x4320.
+const SCREEN_PRESETS = ['1920x1080', '1366x768', '1536x864', '1600x900', '1440x900', '1680x1050', '1920x1200', '2560x1440', '3840x2160'];
+const CPU_CORE_CHOICES = ['2', '4', '6', '8', '10', '12', '16'];
+const RAM_CHOICES = ['2', '4', '8', '16', '32'];
+// Every Advanced choice starts on today's behaviour: nothing is changed on the generated profiles.
+const DEFAULT_ADVANCED = Object.freeze({
+  languageType: 'Based on IP', languageCustom: '', timezoneType: 'Based on IP', timezoneCustom: '', webrtc: 'Forward',
+  canvasNoise: 'default', webglImageNoise: 'default', audioContextNoise: 'default', clientRectsNoise: 'default',
+  doNotTrack: 'Default', cpuCores: 'random', ramGb: 'random', hardwareAcceleration: 'Default'
+});
+
+// One row of mutually exclusive choices, in the look of the proxy quality rows below.
+function Choice({ value, onChange, options, label }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-background p-1">
+      {options.map((o) => (
+        <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onChange(o.id)}
+          className={`h-7 px-2.5 rounded-md text-[11.5px] font-medium transition-colors ${value === o.id ? 'bg-primary/15 text-primary' : 'text-muted hover:text-foreground'}`}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 // A provider tag shows its Proxy providers name, as on the Proxy pool page (Decodo (Smartproxy), Node4, ...);
 // a tag no connector has any more shows the vendor name its proxies were pulled with.
@@ -28,6 +54,7 @@ onProvidersChanged(() => {
 // the default and is used only when its tile is chosen.
 export default function QuickGenerateModal({ osPlatforms = [], groups = [], proxies = [], freeProxies = [], proxyGroups = [], onClose, onGenerate, onCreateGroup }) {
   const { t } = useTranslation('cmpModalsC');
+  const { t: tp } = useTranslation('profiles'); // the editor's own labels for the shared fingerprint words
   useProvidersVersion();
   useEffect(() => { loadCustomProviders(); }, []);
   const [count, setCount] = useState(5);
@@ -36,6 +63,13 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
   const [newGroupName, setNewGroupName] = useState('');
   const [os, setOs] = useState(osPlatforms[0]?.id || 'Windows');
   const [randomize, setRandomize] = useState(true);
+  const [screenMode, setScreenMode] = useState('random'); // random | host | fixed
+  const [screenPreset, setScreenPreset] = useState('1920x1080'); // a SCREEN_PRESETS entry or 'custom'
+  const [screenW, setScreenW] = useState('1920');
+  const [screenH, setScreenH] = useState('1080');
+  const [showAdvanced, setShowAdvanced] = useState(false);
+  const [adv, setAdv] = useState({ ...DEFAULT_ADVANCED });
+  const setAdvKey = (k, v) => setAdv((prev) => ({ ...prev, [k]: v }));
   const [browser, setBrowser] = useState('auto'); // auto (follow Settings) | chrome | engine | firefox
   const [startupUrls, setStartupUrls] = useState('');
   const [proxyMode, setProxyMode] = useState('none'); // none | pool | free | paste
@@ -87,6 +121,14 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
     { id: 'firefox', label: t('quickGenerate.browserFirefox'), hint: t('quickGenerate.browserHintFirefox'), disabled: mobileOs }
   ];
   const activeBrowser = browser === 'firefox' && mobileOs ? 'auto' : browser;
+  // The chosen fixed size as { width, height }, or null when the custom numbers are not a usable size.
+  const fixedSize = (() => {
+    if (screenPreset !== 'custom') { const [w, h] = screenPreset.split('x').map(Number); return { width: w, height: h }; }
+    const w = Number(screenW); const h = Number(screenH);
+    return Number.isInteger(w) && Number.isInteger(h) && w >= 1024 && w <= 7680 && h >= 640 && h <= 4320 ? { width: w, height: h } : null;
+  })();
+  const advTri = [{ id: 'default', label: tp('fp.hwDefault') }, { id: 'on', label: tp('fp.hwOn') }, { id: 'off', label: tp('fp.hwOff') }];
+  const optChoices = (values) => values.map((v) => ({ id: v, label: optionLabel(tp, v) }));
   // main pads the names to the number of profiles it creates, which is fewer than asked when each profile
   // needs its own proxy and fewer are usable: 10 asked with 9 proxies gives -1 to -9. So the preview counts
   // what main can use (pasted lines, or unused proxies of the chosen source), and main's own number once it
@@ -136,6 +178,9 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
     if (!baseName.trim()) return setErr(t('quickGenerate.errBaseName'));
     if (groupId === '__new__' && !newGroupName.trim()) return setErr(t('quickGenerate.errNewGroupName'));
     if (browser === 'firefox' && mobileOs) return setErr(t('quickGenerate.browserFirefoxMobile'));
+    if (screenMode === 'fixed' && !mobileOs && !fixedSize) return setErr(t('quickGenerate.screenInvalid'));
+    if (adv.languageType === 'Custom' && !adv.languageCustom.trim()) return setErr(t('quickGenerate.advLanguageInvalid'));
+    if (adv.timezoneType === 'Custom' && !adv.timezoneCustom.trim()) return setErr(t('quickGenerate.advTimezoneInvalid'));
     if (proxyMode === 'pool' && proxies.length === 0) return setErr(t('quickGenerate.errNoPoolProxies'));
     if (proxyMode === 'free' && healthyFree.length === 0) return setErr(t('quickGenerate.errNoFreeProxies'));
     if (proxyMode === 'paste' && !pasted.trim()) return setErr(t('quickGenerate.errNoPasted'));
@@ -162,6 +207,9 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           newGroupName: groupId === '__new__' ? newGroupName.trim() : '',
           os,
           browser: activeBrowser,
+          screenMode: mobileOs ? 'random' : screenMode,
+          screenSize: screenMode === 'fixed' && fixedSize ? fixedSize : null,
+          advanced: adv,
           randomize,
           startupUrls: startupUrls.trim(),
           proxyMode: resolveProxyMode(),
@@ -231,6 +279,29 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
             <p className="text-[11px] text-muted-dark mt-1.5">{mobileOs ? t('quickGenerate.browserFirefoxMobile') : browserChoices.find((b) => b.id === activeBrowser).hint}</p>
           </div>
 
+          <div role="group" aria-labelledby="qg-screen-label">
+            <label id="qg-screen-label" className={labelCls}>{t('quickGenerate.screenSize')}</label>
+            <Choice label={t('quickGenerate.screenSize')} value={mobileOs ? 'random' : screenMode} onChange={(v) => !mobileOs && setScreenMode(v)}
+              options={[{ id: 'random', label: t('quickGenerate.screenRandom') }, { id: 'host', label: t('quickGenerate.screenHost') }, { id: 'fixed', label: t('quickGenerate.screenFixed') }]} />
+            {!mobileOs && screenMode === 'fixed' && (
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <Select className={selectCls + ' !w-auto min-w-[150px]'} style={chevronStyle} aria-label={t('quickGenerate.screenFixed')} value={screenPreset} onChange={(e) => setScreenPreset(e.target.value)}>
+                  {SCREEN_PRESETS.map((r) => <option key={r} value={r}>{r.replace('x', ' x ')}</option>)}
+                  <option value="custom">{t('quickGenerate.screenCustom')}</option>
+                </Select>
+                {screenPreset === 'custom' && (
+                  <>
+                    <input type="number" min={1024} max={7680} className={inputCls + ' !w-24'} aria-label={t('quickGenerate.screenWidth')} placeholder={t('quickGenerate.screenWidth')} value={screenW} onChange={(e) => setScreenW(e.target.value)} />
+                    <span className="text-muted-dark text-[12px]">x</span>
+                    <input type="number" min={640} max={4320} className={inputCls + ' !w-24'} aria-label={t('quickGenerate.screenHeight')} placeholder={t('quickGenerate.screenHeight')} value={screenH} onChange={(e) => setScreenH(e.target.value)} />
+                  </>
+                )}
+              </div>
+            )}
+            {!mobileOs && screenMode === 'fixed' && screenPreset === 'custom' && !fixedSize && <p role="alert" className="text-[11px] text-red-400 mt-1.5">{t('quickGenerate.screenInvalid')}</p>}
+            <p className="text-[11px] text-muted-dark mt-1.5">{mobileOs ? t('quickGenerate.screenMobile') : t(`quickGenerate.screenHint_${screenMode}`)}</p>
+          </div>
+
           {groupId === '__new__' && (
             <div>
               <label className={labelCls}>{t('quickGenerate.newGroupName')}</label>
@@ -261,6 +332,42 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           <div>
             <label className={labelCls}><Link2 className="inline w-3 h-3 me-1 -mt-0.5" />{t('quickGenerate.startupLinks')} <span className="text-muted-dark">{t('quickGenerate.startupLinksHint')}</span></label>
             <textarea rows={2} className={inputCls + ' h-auto py-2 text-[12px] resize-none'} value={startupUrls} onChange={(e) => setStartupUrls(e.target.value)} placeholder={'https://facebook.com\nhttps://mail.google.com'} />
+          </div>
+
+          <div className="rounded-lg border border-border">
+            <button type="button" aria-expanded={showAdvanced} aria-controls="qg-advanced" onClick={() => setShowAdvanced((v) => !v)} className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-[12.5px] font-medium text-foreground">
+              {t('quickGenerate.advanced')}
+              <ChevronDown className={`w-4 h-4 text-muted transition-transform ${showAdvanced ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+            {showAdvanced && (
+              <div id="qg-advanced" className="px-3 pb-3 space-y-3 border-t border-border pt-3">
+                <p className="text-[11px] text-muted-dark">{t('quickGenerate.advancedHint')}</p>
+                {[
+                  { k: 'languageType', label: tp('fp.language'), opts: optChoices(['Based on IP', 'Custom']), custom: 'languageCustom', ph: 'en-US,en;q=0.9', bad: t('quickGenerate.advLanguageInvalid') },
+                  { k: 'timezoneType', label: tp('fp.timezone'), opts: optChoices(['Based on IP', 'Real', 'Custom']), custom: 'timezoneCustom', ph: tp('fp.timezonePlaceholder'), bad: t('quickGenerate.advTimezoneInvalid') }
+                ].map((row) => (
+                  <div key={row.k}>
+                    <span className="block text-[11px] text-muted-dark mb-1">{row.label}</span>
+                    <Choice label={row.label} value={adv[row.k]} onChange={(v) => setAdvKey(row.k, v)} options={row.opts} />
+                    {adv[row.k] === 'Custom' && <input className={inputCls + ' mt-1.5'} aria-label={row.label} placeholder={row.ph} value={adv[row.custom]} onChange={(e) => setAdvKey(row.custom, e.target.value)} />}
+                  </div>
+                ))}
+                <div><span className="block text-[11px] text-muted-dark mb-1">{tp('fp.webrtc')}</span><Choice label={tp('fp.webrtc')} value={adv.webrtc} onChange={(v) => setAdvKey('webrtc', v)} options={optChoices(['Forward', 'Replace', 'Real', 'Disabled'])} /></div>
+                {[['canvasNoise', 'fp.canvasNoise'], ['webglImageNoise', 'fp.webglImageNoise'], ['audioContextNoise', 'fp.audioContextNoise'], ['clientRectsNoise', 'fp.clientRectsNoise']].map(([k, key]) => (
+                  <div key={k}><span className="block text-[11px] text-muted-dark mb-1">{tp(key)}</span><Choice label={tp(key)} value={adv[k]} onChange={(v) => setAdvKey(k, v)} options={advTri} /></div>
+                ))}
+                <div><span className="block text-[11px] text-muted-dark mb-1">{tp('fp.doNotTrack')}</span><Choice label={tp('fp.doNotTrack')} value={adv.doNotTrack} onChange={(v) => setAdvKey('doNotTrack', v)} options={optChoices(['Default', 'Open', 'Close'])} /></div>
+                <div>
+                  <span className="block text-[11px] text-muted-dark mb-1">{tp('fp.cpuCores')}</span>
+                  <Choice label={tp('fp.cpuCores')} value={adv.cpuCores} onChange={(v) => setAdvKey('cpuCores', v)} options={[{ id: 'random', label: optionLabel(tp, 'Random') }, ...CPU_CORE_CHOICES.map((v) => ({ id: v, label: v }))]} />
+                </div>
+                <div>
+                  <span className="block text-[11px] text-muted-dark mb-1">{tp('fp.ram')}</span>
+                  <Choice label={tp('fp.ram')} value={adv.ramGb} onChange={(v) => setAdvKey('ramGb', v)} options={[{ id: 'random', label: optionLabel(tp, 'Random') }, ...RAM_CHOICES.map((v) => ({ id: v, label: tp('fp.gbUnit', { value: v }) }))]} />
+                </div>
+                <div><span className="block text-[11px] text-muted-dark mb-1">{tp('fp.hardwareAcceleration')}</span><Choice label={tp('fp.hardwareAcceleration')} value={adv.hardwareAcceleration} onChange={(v) => setAdvKey('hardwareAcceleration', v)} options={[{ id: 'Default', label: tp('fp.hwDefault') }, { id: 'On', label: tp('fp.hwOn') }, { id: 'Off', label: tp('fp.hwOff') }]} /></div>
+              </div>
+            )}
           </div>
 
           <div>

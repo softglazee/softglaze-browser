@@ -995,9 +995,18 @@ function floorDeviceMemory(gb) {
 
 // Launch window size: the profile's resolution, but never beyond the avail area of the screen it claims
 // (a window as big as the whole screen, taskbar included, cannot exist on a real desktop).
+// A window is never smaller than MIN_LAUNCH_WINDOW either (a 1024x640 window is still a real one), but
+// the floor never passes the screen the profile reports, so the window stays inside it.
+const MIN_LAUNCH_WINDOW = Object.freeze({ width: 1024, height: 640 });
 function launchWindowSize(winW, winH, screen) {
-  if (!screen) return { width: winW, height: winH };
-  return { width: Math.min(winW, screen.availW || winW), height: Math.min(winH, screen.availH || winH) };
+  const availW = screen && screen.availW > 0 ? screen.availW : 0;
+  const availH = screen && screen.availH > 0 ? screen.availH : 0;
+  const w = availW ? Math.min(winW, availW) : winW;
+  const h = availH ? Math.min(winH, availH) : winH;
+  return {
+    width: Math.max(w, Math.min(MIN_LAUNCH_WINDOW.width, availW || MIN_LAUNCH_WINDOW.width)),
+    height: Math.max(h, Math.min(MIN_LAUNCH_WINDOW.height, availH || MIN_LAUNCH_WINDOW.height))
+  };
 }
 
 function osTokens(os) {
@@ -5867,6 +5876,7 @@ module.exports = {
   screenAvailArea,
   floorDeviceMemory,
   launchWindowSize,
+  MIN_LAUNCH_WINDOW,
   // Exported for tests: what every new tab, popup, frame and worker gets, and in which order.
   acceptLanguageOverride,
   profileScreenSize,

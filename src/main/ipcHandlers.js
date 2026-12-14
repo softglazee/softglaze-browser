@@ -68,6 +68,7 @@ const { parseWorkbookFile, parseDataRows, parseSystemProxyBehavior, BROWSER_CORE
 const { generateFingerprint, normalizeBrand, deviceGpuCoherence, fingerprintSignature, CHROME_VERSIONS } = require('./fingerprintGenerator');
 const { doNotTrackChoice } = require('./doNotTrack');
 const profileOptions = require('./profileOptions');
+const batchOptions = require('./batchOptions');
 const migrationService = require('./migrationService');
 const extensionManager = require('./extensionManager');
 const profileArchive = require('./profileArchive');
@@ -7799,6 +7800,9 @@ async function batchGenerateProfiles(payload, run = {}) {
   const batchBrowser = ['chrome', 'engine', 'firefox'].includes(browserChoice) ? browserChoice : 'auto';
   const isFirefoxBatch = batchBrowser === 'firefox';
   if (isFirefoxBatch && deviceClass === 'mobile') throw new Error('Mobile profiles need a Chromium browser. Choose Chrome or the anti-detect engine, or set the device to Desktop for Firefox.');
+  // Screen size and the Advanced fingerprint choices, checked before anything is created. The defaults
+  // (random screen, every Advanced choice on its default) add nothing to a generated profile.
+  const fpOverrides = batchOptions.batchFingerprintOverrides(input, { deviceClass });
   const randomFp = input.randomFingerprint !== false; // on by default
   const distributeVersions = randomFp && !isFirefoxBatch && input.distributeVersions !== false && deviceClass !== 'mobile';
   const startupUrls = normalizeStartupUrls(input.startupUrls);
@@ -8009,6 +8013,8 @@ async function batchGenerateProfiles(payload, run = {}) {
       delete profilePayload.deviceName;
       delete profilePayload.macAddress;
     }
+
+    Object.assign(profilePayload, fpOverrides);
 
     // Per-profile browser choice, stored the way the profile editor stores it. 'auto' sets nothing, so
     // those profiles are stored exactly as before. 'chrome'/'engine' write engineMode into the profile's
@@ -9657,7 +9663,8 @@ async function previewProfilesViaDialog() {
   const extension = path.extname(filePath).toLowerCase();
   if (!['.xlsx', '.xls', '.csv'].includes(extension)) throw new Error('Unsupported import file type.');
 
-  const parsed = parseWorkbookFile(filePath);
+  // One profile is enough: exporting a single chosen profile from the Profiles page must import back.
+  const parsed = parseWorkbookFile(filePath, { minRows: 2 });
   const token = crypto.randomUUID();
   importPreviewCache.set(token, { createdAt: Date.now(), parsed });
 
@@ -10115,10 +10122,12 @@ const EXPORT_COLUMNS = [
   ['Created At', (p) => (p.createdAt instanceof Date ? p.createdAt.toISOString() : (p.createdAt || ''))]
 ];
 
-async function gatherExport() {
+// ids (optional): export only these profiles. They go through the same visibility scope as the whole
+// list, so an id the member cannot see is left out, never exported.
+async function gatherExport(ids) {
   const db = getPrisma();
   // Scope to the member's visible profiles: the export carries raw proxy and account secrets.
-  const where = await scopedProfileWhere({ deletedAt: null });
+  const where = await scopedProfileWhere(Array.isArray(ids) ? { deletedAt: null, id: { in: ids } } : { deletedAt: null });
   const profiles = await db.profile.findMany({
     where,
     include: { proxy: true, group: true, accesses: { select: PROFILE_ACCESS_SELECT.accesses.select } },
@@ -10171,8 +10180,14 @@ async function exportProfilesToFile(payload) {
   await requirePermission('profiles.export');
   const input = (payload && typeof payload === 'object') ? payload : {};
   const format = input.format === 'csv' ? 'csv' : 'xlsx';
-  const { headers, rows, count } = await gatherExport();
-  if (count === 0) throw new Error('There are no profiles to export yet.');
+  // Optional list of profile ids (the Profiles page's selected rows); without it every visible profile.
+  let ids = null;
+  if (input.ids !== undefined && input.ids !== null) {
+    if (!Array.isArray(input.ids) || input.ids.length === 0 || input.ids.length > 5000) throw new Error('Choose between 1 and 5000 profiles to export.');
+    ids = [...new Set(input.ids.map((v) => parseId(v, 'profile id')))];
+  }
+  const { headers, rows, count } = await gatherExport(ids);
+  if (count === 0) throw new Error(ids ? 'None of the chosen profiles can be exported.' : 'There are no profiles to export yet.');
 
   const stamp = new Date().toISOString().slice(0, 10);
   const res = await dialog.showSaveDialog({

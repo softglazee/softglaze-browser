@@ -28,6 +28,19 @@ function hostDpr() {
   }
 }
 
+// The primary display's size in CSS pixels (what screen.width / screen.height report on this computer),
+// or null when it cannot be read (tests, before the app is ready).
+function hostScreenSize() {
+  try {
+    if (!process.versions || !process.versions.electron) return null;
+    const { screen } = require('electron');
+    const s = screen && screen.getPrimaryDisplay && screen.getPrimaryDisplay().size;
+    return s && s.width > 0 && s.height > 0 ? { width: Math.round(s.width), height: Math.round(s.height) } : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 // True when width x height CSS pixels at `dpr` is a physical panel that exists.
 function plausibleForDpr(width, height, dpr = 1) {
   const w = Number(width) * dpr;
@@ -45,4 +58,4 @@ function preferForDpr(resolutions, dpr = 1) {
   return ok.length ? ok : resolutions;
 }
 
-module.exports = { hostDpr, plausibleForDpr, preferForDpr, COMMON_PANELS };
+module.exports = { hostDpr, hostScreenSize, plausibleForDpr, preferForDpr, COMMON_PANELS };

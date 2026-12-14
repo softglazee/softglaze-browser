@@ -1,7 +1,9 @@
 import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { templateCsv } from '@/lib/profileImportTemplate.mjs';
+import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw, Upload } from 'lucide-react';
 import EmptyState from '@/components/EmptyState.jsx';
 import PageHeader from '@/components/PageHeader.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -624,6 +626,12 @@ export default function ProfilesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [showTemplates, setShowTemplates] = useState(false);
   const [showQuickGen, setShowQuickGen] = useState(false);
+  // Import / Export popovers in the header: 'import' | 'export' | null.
+  const navigate = useNavigate();
+  const [ioMenu, setIoMenu] = useState(null);
+  const [ioBusy, setIoBusy] = useState(false);
+  const [exportScope, setExportScope] = useState('all'); // 'all' | 'selected'
+  const [exportFormat, setExportFormat] = useState('xlsx'); // 'xlsx' | 'csv'
   const [activityProfile, setActivityProfile] = useState(null);
   const [groups, setGroups] = useState([]);
   const [allTags, setAllTags] = useState([]);
@@ -891,7 +899,7 @@ export default function ProfilesPage() {
   }, []);
 
   async function handleQuickGenerate(config, onProgress) {
-    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser } = config;
+    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced } = config;
     if (onProgress) onProgress(0, count);
     // proxySource: '' = the paid pool, 'group:<id>', 'provider:<key>', or 'free' (free proxies only).
     const { proxySource: source, proxyGroupId, provider } = quickGenProxyFields(proxySource);
@@ -905,6 +913,9 @@ export default function ProfilesPage() {
       os,
       deviceClass: /android|mobile/i.test(String(os)) ? 'mobile' : 'desktop',
       browser, // 'auto' | 'chrome' | 'engine' | 'firefox'
+      screenMode, // 'random' | 'host' | 'fixed'
+      screenSize, // { width, height } for 'fixed'
+      advanced, // the Advanced fingerprint choices (batchOptions.js validates them)
       randomFingerprint: randomize,
       distributeVersions: randomize,
       startupUrls,
@@ -921,6 +932,45 @@ export default function ProfilesPage() {
     if (onProgress) onProgress(result?.createdCount ?? count, count);
     await loadData();
     return result;
+  }
+
+  // Import: pick the file here, then the Batch import page shows the rows (and its options) before
+  // anything is created; its Commit button is the only thing that creates profiles.
+  async function handleImportFile() {
+    setError(''); setNotice(''); setIoBusy(true);
+    try {
+      const result = await softglazeApi.batch.previewProfilesFromSpreadsheet();
+      if (!result || result.cancelled) return;
+      setIoMenu(null);
+      navigate('/batch-import', { state: { preview: result } });
+    } catch (err) {
+      setError((err && err.message) || t('header.errImport'));
+    } finally { setIoBusy(false); }
+  }
+
+  function handleDownloadTemplate() {
+    // The same columns and sample rows as the Batch import page's template, with a UTF-8 BOM for Excel.
+    const blob = new Blob(['﻿' + templateCsv()], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'softglaze-profiles-template.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function handleExportFile() {
+    setError(''); setNotice(''); setIoBusy(true);
+    try {
+      const ids = exportScope === 'selected' ? visibleSelectedIds() : null;
+      const res = await softglazeApi.batch.exportProfilesToFile(ids ? { format: exportFormat, ids } : { format: exportFormat });
+      if (res && res.cancelled) return;
+      if (res && res.saved) { setNotice(t('header.exportDone', { path: res.path })); setIoMenu(null); }
+    } catch (err) {
+      setError((err && err.message) || t('header.errExport'));
+    } finally { setIoBusy(false); }
   }
 
   function openCreate() {
@@ -2627,6 +2677,60 @@ export default function ProfilesPage() {
               <FileSpreadsheet className="h-4 w-4" />
               {t('header.batchCreate')}
             </GuardedButton>
+            <div className="relative">
+              <GuardedButton deny={perm.deny('profiles.create')} variant="secondary" aria-haspopup="dialog" aria-expanded={ioMenu === 'import'} onClick={() => setIoMenu(ioMenu === 'import' ? null : 'import')}>
+                <Upload className="h-4 w-4" />
+                {t('header.import')}
+              </GuardedButton>
+              {ioMenu === 'import' && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setIoMenu(null)} aria-hidden="true" />
+                  <div role="dialog" aria-label={t('header.import')} onKeyDown={(e) => { if (e.key === 'Escape') setIoMenu(null); }} className="absolute end-0 top-full mt-2 z-40 w-72 rounded-lg border border-border bg-card p-3 shadow-xl space-y-3">
+                    <p className="text-xs text-muted leading-relaxed">{t('header.importHint')}</p>
+                    <Button variant="primary" size="sm" disabled={ioBusy} onClick={handleImportFile}>
+                      {ioBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                      {t('header.importChoose')}
+                    </Button>
+                    <button type="button" onClick={handleDownloadTemplate} className="flex items-center gap-1.5 text-xs font-medium text-primary hover:text-primary-hover transition">
+                      <Download className="h-3.5 w-3.5" /> {t('header.importTemplate')}
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+            <div className="relative">
+              <GuardedButton deny={perm.deny('profiles.export')} variant="secondary" aria-haspopup="dialog" aria-expanded={ioMenu === 'export'} onClick={() => { setExportScope(visibleSelectedIds().length ? 'selected' : 'all'); setIoMenu(ioMenu === 'export' ? null : 'export'); }}>
+                <Download className="h-4 w-4" />
+                {t('header.export')}
+              </GuardedButton>
+              {ioMenu === 'export' && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setIoMenu(null)} aria-hidden="true" />
+                  <div role="dialog" aria-label={t('header.export')} onKeyDown={(e) => { if (e.key === 'Escape') setIoMenu(null); }} className="absolute end-0 top-full mt-2 z-40 w-72 rounded-lg border border-border bg-card p-3 shadow-xl space-y-3">
+                    <fieldset className="space-y-1.5">
+                      <legend className="text-xs font-medium text-muted mb-1">{t('header.exportScope')}</legend>
+                      {[['selected', t('header.exportSelected', { count: visibleSelectedIds().length }), visibleSelectedIds().length === 0], ['all', t('header.exportAll'), false]].map(([id, label, off]) => (
+                        <label key={id} className={`flex items-center gap-2 text-sm ${off ? 'opacity-50' : 'cursor-pointer'}`}>
+                          <input type="radio" name="pf-export-scope" className="accent-[#6366f1]" checked={exportScope === id} disabled={off} onChange={() => setExportScope(id)} /> {label}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <fieldset className="space-y-1.5">
+                      <legend className="text-xs font-medium text-muted mb-1">{t('header.exportFormat')}</legend>
+                      {[['xlsx', t('header.exportExcel')], ['csv', t('header.exportCsv')]].map(([id, label]) => (
+                        <label key={id} className="flex items-center gap-2 text-sm cursor-pointer">
+                          <input type="radio" name="pf-export-format" className="accent-[#6366f1]" checked={exportFormat === id} onChange={() => setExportFormat(id)} /> {label}
+                        </label>
+                      ))}
+                    </fieldset>
+                    <Button variant="primary" size="sm" disabled={ioBusy} onClick={handleExportFile}>
+                      {ioBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+                      {t('header.exportRun')}
+                    </Button>
+                  </div>
+                </>
+              )}
+            </div>
             <GuardedButton
               deny={perm.deny('profiles.create')}
               variant="primary"
