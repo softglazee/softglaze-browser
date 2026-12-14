@@ -240,7 +240,7 @@ const api = {
   offers: () => requestJson('GET', `/v1/plans/offers?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
   // Add-on prices (no auth), e.g. Social Publisher tiers by connected accounts. The server owns the prices, so they
   // change without an app update. An older server answers 404 and the page just shows the upgrade prompt.
-  addonOffers: () => requestJson('GET', `/v1/addons/offers?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
+  addonOffers: () => requestJson('GET', `/v1/addons/public?kind=social&tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
   // The Free plan's partner deals card (public, our own server only) and its click counter (no personal data).
   partnerDeals: () => requestJson('GET', `/v1/partner-deals?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 8000 }),
   partnerDealClick: (id) => requestJson('POST', `/v1/partner-deals/${encodeURIComponent(String(id))}/click`, { tenantId: tenantConfig().tenantId }, { timeoutMs: 6000 }),

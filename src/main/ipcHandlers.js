@@ -15205,7 +15205,7 @@ async function getBillingOffers() {
   return { offers: offersCache.offers };
 }
 
-// Add-on prices (GET /v1/addons/offers) for the Social Publisher page. Same cache as the sale offers; an older
+// Add-on prices (GET /v1/addons/public?kind=social) for the Social Publisher page. Same cache as the sale offers; an older
 // server or no connection gives an empty list and the page shows only the upgrade prompt.
 let addonOffersCache = { at: 0, retryAt: 0, offers: [] };
 async function getSocialAddonOffers() {
@@ -15214,7 +15214,7 @@ async function getSocialAddonOffers() {
   if (now < addonOffersCache.retryAt) return addonOffersCache.offers;
   try {
     const res = await licenseClient.api.addonOffers();
-    const list = res && Array.isArray(res.offers) ? res.offers : null;
+    const list = Array.isArray(res) ? res : (res && Array.isArray(res.offers) ? res.offers : null); // the server answers a bare array
     if (!list) throw new Error('bad add-on offers answer');
     addonOffersCache = { at: now, retryAt: 0, offers: list.slice(0, 20) };
   } catch (e) {
