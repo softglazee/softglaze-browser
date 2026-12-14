@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Gestapelte Fenster",
     "stackedDesc": "Profilfenster öffnen sich an einer gemeinsamen Position und in einer gemeinsamen Größe statt verstreut, damit viele offene Profile übersichtlich bleiben. Jedes Profil kann das überschreiben. Firefox-Fenster werden nach dem Öffnen verschoben (nur Windows).",
+    "groupStackedTitle": "Eine Taskleistenschaltfläche für gestapelte Profile (Windows)",
+    "groupStackedDesc": "Gestapelte Profilfenster teilen sich eine Taskleistenschaltfläche, damit 30 oder 50 offene Profile die Taskleiste nicht füllen. Klicken Sie auf die Schaltfläche oder nutzen Sie den Profilwechsler. Ausschalten für eine Schaltfläche pro Profil.",
     "taskbarTitle": "Eine Taskleistenschaltfläche für alle Profile (Windows)",
-    "taskbarDesc": "Alle geöffneten Profilfenster teilen sich eine Schaltfläche in der Taskleiste statt jeweils eine eigene. Experimentell: Windows zeigt die Profile innerhalb dieser einen Schaltfläche, und der Profilwechsler ist der schnelle Weg, eines zu finden.",
+    "taskbarDesc": "Alle geöffneten Profilfenster teilen sich eine Schaltfläche in der Taskleiste statt jeweils eine eigene, gestapelt oder nicht. Windows zeigt die Profile innerhalb dieser einen Schaltfläche, und der Profilwechsler ist der schnelle Weg, eines zu finden.",
     "switcherTitle": "Profilwechsler",
     "switcherDesc": "Eine durchsuchbare Liste offener Profile, geöffnet über die Profilseite oder per Tastenkürzel, das in jedem Programm funktioniert.",
     "shortcutLabel": "Tastenkürzel",

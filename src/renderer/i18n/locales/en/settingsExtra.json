@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Stacked windows",
     "stackedDesc": "Profile windows open at one shared position and size instead of scattered, so many open profiles stay tidy. Each profile can override this. Firefox windows are moved after they open (Windows only).",
+    "groupStackedTitle": "One taskbar button for stacked profiles (Windows)",
+    "groupStackedDesc": "Stacked profile windows share one taskbar button, so 30 or 50 open profiles do not fill the taskbar. Click the button to see them, or use the profile switcher. Turn off for a button per profile.",
     "taskbarTitle": "One taskbar button for all profiles (Windows)",
-    "taskbarDesc": "All open profile windows share one taskbar button instead of one each. Experimental: Windows shows the profiles inside that one button, and the profile switcher is the quick way to find one.",
+    "taskbarDesc": "All open profile windows share one taskbar button instead of one each, stacked or not. Windows shows the profiles inside that one button, and the profile switcher is the quick way to find one.",
     "switcherTitle": "Profile switcher",
     "switcherDesc": "A searchable list of open profiles, opened from the Profiles page or by a keyboard shortcut that works from any program.",
     "shortcutLabel": "Shortcut",

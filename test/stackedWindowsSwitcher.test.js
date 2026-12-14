@@ -66,8 +66,34 @@ test('the launch resolves the window mode from Settings and the profile, and the
 });
 
 test('global default is off', () => {
-  const m = /windows: \{\s*stacked: false,\s*taskbarGroup: false,[\s\S]*?switcher: \{ enabled: true, shortcut: 'CommandOrControl\+Shift\+Space', onlyActive: false \}/.exec(IPC);
+  const m = /windows: \{\s*stacked: false,\s*taskbarGroup: false,[^\n]*\n\s*groupStacked: true,[\s\S]*?switcher: \{ enabled: true, shortcut: 'CommandOrControl\+Shift\+Space', onlyActive: false \}/.exec(IPC);
   assert.ok(m, 'defaults');
+});
+
+// ---- taskbar: stacked windows share one button ----
+
+test('stacked windows join the one taskbar button by default; taskbarGroup groups every window', () => {
+  const { groupsInTaskbar } = require('../src/main/windowLayout');
+  // the defaults a user who never opened Settings > Windows has
+  assert.equal(groupsInTaskbar({ stacked: false, taskbarGroup: false, groupStacked: true }, true), true);
+  assert.equal(groupsInTaskbar({ stacked: false, taskbarGroup: false, groupStacked: true }, false), false);
+  // settings saved before groupStacked existed (key missing): stacked still groups
+  assert.equal(groupsInTaskbar({ stacked: false, taskbarGroup: false }, true), true);
+  assert.equal(groupsInTaskbar(undefined, true), true);
+  // turned off: a button per profile again
+  assert.equal(groupsInTaskbar({ taskbarGroup: false, groupStacked: false }, true), false);
+  // every window, stacked or not
+  assert.equal(groupsInTaskbar({ taskbarGroup: true, groupStacked: false }, false), true);
+  assert.equal(groupsInTaskbar({ taskbarGroup: true }, true), true);
+});
+
+test('both launch paths tell the taskbar step whether the window opened stacked', () => {
+  assert.match(IPC, /function groupInTaskbar\(globalSettings, pid, stacked\)[\s\S]{0,200}windowLayout\.groupsInTaskbar\(globalSettings\.windows, stacked\)/);
+  assert.match(IPC, /groupInTaskbar\(globalSettings, opened\.pid, opened\.stacked === true\)/);
+  assert.match(IPC, /groupInTaskbar\(globalSettings, \(firefoxEngine[^\n]*\.pid, ffStacked\)/);
+  const SET = read('src', 'renderer', 'pages', 'SettingsPage.jsx');
+  assert.match(SET, /apply\(\{ windows: \{ groupStacked: v \} \}\)/);
+  assert.doesNotMatch(SET, /SwitchRow experimental title=\{tx\('windows\.taskbarTitle'\)\}/);
 });
 
 // ---- batch ----

@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Janelas empilhadas",
     "stackedDesc": "As janelas dos perfis abrem em uma posição e um tamanho compartilhados em vez de espalhadas, para que muitos perfis abertos fiquem organizados. Cada perfil pode alterar isso. As janelas do Firefox são movidas depois de abrir (somente Windows).",
+    "groupStackedTitle": "Um botão da barra de tarefas para perfis empilhados (Windows)",
+    "groupStackedDesc": "Janelas de perfis empilhadas compartilham um botão da barra de tarefas, assim 30 ou 50 perfis abertos não a enchem. Clique no botão para vê-los ou use o alternador de perfis. Desative para ter um botão por perfil.",
     "taskbarTitle": "Um único botão da barra de tarefas para todos os perfis (Windows)",
-    "taskbarDesc": "Todas as janelas de perfil abertas compartilham um botão da barra de tarefas em vez de um cada. Experimental: o Windows mostra os perfis dentro desse botão, e o alternador de perfis é a forma rápida de achar um.",
+    "taskbarDesc": "Todas as janelas de perfis abertas compartilham um botão da barra de tarefas em vez de um para cada, empilhadas ou não. O Windows mostra os perfis dentro desse botão, e o alternador de perfis é o jeito rápido de encontrar um.",
     "switcherTitle": "Alternador de perfis",
     "switcherDesc": "Uma lista pesquisável dos perfis abertos, aberta pela página Perfis ou por um atalho de teclado que funciona em qualquer programa.",
     "shortcutLabel": "Atalho",

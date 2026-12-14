@@ -9077,10 +9077,11 @@ async function setProfilesWindowMode(payload) {
   return { updated, skipped: denied.length, mode };
 }
 
-// Opt-in (Settings > Windows): every profile window gets the same System.AppUserModel.ID, so Windows
-// shows one taskbar button for all of them instead of one per profile. Windows only; best effort.
-function groupInTaskbar(globalSettings, pid) {
-  if (process.platform !== 'win32' || !pid || !(globalSettings.windows && globalSettings.windows.taskbarGroup)) return;
+// Settings > Windows: the profile window gets the shared System.AppUserModel.ID, so Windows shows one
+// taskbar button for these profiles instead of one each. Stacked windows by default, every window when
+// taskbarGroup is on (windowLayout.groupsInTaskbar). Windows only; best effort.
+function groupInTaskbar(globalSettings, pid, stacked) {
+  if (process.platform !== 'win32' || !pid || !windowLayout.groupsInTaskbar(globalSettings.windows, stacked)) return;
   windowControl.run([{ pid, action: 'group' }], { waitMs: 20000 }).catch(() => {});
 }
 
@@ -9496,10 +9497,9 @@ async function launchProfileNow(payload) {
       if (!ffSession.alreadyRunning) {
         let ffPer = {};
         try { ffPer = profile.browserSettingsJson ? JSON.parse(profile.browserSettingsJson) : {}; } catch (e) { ffPer = {}; }
-        if (windowLayout.resolveWindowMode(Boolean(globalSettings.windows && globalSettings.windows.stacked), ffPer)) {
-          placeFirefoxInDeck(ffSession.sessionId).catch(() => {});
-        }
-        groupInTaskbar(globalSettings, (firefoxEngine.listFirefoxSessions().find((s) => String(s.sessionId) === String(ffSession.sessionId)) || {}).pid);
+        const ffStacked = windowLayout.resolveWindowMode(Boolean(globalSettings.windows && globalSettings.windows.stacked), ffPer);
+        if (ffStacked) placeFirefoxInDeck(ffSession.sessionId).catch(() => {});
+        groupInTaskbar(globalSettings, (firefoxEngine.listFirefoxSessions().find((s) => String(s.sessionId) === String(ffSession.sessionId)) || {}).pid, ffStacked);
       }
       await db.profile.update({ where: { id }, data: { lastUsedAt: new Date(), launchCount: { increment: 1 } } }).catch(() => {});
       await logActivity(db, id, 'launch', `firefox session ${ffSession.sessionId}${ffRotated ? ` · rotated ${ffRotated.name}` : ''}`);
@@ -9572,7 +9572,10 @@ async function launchProfileNow(payload) {
     });
     // Already open: that browser keeps the member who launched it.
     if (session && session.alreadyRunning) undoLauncher();
-    else groupInTaskbar(globalSettings, (listWindowSessions().find((s) => String(s.sessionId) === String(session.sessionId)) || {}).pid);
+    else {
+      const opened = listWindowSessions().find((s) => String(s.sessionId) === String(session.sessionId)) || {};
+      groupInTaskbar(globalSettings, opened.pid, opened.stacked === true);
+    }
 
     acquireProfileLock(id, session.sessionId, launcher);
     await db.profile.update({ where: { id }, data: { lastUsedAt: new Date(), launchCount: { increment: 1 } } }).catch(() => {});
@@ -11244,7 +11247,8 @@ const GLOBAL_SETTINGS_DEFAULTS = Object.freeze({
   // searchable list of running profiles, opened by a global keyboard shortcut.
   windows: {
     stacked: false,
-    taskbarGroup: false, // Windows: all profile windows share one taskbar button (opt-in)
+    taskbarGroup: false, // Windows: every profile window shares one taskbar button (opt-in)
+    groupStacked: true, // Windows: stacked profile windows share one taskbar button (on unless turned off)
     switcher: { enabled: true, shortcut: 'CommandOrControl+Shift+Space', onlyActive: false } // onlyActive: minimise the other stacked windows
   },
   // Saved profile-filter presets (name + filter state) - managed from the Profiles page.

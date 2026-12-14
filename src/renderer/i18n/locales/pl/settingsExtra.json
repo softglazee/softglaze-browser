@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Okna w stosie",
     "stackedDesc": "Okna profili otwierają się we wspólnym miejscu i o wspólnym rozmiarze zamiast być rozrzucone, by wiele otwartych profili pozostało uporządkowanych. Każdy profil może to zmienić. Okna Firefoksa są przesuwane po otwarciu (tylko Windows).",
+    "groupStackedTitle": "Jeden przycisk na pasku zadań dla profili w stosie (Windows)",
+    "groupStackedDesc": "Okna profili w stosie dzielą jeden przycisk na pasku zadań, więc 30 lub 50 otwartych profili go nie zapełni. Kliknij przycisk, aby je zobaczyć, albo użyj przełącznika profili. Wyłącz, aby mieć przycisk dla każdego profilu.",
     "taskbarTitle": "Jeden przycisk na pasku zadań dla wszystkich profili (Windows)",
-    "taskbarDesc": "Wszystkie otwarte okna profili współdzielą jeden przycisk na pasku zadań zamiast jednego na profil. Eksperymentalne: Windows pokazuje profile wewnątrz tego przycisku, a przełącznik profili to szybki sposób na znalezienie właściwego.",
+    "taskbarDesc": "Wszystkie otwarte okna profili, w stosie czy nie, dzielą jeden przycisk na pasku zadań zamiast mieć każde własny. Windows pokazuje profile w tym jednym przycisku, a przełącznik profili to szybki sposób, by znaleźć jeden z nich.",
     "switcherTitle": "Przełącznik profili",
     "switcherDesc": "Lista otwartych profili z wyszukiwaniem, otwierana ze strony Profile lub skrótem klawiszowym działającym w każdym programie.",
     "shortcutLabel": "Skrót",

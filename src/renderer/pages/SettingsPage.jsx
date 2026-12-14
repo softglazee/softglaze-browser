@@ -1023,7 +1023,8 @@ function BehaviourSection({ sec, s, apply }) {
             )}
           </SwitchRow>
           <SwitchRow wired title={tx('windows.stackedTitle')} description={tx('windows.stackedDesc')} checked={Boolean(s.windows && s.windows.stacked)} onChange={(v) => apply({ windows: { stacked: v } })} />
-          <SwitchRow experimental title={tx('windows.taskbarTitle')} description={tx('windows.taskbarDesc')} checked={Boolean(s.windows && s.windows.taskbarGroup)} onChange={(v) => apply({ windows: { taskbarGroup: v } })} />
+          <SwitchRow wired title={tx('windows.groupStackedTitle')} description={tx('windows.groupStackedDesc')} checked={Boolean(s.windows && (s.windows.taskbarGroup || s.windows.groupStacked !== false))} disabled={Boolean(s.windows && s.windows.taskbarGroup)} onChange={(v) => apply({ windows: { groupStacked: v } })} />
+          <SwitchRow wired title={tx('windows.taskbarTitle')} description={tx('windows.taskbarDesc')} checked={Boolean(s.windows && s.windows.taskbarGroup)} onChange={(v) => apply({ windows: { taskbarGroup: v } })} />
           <WindowsSettings SwitchRow={SwitchRow} />
         </>
       )}
