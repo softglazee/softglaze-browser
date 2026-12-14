@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Check, Copy, ExternalLink, Gift, Lock, Sparkles, X } from 'lucide-react';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { useDialog } from '@/lib/useDialog.js';
-import { comparisonRows, counterOf, proMonthlyPrice, promptFor } from '@/lib/freePlanUi.mjs';
+import { SOCIAL_KINDS, comparisonRows, counterOf, proMonthlyPrice, promptFor } from '@/lib/freePlanUi.mjs';
 
 // Free forever plan (1.0.27): the upgrade prompt that opens at every limit, the day 8 screen, the "choose which
 // profiles open" list, the counters, the Billing comparison table and the partner deals card. Main enforces every
@@ -45,6 +45,7 @@ function PriceLine({ price }) {
 // The upgrade prompt: opens on every plan:limit-hit push from main, with the price.
 export function PlanLimitPrompt({ onChooseProfiles }) {
   const { t } = useTranslation('plan');
+  const { t: tSocial } = useTranslation('social');
   const navigate = useNavigate();
   const price = useProPrice();
   const [info, setInfo] = useState(null);
@@ -52,14 +53,18 @@ export function PlanLimitPrompt({ onChooseProfiles }) {
   if (!info) return null;
   const close = () => setInfo(null);
   const vars = { limit: info.limit ?? '', used: info.used ?? '' };
+  // The Social Publisher add-on has its own wording (social namespace) and no Pro price line.
+  const addon = SOCIAL_KINDS.has(info.kind);
+  const title = addon ? tSocial(`limit.${info.kind}.title`, vars) : t(`upgrade.title.${info.kind}`, vars);
+  const body = addon ? tSocial(`limit.${info.kind}.body`, vars) : t(`upgrade.body.${info.kind}`, vars);
   return (
-    <Modal label={t(`upgrade.title.${info.kind}`, vars)} onClose={close}>
+    <Modal label={title} onClose={close}>
       <div className="px-5 pt-5 pb-4 flex items-start gap-3">
         <span className="shrink-0 w-10 h-10 rounded-xl grid place-items-center bg-primary/10 text-primary"><Lock className="w-5 h-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold text-foreground">{t(`upgrade.title.${info.kind}`, vars)}</h3>
-          <p className="mt-1.5 text-[13px] text-muted-foreground leading-relaxed">{t(`upgrade.body.${info.kind}`, vars)}</p>
-          <div className="mt-3"><PriceLine price={price} /></div>
+          <h3 className="text-[15px] font-semibold text-foreground">{title}</h3>
+          <p className="mt-1.5 text-[13px] text-muted-foreground leading-relaxed">{body}</p>
+          {!addon && <div className="mt-3"><PriceLine price={price} /></div>}
         </div>
         <button type="button" onClick={close} aria-label={t('upgrade.notNow')} className="shrink-0 w-11 h-11 -mt-2 -me-2 grid place-items-center rounded-lg text-muted-foreground hover:bg-secondary"><X className="w-4 h-4" /></button>
       </div>

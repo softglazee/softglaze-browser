@@ -33,6 +33,12 @@ function aiCall(run) {
   }
 }
 
+function socialCall(run) {
+  const m = window.softglaze && window.softglaze.social;
+  if (!m) return Promise.reject(Object.assign(new Error('Social Publisher is not available in this build.'), { code: 'SOCIAL_UNAVAILABLE' }));
+  try { return Promise.resolve(run(m)); } catch (e) { return Promise.reject(e); }
+}
+
 function mobileCall(run) {
   const m = window.softglaze && window.softglaze.mobile;
   if (!m) return Promise.reject(Object.assign(new Error('Phones are not available in this build.'), { code: 'MOBILE_UNAVAILABLE' }));
@@ -306,6 +312,18 @@ export const softglazeApi = {
     chooseFree: () => getSoftglazeApi().license.chooseFree()
   },
   // Free forever plan (1.0.27). An older preload has no `plan`: the calls reject, onLimit is a no-op.
+  // Social Publisher add-on. An older preload has no `social`: every call rejects instead of throwing.
+  social: {
+    status: () => socialCall((m) => m.status()),
+    offers: () => socialCall((m) => m.offers()),
+    listAccounts: () => socialCall((m) => m.listAccounts()),
+    connect: (payload) => socialCall((m) => m.connect(payload)),
+    cancelConnect: () => socialCall((m) => m.cancelConnect()),
+    reconnect: (payload) => socialCall((m) => m.reconnect(payload)),
+    disconnect: (payload) => socialCall((m) => m.disconnect(payload)),
+    getCredentials: () => socialCall((m) => m.getCredentials()),
+    setCredentials: (payload) => socialCall((m) => m.setCredentials(payload))
+  },
   plan: {
     usage: () => planCall((p) => p.usage()),
     ackFreeWelcome: () => planCall((p) => p.ackFreeWelcome()),

@@ -64,7 +64,8 @@
     "batchImport": "Import masowy",
     "trash": "Kosz",
     "members": "Członkowie",
-    "settings": "Ustawienia"
+    "settings": "Ustawienia",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "Administratorzy",

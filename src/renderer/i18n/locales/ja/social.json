@@ -1,0 +1,96 @@
+{
+  "eyebrow": "アドオン",
+  "title": "Social Publisher",
+  "subtitle": "各メンバーのSNSアカウントを一度つなげば、SoftGlazeからすべてに動画を投稿できます。",
+  "loading": "読み込み中…",
+  "locked": {
+    "title": "Social Publisherはアドオンです",
+    "body": "Instagram、TikTok、YouTube、X、LinkedInへ、複数のメンバー分の動画を1か所から投稿できます。ProまたはEnterpriseプランに追加してください。",
+    "point1": "各アカウントは、所有者本人がプラットフォーム自身の許可ページで一度だけ接続します。パスワードは保存されません。",
+    "point2": "許可ページはそのメンバーのプロファイル内で開くため、正しいアカウントが同意します。",
+    "point3": "アクセスは自動で更新されるので、何度もログインする必要はありません。",
+    "pricesTitle": "アドオンの料金",
+    "upTo": "最大{{max}}アカウント",
+    "unlimited": "アカウント数無制限",
+    "interval": {
+      "month": "月",
+      "year": "年"
+    },
+    "needsPlan": "アドオンには有効なProまたはEnterpriseプランが必要です。",
+    "cta": "プランを見る"
+  },
+  "usage": {
+    "of": "{{max}}件中{{used}}件のアカウントを接続済み",
+    "unlimited": "{{used}}件のアカウントを接続済み",
+    "full": "上限に達しました。"
+  },
+  "people": {
+    "addLabel": "メンバーを追加",
+    "addPlaceholder": "プロファイルを選択…",
+    "addButton": "追加",
+    "emptyTitle": "接続済みのアカウントはまだありません",
+    "emptyBody": "「メンバーを追加」でそのメンバーのプロファイルを選び、各プラットフォームを接続してください。",
+    "count": "{{n}}件接続済み",
+    "unlinkedTitle": "プロファイルに紐づいていません",
+    "unlinkedHint": "これらのアカウントはプロファイルなしで接続されました。"
+  },
+  "status": {
+    "connected": "接続済み",
+    "needs_reconnect": "再接続が必要",
+    "revoked": "所有者が削除しました"
+  },
+  "actions": {
+    "connect": "接続",
+    "reconnect": "再接続",
+    "disconnect": "接続解除",
+    "cancel": "キャンセル",
+    "comingSoon": "近日公開：SoftGlaze接続サービスが必要です",
+    "confirmDisconnect": "{{name}}の接続を解除しますか？公開済みの投稿はプラットフォームに残ります。",
+    "connected": "{{platform}}を接続しました。",
+    "waiting": "いま開いた{{platform}}のページでアクセスを許可するのを待っています。"
+  },
+  "keys": {
+    "title": "開発者キー",
+    "intro": "ご自身のXアプリと、必要に応じてYouTube用のご自身のGoogleクライアント。",
+    "xTitle": "X",
+    "xHelp": "Xアカウントは、ご自身のX開発者アプリ経由で接続します。X開発者コンソールでNative App（パブリッククライアント）を作成し、OAuth 2.0を有効にして、下のコールバックURLを登録してください。OAuth 2.0のClient IDをここにコピーします。シークレットは不要です。",
+    "xClientId": "XクライアントID",
+    "xPort": "コールバックポート",
+    "xRedirect": "Xアプリに登録するコールバックURL",
+    "xCost": "XのAPI利用料は、SoftGlazeではなくご自身のX開発者アカウントに請求されます。",
+    "googleTitle": "YouTube（Google）",
+    "googleDefault": "空欄の場合はSoftGlaze自身のYouTube接続を使います。ご自身のGoogleプロジェクトを使うには、GoogleクライアントIDを追加してください。",
+    "googleNone": "YouTubeにはGoogleクライアントIDが必要です。Google Cloudプロジェクトで「デスクトップアプリ」タイプのOAuthクライアントを作成し、そのクライアントIDをここに貼り付けてください。",
+    "googleClientId": "GoogleクライアントID",
+    "googleSecret": "Googleクライアントシークレット（任意）",
+    "secretKept": "保存しました。そのままにするには空欄にしてください。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "save": "キーを保存",
+    "saved": "保存しました。"
+  },
+  "errors": {
+    "generic": "問題が発生しました。もう一度お試しください。",
+    "SOCIAL_NEEDS_CLIENT_ID": "先に開発者キーでクライアントIDを追加してください。",
+    "SOCIAL_COMING_SOON": "このプラットフォームにはSoftGlaze接続サービスが必要です。近日公開予定です。",
+    "SOCIAL_DENIED": "プラットフォームのページでアクセスが許可されませんでした。",
+    "SOCIAL_TIMEOUT": "接続に時間がかかりすぎました。もう一度お試しください。",
+    "SOCIAL_CANCELLED": "接続がキャンセルされました。",
+    "SOCIAL_PORT_BUSY": "コールバックポートは使用中です。使用中のプログラムを閉じるか、開発者キーで別のポートを選んでください。",
+    "SOCIAL_BUSY": "別のアカウントを接続中です。先に完了するかキャンセルしてください。",
+    "SOCIAL_WRONG_ACCOUNT": "別のアカウントです。同じアカウントでサインインして、もう一度お試しください。",
+    "SOCIAL_NO_REFRESH": "プラットフォームが継続的なアクセスを許可しませんでした。もう一度接続し、オフラインアクセスを許可してください。",
+    "SOCIAL_NO_CHANNEL": "このGoogleアカウントにはYouTubeチャンネルがありません。チャンネルを作成してから、もう一度接続してください。",
+    "SOCIAL_PROFILE_OPEN_FAILED": "プロファイルでサインインページが開きませんでした。プロファイルを開いてから、もう一度接続してください。"
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisherはアドオンです",
+      "body": "アカウントの接続と投稿を行うには、プランに追加してください。"
+    },
+    "socialAccounts": {
+      "title": "アカウント数の上限に達しました",
+      "body": "アドオンの対象は最大{{limit}}アカウントです。アカウントを削除するか、アドオンをアップグレードしてさらに接続してください。"
+    }
+  }
+}

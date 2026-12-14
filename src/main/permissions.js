@@ -17,7 +17,7 @@ const ROLES_BELOW = {
 // Toggleable feature areas the parent can hide from a child (maps to nav routes).
 const FEATURE_KEYS = [
   'dashboard', 'profiles', 'groups', 'proxies', 'extensions',
-  'browsers', 'batchImport', 'members', 'trash', 'settings'
+  'browsers', 'batchImport', 'members', 'trash', 'settings', 'social'
 ];
 
 function allFeaturesOn() {

@@ -1,0 +1,96 @@
+{
+  "eyebrow": "Eklenti",
+  "title": "Social Publisher",
+  "subtitle": "Her kişinin sosyal hesaplarını bir kez bağlayın, ardından SoftGlaze'den hepsine video paylaşın.",
+  "loading": "Yükleniyor…",
+  "locked": {
+    "title": "Social Publisher bir eklentidir",
+    "body": "Instagram, TikTok, YouTube, X ve LinkedIn'de birçok kişi için tek yerden video paylaşın. Pro veya Enterprise planınıza ekleyin.",
+    "point1": "Her hesap, sahibi tarafından platformun kendi izin sayfasında bir kez bağlanır. Hiçbir parola saklanmaz.",
+    "point2": "İzin sayfası o kişinin profilinde açılır, böylece doğru hesap onay verir.",
+    "point3": "Erişim kendiliğinden yenilenir, tekrar tekrar giriş yapmanız gerekmez.",
+    "pricesTitle": "Eklenti fiyatları",
+    "upTo": "En fazla {{max}} hesap",
+    "unlimited": "Sınırsız hesap",
+    "interval": {
+      "month": "ay",
+      "year": "yıl"
+    },
+    "needsPlan": "Eklenti için etkin bir Pro veya Enterprise plan gerekir.",
+    "cta": "Planları gör"
+  },
+  "usage": {
+    "of": "{{used}} / {{max}} hesap bağlı",
+    "unlimited": "{{used}} hesap bağlı",
+    "full": "Sınıra ulaşıldı."
+  },
+  "people": {
+    "addLabel": "Kişi ekle",
+    "addPlaceholder": "Bir profil seçin…",
+    "addButton": "Ekle",
+    "emptyTitle": "Henüz bağlı hesap yok",
+    "emptyBody": "Kişi ekle ile kişinin profilini seçin, ardından her platformu bağlayın.",
+    "count": "{{n}} bağlı",
+    "unlinkedTitle": "Profile bağlı değil",
+    "unlinkedHint": "Bu hesaplar profil olmadan bağlandı."
+  },
+  "status": {
+    "connected": "Bağlı",
+    "needs_reconnect": "Yeniden bağlanmalı",
+    "revoked": "Sahibi tarafından kaldırıldı"
+  },
+  "actions": {
+    "connect": "Bağla",
+    "reconnect": "Yeniden bağla",
+    "disconnect": "Bağlantıyı kes",
+    "cancel": "İptal",
+    "comingSoon": "Yakında: SoftGlaze bağlantı hizmeti gerekir",
+    "confirmDisconnect": "{{name}} bağlantısı kesilsin mi? Daha önce yayımlanan gönderiler platformda kalır.",
+    "connected": "{{platform}} bağlandı.",
+    "waiting": "Az önce açılan {{platform}} sayfasında erişime izin vermeniz bekleniyor."
+  },
+  "keys": {
+    "title": "Geliştirici anahtarları",
+    "intro": "Kendi X uygulamanız ve isteğe bağlı olarak YouTube için kendi Google istemciniz.",
+    "xTitle": "X",
+    "xHelp": "X hesapları kendi X geliştirici uygulamanız üzerinden bağlanır. X geliştirici konsolunda bir Native App (genel istemci) oluşturun, OAuth 2.0'ı açın ve aşağıdaki geri dönüş URL'sini kaydedin. OAuth 2.0 Client ID'yi buraya kopyalayın. Gizli anahtar gerekmez.",
+    "xClientId": "X istemci kimliği",
+    "xPort": "Geri dönüş portu",
+    "xRedirect": "X uygulamanıza kaydedilecek geri dönüş URL'si",
+    "xCost": "X, API kullanımını SoftGlaze'ye değil kendi X geliştirici hesabınıza faturalar.",
+    "googleTitle": "YouTube (Google)",
+    "googleDefault": "Boş bırakılırsa SoftGlaze'nin kendi YouTube bağlantısı kullanılır. Kendi Google projenizi kullanmak için kendi Google istemci kimliğinizi ekleyin.",
+    "googleNone": "YouTube için bir Google istemci kimliği gerekir. Google Cloud projenizde Masaüstü uygulaması türünde bir OAuth istemcisi oluşturup istemci kimliğini buraya yapıştırın.",
+    "googleClientId": "Google istemci kimliği",
+    "googleSecret": "Google istemci gizli anahtarı (isteğe bağlı)",
+    "secretKept": "Kaydedildi. Korumak için boş bırakın.",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "save": "Anahtarları kaydet",
+    "saved": "Kaydedildi."
+  },
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Tekrar deneyin.",
+    "SOCIAL_NEEDS_CLIENT_ID": "Önce Geliştirici anahtarları bölümüne istemci kimliğini ekleyin.",
+    "SOCIAL_COMING_SOON": "Bu platform, yakında gelecek olan SoftGlaze bağlantı hizmetini gerektirir.",
+    "SOCIAL_DENIED": "Platform sayfasında erişime izin verilmedi.",
+    "SOCIAL_TIMEOUT": "Bağlantı çok uzun sürdü. Tekrar deneyin.",
+    "SOCIAL_CANCELLED": "Bağlantı iptal edildi.",
+    "SOCIAL_PORT_BUSY": "Geri dönüş portu kullanımda. Onu kullanan programı kapatın veya Geliştirici anahtarları bölümünde başka bir port seçin.",
+    "SOCIAL_BUSY": "Başka bir hesap bağlanıyor. Önce onu bitirin veya iptal edin.",
+    "SOCIAL_WRONG_ACCOUNT": "Bu farklı bir hesap. Aynı hesapta oturum açıp tekrar deneyin.",
+    "SOCIAL_NO_REFRESH": "Platform kalıcı erişim vermedi. Yeniden bağlanın ve çevrimdışı erişime izin verin.",
+    "SOCIAL_NO_CHANNEL": "Bu Google hesabının YouTube kanalı yok. Bir kanal oluşturup tekrar bağlayın.",
+    "SOCIAL_PROFILE_OPEN_FAILED": "Profil giriş sayfasını açmadı. Profili açın ve tekrar bağlayın."
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisher bir eklentidir",
+      "body": "Hesap bağlamak ve paylaşım yapmak için planınıza ekleyin."
+    },
+    "socialAccounts": {
+      "title": "Hesap sınırına ulaşıldı",
+      "body": "Eklentiniz en fazla {{limit}} hesabı kapsar. Daha fazlasını bağlamak için bir hesabı kaldırın veya eklentiyi yükseltin."
+    }
+  }
+}

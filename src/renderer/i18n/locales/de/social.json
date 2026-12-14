@@ -1,0 +1,96 @@
+{
+  "eyebrow": "Zusatzmodul",
+  "title": "Social Publisher",
+  "subtitle": "Verbinde die Social-Media-Konten jeder Person einmal und poste Videos von SoftGlaze aus auf allen.",
+  "loading": "Wird geladen…",
+  "locked": {
+    "title": "Social Publisher ist ein Zusatzmodul",
+    "body": "Poste Videos für viele Personen von einem Ort aus auf Instagram, TikTok, YouTube, X und LinkedIn. Buche es zusätzlich zu deinem Pro- oder Enterprise-Tarif.",
+    "point1": "Jedes Konto wird einmal vom Inhaber auf der Freigabeseite der Plattform verbunden. Es werden keine Passwörter gespeichert.",
+    "point2": "Die Freigabeseite öffnet sich im Profil der jeweiligen Person, sodass das richtige Konto zustimmt.",
+    "point3": "Der Zugriff erneuert sich selbst, es sind keine wiederholten Anmeldungen nötig.",
+    "pricesTitle": "Preise des Zusatzmoduls",
+    "upTo": "Bis zu {{max}} Konten",
+    "unlimited": "Unbegrenzte Konten",
+    "interval": {
+      "month": "Monat",
+      "year": "Jahr"
+    },
+    "needsPlan": "Das Zusatzmodul benötigt einen aktiven Pro- oder Enterprise-Tarif.",
+    "cta": "Tarife ansehen"
+  },
+  "usage": {
+    "of": "{{used}} von {{max}} Konten verbunden",
+    "unlimited": "{{used}} Konten verbunden",
+    "full": "Das Limit ist erreicht."
+  },
+  "people": {
+    "addLabel": "Person hinzufügen",
+    "addPlaceholder": "Profil wählen…",
+    "addButton": "Hinzufügen",
+    "emptyTitle": "Noch keine Konten verbunden",
+    "emptyBody": "Wähle mit „Person hinzufügen“ das Profil der Person und verbinde dann jede Plattform.",
+    "count": "{{n}} verbunden",
+    "unlinkedTitle": "Keinem Profil zugeordnet",
+    "unlinkedHint": "Diese Konten wurden ohne Profil verbunden."
+  },
+  "status": {
+    "connected": "Verbunden",
+    "needs_reconnect": "Erneut verbinden nötig",
+    "revoked": "Vom Inhaber entfernt"
+  },
+  "actions": {
+    "connect": "Verbinden",
+    "reconnect": "Erneut verbinden",
+    "disconnect": "Trennen",
+    "cancel": "Abbrechen",
+    "comingSoon": "Demnächst: benötigt den SoftGlaze-Verbindungsdienst",
+    "confirmDisconnect": "{{name}} trennen? Bereits veröffentlichte Beiträge bleiben auf der Plattform.",
+    "connected": "{{platform}} verbunden.",
+    "waiting": "Warte darauf, dass du den Zugriff auf der gerade geöffneten {{platform}}-Seite erlaubst."
+  },
+  "keys": {
+    "title": "Entwicklerschlüssel",
+    "intro": "Deine eigene X-App und optional dein eigener Google-Client für YouTube.",
+    "xTitle": "X",
+    "xHelp": "X-Konten werden über deine eigene X-Entwickler-App verbunden. Lege in der X-Entwicklerkonsole eine Native App (öffentlicher Client) an, aktiviere OAuth 2.0 und trage die untenstehende Callback-URL ein. Kopiere die OAuth-2.0-Client-ID hierher. Ein Secret ist nicht nötig.",
+    "xClientId": "X-Client-ID",
+    "xPort": "Callback-Port",
+    "xRedirect": "In deiner X-App einzutragende Callback-URL",
+    "xCost": "X rechnet die API-Nutzung mit deinem eigenen X-Entwicklerkonto ab, nicht mit SoftGlaze.",
+    "googleTitle": "YouTube (Google)",
+    "googleDefault": "Bleibt das Feld leer, wird die YouTube-Verbindung von SoftGlaze genutzt. Trage deine eigene Google-Client-ID ein, um dein eigenes Google-Projekt zu verwenden.",
+    "googleNone": "YouTube braucht eine Google-Client-ID. Erstelle in deinem Google-Cloud-Projekt einen OAuth-Client vom Typ Desktop-App und füge die Client-ID hier ein.",
+    "googleClientId": "Google-Client-ID",
+    "googleSecret": "Google-Client-Secret (optional)",
+    "secretKept": "Gespeichert. Leer lassen, um es zu behalten.",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "save": "Schlüssel speichern",
+    "saved": "Gespeichert."
+  },
+  "errors": {
+    "generic": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "SOCIAL_NEEDS_CLIENT_ID": "Trage zuerst die Client-ID unter Entwicklerschlüssel ein.",
+    "SOCIAL_COMING_SOON": "Diese Plattform benötigt den SoftGlaze-Verbindungsdienst, der bald verfügbar ist.",
+    "SOCIAL_DENIED": "Der Zugriff wurde auf der Plattformseite nicht erlaubt.",
+    "SOCIAL_TIMEOUT": "Die Verbindung hat zu lange gedauert. Versuche es erneut.",
+    "SOCIAL_CANCELLED": "Die Verbindung wurde abgebrochen.",
+    "SOCIAL_PORT_BUSY": "Der Callback-Port wird verwendet. Schließe das Programm, das ihn nutzt, oder wähle unter Entwicklerschlüssel einen anderen Port.",
+    "SOCIAL_BUSY": "Es wird gerade ein anderes Konto verbunden. Schließe es ab oder brich es ab.",
+    "SOCIAL_WRONG_ACCOUNT": "Das ist ein anderes Konto. Melde dich beim selben Konto an und versuche es erneut.",
+    "SOCIAL_NO_REFRESH": "Die Plattform hat keinen dauerhaften Zugriff erlaubt. Verbinde erneut und erlaube den Offline-Zugriff.",
+    "SOCIAL_NO_CHANNEL": "Dieses Google-Konto hat keinen YouTube-Kanal. Erstelle einen und verbinde dann erneut.",
+    "SOCIAL_PROFILE_OPEN_FAILED": "Das Profil hat die Anmeldeseite nicht geöffnet. Öffne das Profil und verbinde erneut."
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisher ist ein Zusatzmodul",
+      "body": "Füge es deinem Tarif hinzu, um Konten zu verbinden und zu posten."
+    },
+    "socialAccounts": {
+      "title": "Kontolimit erreicht",
+      "body": "Dein Zusatzmodul deckt bis zu {{limit}} Konten ab. Entferne ein Konto oder erweitere das Zusatzmodul, um mehr zu verbinden."
+    }
+  }
+}

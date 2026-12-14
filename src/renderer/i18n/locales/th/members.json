@@ -58,7 +58,8 @@
     "batchImport": "นำเข้าเป็นชุด",
     "trash": "ถังขยะ",
     "members": "สมาชิก",
-    "settings": "การตั้งค่า"
+    "settings": "การตั้งค่า",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "ผู้ดูแลระบบ",

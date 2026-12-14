@@ -52,6 +52,11 @@ function load() {
   // Store ID of the Microsoft Store product this package belongs to (storeProduct.js validates it).
   // Baked by scripts/build-store.js --store-product-id only, no env.
   const storeProductId = String(fileCfg.storeProductId || '').trim();
+  // SoftGlaze's own Google OAuth "Desktop app" client for the Social Publisher YouTube connect. Both values
+  // identify the app, not a person (Google treats a desktop client's secret as non-confidential). Empty = the
+  // customer adds their own client ID under Developer keys.
+  const googleYoutubeClientId = String(env.SG_GOOGLE_YT_CLIENT_ID || fileCfg.googleYoutubeClientId || '').trim();
+  const googleYoutubeClientSecret = String(env.SG_GOOGLE_YT_CLIENT_SECRET || fileCfg.googleYoutubeClientSecret || '').trim();
   return {
     tenantId,
     apiBaseUrl,
@@ -60,6 +65,8 @@ function load() {
     checkoutProviders,
     distribution,
     storeProductId,
+    googleYoutubeClientId,
+    googleYoutubeClientSecret,
     enabled: Boolean(tenantId && apiBaseUrl && publicKeyPem)
   };
 }

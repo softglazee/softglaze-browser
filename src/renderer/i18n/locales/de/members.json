@@ -60,7 +60,8 @@
     "batchImport": "Serienimport",
     "trash": "Papierkorb",
     "members": "Mitglieder",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "Admins",

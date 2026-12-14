@@ -1,0 +1,96 @@
+{
+  "eyebrow": "Add-on",
+  "title": "Social Publisher",
+  "subtitle": "Connect each person's social accounts once, then post videos to all of them from SoftGlaze.",
+  "loading": "Loading…",
+  "locked": {
+    "title": "Social Publisher is an add-on",
+    "body": "Post videos to Instagram, TikTok, YouTube, X and LinkedIn for many people from one place. Add it on top of your Pro or Enterprise plan.",
+    "point1": "Each account is connected once, by its owner, on the platform's own Allow page. No passwords are stored.",
+    "point2": "The Allow page opens inside that person's profile, so the right account gives consent.",
+    "point3": "Access renews on its own, so there are no repeated logins.",
+    "pricesTitle": "Add-on prices",
+    "upTo": "Up to {{max}} accounts",
+    "unlimited": "Unlimited accounts",
+    "interval": {
+      "month": "month",
+      "year": "year"
+    },
+    "needsPlan": "The add-on needs an active Pro or Enterprise plan.",
+    "cta": "See plans"
+  },
+  "usage": {
+    "of": "{{used}} of {{max}} accounts connected",
+    "unlimited": "{{used}} accounts connected",
+    "full": "The limit is reached."
+  },
+  "people": {
+    "addLabel": "Add a person",
+    "addPlaceholder": "Choose a profile…",
+    "addButton": "Add",
+    "emptyTitle": "No accounts connected yet",
+    "emptyBody": "Pick the person's profile with Add a person, then connect each platform.",
+    "count": "{{n}} connected",
+    "unlinkedTitle": "Not linked to a profile",
+    "unlinkedHint": "These accounts were connected without a profile."
+  },
+  "status": {
+    "connected": "Connected",
+    "needs_reconnect": "Needs reconnect",
+    "revoked": "Removed by owner"
+  },
+  "actions": {
+    "connect": "Connect",
+    "reconnect": "Reconnect",
+    "disconnect": "Disconnect",
+    "cancel": "Cancel",
+    "comingSoon": "Coming soon: needs the SoftGlaze connect service",
+    "confirmDisconnect": "Disconnect {{name}}? Posts already published stay on the platform.",
+    "connected": "{{platform}} connected.",
+    "waiting": "Waiting for you to allow access on the {{platform}} page that just opened."
+  },
+  "keys": {
+    "title": "Developer keys",
+    "intro": "Your own X app, and optionally your own Google client for YouTube.",
+    "xTitle": "X",
+    "xHelp": "X accounts connect through your own X developer app. Create a Native App (public client) in the X developer console, turn on OAuth 2.0, and register the callback URL below. Copy the OAuth 2.0 Client ID here. No secret is needed.",
+    "xClientId": "X client ID",
+    "xPort": "Callback port",
+    "xRedirect": "Callback URL to register in your X app",
+    "xCost": "X bills API use to your own X developer account, not to SoftGlaze.",
+    "googleTitle": "YouTube (Google)",
+    "googleDefault": "SoftGlaze's own YouTube connection is used when this is empty. Add your own Google client ID to use your own Google project.",
+    "googleNone": "YouTube needs a Google client ID. Create an OAuth client of type Desktop app in your Google Cloud project and paste its client ID here.",
+    "googleClientId": "Google client ID",
+    "googleSecret": "Google client secret (optional)",
+    "secretKept": "Saved. Leave empty to keep it.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "save": "Save keys",
+    "saved": "Saved."
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "SOCIAL_NEEDS_CLIENT_ID": "Add the client ID under Developer keys first.",
+    "SOCIAL_COMING_SOON": "This platform needs the SoftGlaze connect service, which is coming soon.",
+    "SOCIAL_DENIED": "Access was not allowed on the platform page.",
+    "SOCIAL_TIMEOUT": "The connection took too long. Try again.",
+    "SOCIAL_CANCELLED": "The connection was cancelled.",
+    "SOCIAL_PORT_BUSY": "The callback port is in use. Close the program using it or choose another port in Developer keys.",
+    "SOCIAL_BUSY": "Another account is being connected. Finish or cancel it first.",
+    "SOCIAL_WRONG_ACCOUNT": "That is a different account. Sign in to the same account and try again.",
+    "SOCIAL_NO_REFRESH": "The platform did not allow lasting access. Connect again and allow offline access.",
+    "SOCIAL_NO_CHANNEL": "This Google account has no YouTube channel. Create one, then connect again.",
+    "SOCIAL_PROFILE_OPEN_FAILED": "The profile did not open the sign-in page. Open the profile, then connect again."
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisher is an add-on",
+      "body": "Add it to your plan to connect accounts and post."
+    },
+    "socialAccounts": {
+      "title": "Account limit reached",
+      "body": "Your add-on covers up to {{limit}} accounts. Remove an account or upgrade the add-on to connect more."
+    }
+  }
+}

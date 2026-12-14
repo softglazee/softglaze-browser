@@ -60,7 +60,8 @@
     "batchImport": "批量导入",
     "trash": "回收站",
     "members": "成员",
-    "settings": "设置"
+    "settings": "设置",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "管理员",

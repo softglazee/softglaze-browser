@@ -21,7 +21,9 @@ export function counterOf(part) {
   return { used, limit, full: used >= limit, near: limit > 0 && used >= Math.max(1, limit - 2) };
 }
 
-const KINDS = new Set(['profiles', 'running', 'openable', 'seats', 'sync', 'phone']);
+const KINDS = new Set(['profiles', 'running', 'openable', 'seats', 'sync', 'phone', 'social', 'socialAccounts']);
+// Kinds whose prompt text lives in the social namespace (the add-on, not a Pro limit).
+export const SOCIAL_KINDS = new Set(['social', 'socialAccounts']);
 
 // A plan:limit-hit push -> what the prompt shows; unknown kinds fall back to a generic Pro prompt.
 export function promptFor(info) {

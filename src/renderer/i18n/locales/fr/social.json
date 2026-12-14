@@ -1,0 +1,96 @@
+{
+  "eyebrow": "Module complémentaire",
+  "title": "Social Publisher",
+  "subtitle": "Connectez une fois les comptes sociaux de chaque personne, puis publiez des vidéos sur tous depuis SoftGlaze.",
+  "loading": "Chargement…",
+  "locked": {
+    "title": "Social Publisher est un module complémentaire",
+    "body": "Publiez des vidéos sur Instagram, TikTok, YouTube, X et LinkedIn pour de nombreuses personnes depuis un seul endroit. Ajoutez-le à votre offre Pro ou Enterprise.",
+    "point1": "Chaque compte est connecté une seule fois, par son titulaire, sur la page d'autorisation de la plateforme. Aucun mot de passe n'est enregistré.",
+    "point2": "La page d'autorisation s'ouvre dans le profil de cette personne : c'est donc le bon compte qui donne son accord.",
+    "point3": "L'accès se renouvelle tout seul, sans connexions répétées.",
+    "pricesTitle": "Tarifs du module",
+    "upTo": "Jusqu'à {{max}} comptes",
+    "unlimited": "Comptes illimités",
+    "interval": {
+      "month": "mois",
+      "year": "an"
+    },
+    "needsPlan": "Le module nécessite une offre Pro ou Enterprise active.",
+    "cta": "Voir les offres"
+  },
+  "usage": {
+    "of": "{{used}} comptes connectés sur {{max}}",
+    "unlimited": "{{used}} comptes connectés",
+    "full": "La limite est atteinte."
+  },
+  "people": {
+    "addLabel": "Ajouter une personne",
+    "addPlaceholder": "Choisir un profil…",
+    "addButton": "Ajouter",
+    "emptyTitle": "Aucun compte connecté pour l'instant",
+    "emptyBody": "Choisissez le profil de la personne avec Ajouter une personne, puis connectez chaque plateforme.",
+    "count": "{{n}} connecté(s)",
+    "unlinkedTitle": "Non lié à un profil",
+    "unlinkedHint": "Ces comptes ont été connectés sans profil."
+  },
+  "status": {
+    "connected": "Connecté",
+    "needs_reconnect": "Reconnexion requise",
+    "revoked": "Supprimé par le titulaire"
+  },
+  "actions": {
+    "connect": "Connecter",
+    "reconnect": "Reconnecter",
+    "disconnect": "Déconnecter",
+    "cancel": "Annuler",
+    "comingSoon": "Bientôt : nécessite le service de connexion SoftGlaze",
+    "confirmDisconnect": "Déconnecter {{name}} ? Les publications déjà faites restent sur la plateforme.",
+    "connected": "{{platform}} connecté.",
+    "waiting": "En attente de votre autorisation sur la page {{platform}} qui vient de s'ouvrir."
+  },
+  "keys": {
+    "title": "Clés développeur",
+    "intro": "Votre propre application X et, en option, votre propre client Google pour YouTube.",
+    "xTitle": "X",
+    "xHelp": "Les comptes X se connectent via votre propre application développeur X. Créez une Native App (client public) dans la console développeur X, activez OAuth 2.0 et enregistrez l'URL de rappel ci-dessous. Copiez ici l'ID client OAuth 2.0. Aucun secret n'est nécessaire.",
+    "xClientId": "ID client X",
+    "xPort": "Port de rappel",
+    "xRedirect": "URL de rappel à enregistrer dans votre application X",
+    "xCost": "X facture l'usage de l'API à votre propre compte développeur X, pas à SoftGlaze.",
+    "googleTitle": "YouTube (Google)",
+    "googleDefault": "Si ce champ est vide, la connexion YouTube de SoftGlaze est utilisée. Ajoutez votre propre ID client Google pour utiliser votre projet Google.",
+    "googleNone": "YouTube a besoin d'un ID client Google. Créez un client OAuth de type Application de bureau dans votre projet Google Cloud et collez son ID client ici.",
+    "googleClientId": "ID client Google",
+    "googleSecret": "Secret client Google (facultatif)",
+    "secretKept": "Enregistré. Laissez vide pour le conserver.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "save": "Enregistrer les clés",
+    "saved": "Enregistré."
+  },
+  "errors": {
+    "generic": "Un problème est survenu. Réessayez.",
+    "SOCIAL_NEEDS_CLIENT_ID": "Ajoutez d'abord l'ID client dans Clés développeur.",
+    "SOCIAL_COMING_SOON": "Cette plateforme nécessite le service de connexion SoftGlaze, bientôt disponible.",
+    "SOCIAL_DENIED": "L'accès n'a pas été autorisé sur la page de la plateforme.",
+    "SOCIAL_TIMEOUT": "La connexion a pris trop de temps. Réessayez.",
+    "SOCIAL_CANCELLED": "La connexion a été annulée.",
+    "SOCIAL_PORT_BUSY": "Le port de rappel est utilisé. Fermez le programme qui l'utilise ou choisissez un autre port dans Clés développeur.",
+    "SOCIAL_BUSY": "Un autre compte est en cours de connexion. Terminez-le ou annulez-le d'abord.",
+    "SOCIAL_WRONG_ACCOUNT": "Il s'agit d'un autre compte. Connectez-vous au même compte et réessayez.",
+    "SOCIAL_NO_REFRESH": "La plateforme n'a pas accordé d'accès durable. Reconnectez-vous et autorisez l'accès hors ligne.",
+    "SOCIAL_NO_CHANNEL": "Ce compte Google n'a pas de chaîne YouTube. Créez-en une, puis reconnectez.",
+    "SOCIAL_PROFILE_OPEN_FAILED": "Le profil n'a pas ouvert la page de connexion. Ouvrez le profil, puis reconnectez."
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisher est un module complémentaire",
+      "body": "Ajoutez-le à votre offre pour connecter des comptes et publier."
+    },
+    "socialAccounts": {
+      "title": "Limite de comptes atteinte",
+      "body": "Votre module couvre jusqu'à {{limit}} comptes. Supprimez un compte ou faites évoluer le module pour en connecter davantage."
+    }
+  }
+}

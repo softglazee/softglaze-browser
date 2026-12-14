@@ -134,6 +134,8 @@ function planLimitError(kind, { limit = null, used = null } = {}) {
     openable: `On the Free plan you can open ${limit} of your profiles. Choose which ones, or upgrade to Pro to open them all.`,
     seats: 'The Free plan is for one person. Upgrade to Pro to add team members.',
     sync: 'Cloud sync is part of Pro. Upgrade to sync your profiles between computers.',
+    social: 'Social Publisher is an add-on. Add it to your plan to connect accounts and post.',
+    socialAccounts: `Your Social Publisher add-on covers up to ${limit} accounts. Remove an account or upgrade the add-on to connect more.`,
     phone: 'Opening and stopping profiles from your phone or the web app is part of Pro. On Free you can view profiles and approve AI requests.'
   };
   const e = new Error(TEXT[kind] || 'This is part of Pro. Upgrade to use it.');

@@ -105,6 +105,9 @@ const proxyExtensionExport = require('./proxyExtensionExport');
 const rememberStore = require('./rememberStore');
 const { tenantConfig } = require('./tenantConfig');
 const licenseClient = require('./licenseClient');
+const { createSocialHandlers } = require('./social/register');
+const oneClickAuth = require('./oneClickAuth');
+const { startLoopback: startSocialLoopback } = require('./social/loopback');
 const storeBridge = require('./storeBridge');
 const storeCommerceLib = require('./storeCommerce');
 const storeRatingLib = require('./storeRating');
@@ -338,6 +341,16 @@ const CHANNELS = Object.freeze({
   PLAN_ACK_FREE_WELCOME: 'plan:ack-free-welcome',
   PLAN_SET_OPENABLE: 'plan:set-openable',
   PLAN_LIMIT_HIT: 'plan:limit-hit', // main -> renderer push
+  // Social Publisher add-on (src/main/social/channels.js)
+  SOCIAL_STATUS: 'social:status',
+  SOCIAL_OFFERS: 'social:offers',
+  SOCIAL_ACCOUNTS_LIST: 'social:accounts-list',
+  SOCIAL_CONNECT: 'social:connect',
+  SOCIAL_CONNECT_CANCEL: 'social:connect-cancel',
+  SOCIAL_RECONNECT: 'social:reconnect',
+  SOCIAL_DISCONNECT: 'social:disconnect',
+  SOCIAL_CREDENTIALS_GET: 'social:credentials-get',
+  SOCIAL_CREDENTIALS_SET: 'social:credentials-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -15192,6 +15205,24 @@ async function getBillingOffers() {
   return { offers: offersCache.offers };
 }
 
+// Add-on prices (GET /v1/addons/offers) for the Social Publisher page. Same cache as the sale offers; an older
+// server or no connection gives an empty list and the page shows only the upgrade prompt.
+let addonOffersCache = { at: 0, retryAt: 0, offers: [] };
+async function getSocialAddonOffers() {
+  const now = Date.now();
+  if (addonOffersCache.at && now - addonOffersCache.at < 10 * 60 * 1000) return addonOffersCache.offers;
+  if (now < addonOffersCache.retryAt) return addonOffersCache.offers;
+  try {
+    const res = await licenseClient.api.addonOffers();
+    const list = res && Array.isArray(res.offers) ? res.offers : null;
+    if (!list) throw new Error('bad add-on offers answer');
+    addonOffersCache = { at: now, retryAt: 0, offers: list.slice(0, 20) };
+  } catch (e) {
+    addonOffersCache = { ...addonOffersCache, retryAt: now + 60 * 1000 };
+  }
+  return addonOffersCache.offers;
+}
+
 async function getBillingPlans() {
   const lic = await getLicense();
   const me = await getActiveMember();
@@ -15581,7 +15612,7 @@ async function refreshBackendLease() {
     await writeSetting('backendLease', secretStore.seal(JSON.stringify({
       token: res.lease, currentPeriodEnd: res.currentPeriodEnd || null, tier: ent.tier, type, fetchedAt: Date.now()
     })));
-    return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: res.currentPeriodEnd || null, plan: ent.plan || null };
+    return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: res.currentPeriodEnd || null, plan: ent.plan || null, addons: ent.addons || [] };
   } catch (e) { return null; } // offline / backend down → keep using the cached lease
 }
 
@@ -15599,13 +15630,13 @@ async function getBackendEntitlement() {
   const ent = licenseClient.verifyLease(cached.token, { nowMs: effectiveNow });
   if (!ent) return null;
   const type = ent.type === 'trial' || cached.type === 'trial' ? 'trial' : 'paid';
-  return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: cached.currentPeriodEnd || null, plan: ent.plan || null, unlimitedSeats: type === 'paid' && ent.unlimitedSeats === true };
+  return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: cached.currentPeriodEnd || null, plan: ent.plan || null, unlimitedSeats: type === 'paid' && ent.unlimitedSeats === true, addons: ent.addons || [] };
 }
 
 // Render a "paid" license view from a verified backend entitlement. endsAt is the
 // subscription period end (not the short lease exp). A trial lease renders as the free trial.
 function licenseViewFromLease(ent) {
-  if (ent && ent.type === 'trial') return tenantTrial.trialViewFromLease(ent, Date.now(), PLAN);
+  if (ent && ent.type === 'trial') return { ...tenantTrial.trialViewFromLease(ent, Date.now(), PLAN), addons: ent.addons || [] };
   const endsAt = ent.currentPeriodEnd || (ent.exp ? new Date(ent.exp * 1000).toISOString() : null);
   return {
     type: 'paid', tier: ent.tier === 'enterprise' ? 'enterprise' : 'pro',
@@ -15613,7 +15644,8 @@ function licenseViewFromLease(ent) {
     daysLeft: null, daysLeftTrial: null, daysLeftGrace: null,
     isExpired: false, isTrial: false, isPaid: true, isGrace: false, isBanned: false,
     isExempt: false, clockTamper: false, purchaseCode: null, plan: PLAN, source: 'backend',
-    unlimitedSeats: ent.unlimitedSeats === true
+    unlimitedSeats: ent.unlimitedSeats === true,
+    addons: ent.addons || []
   };
 }
 
@@ -15639,7 +15671,8 @@ function withPlanLimits(view) {
     limits: {
       tier: l.tier, seats: l.seats, maxParallel: l.maxParallel, auditExport: l.auditExport,
       profiles: l.profiles, aiActionsPerDay: l.aiActionsPerDay, runningCap: l.runningCap,
-      sync: l.sync, phoneControl: l.phoneControl, partnerDeals: l.partnerDeals
+      sync: l.sync, phoneControl: l.phoneControl, partnerDeals: l.partnerDeals,
+      social: l.social
     }
   };
 }
@@ -15769,6 +15802,8 @@ async function assertPlanAllows(feature) {
   const l = await currentPlanLimits();
   if (feature === 'sync' && l.sync === false) throw freePlan.planLimitError('sync');
   if (feature === 'phoneControl' && l.phoneControl === false) throw freePlan.planLimitError('phone');
+  // Social Publisher is a paid add-on on top of Pro or Enterprise (social/addons.js). The page shows its locked state.
+  if (feature === 'social' && !(l.social && l.social.enabled)) throw freePlan.planLimitError('social');
 }
 
 async function planAllows(feature) {
@@ -15809,7 +15844,7 @@ async function getPlanUsage() {
   return {
     plan: view.type === 'free' ? 'free' : (view.tier || 'pro'),
     isFree: view.type === 'free',
-    limits: { profiles: l.profiles, runningCap: l.runningCap, seats: l.seats, aiActionsPerDay: l.aiActionsPerDay, sync: l.sync, phoneControl: l.phoneControl, partnerDeals: l.partnerDeals },
+    limits: { profiles: l.profiles, runningCap: l.runningCap, seats: l.seats, aiActionsPerDay: l.aiActionsPerDay, sync: l.sync, phoneControl: l.phoneControl, partnerDeals: l.partnerDeals, social: l.social },
     profiles: { used: profiles, limit: l.profiles },
     running: { used: listAllSessions().length, limit: l.runningCap },
     aiActions: { used: freePlan.aiActionsUsed(await readSetting('aiActionsToday', null)), limit: l.aiActionsPerDay },
@@ -18756,6 +18791,21 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.LICENSE_LIST_OWNERS, listOwnerLicenses);
   registerHandler(CHANNELS.LICENSE_CHOOSE_FREE, chooseFreePlan);
   registerHandler(CHANNELS.PLAN_USAGE, getPlanUsage);
+  const social = createSocialHandlers({
+    getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows, requirePermission,
+    ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
+    planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
+    newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback
+  }).handlers;
+  registerHandler(CHANNELS.SOCIAL_STATUS, social.status);
+  registerHandler(CHANNELS.SOCIAL_OFFERS, social.offers);
+  registerHandler(CHANNELS.SOCIAL_ACCOUNTS_LIST, social.accountsList);
+  registerHandler(CHANNELS.SOCIAL_CONNECT, social.connect);
+  registerHandler(CHANNELS.SOCIAL_CONNECT_CANCEL, social.connectCancel);
+  registerHandler(CHANNELS.SOCIAL_RECONNECT, social.reconnect);
+  registerHandler(CHANNELS.SOCIAL_DISCONNECT, social.disconnect);
+  registerHandler(CHANNELS.SOCIAL_CREDENTIALS_GET, social.credentialsGet);
+  registerHandler(CHANNELS.SOCIAL_CREDENTIALS_SET, social.credentialsSet);
   registerHandler(CHANNELS.PLAN_ACK_FREE_WELCOME, ackFreeWelcome);
   registerHandler(CHANNELS.PLAN_SET_OPENABLE, setFreeOpenableProfiles);
   registerHandler(CHANNELS.PARTNER_DEALS_LIST, listPartnerDeals);

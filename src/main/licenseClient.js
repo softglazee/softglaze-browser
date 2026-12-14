@@ -11,6 +11,7 @@ const { createPublicKey, createHash, verify: edVerify } = require('node:crypto')
 const { tenantConfig } = require('./tenantConfig');
 const { installChannel } = require('./installChannel');
 const referral = require('./referral');
+const { normalizeAddons } = require('./social/addons');
 
 const fromB64url = (s) => Buffer.from(String(s), 'base64url');
 
@@ -85,7 +86,7 @@ function appVersion() {
 }
 
 // Verify a lease "<payloadB64url>.<sigB64url>". Returns
-// { tenant, tier, type, exp, iat, account, plan, sub, mid, legacy } or null when invalid/expired.
+// { tenant, tier, type, exp, iat, account, plan, unlimitedSeats, addons, sub, mid, legacy } or null when invalid/expired.
 // opts.machineHash overrides this machine's hash (tests).
 function verifyLease(token, opts = {}) {
   const cfg = tenantConfig();
@@ -131,6 +132,8 @@ function verifyLease(token, opts = {}) {
     plan: payload.plan || null,
     // Signed claim, Enterprise Lifetime only (1.0.32): the team has no member cap.
     unlimitedSeats: payload.unlimitedSeats === true,
+    // Paid add-ons (Social Publisher): well-formed, unexpired entries only (social/addons.js).
+    addons: normalizeAddons(payload.addons, nowSec),
     sub: payload.sub || null,
     mid: payload.mid || null,
     legacy
@@ -235,6 +238,9 @@ const api = {
   plans: () => requestJson('GET', `/v1/plans/public?tenantId=${encodeURIComponent(tenantConfig().tenantId)}&include=free`, null, { timeoutMs: 8000 }),
   // Public sale offers (no auth): [{ key, tier, amount (cents), currency, lifetime, state, endsAt, ... }] for the Holiday Sale banner.
   offers: () => requestJson('GET', `/v1/plans/offers?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
+  // Add-on prices (no auth), e.g. Social Publisher tiers by connected accounts. The server owns the prices, so they
+  // change without an app update. An older server answers 404 and the page just shows the upgrade prompt.
+  addonOffers: () => requestJson('GET', `/v1/addons/offers?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 6000 }),
   // The Free plan's partner deals card (public, our own server only) and its click counter (no personal data).
   partnerDeals: () => requestJson('GET', `/v1/partner-deals?tenantId=${encodeURIComponent(tenantConfig().tenantId)}`, null, { timeoutMs: 8000 }),
   partnerDealClick: (id) => requestJson('POST', `/v1/partner-deals/${encodeURIComponent(String(id))}/click`, { tenantId: tenantConfig().tenantId }, { timeoutMs: 6000 }),

@@ -58,7 +58,8 @@
     "batchImport": "Impor massal",
     "trash": "Sampah",
     "members": "Anggota",
-    "settings": "Pengaturan"
+    "settings": "Pengaturan",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "Admin",
