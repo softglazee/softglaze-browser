@@ -1153,6 +1153,96 @@ const TOOLS = [
     }
   },
 
+  // ---- Social Publisher (add-on) ----
+  {
+    name: 'list_social_accounts',
+    title: 'List connected social accounts',
+    description: 'Lists the Social Publisher accounts (Instagram, TikTok, YouTube, X, LinkedIn) grouped by the person\'s profile id, with each account\'s platform, handle and status (connected, needs_reconnect, revoked). Needs the Social Publisher add-on. Never returns tokens.',
+    scope: 'read',
+    feature: 'social',
+    approval: 'none',
+    annotations: READ,
+    input: {},
+    summarize: () => 'List the connected social accounts',
+    async handler(a, ctx) {
+      const all = await ctx.deps.listSocialAccounts();
+      const ids = [...new Set(all.map((r) => r.profileId).filter((v) => v != null))];
+      const allowed = new Set(ids.length ? (await ctx.deps.partitionAccessibleProfileIds(ids)).allowed : []);
+      const rows = all.filter((r) => r.profileId == null || allowed.has(r.profileId));
+      const data = rows.map((r) => ({ id: r.id, platform: r.platform, profileId: r.profileId, person: r.profileTitle, handle: r.handle, name: r.displayName, status: r.status }));
+      return { summary: `${plural(data.length, 'social account')}.`, data: { accounts: data } };
+    }
+  },
+  {
+    name: 'list_social_posts',
+    title: 'List scheduled and published social posts',
+    description: 'Lists Social Publisher posts with their status per platform (queued, uploading, published, failed) and the post link once published. Optionally for one person (profileId) and a time range (ISO from / to). Needs the Social Publisher add-on.',
+    scope: 'read',
+    feature: 'social',
+    approval: 'none',
+    annotations: READ,
+    input: {
+      profileId: id().optional().describe('Only this person\'s posts.'),
+      from: z.string().max(40).optional().describe('ISO start, inclusive.'),
+      to: z.string().max(40).optional().describe('ISO end, exclusive.')
+    },
+    targets: (a) => ({ profileIds: a.profileId ? [a.profileId] : [] }),
+    summarize: (a) => `List social posts${a.profileId ? ` of profile #${a.profileId}` : ''}`,
+    async handler(a, ctx) {
+      if (a.profileId) await ctx.assertProfiles([a.profileId]);
+      const rows = await ctx.deps.listSocialPosts({ profileId: a.profileId, from: a.from, to: a.to });
+      const visible = a.profileId ? rows : (await ctx.deps.partitionAccessibleProfileIds(rows.map((r) => r.profileId).filter((v) => v != null)).catch(() => ({ allowed: [] }))).allowed;
+      const ok = new Set(a.profileId ? [a.profileId] : visible);
+      const data = rows.filter((r) => r.profileId == null || ok.has(r.profileId)).slice(0, 100).map((r) => ({
+        id: r.id, profileId: r.profileId, person: r.personTitle, title: clip(r.title, 80), status: r.status, scheduledAt: r.scheduledAt,
+        targets: r.targets.map((t) => ({ platform: t.platform, handle: t.handle, status: t.status, link: t.permalink, error: t.errorCode }))
+      }));
+      return { summary: `${plural(data.length, 'social post')}.`, data: { posts: data } };
+    }
+  },
+  {
+    name: 'schedule_social_post',
+    title: 'Schedule a social video post',
+    description: 'Schedules one video for a person (a profile id from list_social_accounts) on the platforms you name (youtube, x; instagram, tiktok and linkedin once connected), at an exact time (ISO 8601 with offset, for example 2026-12-21T21:00:00+05:00) or now. The person\'s own connected account of each platform is used. Asks the user first, every time. Returns the validation problems instead when something is wrong (missing file, too long, daily cap, time in the past). Needs the Social Publisher add-on.',
+    scope: 'operate',
+    permission: 'profiles.edit',
+    feature: 'social',
+    approval: 'always',
+    annotations: { ...CHANGE, openWorldHint: true },
+    input: {
+      profileId: id().describe('The person (profile id).'),
+      videoPath: z.string().trim().min(1).max(1000).describe('Absolute path of the video file on this PC (.mp4, .mov, .m4v, .webm).'),
+      title: z.string().max(500).optional(),
+      caption: z.string().max(10000).optional(),
+      tags: z.array(z.string().max(60)).max(60).optional().describe('Hashtags without the #.'),
+      platforms: z.array(z.enum(['youtube', 'x', 'instagram', 'tiktok', 'linkedin'])).min(1).max(5),
+      time: z.string().trim().min(1).max(40).describe('ISO 8601 time with offset, or "now".'),
+      coverPath: z.string().trim().max(1000).optional().describe('Optional cover image (.jpg, .png); YouTube uses it as the thumbnail.'),
+      privacy: z.enum(['public', 'unlisted', 'private']).optional().describe('YouTube privacy; default private.')
+    },
+    targets: (a) => ({ profileIds: [a.profileId] }),
+    summarize: (a) => `Schedule a video for ${a.platforms.join(', ')} at ${a.time}: ${clip(a.title || a.caption || a.videoPath, 60)}`,
+    async handler(a, ctx) {
+      await ctx.assertProfiles([a.profileId]);
+      const accounts = (await ctx.deps.listSocialAccounts()).filter((r) => r.profileId === a.profileId);
+      const targets = [];
+      const missing = [];
+      for (const p of a.platforms) {
+        const acct = accounts.find((r) => r.platform === p && r.status === 'connected');
+        if (!acct) { missing.push(p); continue; }
+        targets.push({ socialAccountId: acct.id, ...(p === 'youtube' ? { privacy: a.privacy || 'private' } : {}), ...(p === 'linkedin' ? { privacy: 'PUBLIC' } : {}) });
+      }
+      if (missing.length) throw ctx.userError(`Profile #${a.profileId} has no connected account for: ${missing.join(', ')}. Use list_social_accounts.`);
+      const now = a.time.toLowerCase() === 'now';
+      const r = await ctx.deps.scheduleSocialPost({
+        profileId: a.profileId, videoPath: a.videoPath, coverPath: a.coverPath, title: a.title, caption: a.caption, tags: a.tags,
+        mode: now ? 'now' : 'schedule', scheduledAt: now ? null : a.time, targets
+      });
+      if (!r.ok) return { summary: 'Not scheduled: the post has problems.', data: { scheduled: false, problems: r.issues.map((i) => ({ platform: i.platform, problem: i.code, ...(i.params ? { details: i.params } : {}) })) } };
+      return { summary: `Scheduled post #${r.post.id} for ${a.platforms.join(', ')}.`, data: { scheduled: true, postId: r.post.id, status: r.post.status } };
+    }
+  },
+
   ...PAGE_TOOLS
 ];
 

@@ -414,7 +414,10 @@
     "get_activity": "Lire l'activité récente",
     "read_memory": "Lire la mémoire de l'espace de travail",
     "update_memory": "Mettre à jour la mémoire de l'espace de travail",
-    "get_cdp_endpoint": "Confier un profil à Playwright ou DevTools (Expert)"
+    "get_cdp_endpoint": "Confier un profil à Playwright ou DevTools (Expert)",
+    "list_social_accounts": "Lister les comptes sociaux",
+    "list_social_posts": "Lister les publications sociales",
+    "schedule_social_post": "Programmer une publication sociale"
   },
   "tokens": {
     "search": "Rechercher des jetons",

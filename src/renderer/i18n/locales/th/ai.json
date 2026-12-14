@@ -406,7 +406,10 @@
     "get_activity": "อ่านกิจกรรมล่าสุด",
     "read_memory": "อ่านหน่วยความจำของพื้นที่ทำงาน",
     "update_memory": "อัปเดตหน่วยความจำของพื้นที่ทำงาน",
-    "get_cdp_endpoint": "ส่งโปรไฟล์ให้ Playwright หรือ DevTools (ผู้เชี่ยวชาญ)"
+    "get_cdp_endpoint": "ส่งโปรไฟล์ให้ Playwright หรือ DevTools (ผู้เชี่ยวชาญ)",
+    "list_social_accounts": "แสดงรายการบัญชีโซเชียล",
+    "list_social_posts": "แสดงรายการโพสต์โซเชียล",
+    "schedule_social_post": "ตั้งเวลาโพสต์โซเชียล"
   },
   "tokens": {
     "search": "ค้นหาโทเค็น",

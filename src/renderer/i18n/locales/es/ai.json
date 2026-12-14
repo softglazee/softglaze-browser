@@ -465,7 +465,10 @@
     "get_activity": "Leer la actividad reciente",
     "read_memory": "Leer la memoria del espacio de trabajo",
     "update_memory": "Actualizar la memoria del espacio de trabajo",
-    "get_cdp_endpoint": "Pasar un perfil a Playwright o DevTools (Experto)"
+    "get_cdp_endpoint": "Pasar un perfil a Playwright o DevTools (Experto)",
+    "list_social_accounts": "Listar cuentas sociales",
+    "list_social_posts": "Listar publicaciones sociales",
+    "schedule_social_post": "Programar una publicación social"
   },
   "tokens": {
     "search": "Buscar tokens",

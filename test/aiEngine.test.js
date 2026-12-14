@@ -25,6 +25,7 @@ const { createFakeApp, makeToken } = require('./helpers/aiFakes');
 const { createFakePrisma } = require('./helpers/fakePrisma');
 
 const SPEC_TOOLS = [
+  'list_social_accounts', 'list_social_posts', 'schedule_social_post',
   'workspace_summary', 'list_profiles', 'get_profile', 'profile_health', 'create_profile', 'update_profile', 'batch_generate_profiles',
   'list_sessions', 'start_profile', 'stop_profile', 'stop_all_profiles',
   'list_proxies', 'check_proxy', 'get_proxy_health', 'assign_proxy', 'rotate_proxy_ip', 'find_free_proxies',

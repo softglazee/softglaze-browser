@@ -410,7 +410,10 @@
     "get_activity": "Đọc hoạt động gần đây",
     "read_memory": "Đọc ghi nhớ không gian làm việc",
     "update_memory": "Cập nhật ghi nhớ không gian làm việc",
-    "get_cdp_endpoint": "Giao hồ sơ cho Playwright hoặc DevTools (Chuyên gia)"
+    "get_cdp_endpoint": "Giao hồ sơ cho Playwright hoặc DevTools (Chuyên gia)",
+    "list_social_accounts": "Liệt kê tài khoản mạng xã hội",
+    "list_social_posts": "Liệt kê bài đăng mạng xã hội",
+    "schedule_social_post": "Lên lịch bài đăng mạng xã hội"
   },
   "tokens": {
     "search": "Tìm token",

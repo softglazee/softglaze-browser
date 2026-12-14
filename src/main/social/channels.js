@@ -2,6 +2,7 @@
 // IPC channels of the Social Publisher. ipcHandlers.js and preload.js each list the same names in their own
 // CHANNELS map (the preload is sandboxed and cannot require this file); test/socialPublisher.test.js checks
 // that all three agree.
+const { POST_ACTION_CHANNELS } = require('./posts/channels');
 const SOCIAL_CHANNELS = Object.freeze({
   SOCIAL_STATUS: 'social:status',
   SOCIAL_OFFERS: 'social:offers',
@@ -21,7 +22,8 @@ const SOCIAL_CHANNELS = Object.freeze({
 // page turned off. Reads stay open so the page can show its locked state.
 const SOCIAL_ACTION_CHANNELS = Object.freeze([
   'social:connect', 'social:connect-cancel', 'social:reconnect', 'social:disconnect', 'social:credentials-set',
-  'social:addon-buy', 'social:addon-poll'
+  'social:addon-buy', 'social:addon-poll',
+  ...POST_ACTION_CHANNELS
 ]);
 
 module.exports = { SOCIAL_CHANNELS, SOCIAL_ACTION_CHANNELS };

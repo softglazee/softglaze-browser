@@ -1,0 +1,346 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { AlertTriangle, CalendarClock, FileVideo, ImageIcon, Loader2, Save, Send, X as XIcon } from 'lucide-react';
+import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
+import { softglazeApi } from '@/lib/softglazeApi.js';
+import { PLATFORM_ORDER, formToPayload, newFormState, postToForm, previewText, xWeightedLength } from '@/lib/socialPosts.mjs';
+import TagPicker from './TagPicker.jsx';
+import PlanImport from './PlanImport.jsx';
+import { areaCls, dangerStyle, fieldCls, hintCls, issueText, labelCls, primaryBtn, secondaryBtn } from './ui.js';
+
+const TIKTOK_PRIVACY_KEYS = { PUBLIC_TO_EVERYONE: 'public', MUTUAL_FOLLOW_FRIENDS: 'friends', FOLLOWER_OF_CREATOR: 'followers', SELF_ONLY: 'private' };
+
+function Counter({ used, max, t }) {
+  const over = used > max;
+  return <span className={hintCls} style={over ? dangerStyle : undefined} aria-live="polite">{t('compose.counter', { used, max })}</span>;
+}
+
+function Toggle({ id, checked, onChange, label, hint }) {
+  return (
+    <div className="flex items-start gap-3 min-h-10">
+      <input id={id} type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--primary)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <label htmlFor={id} className="text-[13px] text-foreground leading-snug">{label}{hint ? <span className={`block ${hintCls}`}>{hint}</span> : null}</label>
+    </div>
+  );
+}
+
+// Per-platform panel: overrides and the platform's own controls. TikTok follows its Content Sharing Guidelines.
+function PlatformPanel({ account, meta, form, value, onChange, t }) {
+  const platform = account.platform;
+  const schema = meta.schemas[platform] || { fields: [], privacy: null };
+  const v = value;
+  const set = (patch) => onChange({ ...v, ...patch });
+  const setOpt = (k, val) => set({ options: { ...(v.options || {}), [k]: val } });
+  const uid = `p${account.id}`;
+  const preview = previewText({ title: form.title, caption: form.caption, tags: form.tags }, platform, v);
+  const opts = v.options || {};
+  return (
+    <fieldset className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3">
+      <legend className="px-1 inline-flex items-center gap-2 text-[13px] font-semibold text-foreground">
+        <PlatformIcon platform={platform} className="w-4 h-4 text-muted-foreground" />{PLATFORM_NAMES[platform]}
+        <span className="font-normal text-muted-foreground [overflow-wrap:anywhere]">{account.handle || account.displayName || ''}</span>
+      </legend>
+      {platform === 'tiktok' && (
+        <p className="text-[13px] text-foreground">{t('compose.tiktok.posting', { name: account.displayName || account.handle || '' })}</p>
+      )}
+      {(platform === 'youtube' || platform === 'tiktok' || platform === 'x' || platform === 'instagram' || platform === 'linkedin') && (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {(platform === 'youtube' || platform === 'tiktok') && (
+            <div className={platform === 'youtube' ? '' : 'sm:col-span-2'}>
+              <label className={labelCls} htmlFor={`${uid}-title`}>{t('compose.override.title')}</label>
+              <input id={`${uid}-title`} className={fieldCls} value={v.title || ''} placeholder={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={500} />
+            </div>
+          )}
+          <div className={platform === 'youtube' ? '' : 'sm:col-span-2'}>
+            <label className={labelCls} htmlFor={`${uid}-cap`}>{t('compose.override.caption')}</label>
+            <textarea id={`${uid}-cap`} rows={2} className={areaCls} value={v.caption || ''} placeholder={form.caption} onChange={(e) => set({ caption: e.target.value })} />
+            {platform === 'x' && <Counter used={xWeightedLength(preview)} max={meta.limits.x.weighted} t={t} />}
+            {platform === 'instagram' && <Counter used={[...preview].length} max={meta.limits.instagram.caption} t={t} />}
+          </div>
+        </div>
+      )}
+      {schema.privacy && (
+        <div className="sm:max-w-xs">
+          <label className={labelCls} htmlFor={`${uid}-priv`}>{t(platform === 'linkedin' ? 'compose.visibility' : 'compose.privacy')}</label>
+          <select id={`${uid}-priv`} className={fieldCls} value={v.privacy || ''} onChange={(e) => set({ privacy: e.target.value })}>
+            {platform === 'tiktok' && <option value="">{t('compose.tiktok.choosePrivacy')}</option>}
+            {schema.privacy.values.map((val) => <option key={val} value={val}>{t(`compose.privacyValues.${platform === 'tiktok' ? TIKTOK_PRIVACY_KEYS[val] : val}`)}</option>)}
+          </select>
+        </div>
+      )}
+      {platform === 'youtube' && (
+        <div className="space-y-1">
+          <Toggle id={`${uid}-lyp`} checked={opts.letYouTubePublish === true} onChange={(c) => setOpt('letYouTubePublish', c)} label={t('compose.youtube.letPublish')} hint={t('compose.youtube.letPublishHint')} />
+          <Toggle id={`${uid}-kids`} checked={opts.madeForKids === true} onChange={(c) => setOpt('madeForKids', c)} label={t('compose.youtube.kids')} />
+        </div>
+      )}
+      {platform === 'instagram' && <Toggle id={`${uid}-feed`} checked={opts.shareToFeed !== false} onChange={(c) => setOpt('shareToFeed', c)} label={t('compose.instagram.feed')} />}
+      {platform === 'tiktok' && (
+        <div className="space-y-1">
+          <p className="text-[12px] font-semibold text-foreground">{t('compose.tiktok.allow')}</p>
+          <Toggle id={`${uid}-com`} checked={opts.allowComment === true} onChange={(c) => setOpt('allowComment', c)} label={t('compose.tiktok.comment')} />
+          <Toggle id={`${uid}-duet`} checked={opts.allowDuet === true} onChange={(c) => setOpt('allowDuet', c)} label={t('compose.tiktok.duet')} />
+          <Toggle id={`${uid}-stitch`} checked={opts.allowStitch === true} onChange={(c) => setOpt('allowStitch', c)} label={t('compose.tiktok.stitch')} />
+          <Toggle id={`${uid}-cc`} checked={opts.commercialContent === true} onChange={(c) => setOpt('commercialContent', c)} label={t('compose.tiktok.commercial')} hint={t('compose.tiktok.commercialHint')} />
+          {opts.commercialContent === true && (
+            <div className="ps-7 space-y-1">
+              <Toggle id={`${uid}-brand`} checked={opts.yourBrand === true} onChange={(c) => setOpt('yourBrand', c)} label={t('compose.tiktok.yourBrand')} />
+              <Toggle id={`${uid}-branded`} checked={opts.brandedContent === true} onChange={(c) => setOpt('brandedContent', c)} label={t('compose.tiktok.brandedContent')} />
+            </div>
+          )}
+          <Toggle id={`${uid}-music`} checked={opts.musicConsent === true} onChange={(c) => setOpt('musicConsent', c)} label={t('compose.tiktok.music')} />
+          <div className="rounded-lg bg-secondary/60 p-3 mt-2">
+            <p className="text-[12px] font-semibold text-foreground">{t('compose.tiktok.preview')}</p>
+            <p className="mt-1 text-[13px] text-foreground whitespace-pre-wrap [overflow-wrap:anywhere]">{preview || t('compose.tiktok.previewEmpty')}</p>
+          </div>
+        </div>
+      )}
+    </fieldset>
+  );
+}
+
+function VideoPreview({ url, frameMs, onFrame, mode, t }) {
+  const ref = useRef(null);
+  const [duration, setDuration] = useState(0);
+  useEffect(() => { const v = ref.current; if (v && mode === 'frame' && Number.isFinite(v.duration)) v.currentTime = Math.min(v.duration, (frameMs || 0) / 1000); }, [frameMs, mode, duration]);
+  if (!url) return null;
+  return (
+    <div className="space-y-2">
+      <video ref={ref} src={url} className="w-full max-h-72 rounded-lg bg-black" controls={mode !== 'frame'} muted playsInline preload="metadata"
+        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)} />
+      {mode === 'frame' && duration > 0 && (
+        <div>
+          <label className={labelCls} htmlFor="cover-frame">{t('compose.cover.frameLabel', { s: ((frameMs || 0) / 1000).toFixed(1) })}</label>
+          <input id="cover-frame" type="range" className="w-full accent-[var(--primary)]" min={0} max={Math.max(0, Math.floor(duration * 1000))} step={100} value={frameMs || 0} onChange={(e) => onFrame(Number(e.target.value))} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function ComposeTab({ accounts, profiles, editing, onDone, onClearEditing }) {
+  const { t } = useTranslation('socialPosts');
+  const [meta, setMeta] = useState(null);
+  const [form, setForm] = useState(newFormState());
+  const [issues, setIssues] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [section, setSection] = useState('single');
+  const timer = useRef(null);
+  const seq = useRef(0);
+
+  useEffect(() => { softglazeApi.social.postsMeta().then(setMeta).catch((e) => setError(e.message)); }, []);
+
+  const accountsById = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
+  const people = useMemo(() => {
+    const ids = new Set(accounts.filter((a) => a.profileId != null).map((a) => a.profileId));
+    return profiles.filter((p) => ids.has(p.id));
+  }, [accounts, profiles]);
+  const personAccounts = useMemo(() => accounts
+    .filter((a) => String(a.profileId) === String(form.profileId))
+    .sort((a, b) => PLATFORM_ORDER.indexOf(a.platform) - PLATFORM_ORDER.indexOf(b.platform)), [accounts, form.profileId]);
+
+  // Editing a post from the queue.
+  useEffect(() => {
+    if (!editing) return;
+    const f = postToForm(editing, accountsById);
+    setForm(f); setSection('single'); setNotice(''); setError('');
+    if (f.videoPath) softglazeApi.social.mediaUrl({ path: f.videoPath }).then((r) => r && r.url && setForm((c) => ({ ...c, videoUrl: r.url }))).catch(() => {});
+    if (f.coverPath) softglazeApi.social.mediaUrl({ path: f.coverPath }).then((r) => r && r.url && setForm((c) => ({ ...c, coverUrl: r.url }))).catch(() => {});
+  }, [editing, accountsById]);
+
+  // A person with exactly one profile choice starts selected.
+  useEffect(() => { if (!form.profileId && people.length === 1 && !editing) setForm((f) => ({ ...f, profileId: String(people[0].id) })); }, [people, form.profileId, editing]);
+
+  // Live validation (debounced). Only the latest answer counts.
+  const hasInput = Boolean(form.videoPath || form.title || form.caption || Object.values(form.platforms).some((p) => p && p.on));
+  useEffect(() => {
+    if (!hasInput) { setIssues([]); return undefined; }
+    clearTimeout(timer.current);
+    const mine = ++seq.current;
+    timer.current = setTimeout(() => {
+      softglazeApi.social.validatePost(formToPayload({ ...form, mode: form.mode === 'now' ? 'now' : form.when ? 'schedule' : 'draft' }))
+        .then((r) => { if (mine === seq.current) setIssues(r.issues || []); }).catch(() => {});
+    }, 350);
+    return () => clearTimeout(timer.current);
+  }, [form, hasInput]);
+
+  const set = useCallback((patch) => setForm((f) => ({ ...f, ...patch })), []);
+  const setPlatform = (id, value) => setForm((f) => ({ ...f, platforms: { ...f.platforms, [id]: value } }));
+  const togglePlatform = (a, on) => setPlatform(a.id, { ...(form.platforms[a.id] || {}), on, privacy: (form.platforms[a.id] || {}).privacy ?? (meta && meta.schemas[a.platform].privacy && !meta.schemas[a.platform].privacy.noDefault ? meta.schemas[a.platform].privacy.default : '') });
+
+  async function pick(kind) {
+    setError('');
+    try {
+      const r = await softglazeApi.social.pickFile({ kind });
+      if (!r || r.canceled) return;
+      if (kind === 'video') set({ videoPath: r.path, videoName: r.name, videoUrl: r.url || '', coverFrameMs: 0, title: form.title || r.name.replace(/\.[^.]+$/, '') });
+      else set({ coverPath: r.path, coverUrl: r.url || '', coverMode: 'image' });
+    } catch (e) { setError(e.message); }
+  }
+
+  async function submit(mode) {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const payload = formToPayload({ ...form, mode });
+      const r = editing ? await softglazeApi.social.updatePost({ id: editing.id, ...payload }) : await softglazeApi.social.createPost(payload);
+      if (!r.ok) { setIssues(r.issues || []); setError(t('compose.fixFirst')); return; }
+      setNotice(mode === 'draft' ? t('compose.savedDraft') : mode === 'now' ? t('compose.postingNow') : t('compose.scheduled'));
+      setForm({ ...newFormState(), profileId: form.profileId });
+      setIssues([]);
+      if (editing && onClearEditing) onClearEditing();
+      if (onDone) onDone(r.post);
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
+
+  if (!meta) return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
+  const canQueue = Object.values(form.platforms).some((p) => p && p.on) && form.videoPath && form.profileId;
+  const general = issues.filter((i) => !i.platform);
+  const byPlatform = (p) => issues.filter((i) => i.platform === p);
+  const xUsed = xWeightedLength(previewText(form, 'x'));
+
+  return (
+    <div className="space-y-6">
+      <div role="tablist" aria-label={t('compose.modeLabel')} className="inline-flex rounded-lg border border-border p-0.5 bg-card">
+        {['single', 'plan'].map((s) => (
+          <button key={s} type="button" role="tab" aria-selected={section === s} onClick={() => setSection(s)}
+            className={`min-h-9 px-3 rounded-md text-[13px] font-semibold ${section === s ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'}`}>{t(`compose.mode.${s}`)}</button>
+        ))}
+      </div>
+
+      {section === 'plan' ? <PlanImport onDone={onDone} /> : (
+        <form className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] items-start" onSubmit={(e) => { e.preventDefault(); submit(form.mode === 'now' ? 'now' : 'schedule'); }} noValidate>
+          <div className="space-y-6 min-w-0">
+            {editing && (
+              <p role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2.5 text-[13px] text-foreground">
+                <span className="flex-1 basis-48">{t('compose.editing', { id: editing.id })}</span>
+                <button type="button" className={secondaryBtn} onClick={() => { setForm(newFormState()); onClearEditing && onClearEditing(); }}><XIcon className="w-4 h-4" aria-hidden="true" />{t('compose.stopEditing')}</button>
+              </p>
+            )}
+
+            <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4" aria-labelledby="c-person">
+              <h3 id="c-person" className="text-[15px] font-semibold text-foreground">{t('compose.person.title')}</h3>
+              {people.length === 0 ? <p className={hintCls}>{t('compose.person.none')}</p> : (
+                <>
+                  <div className="sm:max-w-xs">
+                    <label className={labelCls} htmlFor="c-person-sel">{t('compose.person.label')}</label>
+                    <select id="c-person-sel" className={fieldCls} value={form.profileId} onChange={(e) => set({ profileId: e.target.value, platforms: {} })}>
+                      <option value="">{t('compose.person.choose')}</option>
+                      {people.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                    </select>
+                  </div>
+                  {form.profileId && (
+                    <fieldset>
+                      <legend className={labelCls}>{t('compose.person.platforms')}</legend>
+                      <ul className="flex flex-wrap gap-2">
+                        {personAccounts.map((a) => {
+                          const usable = a.status === 'connected' && meta.postable.includes(a.platform);
+                          const on = Boolean((form.platforms[a.id] || {}).on);
+                          return (
+                            <li key={a.id}>
+                              <label className={`inline-flex items-center gap-2 min-h-10 px-3 rounded-lg border text-[13px] ${on ? 'border-primary bg-primary/5' : 'border-border'} ${usable ? 'cursor-pointer' : 'opacity-60'}`}>
+                                <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" disabled={!usable} checked={on} onChange={(e) => togglePlatform(a, e.target.checked)} />
+                                <PlatformIcon platform={a.platform} className="w-4 h-4 text-muted-foreground" />
+                                <span className="[overflow-wrap:anywhere]">{PLATFORM_NAMES[a.platform]} <span className="text-muted-foreground">{a.handle || ''}</span></span>
+                                {!usable && <span className={hintCls}>{a.status !== 'connected' ? t('compose.person.reconnect') : t('compose.person.soon')}</span>}
+                              </label>
+                            </li>
+                          );
+                        })}
+                        {personAccounts.length === 0 && <li className={hintCls}>{t('compose.person.noAccounts')}</li>}
+                      </ul>
+                    </fieldset>
+                  )}
+                </>
+              )}
+            </section>
+
+            <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4" aria-labelledby="c-video">
+              <h3 id="c-video" className="text-[15px] font-semibold text-foreground">{t('compose.video.title')}</h3>
+              <div className="flex flex-wrap items-center gap-3">
+                <button type="button" className={secondaryBtn} onClick={() => pick('video')}><FileVideo className="w-4 h-4" aria-hidden="true" />{form.videoPath ? t('compose.video.change') : t('compose.video.choose')}</button>
+                <span className="text-[13px] text-foreground [overflow-wrap:anywhere] min-w-0">{form.videoName || <span className={hintCls}>{t('compose.video.none')}</span>}</span>
+              </div>
+              <VideoPreview url={form.videoUrl} frameMs={form.coverFrameMs} onFrame={(ms) => set({ coverFrameMs: ms })} mode={form.coverMode} t={t} />
+              <fieldset>
+                <legend className={labelCls}>{t('compose.cover.title')}</legend>
+                <div className="flex flex-wrap gap-x-5 gap-y-2">
+                  {['frame', 'image'].map((m) => (
+                    <label key={m} className="inline-flex items-center gap-2 min-h-9 text-[13px] text-foreground cursor-pointer">
+                      <input type="radio" name="cover-mode" className="accent-[var(--primary)]" checked={form.coverMode === m} onChange={() => set({ coverMode: m })} />{t(`compose.cover.${m}`)}
+                    </label>
+                  ))}
+                </div>
+                {form.coverMode === 'image' && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3">
+                    <button type="button" className={secondaryBtn} onClick={() => pick('image')}><ImageIcon className="w-4 h-4" aria-hidden="true" />{form.coverPath ? t('compose.cover.change') : t('compose.cover.choose')}</button>
+                    {form.coverUrl && <img src={form.coverUrl} alt="" className="h-16 w-auto rounded-md border border-border" />}
+                    <span className={`${hintCls} [overflow-wrap:anywhere]`}>{form.coverPath ? form.coverPath.split(/[\\/]/).pop() : t('compose.cover.none')}</span>
+                  </div>
+                )}
+                <p className={`${hintCls} mt-2`}>{t('compose.cover.note')}</p>
+              </fieldset>
+            </section>
+
+            <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4" aria-labelledby="c-text">
+              <h3 id="c-text" className="text-[15px] font-semibold text-foreground">{t('compose.text.title')}</h3>
+              <div>
+                <label className={labelCls} htmlFor="c-title">{t('compose.text.titleLabel')}</label>
+                <input id="c-title" className={fieldCls} value={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={500} />
+                <Counter used={[...form.title].length} max={meta.limits.youtube.title} t={t} />
+              </div>
+              <div>
+                <label className={labelCls} htmlFor="c-caption">{t('compose.text.captionLabel')}</label>
+                <textarea id="c-caption" rows={4} className={areaCls} value={form.caption} onChange={(e) => set({ caption: e.target.value })} />
+                {Object.entries(form.platforms).some(([id, p]) => p.on && accountsById.get(Number(id)) && accountsById.get(Number(id)).platform === 'x') && <Counter used={xUsed} max={meta.limits.x.weighted} t={t} />}
+              </div>
+              <TagPicker tags={form.tags} onChange={(tags) => set({ tags })} initialLists={meta.tagLists} />
+            </section>
+
+            {Object.entries(form.platforms).filter(([, p]) => p && p.on).map(([id, p]) => {
+              const a = accountsById.get(Number(id));
+              if (!a) return null;
+              const pi = byPlatform(a.platform);
+              return (
+                <div key={id} className="space-y-2">
+                  <PlatformPanel account={a} meta={meta} form={form} value={p} onChange={(v) => setPlatform(id, v)} t={t} />
+                  {pi.length > 0 && <ul className="space-y-1" aria-label={PLATFORM_NAMES[a.platform]}>{pi.map((i, n) => <li key={`${i.code}${n}`} className="flex items-start gap-2 text-[12.5px]" style={dangerStyle}><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />{issueText(t, i)}</li>)}</ul>}
+                </div>
+              );
+            })}
+          </div>
+
+          <aside className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4 lg:sticky lg:top-4" aria-labelledby="c-when">
+            <h3 id="c-when" className="text-[15px] font-semibold text-foreground inline-flex items-center gap-2"><CalendarClock className="w-4 h-4 text-primary" aria-hidden="true" />{t('compose.when.title')}</h3>
+            <fieldset className="space-y-2">
+              <legend className="sr-only">{t('compose.when.title')}</legend>
+              {['schedule', 'now'].map((m) => (
+                <label key={m} className="flex items-center gap-2 min-h-9 text-[13px] text-foreground cursor-pointer">
+                  <input type="radio" name="when-mode" className="accent-[var(--primary)]" checked={form.mode === m} onChange={() => set({ mode: m })} />{t(`compose.when.${m}`)}
+                </label>
+              ))}
+            </fieldset>
+            {form.mode === 'schedule' && (
+              <div>
+                <label className={labelCls} htmlFor="c-when-in">{t('compose.when.label')}</label>
+                <input id="c-when-in" type="datetime-local" className={fieldCls} value={form.when} onChange={(e) => set({ when: e.target.value })} />
+                <p className={`${hintCls} mt-1`}>{t('compose.when.hint')}</p>
+              </div>
+            )}
+            {general.length > 0 && (
+              <ul className="space-y-1" role="alert">{general.map((i, n) => <li key={`${i.code}${n}`} className="flex items-start gap-2 text-[12.5px]" style={dangerStyle}><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />{issueText(t, i)}</li>)}</ul>
+            )}
+            {error && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{error}</p>}
+            {notice && <p role="status" className="text-[12.5px] text-foreground">{notice}</p>}
+            <div className="flex flex-col gap-2">
+              <button type="submit" className={primaryBtn} disabled={busy || !canQueue}>{busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}{form.mode === 'now' ? t('compose.postNow') : t('compose.schedule')}</button>
+              <button type="button" className={secondaryBtn} disabled={busy || !form.videoPath || !form.profileId} onClick={() => submit('draft')}><Save className="w-4 h-4" aria-hidden="true" />{t('compose.saveDraft')}</button>
+            </div>
+            <p className={hintCls}>{t('compose.pcOn')}</p>
+          </aside>
+        </form>
+      )}
+    </div>
+  );
+}

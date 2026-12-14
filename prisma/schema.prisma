@@ -558,3 +558,54 @@ model SocialAccount {
   @@unique([platform, externalId])
   @@index([profileId])
 }
+
+// Social Publisher posts. One post belongs to one person (a SoftGlaze profile) and fans out to that person's
+// connected accounts: one SocialPostTarget per platform account, each with optional overrides. profileId and
+// socialAccountId are plain numbers (no foreign keys) so a purged profile or a disconnected account never blocks
+// or silently erases the history; the service skips targets whose account is gone.
+model SocialPost {
+  id           Int      @id @default(autoincrement())
+  profileId    Int?
+  title        String   @default("")
+  caption      String   @default("")
+  tags         String   @default("[]") // JSON array of strings, without the leading #
+  videoPath    String // local file
+  coverPath    String? // optional local image
+  coverFrameMs Int? // or a frame of the video (milliseconds)
+  scheduledAt  DateTime? // when it should go out; null on a draft
+  status       String   @default("draft") // draft | scheduled | publishing | done | partial | failed
+  createdBy    Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  targets      SocialPostTarget[]
+
+  @@index([status, scheduledAt])
+  @@index([profileId])
+}
+
+model SocialPostTarget {
+  id              Int        @id @default(autoincrement())
+  postId          Int
+  post            SocialPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  socialAccountId Int?
+  platform        String // instagram | tiktok | youtube | x | linkedin
+  title           String? // per-platform override
+  caption         String? // per-platform override
+  privacy         String?
+  options         String? // JSON: platform options (TikTok toggles, YouTube publishAt choice, ...)
+  status          String     @default("queued") // queued | uploading | processing | published | failed | skipped
+  externalId      String?
+  permalink       String?
+  error           String?
+  errorCode       String?
+  attempts        Int        @default(0)
+  nextAttemptAt   DateTime?
+  startedAt       DateTime?
+  publishedAt     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  @@index([postId])
+  @@index([status, nextAttemptAt])
+  @@index([socialAccountId])
+}

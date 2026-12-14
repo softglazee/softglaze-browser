@@ -327,7 +327,7 @@ function createSocialService(deps) {
 
   function stopScheduler() { if (timer) { clearInterval(timer); timer = null; } }
 
-  return { list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
+  return { markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
 }
 
 module.exports = { createSocialService, REFRESH_LEAD_MS, STATUSES };

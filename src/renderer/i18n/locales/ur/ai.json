@@ -410,7 +410,10 @@
     "get_activity": "حالیہ سرگرمی پڑھیں",
     "read_memory": "ورک اسپیس میموری پڑھیں",
     "update_memory": "ورک اسپیس میموری اپ ڈیٹ کریں",
-    "get_cdp_endpoint": "پروفائل Playwright یا DevTools کو دیں (ایکسپرٹ)"
+    "get_cdp_endpoint": "پروفائل Playwright یا DevTools کو دیں (ایکسپرٹ)",
+    "list_social_accounts": "سوشل اکاؤنٹس کی فہرست",
+    "list_social_posts": "سوشل پوسٹس کی فہرست",
+    "schedule_social_post": "سوشل پوسٹ شیڈول کریں"
   },
   "tokens": {
     "search": "ٹوکنز تلاش کریں",

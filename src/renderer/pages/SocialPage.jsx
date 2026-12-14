@@ -6,6 +6,9 @@ import PageHeader from '@/components/PageHeader.jsx';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import SocialAddonCard from '@/components/SocialAddonCard.jsx';
+import SocialTabs from '@/components/social/SocialTabs.jsx';
+import ComposeTab from '@/components/social/ComposeTab.jsx';
+import QueueTab from '@/components/social/QueueTab.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
 const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
@@ -219,6 +222,9 @@ export default function SocialPage() {
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
+  const [tab, setTab] = useState('accounts');
+  const [editing, setEditing] = useState(null);
+  const [queueKey, setQueueKey] = useState(0);
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
@@ -279,6 +285,10 @@ export default function SocialPage() {
       {header}
       {!status.enabled ? <LockedState offers={offers} status={status} onChanged={load} errText={errText} t={t} lang={i18n.language} /> : (
         <div className="space-y-6">
+          <SocialTabs tab={tab} onChange={setTab} />
+          {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
+          {tab === 'queue' && <QueueTab profiles={profiles} refreshKey={queueKey} onEdit={(p) => { setEditing(p); setTab('compose'); }} />}
+          <div className={tab === 'accounts' ? 'space-y-6' : 'hidden'}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] text-foreground" aria-live="polite">
               {usage.limit == null ? t('usage.unlimited', { used: usage.used }) : t('usage.of', { used: usage.used, max: usage.limit })}
@@ -322,6 +332,7 @@ export default function SocialPage() {
           <div className="grid gap-4 lg:grid-cols-2 items-start">
             <SocialAddonCard t={t} lang={i18n.language} offers={offers} addon={status.addon} canBuy={Boolean(status.canBuy)} onChanged={load} errText={errText} />
             <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
+          </div>
           </div>
         </div>
       )}
