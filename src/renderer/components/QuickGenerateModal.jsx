@@ -36,6 +36,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
   const [newGroupName, setNewGroupName] = useState('');
   const [os, setOs] = useState(osPlatforms[0]?.id || 'Windows');
   const [randomize, setRandomize] = useState(true);
+  const [browser, setBrowser] = useState('auto'); // auto (follow Settings) | chrome | engine | firefox
   const [startupUrls, setStartupUrls] = useState('');
   const [proxyMode, setProxyMode] = useState('none'); // none | pool | free | paste
   const [assignUnique, setAssignUnique] = useState(true); // pool/free: 1:1 unique vs round-robin reuse
@@ -77,6 +78,15 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
     { id: 'paste', label: t('quickGenerate.proxyModePaste'), icon: ListPlus }
   ];
   const start = 1;
+  // Android and iOS profiles are Chromium only; main refuses Firefox for them too.
+  const mobileOs = /android|ios|mobile/i.test(String(os));
+  const browserChoices = [
+    { id: 'auto', label: t('quickGenerate.browserAuto'), hint: t('quickGenerate.browserHintAuto') },
+    { id: 'chrome', label: t('quickGenerate.browserChrome'), hint: t('quickGenerate.browserHintChrome') },
+    { id: 'engine', label: t('quickGenerate.browserEngine'), hint: t('quickGenerate.browserHintEngine') },
+    { id: 'firefox', label: t('quickGenerate.browserFirefox'), hint: t('quickGenerate.browserHintFirefox'), disabled: mobileOs }
+  ];
+  const activeBrowser = browser === 'firefox' && mobileOs ? 'auto' : browser;
   // main pads the names to the number of profiles it creates, which is fewer than asked when each profile
   // needs its own proxy and fewer are usable: 10 asked with 9 proxies gives -1 to -9. So the preview counts
   // what main can use (pasted lines, or unused proxies of the chosen source), and main's own number once it
@@ -125,6 +135,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
     if (!Number.isFinite(n) || n < 1 || n > 500) return setErr(t('quickGenerate.errQuantityRange'));
     if (!baseName.trim()) return setErr(t('quickGenerate.errBaseName'));
     if (groupId === '__new__' && !newGroupName.trim()) return setErr(t('quickGenerate.errNewGroupName'));
+    if (browser === 'firefox' && mobileOs) return setErr(t('quickGenerate.browserFirefoxMobile'));
     if (proxyMode === 'pool' && proxies.length === 0) return setErr(t('quickGenerate.errNoPoolProxies'));
     if (proxyMode === 'free' && healthyFree.length === 0) return setErr(t('quickGenerate.errNoFreeProxies'));
     if (proxyMode === 'paste' && !pasted.trim()) return setErr(t('quickGenerate.errNoPasted'));
@@ -150,6 +161,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           groupId: groupId === '__new__' ? null : groupId,
           newGroupName: groupId === '__new__' ? newGroupName.trim() : '',
           os,
+          browser: activeBrowser,
           randomize,
           startupUrls: startupUrls.trim(),
           proxyMode: resolveProxyMode(),
@@ -205,6 +217,18 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
                 {osPlatforms.map((o) => <option key={o.id} value={o.id}>{o.id}</option>)}
               </Select>
             </div>
+          </div>
+
+          <div role="group" aria-labelledby="qg-browser-label">
+            <label id="qg-browser-label" className={labelCls}>{t('quickGenerate.browser')}</label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {browserChoices.map((b) => (
+                <button key={b.id} type="button" aria-pressed={activeBrowser === b.id} disabled={b.disabled || busy} title={b.disabled ? t('quickGenerate.browserFirefoxMobile') : undefined} onClick={() => setBrowser(b.id)} className={`p-2.5 rounded-lg border text-[11.5px] leading-tight transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${activeBrowser === b.id ? 'border-primary bg-primary/10 text-foreground' : 'border-border bg-background text-muted hover:border-muted'}`}>
+                  {b.label}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-muted-dark mt-1.5">{mobileOs ? t('quickGenerate.browserFirefoxMobile') : browserChoices.find((b) => b.id === activeBrowser).hint}</p>
           </div>
 
           {groupId === '__new__' && (

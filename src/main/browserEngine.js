@@ -624,6 +624,18 @@ function listInstalledAntidetect() {
 const CANVAS_HANG_MIN_MAJOR = 150;
 function engineHangsWithCanvasNoise(version) { return (parseInt(String(version), 10) || 0) >= CANVAS_HANG_MIN_MAJOR; }
 
+// Whether a Chromium launch runs on the anti-detect engine (fingerprint-chromium). Pure.
+// perProfileBrowser.engineMode (from the profile's per-profile browser settings):
+//   'chrome'          -> standard Chrome, even when the global Settings toggle is on
+//   'engine'          -> the anti-detect engine
+//   'auto' / missing  -> the global toggle OR Profile.antidetectEngine (the behaviour before engineMode)
+function resolveEngineMode(globalOn, profile, perProfileBrowser) {
+  const mode = perProfileBrowser && perProfileBrowser.engineMode;
+  if (mode === 'chrome') return false;
+  if (mode === 'engine') return true;
+  return globalOn === true || Boolean(profile && profile.antidetectEngine === true);
+}
+
 // Which installed engine a profile launches on. Pure: `installed` is [{ version, exe }] newest first.
 //   explicit version, installed          -> that version
 //   'auto' (or not installed)            -> the newest installed one that is safe for the profile: a
@@ -3904,7 +3916,9 @@ async function launchProfileSessionNow(options = {}) {
   // Enabled EITHER globally (Settings toggle) OR per-profile (Profile.antidetectEngine),
   // so some profiles can use it while others stay on standard Chrome.
   let engineChoice = null;
-  if (browserSettings.antidetectEngine === true || profile.antidetectEngine === true) {
+  // The profile's engineMode ('chrome' forces standard Chrome even with the global toggle on) is
+  // handed over as browserSettings.profileEngineMode; see resolveEngineMode.
+  if (resolveEngineMode(browserSettings.antidetectEngine === true, profile, { engineMode: browserSettings.profileEngineMode })) {
     // The engine version: this profile's choice (editor Advanced tab) or Auto, see chooseAntidetectEngine.
     engineChoice = chooseAntidetectEngine(profile, browserSettings.profileEngineVersion, listInstalledAntidetect());
     antidetectExe = engineChoice ? engineChoice.exe : resolveAntidetectBinary(); // any other install as a last resort
@@ -5823,6 +5837,8 @@ function listSessionPids() {
 
 module.exports = {
   PUPPETEER_DEFAULT_ARGS_TO_DROP,
+  // Exported for tests: whether a Chromium launch uses the anti-detect engine.
+  resolveEngineMode,
   // Shared with the Firefox engine (and tests): how a profile browser ended.
   classifyBrowserExit,
   waitForProcessExit,
