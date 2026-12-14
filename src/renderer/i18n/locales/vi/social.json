@@ -1,0 +1,96 @@
+{
+  "eyebrow": "Tiện ích bổ sung",
+  "title": "Social Publisher",
+  "subtitle": "Kết nối tài khoản mạng xã hội của mỗi người một lần, rồi đăng video lên tất cả từ SoftGlaze.",
+  "loading": "Đang tải…",
+  "locked": {
+    "title": "Social Publisher là tiện ích bổ sung",
+    "body": "Đăng video lên Instagram, TikTok, YouTube, X và LinkedIn cho nhiều người từ một nơi. Thêm vào gói Pro hoặc Enterprise của bạn.",
+    "point1": "Mỗi tài khoản được chủ sở hữu kết nối một lần trên trang cấp quyền của chính nền tảng. Không lưu mật khẩu nào.",
+    "point2": "Trang cấp quyền mở bên trong hồ sơ của người đó, nên đúng tài khoản sẽ đồng ý.",
+    "point3": "Quyền truy cập tự gia hạn, không cần đăng nhập lại nhiều lần.",
+    "pricesTitle": "Giá tiện ích bổ sung",
+    "upTo": "Tối đa {{max}} tài khoản",
+    "unlimited": "Không giới hạn tài khoản",
+    "interval": {
+      "month": "tháng",
+      "year": "năm"
+    },
+    "needsPlan": "Tiện ích bổ sung cần gói Pro hoặc Enterprise đang hoạt động.",
+    "cta": "Xem các gói"
+  },
+  "usage": {
+    "of": "Đã kết nối {{used}}/{{max}} tài khoản",
+    "unlimited": "Đã kết nối {{used}} tài khoản",
+    "full": "Đã đạt giới hạn."
+  },
+  "people": {
+    "addLabel": "Thêm người",
+    "addPlaceholder": "Chọn một hồ sơ…",
+    "addButton": "Thêm",
+    "emptyTitle": "Chưa kết nối tài khoản nào",
+    "emptyBody": "Chọn hồ sơ của người đó bằng Thêm người, rồi kết nối từng nền tảng.",
+    "count": "Đã kết nối {{n}}",
+    "unlinkedTitle": "Chưa gắn với hồ sơ",
+    "unlinkedHint": "Các tài khoản này được kết nối mà không có hồ sơ."
+  },
+  "status": {
+    "connected": "Đã kết nối",
+    "needs_reconnect": "Cần kết nối lại",
+    "revoked": "Chủ sở hữu đã gỡ"
+  },
+  "actions": {
+    "connect": "Kết nối",
+    "reconnect": "Kết nối lại",
+    "disconnect": "Ngắt kết nối",
+    "cancel": "Hủy",
+    "comingSoon": "Sắp có: cần dịch vụ kết nối của SoftGlaze",
+    "confirmDisconnect": "Ngắt kết nối {{name}}? Các bài đã đăng vẫn còn trên nền tảng.",
+    "connected": "Đã kết nối {{platform}}.",
+    "waiting": "Đang chờ bạn cho phép truy cập trên trang {{platform}} vừa mở."
+  },
+  "keys": {
+    "title": "Khóa nhà phát triển",
+    "intro": "Ứng dụng X của riêng bạn, và tùy chọn ứng dụng khách Google riêng cho YouTube.",
+    "xTitle": "X",
+    "xHelp": "Tài khoản X kết nối qua ứng dụng nhà phát triển X của riêng bạn. Tạo Native App (ứng dụng khách công khai) trong bảng điều khiển nhà phát triển X, bật OAuth 2.0 và đăng ký URL callback bên dưới. Sao chép OAuth 2.0 Client ID vào đây. Không cần secret.",
+    "xClientId": "Client ID của X",
+    "xPort": "Cổng callback",
+    "xRedirect": "URL callback cần đăng ký trong ứng dụng X của bạn",
+    "xCost": "X tính phí việc dùng API vào tài khoản nhà phát triển X của bạn, không tính cho SoftGlaze.",
+    "googleTitle": "YouTube (Google)",
+    "googleDefault": "Khi để trống, dùng kết nối YouTube của SoftGlaze. Thêm Client ID Google của bạn để dùng dự án Google riêng.",
+    "googleNone": "YouTube cần một Client ID Google. Tạo ứng dụng khách OAuth loại Ứng dụng máy tính trong dự án Google Cloud của bạn và dán Client ID vào đây.",
+    "googleClientId": "Client ID của Google",
+    "googleSecret": "Client secret của Google (tùy chọn)",
+    "secretKept": "Đã lưu. Để trống để giữ nguyên.",
+    "copy": "Sao chép",
+    "copied": "Đã sao chép",
+    "save": "Lưu khóa",
+    "saved": "Đã lưu."
+  },
+  "errors": {
+    "generic": "Đã xảy ra lỗi. Hãy thử lại.",
+    "SOCIAL_NEEDS_CLIENT_ID": "Hãy thêm Client ID trong Khóa nhà phát triển trước.",
+    "SOCIAL_COMING_SOON": "Nền tảng này cần dịch vụ kết nối của SoftGlaze, sắp ra mắt.",
+    "SOCIAL_DENIED": "Quyền truy cập không được cho phép trên trang của nền tảng.",
+    "SOCIAL_TIMEOUT": "Kết nối mất quá nhiều thời gian. Hãy thử lại.",
+    "SOCIAL_CANCELLED": "Kết nối đã bị hủy.",
+    "SOCIAL_PORT_BUSY": "Cổng callback đang được dùng. Hãy đóng chương trình đang dùng nó hoặc chọn cổng khác trong Khóa nhà phát triển.",
+    "SOCIAL_BUSY": "Đang kết nối một tài khoản khác. Hãy hoàn tất hoặc hủy nó trước.",
+    "SOCIAL_WRONG_ACCOUNT": "Đây là tài khoản khác. Hãy đăng nhập đúng tài khoản đó và thử lại.",
+    "SOCIAL_NO_REFRESH": "Nền tảng không cấp quyền truy cập lâu dài. Hãy kết nối lại và cho phép truy cập ngoại tuyến.",
+    "SOCIAL_NO_CHANNEL": "Tài khoản Google này chưa có kênh YouTube. Hãy tạo một kênh rồi kết nối lại.",
+    "SOCIAL_PROFILE_OPEN_FAILED": "Hồ sơ không mở trang đăng nhập. Hãy mở hồ sơ rồi kết nối lại."
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisher là tiện ích bổ sung",
+      "body": "Thêm vào gói của bạn để kết nối tài khoản và đăng bài."
+    },
+    "socialAccounts": {
+      "title": "Đã đạt giới hạn tài khoản",
+      "body": "Tiện ích của bạn bao gồm tối đa {{limit}} tài khoản. Hãy gỡ một tài khoản hoặc nâng cấp tiện ích để kết nối thêm."
+    }
+  }
+}

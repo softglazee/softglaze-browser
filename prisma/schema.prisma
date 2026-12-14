@@ -348,6 +348,7 @@ model PersonaData {
 
 model Profile {
   id                  Int                 @id @default(autoincrement())
+  socialAccounts      SocialAccount[]
   syncId    String?  @unique // cloud sync global id (ULID), set when cloud sync first sees the row
   title               String
   proxyId             Int?
@@ -530,4 +531,29 @@ model WsShadow {
 model WsMeta {
   key   String @id
   value String
+}
+// Social Publisher (paid add-on): one row per connected social account. Tokens are sealed (secretStore, enc:v1:)
+// before they are written. profileId is the SoftGlaze profile the account was connected from (the Allow page
+// opened inside it); the row survives the profile being purged. clientRef says which developer app the grant
+// belongs to: 'softglaze' (our client) or 'custom' (the customer's own keys), so a refresh uses the same one.
+model SocialAccount {
+  id           Int       @id @default(autoincrement())
+  platform     String // instagram | tiktok | youtube | x | linkedin
+  profileId    Int?
+  profile      Profile?  @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  externalId   String
+  handle       String?
+  displayName  String?
+  avatarUrl    String?
+  accessToken  String // sealed
+  refreshToken String? // sealed
+  expiresAt    DateTime?
+  scopes       String? // space separated
+  status       String    @default("connected") // connected | needs_reconnect | revoked
+  clientRef    String    @default("softglaze")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@unique([platform, externalId])
+  @@index([profileId])
 }

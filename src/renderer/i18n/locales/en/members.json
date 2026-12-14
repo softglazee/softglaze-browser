@@ -60,7 +60,8 @@
     "batchImport": "Batch import",
     "trash": "Trash",
     "members": "Members",
-    "settings": "Settings"
+    "settings": "Settings",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "Admins",

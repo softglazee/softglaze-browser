@@ -28,6 +28,7 @@ const ProxyProvidersPage = lazy(() => import('@/pages/ProxyProvidersPage.jsx'));
 const FreeProxiesPage = lazy(() => import('@/pages/FreeProxiesPage.jsx'));
 const ProviderStatusPage = lazy(() => import('@/pages/ProviderStatusPage.jsx'));
 const AiPage = lazy(() => import('@/pages/AiPage.jsx'));
+const SocialPage = lazy(() => import('@/pages/SocialPage.jsx'));
 const ToolsHubPage = lazy(() => import('@/pages/tools/ToolsHubPage.jsx'));
 const ProfileTestPage = lazy(() => import('@/pages/tools/ProfileTestPage.jsx'));
 const ProxyConverterPage = lazy(() => import('@/pages/tools/ProxyConverterPage.jsx'));
@@ -59,6 +60,7 @@ export default function App() {
                   <Route path="/" element={<Navigate to="/dashboard" replace />} />
                   <Route path="/dashboard" element={<FeatureRoute feature="dashboard" redirectTo="/profiles"><DashboardPage /></FeatureRoute>} />
                   <Route path="/ai" element={<AiPage />} />
+                  <Route path="/social" element={<FeatureRoute feature="social"><SocialPage /></FeatureRoute>} />
                   <Route path="/start-links" element={<StartLinksPage />} />
                   <Route path="/profiles" element={<FeatureRoute feature="profiles"><ProfilesPage /></FeatureRoute>} />
                   <Route path="/groups" element={<FeatureRoute feature="groups"><GroupsPage /></FeatureRoute>} />

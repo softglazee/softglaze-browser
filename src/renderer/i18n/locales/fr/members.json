@@ -62,7 +62,8 @@
     "batchImport": "Import en lot",
     "trash": "Corbeille",
     "members": "Membres",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "Admins",

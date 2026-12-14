@@ -1,0 +1,96 @@
+{
+  "eyebrow": "附加元件",
+  "title": "Social Publisher",
+  "subtitle": "為每個人一次連接社群帳號，之後即可在 SoftGlaze 中向所有帳號發布影片。",
+  "loading": "載入中…",
+  "locked": {
+    "title": "Social Publisher 是附加元件",
+    "body": "在同一個地方為多人向 Instagram、TikTok、YouTube、X 和 LinkedIn 發布影片。可加入您的 Pro 或 Enterprise 方案。",
+    "point1": "每個帳號由其擁有者在平台自己的授權頁面連接一次，不會儲存任何密碼。",
+    "point2": "授權頁面會在該人的設定檔內開啟，因此由正確的帳號授予權限。",
+    "point3": "存取權限會自動續期，無需反覆登入。",
+    "pricesTitle": "附加元件價格",
+    "upTo": "最多 {{max}} 個帳號",
+    "unlimited": "帳號數量不限",
+    "interval": {
+      "month": "月",
+      "year": "年"
+    },
+    "needsPlan": "附加元件需要有效的 Pro 或 Enterprise 方案。",
+    "cta": "查看方案"
+  },
+  "usage": {
+    "of": "已連接 {{used}} / {{max}} 個帳號",
+    "unlimited": "已連接 {{used}} 個帳號",
+    "full": "已達到上限。"
+  },
+  "people": {
+    "addLabel": "新增人員",
+    "addPlaceholder": "選擇設定檔…",
+    "addButton": "新增",
+    "emptyTitle": "尚未連接任何帳號",
+    "emptyBody": "透過「新增人員」選擇此人的設定檔，然後逐一連接各平台。",
+    "count": "已連接 {{n}} 個",
+    "unlinkedTitle": "未關聯設定檔",
+    "unlinkedHint": "這些帳號是在沒有設定檔的情況下連接的。"
+  },
+  "status": {
+    "connected": "已連接",
+    "needs_reconnect": "需要重新連接",
+    "revoked": "已被擁有者移除"
+  },
+  "actions": {
+    "connect": "連接",
+    "reconnect": "重新連接",
+    "disconnect": "中斷連接",
+    "cancel": "取消",
+    "comingSoon": "即將推出：需要 SoftGlaze 連接服務",
+    "confirmDisconnect": "中斷 {{name}} 的連接？已發布的貼文會保留在平台上。",
+    "connected": "已連接 {{platform}}。",
+    "waiting": "正在等待您在剛開啟的 {{platform}} 頁面中允許存取。"
+  },
+  "keys": {
+    "title": "開發者金鑰",
+    "intro": "您自己的 X 應用程式，以及可選的 YouTube 專用自有 Google 用戶端。",
+    "xTitle": "X",
+    "xHelp": "X 帳號透過您自己的 X 開發者應用程式連接。請在 X 開發者主控台建立 Native App（公開用戶端），開啟 OAuth 2.0，並註冊下方的回呼 URL，然後將 OAuth 2.0 Client ID 複製到此處。不需要密鑰。",
+    "xClientId": "X 用戶端 ID",
+    "xPort": "回呼連接埠",
+    "xRedirect": "需在您的 X 應用程式中註冊的回呼 URL",
+    "xCost": "X 的 API 費用由您自己的 X 開發者帳號負擔，而不是 SoftGlaze。",
+    "googleTitle": "YouTube（Google）",
+    "googleDefault": "留空時使用 SoftGlaze 自己的 YouTube 連接。加入您自己的 Google 用戶端 ID 即可使用您自己的 Google 專案。",
+    "googleNone": "YouTube 需要 Google 用戶端 ID。請在您的 Google Cloud 專案中建立「桌面應用程式」類型的 OAuth 用戶端，並將其用戶端 ID 貼到此處。",
+    "googleClientId": "Google 用戶端 ID",
+    "googleSecret": "Google 用戶端密鑰（選填）",
+    "secretKept": "已儲存。留空則維持不變。",
+    "copy": "複製",
+    "copied": "已複製",
+    "save": "儲存金鑰",
+    "saved": "已儲存。"
+  },
+  "errors": {
+    "generic": "發生錯誤，請再試一次。",
+    "SOCIAL_NEEDS_CLIENT_ID": "請先在「開發者金鑰」中加入用戶端 ID。",
+    "SOCIAL_COMING_SOON": "此平台需要 SoftGlaze 連接服務，即將推出。",
+    "SOCIAL_DENIED": "未在平台頁面上允許存取。",
+    "SOCIAL_TIMEOUT": "連接耗時過長，請再試一次。",
+    "SOCIAL_CANCELLED": "連接已取消。",
+    "SOCIAL_PORT_BUSY": "回呼連接埠已被占用。請關閉占用它的程式，或在「開發者金鑰」中選擇其他連接埠。",
+    "SOCIAL_BUSY": "正在連接另一個帳號。請先完成或取消。",
+    "SOCIAL_WRONG_ACCOUNT": "這是另一個帳號。請登入同一個帳號後再試一次。",
+    "SOCIAL_NO_REFRESH": "平台未授予持久存取權限。請重新連接並允許離線存取。",
+    "SOCIAL_NO_CHANNEL": "此 Google 帳號沒有 YouTube 頻道。請先建立頻道，然後重新連接。",
+    "SOCIAL_PROFILE_OPEN_FAILED": "該設定檔未開啟登入頁面。請開啟設定檔後重新連接。"
+  },
+  "limit": {
+    "social": {
+      "title": "Social Publisher 是附加元件",
+      "body": "加入您的方案後即可連接帳號並發布。"
+    },
+    "socialAccounts": {
+      "title": "已達到帳號上限",
+      "body": "您的附加元件最多涵蓋 {{limit}} 個帳號。請移除一個帳號或升級附加元件以連接更多。"
+    }
+  }
+}

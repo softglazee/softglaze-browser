@@ -20,6 +20,7 @@
 // type gets Pro limits, which keeps the old 3-seat default.
 
 const { FREE_LIMITS, normalizeFreeLimits } = require('./freePlan');
+const { socialLimits } = require('./social/addons');
 
 // profiles / aiActionsPerDay null = unlimited; runningCap null = no cap on profiles open at once.
 const PAID_EXTRAS = Object.freeze({ profiles: null, aiActionsPerDay: null, runningCap: null, sync: true, phoneControl: true, partnerDeals: false });
@@ -45,6 +46,11 @@ function normalizeTier(tier) {
 // license: { type, tier, isExempt } (a getLicense() view or a License row). Returns
 // { tier, seats, maxParallel, auditExport, exempt }.
 function limitsForLicense(license) {
+  // limits.social comes from the signed add-on claim, not from the tier (social/addons.js).
+  return { ...baseLimitsForLicense(license), social: socialLimits(license) };
+}
+
+function baseLimitsForLicense(license) {
   const lic = (license && typeof license === 'object') ? license : {};
   // Only main sets isExempt (certified Super Admin on a base build), so a type string cannot claim it.
   if (lic.isExempt === true) return { tier: 'enterprise', ...TIER_LIMITS.enterprise, ...PAID_EXTRAS, exempt: true };

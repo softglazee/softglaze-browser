@@ -1,0 +1,317 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2, UserRound, X as XIcon } from 'lucide-react';
+import PageHeader from '@/components/PageHeader.jsx';
+import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
+import { softglazeApi } from '@/lib/softglazeApi.js';
+import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
+
+const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
+const secondaryBtn = 'min-h-10 px-3 rounded-lg text-[13px] font-semibold border border-border text-foreground hover:bg-secondary disabled:opacity-50 inline-flex items-center justify-center gap-2';
+const fieldCls = 'w-full min-h-10 px-3 rounded-lg border border-border bg-background text-[13px] text-foreground placeholder:text-muted-foreground';
+
+const STATUS_TONE = {
+  connected: 'var(--success)',
+  needs_reconnect: 'var(--warning)',
+  revoked: 'var(--destructive)'
+};
+
+function StatusDot({ status, label }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-[12px] text-muted-foreground">
+      <span className="h-2 w-2 rounded-full shrink-0" style={{ background: STATUS_TONE[status] || 'var(--muted-foreground)' }} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+function Avatar({ url, name }) {
+  const [bad, setBad] = useState(false);
+  if (url && !bad) return <img src={url} alt="" width="32" height="32" className="h-8 w-8 rounded-full object-cover bg-secondary shrink-0" referrerPolicy="no-referrer" onError={() => setBad(true)} />;
+  return <span className="h-8 w-8 rounded-full bg-secondary grid place-items-center text-[12px] font-semibold text-muted-foreground shrink-0" aria-hidden="true">{String(name || '?').slice(0, 1).toUpperCase()}</span>;
+}
+
+// One platform slot of a person: the connected account(s), or a Connect button.
+function PlatformSlot({ platform, accounts, direct, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+  const name = PLATFORM_NAMES[platform];
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 border-t border-border first:border-t-0">
+      <span className="flex items-center gap-2 w-32 shrink-0 text-[13px] font-medium text-foreground">
+        <PlatformIcon platform={platform} className="w-4 h-4 text-muted-foreground" />{name}
+      </span>
+      <div className="flex-1 min-w-0 basis-56 space-y-2">
+        {accounts.map((a) => (
+          <div key={a.id} className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Avatar url={a.avatarUrl} name={a.displayName || a.handle} />
+            <div className="min-w-0 flex-1 basis-40">
+              <p className="text-[13px] font-medium text-foreground [overflow-wrap:anywhere]">{a.handle || a.displayName || a.externalId}</p>
+              {a.handle && a.displayName ? <p className="text-[12px] text-muted-foreground [overflow-wrap:anywhere]">{a.displayName}</p> : null}
+              <StatusDot status={a.status} label={t(`status.${a.status}`)} />
+            </div>
+            <div className="flex gap-2">
+              {a.status !== 'connected' && (
+                <button type="button" className={secondaryBtn} disabled={busy} onClick={() => onReconnect(a)}><RefreshCw className="w-4 h-4" aria-hidden="true" />{t('actions.reconnect')}</button>
+              )}
+              <button type="button" className={secondaryBtn} disabled={busy} onClick={() => onDisconnect(a)} aria-label={`${t('actions.disconnect')} ${a.handle || name}`}><Trash2 className="w-4 h-4" aria-hidden="true" /><span>{t('actions.disconnect')}</span></button>
+            </div>
+          </div>
+        ))}
+        {accounts.length === 0 && (direct
+          ? <button type="button" className={secondaryBtn} disabled={busy || full} onClick={() => onConnect(platform)}><Plus className="w-4 h-4" aria-hidden="true" />{t('actions.connect')}</button>
+          : <span className="text-[12px] text-muted-foreground">{t('actions.comingSoon')}</span>)}
+      </div>
+    </li>
+  );
+}
+
+function PersonCard({ person, direct, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+  const unlinked = person.profileId == null;
+  return (
+    <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-label={unlinked ? t('people.unlinkedTitle') : person.title}>
+      <header className="flex items-start gap-3 mb-1">
+        <span className="h-9 w-9 rounded-full bg-primary/10 text-primary grid place-items-center shrink-0" aria-hidden="true"><UserRound className="w-4 h-4" /></span>
+        <div className="min-w-0">
+          <h3 className="text-[15px] font-semibold text-foreground [overflow-wrap:anywhere]">{unlinked ? t('people.unlinkedTitle') : person.title}</h3>
+          <p className="text-[12px] text-muted-foreground">{unlinked ? t('people.unlinkedHint') : t('people.count', { n: person.count })}</p>
+        </div>
+      </header>
+      <ul className="mt-2">
+        {PLATFORM_ORDER.map((platform) => (
+          <PlatformSlot key={platform} platform={platform} accounts={person.byPlatform[platform] || []} direct={direct.has(platform)} busy={busy} full={full}
+            onConnect={(p) => onConnect(person.profileId, p)} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function CopyField({ label, value, t }) {
+  const [done, setDone] = useState(false);
+  return (
+    <div>
+      <p className="text-[12px] font-semibold text-foreground mb-1">{label}</p>
+      <div className="flex gap-2">
+        <input readOnly value={value} className={`${fieldCls} font-mono`} aria-label={label} onFocus={(e) => e.target.select()} />
+        <button type="button" className={secondaryBtn} onClick={() => { navigator.clipboard && navigator.clipboard.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }).catch(() => {}); }}>
+          {done ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}{done ? t('keys.copied') : t('keys.copy')}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DeveloperKeys({ status, onSaved, t, errText }) {
+  const [view, setView] = useState(null);
+  const [xId, setXId] = useState('');
+  const [xPort, setXPort] = useState('');
+  const [gId, setGId] = useState('');
+  const [gSecret, setGSecret] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    softglazeApi.social.getCredentials().then((v) => { setView(v); setXId(v.x.clientId); setXPort(String(v.x.port)); setGId(v.google.clientId); }).catch((e) => setErr(errText(e)));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  async function save(e) {
+    e.preventDefault();
+    setBusy(true); setErr(''); setMsg('');
+    try {
+      const patch = { x: { clientId: xId, port: xPort }, google: { clientId: gId, ...(gSecret ? { clientSecret: gSecret } : {}) } };
+      const v = await softglazeApi.social.setCredentials(patch);
+      setView(v); setGSecret(''); setMsg(t('keys.saved')); onSaved();
+    } catch (ex) { setErr(errText(ex)); } finally { setBusy(false); }
+  }
+  const redirect = view ? view.x.redirectUri : status.xRedirectUri;
+  return (
+    <details className="rounded-xl border border-border bg-card group">
+      <summary className="flex items-center gap-3 p-4 sm:p-5 cursor-pointer min-h-11 list-none [&::-webkit-details-marker]:hidden">
+        <KeyRound className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+        <span className="min-w-0">
+          <span className="block text-[15px] font-semibold text-foreground">{t('keys.title')}</span>
+          <span className="block text-[12px] text-muted-foreground">{t('keys.intro')}</span>
+        </span>
+      </summary>
+      <form onSubmit={save} className="px-4 sm:px-5 pb-5 space-y-6 border-t border-border pt-4">
+        <fieldset className="space-y-3">
+          <legend className="text-[13px] font-semibold text-foreground mb-1">{t('keys.xTitle')}</legend>
+          <p className="text-[12px] text-muted-foreground leading-relaxed">{t('keys.xHelp')}</p>
+          <label className="block"><span className="text-[12px] font-semibold text-foreground">{t('keys.xClientId')}</span>
+            <input className={fieldCls} value={xId} onChange={(e) => setXId(e.target.value)} autoComplete="off" spellCheck="false" /></label>
+          <label className="block sm:max-w-40"><span className="text-[12px] font-semibold text-foreground">{t('keys.xPort')}</span>
+            <input className={fieldCls} inputMode="numeric" value={xPort} onChange={(e) => setXPort(e.target.value)} /></label>
+          <CopyField label={t('keys.xRedirect')} value={`http://127.0.0.1:${xPort || status.xDefaultPort}/callback`} t={t} />
+          <p className="text-[12px] text-muted-foreground">{t('keys.xCost')}</p>
+        </fieldset>
+        <fieldset className="space-y-3">
+          <legend className="text-[13px] font-semibold text-foreground mb-1">{t('keys.googleTitle')}</legend>
+          <p className="text-[12px] text-muted-foreground leading-relaxed">{status.youtubeDefaultAvailable ? t('keys.googleDefault') : t('keys.googleNone')}</p>
+          <label className="block"><span className="text-[12px] font-semibold text-foreground">{t('keys.googleClientId')}</span>
+            <input className={fieldCls} value={gId} onChange={(e) => setGId(e.target.value)} autoComplete="off" spellCheck="false" placeholder="123-abc.apps.googleusercontent.com" /></label>
+          <label className="block"><span className="text-[12px] font-semibold text-foreground">{t('keys.googleSecret')}</span>
+            <input className={fieldCls} type="password" value={gSecret} onChange={(e) => setGSecret(e.target.value)} autoComplete="off" placeholder={view && view.google.hasSecret ? t('keys.secretKept') : ''} /></label>
+        </fieldset>
+        <div className="flex flex-wrap items-center gap-3">
+          <button type="submit" className={primaryBtn} disabled={busy}>{busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}{t('keys.save')}</button>
+          <p role="status" className="text-[12.5px] text-muted-foreground">{msg}</p>
+        </div>
+        {err && <p role="alert" className="text-[12.5px]" style={{ color: 'var(--destructive)' }}>{err}</p>}
+      </form>
+    </details>
+  );
+}
+
+function LockedState({ offers, t, lang }) {
+  const navigate = useNavigate();
+  return (
+    <section className="rounded-xl border border-border bg-card p-5 sm:p-7 max-w-3xl" aria-labelledby="social-locked">
+      <div className="flex items-start gap-3">
+        <span className="h-10 w-10 rounded-xl bg-primary/10 text-primary grid place-items-center shrink-0" aria-hidden="true"><Lock className="w-5 h-5" /></span>
+        <div className="min-w-0">
+          <h2 id="social-locked" className="text-[17px] font-semibold text-foreground">{t('locked.title')}</h2>
+          <p className="mt-1.5 text-[13.5px] text-muted-foreground leading-relaxed">{t('locked.body')}</p>
+        </div>
+      </div>
+      <ul className="mt-5 space-y-2 text-[13px] text-foreground list-disc ps-5">
+        <li>{t('locked.point1')}</li>
+        <li>{t('locked.point2')}</li>
+        <li>{t('locked.point3')}</li>
+      </ul>
+      {offers.length > 0 && (
+        <div className="mt-5">
+          <h3 className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">{t('locked.pricesTitle')}</h3>
+          <ul className="mt-2 divide-y divide-border rounded-lg border border-border">
+            {offers.map((o) => (
+              <li key={o.key || o.label} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3 py-2.5 text-[13px]">
+                <span className="text-foreground">{o.maxAccounts ? t('locked.upTo', { max: o.maxAccounts }) : t('locked.unlimited')}</span>
+                <span className="font-semibold text-foreground">{offerPrice(o, lang)}{o.interval ? ` / ${t(`locked.interval.${o.interval}`, { defaultValue: o.interval })}` : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <p className="mt-5 text-[12.5px] text-muted-foreground">{t('locked.needsPlan')}</p>
+      <div className="mt-4"><button type="button" className={primaryBtn} onClick={() => navigate('/billing')}><Sparkles className="w-4 h-4" aria-hidden="true" />{t('locked.cta')}</button></div>
+    </section>
+  );
+}
+
+export default function SocialPage() {
+  const { t, i18n } = useTranslation('social');
+  const [status, setStatus] = useState(null);
+  const [accounts, setAccounts] = useState([]);
+  const [profiles, setProfiles] = useState([]);
+  const [offers, setOffers] = useState([]);
+  const [extraIds, setExtraIds] = useState([]);
+  const [pick, setPick] = useState('');
+  const [busy, setBusy] = useState(null); // label of what is waiting on the person, or null
+  const [error, setError] = useState('');
+  const [loadError, setLoadError] = useState('');
+  const [notice, setNotice] = useState('');
+  const live = useRef(true);
+  useEffect(() => () => { live.current = false; }, []);
+
+  const errText = useCallback((e) => {
+    const code = e && e.code;
+    const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED'];
+    if (known.includes(code)) return t(`errors.${code}`);
+    return (e && e.message) || t('errors.generic');
+  }, [t]);
+
+  const load = useCallback(async () => {
+    setLoadError('');
+    try {
+      const s = await softglazeApi.social.status();
+      if (!live.current) return;
+      setStatus(s);
+      if (s.enabled) {
+        const [a, p] = await Promise.all([softglazeApi.social.listAccounts(), softglazeApi.profiles.list({}).catch(() => [])]);
+        if (!live.current) return;
+        setAccounts(a.accounts || []);
+        setProfiles(Array.isArray(p) ? p.map((r) => ({ id: r.id, title: r.title })) : []);
+      } else {
+        const o = await softglazeApi.social.offers().catch(() => ({ offers: [] }));
+        if (live.current) setOffers((o && o.offers) || []);
+      }
+    } catch (e) { if (live.current) setLoadError(errText(e)); }
+  }, [errText]);
+  useEffect(() => { load(); }, [load]);
+
+  const people = useMemo(() => groupByProfile(accounts, profiles, extraIds), [accounts, profiles, extraIds]);
+  const shownIds = new Set(people.map((p) => p.profileId));
+  const addable = profiles.filter((p) => !shownIds.has(p.id));
+  const direct = useMemo(() => new Set(((status && status.platforms) || []).filter((p) => p.direct).map((p) => p.id)), [status]);
+  const usage = status ? usageLabel(status.used, status.maxAccounts) : null;
+
+  async function run(label, fn) {
+    setError(''); setNotice(''); setBusy(label);
+    try { await fn(); await load(); }
+    catch (e) { setError(errText(e)); await load(); }
+    finally { if (live.current) setBusy(null); }
+  }
+  const onConnect = (profileId, platform) => run(platform, async () => {
+    await softglazeApi.social.connect({ platform, profileId });
+    setNotice(t('actions.connected', { platform: PLATFORM_NAMES[platform] }));
+  });
+  const onReconnect = (a) => run(a.platform, () => softglazeApi.social.reconnect({ id: a.id }));
+  const onDisconnect = (a) => {
+    if (!window.confirm(t('actions.confirmDisconnect', { name: a.handle || a.displayName || PLATFORM_NAMES[a.platform] }))) return;
+    run('disconnect', () => softglazeApi.social.disconnect({ id: a.id }));
+  };
+  const cancel = () => { softglazeApi.social.cancelConnect().catch(() => {}); };
+
+  const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('subtitle')} />;
+  if (!status && !loadError) return <div className="p-6 sm:p-8 max-w-5xl">{header}<p className="text-sm text-muted-foreground">{t('loading')}</p></div>;
+  if (loadError && !status) return <div className="p-6 sm:p-8 max-w-5xl">{header}<p role="alert" className="text-sm" style={{ color: 'var(--destructive)' }}>{loadError}</p></div>;
+
+  return (
+    <div className="p-4 sm:p-8 max-w-5xl">
+      {header}
+      {!status.enabled ? <LockedState offers={offers} t={t} lang={i18n.language} /> : (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-[13px] text-foreground" aria-live="polite">
+              {usage.limit == null ? t('usage.unlimited', { used: usage.used }) : t('usage.of', { used: usage.used, max: usage.limit })}
+              {usage.full ? <span className="ms-2 text-muted-foreground">{t('usage.full')}</span> : null}
+            </p>
+            {addable.length > 0 && (
+              <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (pick) { setExtraIds((c) => [...c, Number(pick)]); setPick(''); } }}>
+                <label className="sr-only" htmlFor="social-add-person">{t('people.addLabel')}</label>
+                <select id="social-add-person" className="min-h-10 px-3 rounded-lg border border-border bg-background text-[13px] text-foreground w-full sm:w-64" value={pick} onChange={(e) => setPick(e.target.value)}>
+                  <option value="">{t('people.addPlaceholder')}</option>
+                  {addable.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
+                </select>
+                <button type="submit" className={secondaryBtn} disabled={!pick}><Plus className="w-4 h-4" aria-hidden="true" />{t('people.addButton')}</button>
+              </form>
+            )}
+          </div>
+
+          {busy && ['youtube', 'x', 'instagram', 'tiktok', 'linkedin'].includes(busy) && (
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">
+              <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" aria-hidden="true" />
+              <span className="flex-1 basis-60">{t('actions.waiting', { platform: PLATFORM_NAMES[busy] })}</span>
+              <button type="button" className={secondaryBtn} onClick={cancel}><XIcon className="w-4 h-4" aria-hidden="true" />{t('actions.cancel')}</button>
+            </div>
+          )}
+          {error && <p role="alert" className="rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>{error}</p>}
+          {notice && <p role="status" className="text-[13px] text-foreground">{notice}</p>}
+
+          {people.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center">
+              <h2 className="text-[15px] font-semibold text-foreground">{t('people.emptyTitle')}</h2>
+              <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('people.emptyBody')}</p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {people.map((p) => (
+                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} direct={direct} busy={Boolean(busy)} full={usage.full}
+                  onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
+              ))}
+            </div>
+          )}
+          <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
+        </div>
+      )}
+    </div>
+  );
+}

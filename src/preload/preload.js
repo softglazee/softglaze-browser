@@ -174,6 +174,16 @@ const CHANNELS = Object.freeze({
   PLAN_ACK_FREE_WELCOME: 'plan:ack-free-welcome',
   PLAN_SET_OPENABLE: 'plan:set-openable',
   PLAN_LIMIT_HIT: 'plan:limit-hit', // main -> renderer push
+  // Social Publisher add-on
+  SOCIAL_STATUS: 'social:status',
+  SOCIAL_OFFERS: 'social:offers',
+  SOCIAL_ACCOUNTS_LIST: 'social:accounts-list',
+  SOCIAL_CONNECT: 'social:connect',
+  SOCIAL_CONNECT_CANCEL: 'social:connect-cancel',
+  SOCIAL_RECONNECT: 'social:reconnect',
+  SOCIAL_DISCONNECT: 'social:disconnect',
+  SOCIAL_CREDENTIALS_GET: 'social:credentials-get',
+  SOCIAL_CREDENTIALS_SET: 'social:credentials-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -748,6 +758,18 @@ const api = Object.freeze({
     },
     partnerDeals: () => invoke(CHANNELS.PARTNER_DEALS_LIST),
     openPartnerDeal: (id) => invoke(CHANNELS.PARTNER_DEALS_OPEN, { id })
+  }),
+  // Social Publisher add-on: accounts, connect flows and the customer's own developer keys.
+  social: Object.freeze({
+    status: () => invoke(CHANNELS.SOCIAL_STATUS),
+    offers: () => invoke(CHANNELS.SOCIAL_OFFERS),
+    listAccounts: () => invoke(CHANNELS.SOCIAL_ACCOUNTS_LIST),
+    connect: (payload) => invoke(CHANNELS.SOCIAL_CONNECT, payload),
+    cancelConnect: () => invoke(CHANNELS.SOCIAL_CONNECT_CANCEL),
+    reconnect: (payload) => invoke(CHANNELS.SOCIAL_RECONNECT, payload),
+    disconnect: (payload) => invoke(CHANNELS.SOCIAL_DISCONNECT, payload),
+    getCredentials: () => invoke(CHANNELS.SOCIAL_CREDENTIALS_GET),
+    setCredentials: (payload) => invoke(CHANNELS.SOCIAL_CREDENTIALS_SET, payload)
   }),
   payments: Object.freeze({
     getConfig: () => invoke(CHANNELS.PAYMENT_CONFIG_GET),

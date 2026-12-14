@@ -64,7 +64,8 @@
     "batchImport": "Пакетный импорт",
     "trash": "Корзина",
     "members": "Участники",
-    "settings": "Настройки"
+    "settings": "Настройки",
+    "social": "Social Publisher"
   },
   "caps": {
     "maxAdmins": "Админы",
