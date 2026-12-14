@@ -70,7 +70,11 @@
     "copy": "Kopiuj",
     "copied": "Skopiowano",
     "save": "Zapisz klucze",
-    "saved": "Zapisano."
+    "saved": "Zapisano.",
+    "connectTitle": "Adres usługi połączeń",
+    "connectHelp": "Instagram, TikTok i LinkedIn łączą się przez usługę połączeń SoftGlaze. Widzi to tylko superadministrator. Zostaw domyślny adres, chyba że uruchamiasz własny serwer.",
+    "connectLabel": "Adres",
+    "connectReset": "Użyj domyślnego"
   },
   "errors": {
     "generic": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "To konto Instagram nie jest profesjonalne (firmowe lub twórcy). Zmień to w ustawieniach Instagrama i połącz ponownie.",
     "SOCIAL_PLATFORM_REFUSED": "Platforma przerwała połączenie. Spróbuj ponownie.",
     "SOCIAL_OFFLINE": "Nie można połączyć się z usługą połączeń SoftGlaze. Sprawdź internet i spróbuj ponownie.",
-    "SOCIAL_HANDOFF_EXPIRED": "Połączenie wygasło lub zostało już użyte. Połącz ponownie."
+    "SOCIAL_HANDOFF_EXPIRED": "Połączenie wygasło lub zostało już użyte. Połącz ponownie.",
+    "SOCIAL_OWNER_REFUSED": "Usługa połączeń nie przyjęła certyfikatu właściciela tego komputera.",
+    "SOCIAL_BAD_ADDRESS": "Wpisz adres internetowy zaczynający się od https:// i bez ścieżki, na przykład https://api.softglaze.com."
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "Otwórz stronę płatności ponownie",
     "paid": "Płatność otrzymana. Dodatek jest aktywny.",
     "planNeeded": "Dodatki wymagają aktywnego planu Pro lub Enterprise. Najpierw kup plan."
+  },
+  "owner": {
+    "badge": "Dostęp właściciela",
+    "body": "Jesteś superadministratorem. Social Publisher jest w tej wersji wliczony bez limitu kont, więc nie trzeba niczego kupować."
   }
 }

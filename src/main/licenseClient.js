@@ -150,8 +150,9 @@ const ERROR_TEXT = {
 
 function requestJson(method, pathName, body, opts = {}) {
   const cfg = tenantConfig();
-  if (!cfg.enabled) return Promise.reject(new Error('Licensing backend is not configured for this build.'));
-  const url = new URL(cfg.apiBaseUrl + pathName);
+  // opts.baseUrl: the owner build's connect service (social/ownerAccess.js); only the social relay passes it.
+  if (!cfg.enabled && !opts.baseUrl) return Promise.reject(new Error('Licensing backend is not configured for this build.'));
+  const url = new URL((opts.baseUrl || cfg.apiBaseUrl) + pathName);
   const lib = url.protocol === 'http:' ? http : https;
   const payload = method === 'GET' ? null : Buffer.from(JSON.stringify(body || {}));
   const options = {

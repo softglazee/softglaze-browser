@@ -70,7 +70,11 @@
     "copy": "复制",
     "copied": "已复制",
     "save": "保存密钥",
-    "saved": "已保存。"
+    "saved": "已保存。",
+    "connectTitle": "连接服务地址",
+    "connectHelp": "Instagram、TikTok 和 LinkedIn 通过 SoftGlaze 连接服务进行连接。只有超级管理员能看到此项。除非你运行自己的服务器,否则请保持默认。",
+    "connectLabel": "地址",
+    "connectReset": "使用默认值"
   },
   "errors": {
     "generic": "出错了，请重试。",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "此 Instagram 账号不是专业账号(商业或创作者)。请在 Instagram 设置中切换后重新连接。",
     "SOCIAL_PLATFORM_REFUSED": "平台中止了连接。请重试。",
     "SOCIAL_OFFLINE": "无法连接 SoftGlaze 连接服务。请检查网络后重试。",
-    "SOCIAL_HANDOFF_EXPIRED": "连接已过期或已被使用。请重新连接。"
+    "SOCIAL_HANDOFF_EXPIRED": "连接已过期或已被使用。请重新连接。",
+    "SOCIAL_OWNER_REFUSED": "连接服务未接受这台电脑的所有者证书。",
+    "SOCIAL_BAD_ADDRESS": "请输入以 https:// 开头且不含路径的网址,例如 https://api.softglaze.com。"
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "重新打开付款页面",
     "paid": "已收到付款。你的附加组件已生效。",
     "planNeeded": "附加组件需要有效的 Pro 或 Enterprise 套餐。请先购买套餐。"
+  },
+  "owner": {
+    "badge": "所有者权限",
+    "body": "你是超级管理员。此版本已包含 Social Publisher,且不限账号数量,无需购买。"
   }
 }

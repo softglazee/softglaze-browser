@@ -21,6 +21,24 @@ secret that must not ship inside the app, so this server runs the OAuth leg and 
 Errors the app maps: `access_denied`, `no_instagram_account`, `instagram_not_professional`, `platform_refused`,
 `platform_unreachable`, `platform_not_configured`, `invalid_handoff`.
 
+## Owner access (Super Admin)
+The source owner's build has no tenant config (so no server address, tenant id or registered install) and needs no add-on.
+For the owner the app (src/main/social/relayClient.js) sends, in place of `tenantId, installId, installSecret`:
+`{ ownerCert, machineHash }` on `POST /v1/social/connect/start`, `/connect/claim` and `/refresh`. `ownerCert` is the JSON of the
+app's `owner.cert` (`{ v: 1, machineId, issuedAt, note, sig }`, Ed25519). The server (src/social/owner.js):
+1. verifies `sig` with `OWNER_CERT_PUBLIC_KEY` (default: the same public key as `OWNER_PUBLIC_KEY_PEM` in the app's src/main/ownerCert.js);
+2. requires `cert.machineId === machineHash` (`403 owner_cert_invalid` otherwise; a bad certificate never falls back to install credentials);
+3. treats the request as the install `owner:<machineHash>` of the **owner tenant** (`OWNER_TENANT_ID`, else `ACCOUNT_TENANT_ID`, else
+   the only active tenant; `503 owner_tenant_not_configured` when none can be decided) and skips only the add-on check.
+State, the PKCE verifier and the single-use, install-bound handoff are enforced as for any install, and the requests share the
+`/v1/social` per-IP rate limit. `GET /v1/social/platforms` with no `tenantId` answers the same booleans (no secrets).
+
+Strength of the proof: `machineHash` is supplied by the client, so the server cannot tell the real machine from a program that knows
+the hash. Anyone holding a copy of `owner.cert` together with that machine's hash could use the relay as the owner (the app's own
+Super Admin licence exemption has the same limit). Keep `owner.cert` private; if it leaks, set a new `OWNER_CERT_PUBLIC_KEY` and re-sign.
+
+To give the add-on free to staff, testers or partners instead, use the admin grants (`POST /v1/admin/addons/grants`, ADMIN-API.md).
+
 ## Redirect URIs the owner must register
 Replace the host with the real `PUBLIC_BASE_URL` (production: `https://api.softglaze.com`).
 

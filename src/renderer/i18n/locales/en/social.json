@@ -70,7 +70,11 @@
     "copy": "Copy",
     "copied": "Copied",
     "save": "Save keys",
-    "saved": "Saved."
+    "saved": "Saved.",
+    "connectTitle": "Connect service address",
+    "connectHelp": "Instagram, TikTok and LinkedIn connect through the SoftGlaze connect service. Only the Super Admin sees this. Keep the default unless you run your own server.",
+    "connectLabel": "Address",
+    "connectReset": "Use the default"
   },
   "errors": {
     "generic": "Something went wrong. Try again.",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "This Instagram account is not a Professional (Business or Creator) account. Switch it in Instagram settings, then connect again.",
     "SOCIAL_PLATFORM_REFUSED": "The platform stopped the connection. Try again.",
     "SOCIAL_OFFLINE": "Could not reach the SoftGlaze connect service. Check the internet connection and try again.",
-    "SOCIAL_HANDOFF_EXPIRED": "The connection expired or was already used. Connect again."
+    "SOCIAL_HANDOFF_EXPIRED": "The connection expired or was already used. Connect again.",
+    "SOCIAL_OWNER_REFUSED": "The connect service did not accept this computer's owner certificate.",
+    "SOCIAL_BAD_ADDRESS": "Enter a web address that starts with https:// and has no path, for example https://api.softglaze.com."
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "Open payment page again",
     "paid": "Payment received. Your add-on is active.",
     "planNeeded": "Add-ons need an active Pro or Enterprise plan. Buy a plan first."
+  },
+  "owner": {
+    "badge": "Owner access",
+    "body": "You are the Super Admin. Social Publisher is included on this build with no account limit, so there is nothing to buy."
   }
 }

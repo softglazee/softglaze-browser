@@ -70,7 +70,11 @@
     "copy": "Kopyala",
     "copied": "Kopyalandı",
     "save": "Anahtarları kaydet",
-    "saved": "Kaydedildi."
+    "saved": "Kaydedildi.",
+    "connectTitle": "Bağlantı hizmeti adresi",
+    "connectHelp": "Instagram, TikTok ve LinkedIn, SoftGlaze bağlantı hizmeti üzerinden bağlanır. Bunu yalnızca süper yönetici görür. Kendi sunucunuzu çalıştırmıyorsanız varsayılanı koruyun.",
+    "connectLabel": "Adres",
+    "connectReset": "Varsayılanı kullan"
   },
   "errors": {
     "generic": "Bir şeyler ters gitti. Tekrar deneyin.",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Bu Instagram hesabı profesyonel (İşletme veya İçerik Üreticisi) değil. Instagram ayarlarından değiştir ve yeniden bağlan.",
     "SOCIAL_PLATFORM_REFUSED": "Platform bağlantıyı durdurdu. Tekrar dene.",
     "SOCIAL_OFFLINE": "SoftGlaze bağlantı hizmetine ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.",
-    "SOCIAL_HANDOFF_EXPIRED": "Bağlantının süresi doldu veya zaten kullanıldı. Yeniden bağlan."
+    "SOCIAL_HANDOFF_EXPIRED": "Bağlantının süresi doldu veya zaten kullanıldı. Yeniden bağlan.",
+    "SOCIAL_OWNER_REFUSED": "Bağlantı hizmeti bu bilgisayarın sahip sertifikasını kabul etmedi.",
+    "SOCIAL_BAD_ADDRESS": "https:// ile başlayan ve yol içermeyen bir web adresi girin, örneğin https://api.softglaze.com."
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "Ödeme sayfasını yeniden aç",
     "paid": "Ödeme alındı. Eklentin etkin.",
     "planNeeded": "Eklentiler için etkin bir Pro veya Enterprise planı gerekir. Önce bir plan satın al."
+  },
+  "owner": {
+    "badge": "Sahip erişimi",
+    "body": "Süper yöneticisiniz. Social Publisher bu sürümde hesap sınırı olmadan dahildir, satın alınacak bir şey yok."
   }
 }

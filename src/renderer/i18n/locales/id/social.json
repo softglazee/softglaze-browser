@@ -70,7 +70,11 @@
     "copy": "Salin",
     "copied": "Disalin",
     "save": "Simpan kunci",
-    "saved": "Tersimpan."
+    "saved": "Tersimpan.",
+    "connectTitle": "Alamat layanan koneksi",
+    "connectHelp": "Instagram, TikTok, dan LinkedIn terhubung lewat layanan koneksi SoftGlaze. Hanya Super Admin yang melihat ini. Pertahankan bawaan kecuali Anda menjalankan server sendiri.",
+    "connectLabel": "Alamat",
+    "connectReset": "Gunakan bawaan"
   },
   "errors": {
     "generic": "Terjadi kesalahan. Coba lagi.",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Akun Instagram ini bukan akun profesional (Bisnis atau Kreator). Ubah di pengaturan Instagram, lalu hubungkan lagi.",
     "SOCIAL_PLATFORM_REFUSED": "Platform menghentikan koneksi. Coba lagi.",
     "SOCIAL_OFFLINE": "Layanan koneksi SoftGlaze tidak dapat dijangkau. Periksa koneksi internet lalu coba lagi.",
-    "SOCIAL_HANDOFF_EXPIRED": "Koneksi kedaluwarsa atau sudah dipakai. Hubungkan lagi."
+    "SOCIAL_HANDOFF_EXPIRED": "Koneksi kedaluwarsa atau sudah dipakai. Hubungkan lagi.",
+    "SOCIAL_OWNER_REFUSED": "Layanan koneksi tidak menerima sertifikat pemilik komputer ini.",
+    "SOCIAL_BAD_ADDRESS": "Masukkan alamat web yang diawali https:// tanpa path, misalnya https://api.softglaze.com."
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "Buka lagi halaman pembayaran",
     "paid": "Pembayaran diterima. Add-on kamu aktif.",
     "planNeeded": "Add-on memerlukan paket Pro atau Enterprise yang aktif. Beli paket dulu."
+  },
+  "owner": {
+    "badge": "Akses pemilik",
+    "body": "Anda adalah Super Admin. Social Publisher sudah termasuk di build ini tanpa batas akun, jadi tidak ada yang perlu dibeli."
   }
 }

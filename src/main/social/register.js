@@ -7,6 +7,7 @@ const { createCredentialStore } = require('./credentials');
 const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
 const { normalizeAddons } = require('./addons');
+const { createOwnerAccess } = require('./ownerAccess');
 
 function sanitizeOffers(list) {
   if (!Array.isArray(list)) return [];
@@ -28,16 +29,22 @@ function createSocialHandlers(ctx) {
     requirePermission, ensureProfileSession, openUrlInSession, openExternal, planLimitError, tenantConfig,
     fetchOffers, newPkce, newState, startLoopback,
     // The connect service and in-app purchase of the add-on (all optional: a build without them shows "coming soon").
-    licenseClient = null, ensureBackendInstall = null, refreshBackendLease = null, getBackendEntitlement = null, listPaymentMethods = null, requirePurchaser = async () => {}
+    licenseClient = null, ensureBackendInstall = null, refreshBackendLease = null, getBackendEntitlement = null, listPaymentMethods = null, requirePurchaser = async () => {},
+    // Owner build (Super Admin, no tenant config): async () => { ownerCert, machineHash } | null, null unless owner.cert is valid.
+    ownerRelayAuth = async () => null
   } = ctx;
+
+  // The Super Admin's connect service address and certificate (ownerAccess.js). Used by the social relay only.
+  const ownerAccess = createOwnerAccess({ readSetting, writeSetting, ownerAuth: ownerRelayAuth });
 
   const relay = licenseClient && ensureBackendInstall ? createRelayClient({
     transport: {
-      get: (path) => licenseClient.requestJson('GET', path, null, { timeoutMs: 8000 }),
-      post: (path, body) => licenseClient.requestJson('POST', path, body, { timeoutMs: 30000 })
+      get: (path, o) => licenseClient.requestJson('GET', path, null, { timeoutMs: 8000, ...(o || {}) }),
+      post: (path, body, o) => licenseClient.requestJson('POST', path, body, { timeoutMs: 30000, ...(o || {}) })
     },
     identity: ensureBackendInstall,
-    tenantId: () => tenantConfig().tenantId
+    tenantId: () => tenantConfig().tenantId,
+    owner: ownerAccess.relayContext
   }) : null;
 
   // The Social Publisher entry of the signed lease: { maxAccounts, exp (unix s) } or null.
@@ -108,15 +115,22 @@ function createSocialHandlers(ctx) {
     return handler(payload || {});
   };
 
+  // Owner access (Super Admin on the owner build): the connect service address, shown under Developer keys.
+  const isOwner = async () => (await currentPlanLimits()).exempt === true;
+  const connectView = async () => ((await isOwner()) ? { connect: await ownerAccess.view() } : {});
+
   const status = async () => {
-    const l = (await currentPlanLimits()).social || { enabled: false, maxAccounts: 0 };
+    const limits = await currentPlanLimits();
+    const l = limits.social || { enabled: false, maxAccounts: 0 };
+    const owner = limits.exempt === true; // the certified Super Admin: Owner access, no add-on to buy
     const c = await credentials.view();
     const entry = l.enabled ? await addonEntry() : null;
     const available = relay ? await relay.platforms() : null; // null = not known (offline or an older server)
     return {
       enabled: l.enabled === true,
       addon: entry ? { maxAccounts: entry.maxAccounts, expiresAt: new Date(entry.exp * 1000).toISOString() } : null,
-      canBuy: Boolean(relay && tenantConfig().enabled),
+      owner,
+      canBuy: !owner && Boolean(relay && tenantConfig().enabled),
       relayAvailable: available,
       maxAccounts: l.enabled ? l.maxAccounts : null,
       used: l.enabled ? await service.count() : 0,
@@ -171,11 +185,18 @@ function createSocialHandlers(ctx) {
     connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { manage: true }),
     reconnect: gated(async (p) => ({ account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }), { manage: true }),
     disconnect: gated(async (p) => service.disconnect({ id: idOf(p) }), { manage: true }),
-    credentialsGet: gated(async () => credentials.view()),
-    credentialsSet: gated(async (p) => credentials.set({
-      ...('x' in p ? { x: p.x } : {}),
-      ...('google' in p ? { google: p.google } : {})
-    }), { manage: true })
+    credentialsGet: gated(async () => ({ ...(await credentials.view()), ...(await connectView()) })),
+    credentialsSet: gated(async (p) => {
+      if ('connectAddress' in p) {
+        if (!(await isOwner())) throw Object.assign(new Error('Only the Super Admin can change the connect service address.'), { code: 'FORBIDDEN' });
+        await ownerAccess.setAddress(p.connectAddress);
+      }
+      const view = await credentials.set({
+        ...('x' in p ? { x: p.x } : {}),
+        ...('google' in p ? { google: p.google } : {})
+      });
+      return { ...view, ...(await connectView()) };
+    }, { manage: true })
   };
 
   service.startScheduler();

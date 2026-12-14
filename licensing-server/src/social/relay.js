@@ -50,14 +50,14 @@ function pickVariant(platform, variant) {
   return { platform, variant: !P.credsFor('instagram', 'facebook') && P.credsFor('instagram', 'instagram') ? 'instagram' : 'facebook' };
 }
 
-async function start(db, { tenant, install, body, now = Date.now() }) {
+async function start(db, { tenant, install, owner = false, body, now = Date.now() }) {
   const b = body || {};
   if (!P.PLATFORMS.includes(b.platform)) throw fail(400, 'bad_request', `platform must be one of ${P.PLATFORMS.join(', ')}.`);
   if (!isChallenge(b.codeChallenge)) throw fail(400, 'bad_request', 'codeChallenge (PKCE S256) is required.');
   if (!isAppState(b.appState)) throw fail(400, 'bad_request', 'appState is required (16 to 128 URL-safe characters).');
   const appRedirect = checkAppRedirect(b.appRedirect);
   if (!appRedirect) throw fail(400, 'bad_request', 'appRedirect must be http://127.0.0.1:<port>/callback.');
-  await requireAddon(db, tenant.id, install.id, now);
+  if (!owner) await requireAddon(db, tenant.id, install.id, now);
   const { platform, variant } = pickVariant(b.platform, b.variant);
   if (!P.credsFor(platform, variant)) throw fail(503, 'platform_not_configured', 'This platform is not set up on the server yet.');
 
@@ -111,7 +111,7 @@ async function callback(db, { routeKey, query, now = Date.now() }) {
 }
 
 // The app collects the result. Single use: the row is deleted on success.
-async function claim(db, { tenant, install, body, now = Date.now() }) {
+async function claim(db, { tenant, install, owner = false, body, now = Date.now() }) {
   const b = body || {};
   const handoff = typeof b.handoff === 'string' ? b.handoff : '';
   if (!handoff || handoff.length > 200) throw fail(400, 'bad_request', 'handoff is required.');
@@ -121,19 +121,19 @@ async function claim(db, { tenant, install, body, now = Date.now() }) {
     throw fail(400, 'invalid_handoff', 'This connection expired or was already used. Connect again.');
   }
   if (!verifierMatches(b.codeVerifier, row.appChallenge)) throw fail(400, 'invalid_handoff', 'This connection expired or was already used. Connect again.');
-  await requireAddon(db, tenant.id, install.id, now);
+  if (!owner) await requireAddon(db, tenant.id, install.id, now);
   const result = JSON.parse(open(row.resultSealed));
   await db.socialConnect.delete({ where: { id: row.id } });
   return result;
 }
 
 // Refresh for the platforms whose refresh needs the app secret.
-async function refresh(db, { tenant, install, body, now = Date.now() }) {
+async function refresh(db, { tenant, install, owner = false, body, now = Date.now() }) {
   const b = body || {};
   if (b.platform === 'instagram') throw fail(400, 'refresh_not_needed', 'Instagram tokens are renewed by the app itself (graph.instagram.com/refresh_access_token).');
   if (b.platform !== 'tiktok' && b.platform !== 'linkedin') throw fail(400, 'bad_request', 'platform must be tiktok or linkedin.');
   if (typeof b.refreshToken !== 'string' || !b.refreshToken || b.refreshToken.length > 4096) throw fail(400, 'bad_request', 'refreshToken is required.');
-  await requireAddon(db, tenant.id, install.id, now);
+  if (!owner) await requireAddon(db, tenant.id, install.id, now);
   if (!P.credsFor(b.platform, null)) throw fail(503, 'platform_not_configured', 'This platform is not set up on the server yet.');
   return P.refresh({ platform: b.platform, variant: null, refreshToken: b.refreshToken });
 }

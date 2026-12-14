@@ -18,6 +18,8 @@ function mapServerError(e) {
   const code = e && e.code;
   if (code === 'platform_not_configured') return err('This platform is not set up on the SoftGlaze connect service yet.', 'SOCIAL_NOT_SET_UP');
   if (code === 'addon_required') return err('Social Publisher is not active for this install.', 'PLAN_LIMIT', { limit: 'social' });
+  if (code === 'owner_cert_invalid') return err('The connect service did not accept the owner certificate.', 'SOCIAL_OWNER_REFUSED');
+  if (code === 'owner_tenant_not_configured') return err('The connect service has no owner tenant set.', 'SOCIAL_OWNER_REFUSED');
   if (code === 'invalid_handoff') return err('The connection expired or was already used. Connect again.', 'SOCIAL_HANDOFF_EXPIRED');
   if (e && (e.network || e.status === 502 || e.status === 503 || e.status === 429 || (e.status >= 500))) return err('Could not reach the SoftGlaze connect service. Check the internet connection.', 'SOCIAL_OFFLINE');
   return err((e && e.message) || 'The connect service refused the request.', 'SOCIAL_OAUTH_FAILED');
@@ -34,18 +36,24 @@ const RETURN_ERRORS = Object.freeze({
 });
 const returnError = (value) => err(`The connection did not finish (${String(value).slice(0, 40)}).`, RETURN_ERRORS[value] || 'SOCIAL_PLATFORM_REFUSED');
 
-function createRelayClient({ transport, identity, tenantId, now = () => Date.now() }) {
+// owner (optional): async () => { ownerCert, machineHash, baseUrl } | null. On a certified owner build (no tenant, no install)
+// the requests carry { ownerCert, machineHash } instead of the install's credentials and go to baseUrl
+// (social/ownerAccess.js); transport gets it as its third argument, { baseUrl }.
+function createRelayClient({ transport, identity, tenantId, owner = null, now = () => Date.now() }) {
   if (!transport || !identity || !tenantId) throw new Error('createRelayClient: missing dependency.');
-  let cache = { at: 0, value: null };
+  let cache = { at: 0, value: null, mode: '' };
 
+  // -> { fields, opts }: what to send as identity and the transport options for this call.
   async function who() {
+    const o = owner ? await owner() : null;
+    if (o) return { fields: { ownerCert: o.ownerCert, machineHash: o.machineHash }, opts: { baseUrl: o.baseUrl }, owner: true };
     const i = await identity();
     if (!i || !i.installId || !i.installSecret) throw err('This app is not registered with the licensing server yet. Check the internet connection.', 'SOCIAL_OFFLINE');
-    return { tenantId: tenantId(), installId: i.installId, installSecret: i.installSecret };
+    return { fields: { tenantId: tenantId(), installId: i.installId, installSecret: i.installSecret }, opts: undefined, owner: false };
   }
 
   async function call(path, body) {
-    try { return await transport.post(path, { ...(await who()), ...body }); } catch (e) { throw (e && e.code && String(e.code).startsWith('SOCIAL_')) ? e : mapServerError(e); }
+    try { const w = await who(); return await (w.opts ? transport.post(path, { ...w.fields, ...body }, w.opts) : transport.post(path, { ...w.fields, ...body })); } catch (e) { throw (e && e.code && String(e.code).startsWith('SOCIAL_')) ? e : mapServerError(e); }
   }
 
   return {
@@ -57,7 +65,7 @@ function createRelayClient({ transport, identity, tenantId, now = () => Date.now
     // (invalid_grant and kin) is an OAuthError, so the service's dead-token handling applies; anything else is transient.
     async refresh({ platform, refreshToken }) {
       let r;
-      try { r = await transport.post('/v1/social/refresh', { ...(await who()), platform, refreshToken }); } catch (e) {
+      try { const w = await who(); r = await (w.opts ? transport.post('/v1/social/refresh', { ...w.fields, platform, refreshToken }, w.opts) : transport.post('/v1/social/refresh', { ...w.fields, platform, refreshToken })); } catch (e) {
         if (e && e.status === 400 && e.oauthError) throw new OAuthError('The platform refused the refresh.', { oauthError: String(e.oauthError).slice(0, 64), status: 400 });
         throw new OAuthError('Could not refresh through the connect service.', { code: 'SOCIAL_NETWORK', transient: true });
       }
@@ -70,13 +78,15 @@ function createRelayClient({ transport, identity, tenantId, now = () => Date.now
     },
     // Which platforms the server can connect right now, or null when it cannot be asked (offline, older server).
     async platforms({ force = false } = {}) {
-      if (!force && now() - cache.at < PLATFORMS_TTL_MS) return cache.value;
+      const o = owner ? await owner().catch(() => null) : null;
+      const mode = o ? o.baseUrl : '';
+      if (!force && cache.mode === mode && now() - cache.at < PLATFORMS_TTL_MS) return cache.value;
       let value = null;
       try {
-        const r = await transport.get(`/v1/social/platforms?tenantId=${encodeURIComponent(tenantId())}`);
+        const r = o ? await transport.get('/v1/social/platforms', { baseUrl: o.baseUrl }) : await transport.get(`/v1/social/platforms?tenantId=${encodeURIComponent(tenantId())}`);
         if (r && typeof r === 'object' && r.tiktok !== undefined) value = { instagram: { facebook: Boolean(r.instagram && r.instagram.facebook), instagram: Boolean(r.instagram && r.instagram.instagram) }, tiktok: Boolean(r.tiktok), linkedin: Boolean(r.linkedin) };
       } catch (_) { value = null; }
-      cache = { at: now(), value };
+      cache = { at: now(), value, mode };
       return value;
     }
   };

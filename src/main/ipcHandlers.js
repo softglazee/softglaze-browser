@@ -15581,6 +15581,17 @@ async function ownerCertValid() {
   } catch (_) { return false; }
 }
 
+// For the Social Publisher connect service on the owner build: the signed owner.cert and this machine's hash, or null when
+// there is no valid certificate (then the normal install credentials are used). See social/ownerAccess.js.
+async function ownerRelayAuth() {
+  try {
+    if (!(await ownerCertValid())) return null;
+    const { app } = require('electron');
+    const cert = ownerCert.readOwnerCert(ownerCert.ownerCertPath(app.getPath('userData')));
+    return cert ? { ownerCert: cert, machineHash: licenseClient.machineHash() } : null;
+  } catch (_) { return null; }
+}
+
 async function isCertifiedSuperAdmin(member) {
   if (!member || member.role !== 'SUPER_ADMIN') return false;
   return ownerCert.isCertifiedSuperAdmin(member, await ownerCertValid());
@@ -18830,7 +18841,8 @@ function registerIpcHandlers() {
     ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
     newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
-    licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser
+    licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser,
+    ownerRelayAuth
   });
   const social = socialApp.handlers;
   registerHandler(CHANNELS.SOCIAL_STATUS, social.status);
