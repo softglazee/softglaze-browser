@@ -780,7 +780,7 @@ test('media previews: only video and image file names get a token, and a token m
   const t = m.tokenFor('C:\\Videos\\a.mp4');
   assert.match(t, /^[0-9a-f]{24}$/);
   assert.strictEqual(m.tokenFor('C:\\Videos\\a.mp4'), t, 'stable per path');
-  assert.strictEqual(path.basename(m.pathFor(t)), 'a.mp4');
+  assert.strictEqual(path.win32.basename(m.pathFor(t)), 'a.mp4');
   assert.strictEqual(m.pathFor('nope'), null);
   assert.match(m.urlFor('C:\\Videos\\a.mp4'), /^sgmedia:\/\/local\/[0-9a-f]{24}$/);
 });
