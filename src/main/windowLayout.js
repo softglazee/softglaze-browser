@@ -17,6 +17,16 @@ function resolveWindowMode(globalStacked, perProfileBrowser) {
   return globalStacked === true;
 }
 
+// Taskbar: should this profile window join the one shared SoftGlaze taskbar button (Windows)? Stacked
+// windows do by default (windows.groupStacked, on unless turned off): a stack of windows behind one
+// another with a button each still floods the taskbar. windows.taskbarGroup groups every profile
+// window, stacked or not.
+function groupsInTaskbar(windows, stacked) {
+  const w = windows && typeof windows === 'object' ? windows : {};
+  if (w.taskbarGroup === true) return true;
+  return stacked === true && w.groupStacked !== false;
+}
+
 // ---- Rectangles ----
 const MIN_WINDOW = Object.freeze({ width: 1024, height: 640 });
 const MAX_DECK = Object.freeze({ width: 1440, height: 900 });
@@ -181,6 +191,6 @@ function filterSwitcherRows(rows, query) {
 }
 
 module.exports = {
-  WINDOW_MODES, normalizeWindowMode, resolveWindowMode, MIN_WINDOW, MAX_DECK, deckSize, stackedRect,
+  WINDOW_MODES, normalizeWindowMode, resolveWindowMode, groupsInTaskbar, MIN_WINDOW, MAX_DECK, deckSize, stackedRect,
   CASCADE_STEP, arrangeRects, DEFAULT_SHORTCUT, normalizeShortcut, switcherSettings, shapeSwitcherRows, filterSwitcherRows
 };

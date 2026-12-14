@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Ventanas apiladas",
     "stackedDesc": "Las ventanas de los perfiles se abren en una posición y un tamaño compartidos en lugar de dispersas, para que muchos perfiles abiertos sigan ordenados. Cada perfil puede cambiarlo. Las ventanas de Firefox se mueven después de abrirse (solo Windows).",
+    "groupStackedTitle": "Un botón de la barra de tareas para los perfiles apilados (Windows)",
+    "groupStackedDesc": "Las ventanas de perfiles apiladas comparten un botón de la barra de tareas, así 30 o 50 perfiles abiertos no la llenan. Haz clic en el botón para verlos o usa el selector de perfiles. Desactívalo para tener un botón por perfil.",
     "taskbarTitle": "Un solo botón de la barra de tareas para todos los perfiles (Windows)",
-    "taskbarDesc": "Todas las ventanas de perfil abiertas comparten un botón de la barra de tareas en lugar de uno cada una. Experimental: Windows muestra los perfiles dentro de ese botón, y el selector de perfiles es la forma rápida de encontrar uno.",
+    "taskbarDesc": "Todas las ventanas de perfiles abiertas comparten un botón de la barra de tareas en lugar de uno cada una, apiladas o no. Windows muestra los perfiles dentro de ese botón, y el selector de perfiles es la forma rápida de encontrar uno.",
     "switcherTitle": "Selector de perfiles",
     "switcherDesc": "Una lista con búsqueda de los perfiles abiertos, que se abre desde la página Perfiles o con un atajo de teclado que funciona desde cualquier programa.",
     "shortcutLabel": "Atajo",

@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Cửa sổ xếp chồng",
     "stackedDesc": "Cửa sổ hồ sơ mở ở một vị trí và kích thước chung thay vì rải rác, để nhiều hồ sơ đang mở vẫn gọn gàng. Mỗi hồ sơ có thể ghi đè. Cửa sổ Firefox được di chuyển sau khi mở (chỉ Windows).",
+    "groupStackedTitle": "Một nút thanh tác vụ cho các hồ sơ xếp chồng (Windows)",
+    "groupStackedDesc": "Các cửa sổ hồ sơ xếp chồng dùng chung một nút trên thanh tác vụ, nên mở 30 hay 50 hồ sơ cũng không làm đầy thanh tác vụ. Nhấp nút để xem chúng, hoặc dùng trình chuyển hồ sơ. Tắt để mỗi hồ sơ có một nút riêng.",
     "taskbarTitle": "Một nút thanh tác vụ cho mọi hồ sơ (Windows)",
-    "taskbarDesc": "Mọi cửa sổ hồ sơ đang mở dùng chung một nút trên thanh tác vụ thay vì mỗi hồ sơ một nút. Thử nghiệm: Windows hiển thị các hồ sơ bên trong nút đó, và trình chuyển hồ sơ là cách nhanh để tìm một hồ sơ.",
+    "taskbarDesc": "Mọi cửa sổ hồ sơ đang mở, xếp chồng hay không, dùng chung một nút thanh tác vụ thay vì mỗi cửa sổ một nút. Windows hiển thị các hồ sơ bên trong nút đó, và trình chuyển hồ sơ là cách nhanh để tìm một hồ sơ.",
     "switcherTitle": "Trình chuyển hồ sơ",
     "switcherDesc": "Danh sách hồ sơ đang mở có tìm kiếm, mở từ trang Hồ sơ hoặc bằng phím tắt hoạt động từ mọi chương trình.",
     "shortcutLabel": "Phím tắt",

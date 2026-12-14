@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Üst üste pencereler",
     "stackedDesc": "Profil pencereleri dağınık yerine ortak bir konumda ve boyutta açılır, böylece çok sayıda açık profil düzenli kalır. Her profil bunu değiştirebilir. Firefox pencereleri açıldıktan sonra taşınır (yalnızca Windows).",
+    "groupStackedTitle": "Yığılmış profiller için tek görev çubuğu düğmesi (Windows)",
+    "groupStackedDesc": "Yığılmış profil pencereleri tek bir görev çubuğu düğmesini paylaşır, böylece açık 30 ya da 50 profil görev çubuğunu doldurmaz. Görmek için düğmeye tıklayın veya profil değiştiriciyi kullanın. Her profile ayrı düğme için kapatın.",
     "taskbarTitle": "Tüm profiller için tek görev çubuğu düğmesi (Windows)",
-    "taskbarDesc": "Açık tüm profil pencereleri, her biri için ayrı düğme yerine tek bir görev çubuğu düğmesini paylaşır. Deneysel: Windows profilleri bu tek düğmenin içinde gösterir; profil değiştirici de birini bulmanın hızlı yoludur.",
+    "taskbarDesc": "Açık tüm profil pencereleri, yığılmış olsun ya da olmasın, her biri için ayrı düğme yerine tek bir görev çubuğu düğmesini paylaşır. Windows profilleri bu tek düğmenin içinde gösterir ve profil değiştirici birini bulmanın hızlı yoludur.",
     "switcherTitle": "Profil değiştirici",
     "switcherDesc": "Açık profillerin aranabilir listesi; Profiller sayfasından ya da her programda çalışan bir klavye kısayoluyla açılır.",
     "shortcutLabel": "Kısayol",

@@ -77,8 +77,10 @@
   "windows": {
     "stackedTitle": "Fenêtres empilées",
     "stackedDesc": "Les fenêtres de profil s'ouvrent à une même position et à une même taille au lieu d'être dispersées, pour que de nombreux profils ouverts restent ordonnés. Chaque profil peut modifier ce choix. Les fenêtres Firefox sont déplacées après leur ouverture (Windows uniquement).",
+    "groupStackedTitle": "Un seul bouton de barre des tâches pour les profils empilés (Windows)",
+    "groupStackedDesc": "Les fenêtres de profils empilées partagent un seul bouton de barre des tâches, pour que 30 ou 50 profils ouverts ne la remplissent pas. Cliquez sur le bouton pour les voir ou utilisez le sélecteur de profils. Désactivez pour un bouton par profil.",
     "taskbarTitle": "Un seul bouton de barre des tâches pour tous les profils (Windows)",
-    "taskbarDesc": "Toutes les fenêtres de profil ouvertes partagent un bouton de la barre des tâches au lieu d'un chacune. Expérimental : Windows affiche les profils dans ce bouton, et le sélecteur de profil est le moyen rapide d'en trouver un.",
+    "taskbarDesc": "Toutes les fenêtres de profils ouvertes partagent un seul bouton de barre des tâches au lieu d'un chacune, empilées ou non. Windows affiche les profils dans ce bouton, et le sélecteur de profils est le moyen rapide d'en trouver un.",
     "switcherTitle": "Sélecteur de profil",
     "switcherDesc": "Une liste avec recherche des profils ouverts, accessible depuis la page Profils ou par un raccourci clavier qui fonctionne depuis n'importe quel programme.",
     "shortcutLabel": "Raccourci",
