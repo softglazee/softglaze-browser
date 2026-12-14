@@ -11,13 +11,17 @@ const SOCIAL_CHANNELS = Object.freeze({
   SOCIAL_RECONNECT: 'social:reconnect',
   SOCIAL_DISCONNECT: 'social:disconnect',
   SOCIAL_CREDENTIALS_GET: 'social:credentials-get',
-  SOCIAL_CREDENTIALS_SET: 'social:credentials-set'
+  SOCIAL_CREDENTIALS_SET: 'social:credentials-set',
+  SOCIAL_ADDON_METHODS: 'social:addon-methods',
+  SOCIAL_ADDON_BUY: 'social:addon-buy',
+  SOCIAL_ADDON_POLL: 'social:addon-poll'
 });
 
 // Channels that change something; "Visible features" (featureGate.js) refuses them for a member who has the
 // page turned off. Reads stay open so the page can show its locked state.
 const SOCIAL_ACTION_CHANNELS = Object.freeze([
-  'social:connect', 'social:connect-cancel', 'social:reconnect', 'social:disconnect', 'social:credentials-set'
+  'social:connect', 'social:connect-cancel', 'social:reconnect', 'social:disconnect', 'social:credentials-set',
+  'social:addon-buy', 'social:addon-poll'
 ]);
 
 module.exports = { SOCIAL_CHANNELS, SOCIAL_ACTION_CHANNELS };

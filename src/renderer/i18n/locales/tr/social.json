@@ -47,7 +47,10 @@
     "comingSoon": "Yakında: SoftGlaze bağlantı hizmeti gerekir",
     "confirmDisconnect": "{{name}} bağlantısı kesilsin mi? Daha önce yayımlanan gönderiler platformda kalır.",
     "connected": "{{platform}} bağlandı.",
-    "waiting": "Az önce açılan {{platform}} sayfasında erişime izin vermeniz bekleniyor."
+    "waiting": "Az önce açılan {{platform}} sayfasında erişime izin vermeniz bekleniyor.",
+    "notSetUp": "Henüz kurulmadı",
+    "instagramLogin": "Facebook Sayfası yok mu? Instagram girişiyle bağlan",
+    "connectedMany": "{{n}} {{platform}} hesabı bağlandı."
   },
   "keys": {
     "title": "Geliştirici anahtarları",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Bu farklı bir hesap. Aynı hesapta oturum açıp tekrar deneyin.",
     "SOCIAL_NO_REFRESH": "Platform kalıcı erişim vermedi. Yeniden bağlanın ve çevrimdışı erişime izin verin.",
     "SOCIAL_NO_CHANNEL": "Bu Google hesabının YouTube kanalı yok. Bir kanal oluşturup tekrar bağlayın.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "Profil giriş sayfasını açmadı. Profili açın ve tekrar bağlayın."
+    "SOCIAL_PROFILE_OPEN_FAILED": "Profil giriş sayfasını açmadı. Profili açın ve tekrar bağlayın.",
+    "SOCIAL_NOT_SET_UP": "Bu platform SoftGlaze bağlantı hizmetinde henüz kurulmadı.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "İzin verdiğin Facebook Sayfalarına bağlı profesyonel bir Instagram hesabı yok. Bir tane bağla veya Instagram girişiyle bağlan.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Bu Instagram hesabı profesyonel (İşletme veya İçerik Üreticisi) değil. Instagram ayarlarından değiştir ve yeniden bağlan.",
+    "SOCIAL_PLATFORM_REFUSED": "Platform bağlantıyı durdurdu. Tekrar dene.",
+    "SOCIAL_OFFLINE": "SoftGlaze bağlantı hizmetine ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.",
+    "SOCIAL_HANDOFF_EXPIRED": "Bağlantının süresi doldu veya zaten kullanıldı. Yeniden bağlan."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Hesap sınırına ulaşıldı",
       "body": "Eklentiniz en fazla {{limit}} hesabı kapsar. Daha fazlasını bağlamak için bir hesabı kaldırın veya eklentiyi yükseltin."
     }
+  },
+  "addon": {
+    "title": "Eklenti",
+    "expires": "{{date}} tarihine kadar etkin",
+    "offersTitle": "Bir boyut seç",
+    "buy": "Satın al",
+    "buyMore": "Daha fazla süre al",
+    "upgrade": "Boyutu yükselt",
+    "stackHint": "Aynı eklentiyi tekrar almak, süresini mevcut bitiş tarihinden sonra ekler.",
+    "payWith": "Ödeme yöntemi",
+    "noMethods": "Şu anda kullanılabilir bir ödeme yöntemi yok.",
+    "waiting": "Açılan tarayıcı sayfasında ödemen bekleniyor.",
+    "reopen": "Ödeme sayfasını yeniden aç",
+    "paid": "Ödeme alındı. Eklentin etkin.",
+    "planNeeded": "Eklentiler için etkin bir Pro veya Enterprise planı gerekir. Önce bir plan satın al."
   }
 }

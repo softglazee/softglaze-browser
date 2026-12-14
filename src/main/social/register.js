@@ -5,6 +5,8 @@
 const { createSocialService } = require('./service');
 const { createCredentialStore } = require('./credentials');
 const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
+const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
+const { normalizeAddons } = require('./addons');
 
 function sanitizeOffers(list) {
   if (!Array.isArray(list)) return [];
@@ -24,8 +26,27 @@ function createSocialHandlers(ctx) {
   const {
     getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows,
     requirePermission, ensureProfileSession, openUrlInSession, openExternal, planLimitError, tenantConfig,
-    fetchOffers, newPkce, newState, startLoopback
+    fetchOffers, newPkce, newState, startLoopback,
+    // The connect service and in-app purchase of the add-on (all optional: a build without them shows "coming soon").
+    licenseClient = null, ensureBackendInstall = null, refreshBackendLease = null, getBackendEntitlement = null, listPaymentMethods = null, requirePurchaser = async () => {}
   } = ctx;
+
+  const relay = licenseClient && ensureBackendInstall ? createRelayClient({
+    transport: {
+      get: (path) => licenseClient.requestJson('GET', path, null, { timeoutMs: 8000 }),
+      post: (path, body) => licenseClient.requestJson('POST', path, body, { timeoutMs: 30000 })
+    },
+    identity: ensureBackendInstall,
+    tenantId: () => tenantConfig().tenantId
+  }) : null;
+
+  // The Social Publisher entry of the signed lease: { maxAccounts, exp (unix s) } or null.
+  async function addonEntry() {
+    if (!getBackendEntitlement) return null;
+    const ent = await getBackendEntitlement().catch(() => null);
+    const e = normalizeAddons(ent && ent.addons).find((a) => a.key === 'social');
+    return e ? { maxAccounts: e.maxAccounts, exp: e.exp } : null;
+  }
 
   const credentials = createCredentialStore({
     settings: { read: readSetting, write: writeSetting },
@@ -43,6 +64,7 @@ function createSocialHandlers(ctx) {
     newPkce,
     newState,
     planLimitError,
+    relay,
     profileTitles: async (ids) => {
       const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
       return new Map(rows.map((r) => [r.id, r.title]));
@@ -74,6 +96,12 @@ function createSocialHandlers(ctx) {
     if (!Number.isInteger(n) || n <= 0) throw new TypeError('profileId must be a positive whole number.');
     return n;
   };
+  const variantOf = (payload) => {
+    const v = payload && payload.variant;
+    if (v === undefined || v === null || v === '') return null;
+    if (!VARIANTS.includes(v)) throw new TypeError('variant must be facebook or instagram.');
+    return v;
+  };
   const gated = (handler, { manage = false } = {}) => async (payload) => {
     await assertPlanAllows('social');
     if (manage) await requirePermission('settings.manage');
@@ -83,21 +111,63 @@ function createSocialHandlers(ctx) {
   const status = async () => {
     const l = (await currentPlanLimits()).social || { enabled: false, maxAccounts: 0 };
     const c = await credentials.view();
+    const entry = l.enabled ? await addonEntry() : null;
+    const available = relay ? await relay.platforms() : null; // null = not known (offline or an older server)
     return {
       enabled: l.enabled === true,
+      addon: entry ? { maxAccounts: entry.maxAccounts, expiresAt: new Date(entry.exp * 1000).toISOString() } : null,
+      canBuy: Boolean(relay && tenantConfig().enabled),
+      relayAvailable: available,
       maxAccounts: l.enabled ? l.maxAccounts : null,
       used: l.enabled ? await service.count() : 0,
-      platforms: PLATFORMS.map((id) => ({ id, direct: DIRECT_PLATFORMS.includes(id) })),
+      platforms: PLATFORMS.map((id) => ({ id, direct: DIRECT_PLATFORMS.includes(id), relay: Boolean(relay) && RELAY_PLATFORMS.includes(id) })),
       xRedirectUri: c.x.redirectUri,
       xDefaultPort: X.defaultPort,
       youtubeDefaultAvailable: c.google.defaultAvailable
     };
   };
+  // ---- Buying the add-on inside the app (no add-on needed: this is how a person gets it) ----
+  // The automated payment methods the licensing server has switched on (the Microsoft Store does not sell add-ons).
+  async function addonMethods() {
+    await requirePurchaser('buy an add-on');
+    if (!listPaymentMethods || !tenantConfig().enabled) return { methods: [], current: await addonEntry() };
+    const all = await listPaymentMethods().catch(() => ({ methods: [] }));
+    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: await addonEntry() };
+  }
+  // -> { url, ref, provider, addonKey, before }: open `url`, then poll addonPoll({ before }) until the licence shows it.
+  async function addonBuy(p) {
+    await requirePurchaser('buy an add-on');
+    if (!relay || !tenantConfig().enabled) throw Object.assign(new Error('Buying an add-on is not available in this build.'), { code: 'SOCIAL_UNAVAILABLE' });
+    const key = String((p && p.addonKey) || '');
+    const offers = sanitizeOffers(await fetchOffers());
+    if (!offers.some((o) => o.key === key)) throw Object.assign(new Error('That add-on is not on sale.'), { code: 'SOCIAL_UNKNOWN_ADDON' });
+    const methods = (await addonMethods()).methods;
+    const provider = String((p && p.provider) || (methods[0] && methods[0].id) || '').trim().toLowerCase();
+    if (!provider || !methods.some((m) => m.id === provider)) throw Object.assign(new Error('That payment method is not available for this app.'), { code: 'SOCIAL_NO_METHOD' });
+    const install = await ensureBackendInstall();
+    if (!install) throw Object.assign(new Error('Could not register this install with the licensing server.'), { code: 'SOCIAL_OFFLINE' });
+    const before = await addonEntry();
+    const r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider });
+    if (!r || typeof r.url !== 'string' || !/^https:\/\//i.test(r.url)) throw Object.assign(new Error('The payment page did not open.'), { code: 'SOCIAL_PAY_FAILED' });
+    return { url: r.url, ref: r.ref || null, provider: r.provider || provider, addonKey: key, before };
+  }
+  // The desktop cannot receive the payment webhook, so it asks the licensing server for a fresh lease; the add-on shows
+  // up in it once the payment is confirmed. paid = the lease's Social Publisher entry differs from the one before buying.
+  async function addonPoll(p) {
+    await requirePurchaser('buy an add-on');
+    if (refreshBackendLease) await refreshBackendLease().catch(() => null);
+    const now = await addonEntry();
+    const b = p && p.before && typeof p.before === 'object' ? p.before : null;
+    const paid = Boolean(now) && (!b || now.exp !== b.exp || now.maxAccounts !== b.maxAccounts);
+    return { paid, addon: now ? { maxAccounts: now.maxAccounts, expiresAt: new Date(now.exp * 1000).toISOString() } : null };
+  }
+
   const handlers = {
     status,
+    addonMethods, addonBuy, addonPoll,
     offers: async () => ({ offers: sanitizeOffers(await fetchOffers()) }),
     accountsList: gated(async () => ({ accounts: await service.list() })),
-    connect: gated(async (p) => ({ account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p) }) }), { manage: true }),
+    connect: gated(async (p) => ({ account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }), { manage: true }),
     connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { manage: true }),
     reconnect: gated(async (p) => ({ account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }), { manage: true }),
     disconnect: gated(async (p) => service.disconnect({ id: idOf(p) }), { manage: true }),

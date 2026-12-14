@@ -47,7 +47,10 @@
     "comingSoon": "Sắp có: cần dịch vụ kết nối của SoftGlaze",
     "confirmDisconnect": "Ngắt kết nối {{name}}? Các bài đã đăng vẫn còn trên nền tảng.",
     "connected": "Đã kết nối {{platform}}.",
-    "waiting": "Đang chờ bạn cho phép truy cập trên trang {{platform}} vừa mở."
+    "waiting": "Đang chờ bạn cho phép truy cập trên trang {{platform}} vừa mở.",
+    "notSetUp": "Chưa được thiết lập",
+    "instagramLogin": "Không có Trang Facebook? Kết nối bằng đăng nhập Instagram",
+    "connectedMany": "Đã kết nối {{n}} tài khoản {{platform}}."
   },
   "keys": {
     "title": "Khóa nhà phát triển",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Đây là tài khoản khác. Hãy đăng nhập đúng tài khoản đó và thử lại.",
     "SOCIAL_NO_REFRESH": "Nền tảng không cấp quyền truy cập lâu dài. Hãy kết nối lại và cho phép truy cập ngoại tuyến.",
     "SOCIAL_NO_CHANNEL": "Tài khoản Google này chưa có kênh YouTube. Hãy tạo một kênh rồi kết nối lại.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "Hồ sơ không mở trang đăng nhập. Hãy mở hồ sơ rồi kết nối lại."
+    "SOCIAL_PROFILE_OPEN_FAILED": "Hồ sơ không mở trang đăng nhập. Hãy mở hồ sơ rồi kết nối lại.",
+    "SOCIAL_NOT_SET_UP": "Nền tảng này chưa được thiết lập trong dịch vụ kết nối của SoftGlaze.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Không có tài khoản Instagram chuyên nghiệp nào liên kết với Trang Facebook bạn đã cho phép. Hãy liên kết một tài khoản hoặc kết nối bằng đăng nhập Instagram.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Tài khoản Instagram này không phải tài khoản chuyên nghiệp (Doanh nghiệp hoặc Nhà sáng tạo). Hãy đổi trong cài đặt Instagram rồi kết nối lại.",
+    "SOCIAL_PLATFORM_REFUSED": "Nền tảng đã dừng kết nối. Hãy thử lại.",
+    "SOCIAL_OFFLINE": "Không thể kết nối tới dịch vụ kết nối của SoftGlaze. Kiểm tra internet rồi thử lại.",
+    "SOCIAL_HANDOFF_EXPIRED": "Kết nối đã hết hạn hoặc đã được dùng. Hãy kết nối lại."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Đã đạt giới hạn tài khoản",
       "body": "Tiện ích của bạn bao gồm tối đa {{limit}} tài khoản. Hãy gỡ một tài khoản hoặc nâng cấp tiện ích để kết nối thêm."
     }
+  },
+  "addon": {
+    "title": "Tiện ích bổ sung",
+    "expires": "Có hiệu lực đến {{date}}",
+    "offersTitle": "Chọn gói dung lượng",
+    "buy": "Mua",
+    "buyMore": "Mua thêm thời gian",
+    "upgrade": "Nâng cấp quy mô",
+    "stackHint": "Mua lại cùng tiện ích sẽ cộng thời gian sau ngày hết hạn hiện tại.",
+    "payWith": "Thanh toán bằng",
+    "noMethods": "Hiện chưa có phương thức thanh toán.",
+    "waiting": "Đang chờ thanh toán của bạn trên trang trình duyệt vừa mở.",
+    "reopen": "Mở lại trang thanh toán",
+    "paid": "Đã nhận thanh toán. Tiện ích bổ sung của bạn đã hoạt động.",
+    "planNeeded": "Tiện ích bổ sung cần gói Pro hoặc Enterprise còn hiệu lực. Hãy mua gói trước."
   }
 }

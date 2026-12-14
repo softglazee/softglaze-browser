@@ -322,7 +322,10 @@ export const softglazeApi = {
     reconnect: (payload) => socialCall((m) => m.reconnect(payload)),
     disconnect: (payload) => socialCall((m) => m.disconnect(payload)),
     getCredentials: () => socialCall((m) => m.getCredentials()),
-    setCredentials: (payload) => socialCall((m) => m.setCredentials(payload))
+    setCredentials: (payload) => socialCall((m) => m.setCredentials(payload)),
+    addonMethods: () => socialCall((m) => m.addonMethods()),
+    addonBuy: (payload) => socialCall((m) => m.addonBuy(payload)),
+    addonPoll: (payload) => socialCall((m) => m.addonPoll(payload))
   },
   plan: {
     usage: () => planCall((p) => p.usage()),

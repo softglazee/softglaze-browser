@@ -47,7 +47,10 @@
     "comingSoon": "Bientôt : nécessite le service de connexion SoftGlaze",
     "confirmDisconnect": "Déconnecter {{name}} ? Les publications déjà faites restent sur la plateforme.",
     "connected": "{{platform}} connecté.",
-    "waiting": "En attente de votre autorisation sur la page {{platform}} qui vient de s'ouvrir."
+    "waiting": "En attente de votre autorisation sur la page {{platform}} qui vient de s'ouvrir.",
+    "notSetUp": "Pas encore configuré",
+    "instagramLogin": "Pas de Page Facebook ? Se connecter avec Instagram",
+    "connectedMany": "{{n}} comptes {{platform}} connectés."
   },
   "keys": {
     "title": "Clés développeur",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Il s'agit d'un autre compte. Connectez-vous au même compte et réessayez.",
     "SOCIAL_NO_REFRESH": "La plateforme n'a pas accordé d'accès durable. Reconnectez-vous et autorisez l'accès hors ligne.",
     "SOCIAL_NO_CHANNEL": "Ce compte Google n'a pas de chaîne YouTube. Créez-en une, puis reconnectez.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "Le profil n'a pas ouvert la page de connexion. Ouvrez le profil, puis reconnectez."
+    "SOCIAL_PROFILE_OPEN_FAILED": "Le profil n'a pas ouvert la page de connexion. Ouvrez le profil, puis reconnectez.",
+    "SOCIAL_NOT_SET_UP": "Cette plateforme n'est pas encore configurée dans le service de connexion SoftGlaze.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Aucun compte Instagram professionnel n'est lié à une Page Facebook autorisée. Liez-en un ou connectez-vous avec Instagram.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Ce compte Instagram n'est pas un compte professionnel (Entreprise ou Créateur). Changez-le dans les réglages Instagram, puis reconnectez-le.",
+    "SOCIAL_PLATFORM_REFUSED": "La plateforme a interrompu la connexion. Réessayez.",
+    "SOCIAL_OFFLINE": "Le service de connexion SoftGlaze est injoignable. Vérifiez la connexion internet et réessayez.",
+    "SOCIAL_HANDOFF_EXPIRED": "La connexion a expiré ou a déjà été utilisée. Reconnectez-vous."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Limite de comptes atteinte",
       "body": "Votre module couvre jusqu'à {{limit}} comptes. Supprimez un compte ou faites évoluer le module pour en connecter davantage."
     }
+  },
+  "addon": {
+    "title": "Module complémentaire",
+    "expires": "Actif jusqu'au {{date}}",
+    "offersTitle": "Choisir une taille",
+    "buy": "Acheter",
+    "buyMore": "Acheter plus de durée",
+    "upgrade": "Augmenter la taille",
+    "stackHint": "Racheter le même module ajoute sa durée après la date de fin actuelle.",
+    "payWith": "Payer avec",
+    "noMethods": "Aucun moyen de paiement n'est disponible pour le moment.",
+    "waiting": "En attente de votre paiement sur la page du navigateur qui s'est ouverte.",
+    "reopen": "Rouvrir la page de paiement",
+    "paid": "Paiement reçu. Votre module complémentaire est actif.",
+    "planNeeded": "Les modules complémentaires nécessitent un forfait Pro ou Enterprise actif. Achetez d'abord un forfait."
   }
 }

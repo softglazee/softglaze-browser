@@ -217,6 +217,11 @@ Legitimate PC change, two ways:
 | POST | `/v1/trial/start` | install secret + machine hash | server-side trial: signed trial lease or 409 `trial_used` |
 | GET | `/v1/plans/public?tenantId=` | none (CORS open, 60 s cache) | active plans and prices (cents) |
 | GET | `/v1/addons/public?tenantId=` | none (CORS open, 60 s cache) | active add-on offers (Social Publisher tiers) and prices (cents) |
+| GET | `/v1/social/platforms?tenantId=` | none | which Social Publisher platforms this server has keys for (booleans, no secrets); see docs/SOCIAL-CONNECT.md |
+| POST | `/v1/social/connect/start` | installId + installSecret, active social add-on | OAuth relay for Instagram, TikTok, LinkedIn: returns `{ authUrl, state }`; 403 `addon_required`, 503 `platform_not_configured` |
+| GET | `/v1/social/callback/:route` | none (the platform's HTTPS redirect) | `instagram`, `instagram-login`, `tiktok`, `linkedin`: checks state, exchanges the code with the secret, 302 to the app's 127.0.0.1 listener with a one-time handoff code |
+| POST | `/v1/social/connect/claim` | installId + installSecret + PKCE verifier | the app collects the tokens once (handoff lives at most 5 minutes, then it is deleted) |
+| POST | `/v1/social/refresh` | installId + installSecret, active social add-on | refresh that needs the secret (TikTok, LinkedIn partners); Instagram renews from the app |
 | GET | `/v1/checkout/methods?tenantId=` | none (CORS open, 60 s cache) | payment providers the app offers, and the Microsoft Store sales switch |
 | GET/POST | `/v1/email/unsubscribe?t=` | signed token | unsubscribe page and RFC 8058 one-click |
 | * | `/v1/admin/*` | tenant API key or scoped admin key | customers, licences, payments, plans, add-ons, email, metrics, audit: docs/ADMIN-API.md |

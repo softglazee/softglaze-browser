@@ -47,7 +47,10 @@
     "comingSoon": "即将推出：需要 SoftGlaze 连接服务",
     "confirmDisconnect": "断开 {{name}}？已发布的帖子会保留在平台上。",
     "connected": "已连接 {{platform}}。",
-    "waiting": "正在等待您在刚打开的 {{platform}} 页面中允许访问。"
+    "waiting": "正在等待您在刚打开的 {{platform}} 页面中允许访问。",
+    "notSetUp": "尚未设置",
+    "instagramLogin": "没有 Facebook 主页?改用 Instagram 登录连接",
+    "connectedMany": "已连接 {{n}} 个 {{platform}} 账号。"
   },
   "keys": {
     "title": "开发者密钥",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "这是另一个账号。请登录同一个账号后重试。",
     "SOCIAL_NO_REFRESH": "平台未授予持久访问权限。请重新连接并允许离线访问。",
     "SOCIAL_NO_CHANNEL": "此 Google 账号没有 YouTube 频道。请先创建频道，然后重新连接。",
-    "SOCIAL_PROFILE_OPEN_FAILED": "该配置文件未打开登录页面。请打开配置文件后重新连接。"
+    "SOCIAL_PROFILE_OPEN_FAILED": "该配置文件未打开登录页面。请打开配置文件后重新连接。",
+    "SOCIAL_NOT_SET_UP": "SoftGlaze 连接服务尚未设置此平台。",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "你授权的 Facebook 主页没有关联专业 Instagram 账号。请关联一个,或改用 Instagram 登录连接。",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "此 Instagram 账号不是专业账号(商业或创作者)。请在 Instagram 设置中切换后重新连接。",
+    "SOCIAL_PLATFORM_REFUSED": "平台中止了连接。请重试。",
+    "SOCIAL_OFFLINE": "无法连接 SoftGlaze 连接服务。请检查网络后重试。",
+    "SOCIAL_HANDOFF_EXPIRED": "连接已过期或已被使用。请重新连接。"
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "已达到账号上限",
       "body": "您的附加组件最多涵盖 {{limit}} 个账号。请移除一个账号或升级附加组件以连接更多。"
     }
+  },
+  "addon": {
+    "title": "附加组件",
+    "expires": "有效期至 {{date}}",
+    "offersTitle": "选择规模",
+    "buy": "购买",
+    "buyMore": "购买更多时长",
+    "upgrade": "升级规模",
+    "stackHint": "再次购买同一附加组件,会把时长加到当前到期日之后。",
+    "payWith": "支付方式",
+    "noMethods": "目前没有可用的支付方式。",
+    "waiting": "正在等待你在已打开的浏览器页面完成付款。",
+    "reopen": "重新打开付款页面",
+    "paid": "已收到付款。你的附加组件已生效。",
+    "planNeeded": "附加组件需要有效的 Pro 或 Enterprise 套餐。请先购买套餐。"
   }
 }

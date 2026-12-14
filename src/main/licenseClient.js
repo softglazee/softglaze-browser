@@ -182,6 +182,8 @@ function requestJson(method, pathName, body, opts = {}) {
         if (typeof json.reason === 'string') err.reason = json.reason;
         // move_limit (one-click sign-in) says when the next move is possible.
         if (typeof json.retryAt === 'string') err.retryAt = json.retryAt;
+        // The connect service (src/main/social/relayClient.js) passes the platform's own OAuth error on.
+        if (typeof json.oauthError === 'string') err.oauthError = json.oauthError.slice(0, 64);
         if (code === 'machine_mismatch') noteIssue('machine_mismatch');
         reject(err);
       });
@@ -275,4 +277,4 @@ const api = {
   relayEntitlement: ({ session, mailbox }) => requestJson('POST', '/v1/mobile/entitlement', { mailbox }, { timeoutMs: 5000, bearer: session })
 };
 
-module.exports = { verifyLease, osCountry, api, postJson, machineHash, appVersion, licenseIssue, clearLicenseIssue };
+module.exports = { verifyLease, osCountry, api, postJson, requestJson, machineHash, appVersion, licenseIssue, clearLicenseIssue };

@@ -47,7 +47,10 @@
     "comingSoon": "Demnächst: benötigt den SoftGlaze-Verbindungsdienst",
     "confirmDisconnect": "{{name}} trennen? Bereits veröffentlichte Beiträge bleiben auf der Plattform.",
     "connected": "{{platform}} verbunden.",
-    "waiting": "Warte darauf, dass du den Zugriff auf der gerade geöffneten {{platform}}-Seite erlaubst."
+    "waiting": "Warte darauf, dass du den Zugriff auf der gerade geöffneten {{platform}}-Seite erlaubst.",
+    "notSetUp": "Noch nicht eingerichtet",
+    "instagramLogin": "Keine Facebook-Seite? Mit Instagram-Login verbinden",
+    "connectedMany": "{{n}} {{platform}}-Konten verbunden."
   },
   "keys": {
     "title": "Entwicklerschlüssel",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "Das ist ein anderes Konto. Melde dich beim selben Konto an und versuche es erneut.",
     "SOCIAL_NO_REFRESH": "Die Plattform hat keinen dauerhaften Zugriff erlaubt. Verbinde erneut und erlaube den Offline-Zugriff.",
     "SOCIAL_NO_CHANNEL": "Dieses Google-Konto hat keinen YouTube-Kanal. Erstelle einen und verbinde dann erneut.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "Das Profil hat die Anmeldeseite nicht geöffnet. Öffne das Profil und verbinde erneut."
+    "SOCIAL_PROFILE_OPEN_FAILED": "Das Profil hat die Anmeldeseite nicht geöffnet. Öffne das Profil und verbinde erneut.",
+    "SOCIAL_NOT_SET_UP": "Diese Plattform ist im SoftGlaze-Verbindungsdienst noch nicht eingerichtet.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Mit keiner freigegebenen Facebook-Seite ist ein professionelles Instagram-Konto verknüpft. Verknüpfe eines oder verbinde per Instagram-Login.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Dieses Instagram-Konto ist kein professionelles Konto (Business oder Creator). Stelle es in den Instagram-Einstellungen um und verbinde dann erneut.",
+    "SOCIAL_PLATFORM_REFUSED": "Die Plattform hat die Verbindung abgebrochen. Versuche es erneut.",
+    "SOCIAL_OFFLINE": "Der SoftGlaze-Verbindungsdienst ist nicht erreichbar. Prüfe die Internetverbindung und versuche es erneut.",
+    "SOCIAL_HANDOFF_EXPIRED": "Die Verbindung ist abgelaufen oder wurde schon verwendet. Verbinde erneut."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Kontolimit erreicht",
       "body": "Dein Zusatzmodul deckt bis zu {{limit}} Konten ab. Entferne ein Konto oder erweitere das Zusatzmodul, um mehr zu verbinden."
     }
+  },
+  "addon": {
+    "title": "Zusatzpaket",
+    "expires": "Aktiv bis {{date}}",
+    "offersTitle": "Größe wählen",
+    "buy": "Kaufen",
+    "buyMore": "Mehr Laufzeit kaufen",
+    "upgrade": "Größe erhöhen",
+    "stackHint": "Wenn du dasselbe Zusatzpaket erneut kaufst, wird die Laufzeit an das aktuelle Ende angehängt.",
+    "payWith": "Bezahlen mit",
+    "noMethods": "Derzeit ist keine Zahlungsmethode verfügbar.",
+    "waiting": "Warte auf deine Zahlung auf der geöffneten Browserseite.",
+    "reopen": "Zahlungsseite erneut öffnen",
+    "paid": "Zahlung erhalten. Dein Zusatzpaket ist aktiv.",
+    "planNeeded": "Zusatzpakete brauchen einen aktiven Pro- oder Enterprise-Tarif. Kaufe zuerst einen Tarif."
   }
 }

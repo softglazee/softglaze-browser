@@ -47,7 +47,10 @@
     "comingSoon": "Coming soon: needs the SoftGlaze connect service",
     "confirmDisconnect": "Disconnect {{name}}? Posts already published stay on the platform.",
     "connected": "{{platform}} connected.",
-    "waiting": "Waiting for you to allow access on the {{platform}} page that just opened."
+    "waiting": "Waiting for you to allow access on the {{platform}} page that just opened.",
+    "notSetUp": "Not set up yet",
+    "instagramLogin": "No Facebook Page? Connect with Instagram login",
+    "connectedMany": "{{n}} {{platform}} accounts connected."
   },
   "keys": {
     "title": "Developer keys",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "That is a different account. Sign in to the same account and try again.",
     "SOCIAL_NO_REFRESH": "The platform did not allow lasting access. Connect again and allow offline access.",
     "SOCIAL_NO_CHANNEL": "This Google account has no YouTube channel. Create one, then connect again.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "The profile did not open the sign-in page. Open the profile, then connect again."
+    "SOCIAL_PROFILE_OPEN_FAILED": "The profile did not open the sign-in page. Open the profile, then connect again.",
+    "SOCIAL_NOT_SET_UP": "This platform is not set up on the SoftGlaze connect service yet.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "No Instagram Professional account is linked to a Facebook Page you allowed. Link one, or connect with Instagram login.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "This Instagram account is not a Professional (Business or Creator) account. Switch it in Instagram settings, then connect again.",
+    "SOCIAL_PLATFORM_REFUSED": "The platform stopped the connection. Try again.",
+    "SOCIAL_OFFLINE": "Could not reach the SoftGlaze connect service. Check the internet connection and try again.",
+    "SOCIAL_HANDOFF_EXPIRED": "The connection expired or was already used. Connect again."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Account limit reached",
       "body": "Your add-on covers up to {{limit}} accounts. Remove an account or upgrade the add-on to connect more."
     }
+  },
+  "addon": {
+    "title": "Add-on",
+    "expires": "Active until {{date}}",
+    "offersTitle": "Choose a size",
+    "buy": "Buy",
+    "buyMore": "Buy more time",
+    "upgrade": "Upgrade size",
+    "stackHint": "Buying the same add-on again adds its time after the current end date.",
+    "payWith": "Pay with",
+    "noMethods": "No payment method is available right now.",
+    "waiting": "Waiting for your payment in the browser page that opened.",
+    "reopen": "Open payment page again",
+    "paid": "Payment received. Your add-on is active.",
+    "planNeeded": "Add-ons need an active Pro or Enterprise plan. Buy a plan first."
   }
 }

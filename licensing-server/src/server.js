@@ -53,6 +53,8 @@ app.use('/v1/account', verifyLimiter, require('./routes/account'));
 app.use('/v1/trial', verifyLimiter, require('./routes/trial'));
 app.use('/v1/plans', publicLimiter, require('./routes/plansPublic'));
 app.use('/v1/addons', publicLimiter, require('./routes/addonsPublic'));
+// Social Publisher connect relay for Instagram, TikTok and LinkedIn (docs/SOCIAL-CONNECT.md).
+app.use('/v1/social', publicLimiter, require('./routes/social'));
 // The Free plan's partner offers (app 1.0.27+): public list and click counter.
 app.use('/v1/partner-deals', publicLimiter, require('./routes/partnerDeals'));
 // Affiliate program, public part for the website: program terms, click and download records (its own limits).

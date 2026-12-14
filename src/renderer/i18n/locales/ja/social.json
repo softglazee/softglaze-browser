@@ -47,7 +47,10 @@
     "comingSoon": "近日公開：SoftGlaze接続サービスが必要です",
     "confirmDisconnect": "{{name}}の接続を解除しますか？公開済みの投稿はプラットフォームに残ります。",
     "connected": "{{platform}}を接続しました。",
-    "waiting": "いま開いた{{platform}}のページでアクセスを許可するのを待っています。"
+    "waiting": "いま開いた{{platform}}のページでアクセスを許可するのを待っています。",
+    "notSetUp": "未設定",
+    "instagramLogin": "Facebookページがない場合は、Instagramログインで接続",
+    "connectedMany": "{{platform}}のアカウントを{{n}}件接続しました。"
   },
   "keys": {
     "title": "開発者キー",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "別のアカウントです。同じアカウントでサインインして、もう一度お試しください。",
     "SOCIAL_NO_REFRESH": "プラットフォームが継続的なアクセスを許可しませんでした。もう一度接続し、オフラインアクセスを許可してください。",
     "SOCIAL_NO_CHANNEL": "このGoogleアカウントにはYouTubeチャンネルがありません。チャンネルを作成してから、もう一度接続してください。",
-    "SOCIAL_PROFILE_OPEN_FAILED": "プロファイルでサインインページが開きませんでした。プロファイルを開いてから、もう一度接続してください。"
+    "SOCIAL_PROFILE_OPEN_FAILED": "プロファイルでサインインページが開きませんでした。プロファイルを開いてから、もう一度接続してください。",
+    "SOCIAL_NOT_SET_UP": "このプラットフォームは、SoftGlazeの接続サービスでまだ設定されていません。",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "許可したFacebookページに、プロフェッショナルのInstagramアカウントが連携されていません。連携するか、Instagramログインで接続してください。",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "このInstagramアカウントはプロフェッショナル(ビジネスまたはクリエイター)ではありません。Instagramの設定で切り替えてから、もう一度接続してください。",
+    "SOCIAL_PLATFORM_REFUSED": "プラットフォームが接続を中止しました。もう一度お試しください。",
+    "SOCIAL_OFFLINE": "SoftGlazeの接続サービスに接続できません。インターネット接続を確認して、もう一度お試しください。",
+    "SOCIAL_HANDOFF_EXPIRED": "接続の有効期限が切れたか、すでに使用されています。もう一度接続してください。"
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "アカウント数の上限に達しました",
       "body": "アドオンの対象は最大{{limit}}アカウントです。アカウントを削除するか、アドオンをアップグレードしてさらに接続してください。"
     }
+  },
+  "addon": {
+    "title": "アドオン",
+    "expires": "{{date}}まで有効",
+    "offersTitle": "サイズを選択",
+    "buy": "購入",
+    "buyMore": "期間を追加購入",
+    "upgrade": "サイズをアップグレード",
+    "stackHint": "同じアドオンを再度購入すると、現在の終了日の後に期間が追加されます。",
+    "payWith": "支払い方法",
+    "noMethods": "現在利用できる支払い方法はありません。",
+    "waiting": "開いたブラウザのページでお支払いをお待ちしています。",
+    "reopen": "支払いページをもう一度開く",
+    "paid": "お支払いを確認しました。アドオンが有効になりました。",
+    "planNeeded": "アドオンには有効なProまたはEnterpriseプランが必要です。先にプランを購入してください。"
   }
 }

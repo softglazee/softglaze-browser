@@ -28,6 +28,7 @@ model Tenant {
   plans          Plan[]
   addons         Addon[]
   addonGrants    AddonGrant[]
+  socialConnects SocialConnect[]
   installs       Install[]
   licenses       License[]
   payments       Payment[]
@@ -1117,4 +1118,29 @@ model CheckoutFeedback {
   @@index([tenantId, createdAt])
   @@index([tenantId, reason])
   @@index([ipHash, createdAt])
+}
+
+// One in-flight Social Publisher connect (src/social/relay.js): the OAuth state and, once the platform answered, the
+// result waiting for the app to claim it. The result is sealed (MASTER_KEY), single use, and gone after 5 minutes
+// (claimed, expired or purged); nothing about a connected account is kept here. Migration 20261215140000_social_connect.
+model SocialConnect {
+  id            String    @id @default(cuid())
+  tenantId      String
+  installId     String
+  platform      String    @db.VarChar(20) // instagram | tiktok | linkedin
+  variant       String?   @db.VarChar(20) // instagram: facebook | instagram
+  stateHash     String    @unique @db.VarChar(64) // SHA-256 of the state sent to the platform
+  appChallenge  String    @db.VarChar(64) // the app's PKCE S256 challenge; the claim must present the verifier
+  appState      String    @db.VarChar(128) // returned to the app's loopback listener, which checks it
+  appRedirect   String    @db.VarChar(100) // http://127.0.0.1:<port>/callback
+  handoffHash   String?   @unique @db.VarChar(64) // SHA-256 of the one-time handoff code
+  resultSealed  String?   @db.Text
+  expiresAt     DateTime
+  claimedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, installId])
+  @@index([expiresAt])
 }

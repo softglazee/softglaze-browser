@@ -6,11 +6,16 @@
 // renderer. A refresh that the platform refuses for good (invalid_grant and kin) marks the account
 // needs_reconnect; a network error or 5xx leaves it as it was and is retried on the next sweep.
 const { DIRECT_PLATFORMS, PLATFORMS, PROVIDERS, OAuthError } = require('./providers');
+const { RELAY_PLATFORMS, VARIANTS, refreshInstagramToken } = require('./relayClient');
+const { runRelayConnect } = require('./relayConnect');
 
 const STATUSES = Object.freeze(['connected', 'needs_reconnect', 'revoked']);
 // Refresh when the access token has less than this left.
 const REFRESH_LEAD_MS = 10 * 60 * 1000;
 const SWEEP_MS = 5 * 60 * 1000;
+// An Instagram Login token lives 60 days and is renewed by the app (no secret): renew with 30 days left, so a PC that
+// is off for a few weeks does not lose it. Instagram via a Facebook Page has a token that does not expire.
+const INSTAGRAM_REFRESH_LEAD_MS = 30 * 24 * 60 * 60 * 1000;
 // OAuth errors on a refresh that mean "this refresh token is no longer usable".
 const DEAD_REFRESH = new Set(['invalid_grant', 'invalid_client', 'unauthorized_client', 'invalid_request', 'invalid_token']);
 
@@ -19,7 +24,7 @@ function err(message, code) { return Object.assign(new Error(message), { code })
 function createSocialService(deps) {
   const {
     prisma, secretStore, fetch: fetchFn, credentials, getLimits, startLoopback, newPkce, newState,
-    openAuthUrl, planLimitError, profileTitles = async () => new Map(), now = () => Date.now()
+    openAuthUrl, planLimitError, relay = null, profileTitles = async () => new Map(), now = () => Date.now()
   } = deps;
   if (!prisma || !secretStore || !fetchFn || !credentials || !getLimits || !startLoopback || !newPkce || !newState || !openAuthUrl || !planLimitError) {
     throw new Error('createSocialService: missing dependency.');
@@ -37,6 +42,7 @@ function createSocialService(deps) {
       profileId: row.profileId == null ? null : row.profileId,
       profileTitle: row.profileId != null && titles ? (titles.get(row.profileId) || null) : null,
       externalId: row.externalId,
+      variant: row.variant || null,
       handle: row.handle || null,
       displayName: row.displayName || null,
       avatarUrl: row.avatarUrl || null,
@@ -69,8 +75,9 @@ function createSocialService(deps) {
     return false;
   }
 
-  async function connect({ platform, profileId = null, expectExternalId = null } = {}) {
+  async function connect({ platform, profileId = null, expectExternalId = null, variant = null } = {}) {
     if (!PLATFORMS.includes(platform)) throw err('Choose a platform.', 'SOCIAL_BAD_PLATFORM');
+    if (RELAY_PLATFORMS.includes(platform) && relay) return connectRelay({ platform, variant, profileId, expectExternalId });
     if (!DIRECT_PLATFORMS.includes(platform)) throw err('This platform needs the SoftGlaze connect service, which is coming soon.', 'SOCIAL_COMING_SOON');
     const limits = await assertEnabled();
     if (active) throw err('Another account is being connected. Finish or cancel it first.', 'SOCIAL_BUSY');
@@ -110,16 +117,51 @@ function createSocialService(deps) {
     }
   }
 
-  async function save({ platform, profileId, info, tokens, clientRef, limits }) {
+  // Instagram, TikTok and LinkedIn: through the SoftGlaze connect service (relayConnect.js). One consent can bring
+  // several accounts (Instagram: each Page with a linked account; LinkedIn: the member and the Company Pages they
+  // administer): all are saved, each counts against the add-on's limit. A reconnect saves only the matching one.
+  async function connectRelay({ platform, variant, profileId, expectExternalId }) {
+    if (variant && !VARIANTS.includes(variant)) throw err('Choose a connection type.', 'SOCIAL_BAD_PLATFORM');
+    const limits = await assertEnabled();
+    if (active) throw err('Another account is being connected. Finish or cancel it first.', 'SOCIAL_BUSY');
+    active = { cancel() {} };
+    try {
+      const got = await runRelayConnect({
+        relay, startLoopback, newPkce, newState, openAuthUrl, platform, variant: platform === 'instagram' ? variant : null, profileId,
+        setCancel: (fn) => { active = { cancel: fn }; }
+      });
+      let list = got.accounts;
+      if (expectExternalId) {
+        list = list.filter((a) => String(a.externalId) === String(expectExternalId));
+        if (!list.length) throw err('That is a different account from the one being reconnected. Sign in to the same account and try again.', 'SOCIAL_WRONG_ACCOUNT');
+      }
+      const saved = [];
+      for (const a of list) {
+        if (!a || !a.externalId || !a.accessToken) continue;
+        const info = { externalId: String(a.externalId), handle: a.handle || null, displayName: a.displayName || null, avatarUrl: typeof a.avatarUrl === 'string' && a.avatarUrl.startsWith('https://') ? a.avatarUrl : null };
+        const tokens = { accessToken: a.accessToken, refreshToken: a.refreshToken || null, expiresAt: a.expiresAt ? new Date(a.expiresAt) : null, scopes: Array.isArray(a.scopes) ? a.scopes : [] };
+        saved.push(await save({ platform, profileId, info, tokens, clientRef: 'softglaze', limits, variant: platform === 'instagram' ? got.variant : null }));
+      }
+      if (!saved.length) throw err('The platform did not return an account.', 'SOCIAL_PLATFORM_REFUSED');
+      const titles = profileId != null ? await profileTitles([Number(profileId)]) : null;
+      const views = saved.map((r) => publicView(r, titles));
+      return { ...views[0], connectedCount: views.length };
+    } finally {
+      active = null;
+    }
+  }
+
+  async function save({ platform, profileId, info, tokens, clientRef, limits, variant = null }) {
     const existing = await db().findUnique({ where: { platform_externalId: { platform, externalId: info.externalId } } });
     const data = {
       handle: info.handle, displayName: info.displayName, avatarUrl: info.avatarUrl,
       accessToken: secretStore.seal(tokens.accessToken),
-      refreshToken: secretStore.seal(tokens.refreshToken),
+      refreshToken: tokens.refreshToken ? secretStore.seal(tokens.refreshToken) : null,
       expiresAt: tokens.expiresAt || null,
-      scopes: (tokens.scopes && tokens.scopes.length ? tokens.scopes : PROVIDERS[platform].scopes).join(' '),
+      scopes: (tokens.scopes && tokens.scopes.length ? tokens.scopes : (PROVIDERS[platform] ? PROVIDERS[platform].scopes : [])).join(' '),
       status: 'connected',
       clientRef,
+      variant,
       ...(profileId != null ? { profileId: Number(profileId) } : {})
     };
     if (existing) return db().update({ where: { id: existing.id }, data });
@@ -134,7 +176,7 @@ function createSocialService(deps) {
   async function reconnect({ id, profileId } = {}) {
     const row = await db().findUnique({ where: { id: Number(id) } });
     if (!row) throw err('That account is no longer in the list.', 'SOCIAL_NOT_FOUND');
-    return connect({ platform: row.platform, profileId: profileId != null ? profileId : row.profileId, expectExternalId: row.externalId });
+    return connect({ platform: row.platform, profileId: profileId != null ? profileId : row.profileId, expectExternalId: row.externalId, variant: row.variant || null });
   }
 
   async function disconnect({ id } = {}) {
@@ -142,6 +184,7 @@ function createSocialService(deps) {
     if (!row) return { removed: false };
     // Best effort: tell the platform to drop the grant. A failure never blocks removing the account here.
     try {
+      if (!PROVIDERS[row.platform]) throw new Error('no revoke endpoint'); // Instagram, TikTok, LinkedIn: the person removes the app on the platform
       const resolved = await credentials.resolveRef(row.platform, row.clientRef);
       const token = secretStore.open(row.refreshToken || row.accessToken || '');
       if (resolved && token) await PROVIDERS[row.platform].revoke({ fetch: fetchFn, cred: resolved.cred, token });
@@ -163,12 +206,59 @@ function createSocialService(deps) {
     return p;
   }
 
+  // Is this account's access token near its end? A token with no expiry (Instagram through a Facebook Page) never is.
+  function isDue(row) {
+    if (RELAY_PLATFORMS.includes(row.platform)) {
+      if (!row.expiresAt) return false;
+      const lead = row.platform === 'instagram' ? INSTAGRAM_REFRESH_LEAD_MS : REFRESH_LEAD_MS;
+      return new Date(row.expiresAt).getTime() - now() < lead;
+    }
+    return !row.expiresAt || new Date(row.expiresAt).getTime() - now() < REFRESH_LEAD_MS;
+  }
+
+  // Instagram Login renews itself (graph.instagram.com, no secret); TikTok and LinkedIn go through the connect service,
+  // which holds the secret. A LinkedIn account without a refresh token (only approved partners get one) cannot be
+  // renewed: it needs reconnecting when its 60 days end.
+  async function doRefreshRelay(row, id) {
+    const expired = row.expiresAt && new Date(row.expiresAt).getTime() <= now();
+    const refreshToken = secretStore.open(row.refreshToken || '');
+    let tokens;
+    try {
+      if (row.platform === 'instagram') {
+        const access = secretStore.open(row.accessToken || '');
+        if (!access) { await markNeedsReconnect(id); return { ok: false, status: 'needs_reconnect' }; }
+        tokens = await refreshInstagramToken({ fetch: fetchFn, accessToken: access, nowMs: now() });
+      } else if (!refreshToken) {
+        if (expired) { await markNeedsReconnect(id); return { ok: false, status: 'needs_reconnect' }; }
+        return { ok: true, status: 'connected', skipped: true };
+      } else {
+        if (!relay) return { ok: false, status: 'connected', transient: true };
+        tokens = await relay.refresh({ platform: row.platform, refreshToken });
+      }
+    } catch (e) {
+      if (e instanceof OAuthError && !e.transient && (DEAD_REFRESH.has(e.oauthError) || (row.platform === 'instagram' && expired))) {
+        await markNeedsReconnect(id);
+        return { ok: false, status: 'needs_reconnect' };
+      }
+      return { ok: false, status: 'connected', transient: true };
+    }
+    if (!tokens.accessToken) return { ok: false, status: 'connected', transient: true };
+    await db().update({ where: { id }, data: {
+      accessToken: secretStore.seal(tokens.accessToken),
+      expiresAt: tokens.expiresAt || null,
+      // TikTok rotates the refresh token on every refresh: the new one replaces the old.
+      ...(tokens.refreshToken ? { refreshToken: secretStore.seal(tokens.refreshToken) } : {}),
+      ...(tokens.scopes && tokens.scopes.length ? { scopes: tokens.scopes.join(' ') } : {})
+    } });
+    return { ok: true, status: 'connected' };
+  }
+
   async function doRefresh(id, force) {
     const row = await db().findUnique({ where: { id } });
     if (!row) return { ok: false, status: null };
     if (row.status !== 'connected') return { ok: false, status: row.status, skipped: true };
-    const due = !row.expiresAt || new Date(row.expiresAt).getTime() - now() < REFRESH_LEAD_MS;
-    if (!force && !due) return { ok: true, status: 'connected', skipped: true };
+    if (!force && !isDue(row)) return { ok: true, status: 'connected', skipped: true };
+    if (RELAY_PLATFORMS.includes(row.platform)) return doRefreshRelay(row, id);
     const provider = PROVIDERS[row.platform];
     const resolved = provider ? await credentials.resolveRef(row.platform, row.clientRef) : null;
     const refreshToken = secretStore.open(row.refreshToken || '');
@@ -217,8 +307,7 @@ function createSocialService(deps) {
     const rows = await db().findMany({ where: { status: 'connected' } });
     const out = { checked: 0, refreshed: 0, needsReconnect: 0 };
     for (const row of rows) {
-      const due = !row.expiresAt || new Date(row.expiresAt).getTime() - now() < REFRESH_LEAD_MS;
-      if (!due) continue;
+      if (!isDue(row)) continue;
       out.checked += 1;
       const r = await refreshAccount(row.id);
       if (r.ok && !r.skipped) out.refreshed += 1;

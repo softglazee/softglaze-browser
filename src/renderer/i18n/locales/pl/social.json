@@ -47,7 +47,10 @@
     "comingSoon": "Wkrótce: wymaga usługi połączeń SoftGlaze",
     "confirmDisconnect": "Odłączyć {{name}}? Opublikowane już wpisy zostają na platformie.",
     "connected": "Połączono: {{platform}}.",
-    "waiting": "Czekam, aż zezwolisz na dostęp na właśnie otwartej stronie {{platform}}."
+    "waiting": "Czekam, aż zezwolisz na dostęp na właśnie otwartej stronie {{platform}}.",
+    "notSetUp": "Jeszcze nie skonfigurowano",
+    "instagramLogin": "Brak strony na Facebooku? Połącz przez logowanie Instagram",
+    "connectedMany": "Połączono konta {{platform}}: {{n}}."
   },
   "keys": {
     "title": "Klucze deweloperskie",
@@ -81,7 +84,13 @@
     "SOCIAL_WRONG_ACCOUNT": "To inne konto. Zaloguj się na to samo konto i spróbuj ponownie.",
     "SOCIAL_NO_REFRESH": "Platforma nie przyznała trwałego dostępu. Połącz ponownie i zezwól na dostęp offline.",
     "SOCIAL_NO_CHANNEL": "To konto Google nie ma kanału YouTube. Utwórz go i połącz ponownie.",
-    "SOCIAL_PROFILE_OPEN_FAILED": "Profil nie otworzył strony logowania. Otwórz profil i połącz ponownie."
+    "SOCIAL_PROFILE_OPEN_FAILED": "Profil nie otworzył strony logowania. Otwórz profil i połącz ponownie.",
+    "SOCIAL_NOT_SET_UP": "Ta platforma nie jest jeszcze skonfigurowana w usłudze połączeń SoftGlaze.",
+    "SOCIAL_NO_INSTAGRAM_ACCOUNT": "Żadne profesjonalne konto Instagram nie jest powiązane z dozwoloną stroną na Facebooku. Powiąż je albo połącz przez logowanie Instagram.",
+    "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "To konto Instagram nie jest profesjonalne (firmowe lub twórcy). Zmień to w ustawieniach Instagrama i połącz ponownie.",
+    "SOCIAL_PLATFORM_REFUSED": "Platforma przerwała połączenie. Spróbuj ponownie.",
+    "SOCIAL_OFFLINE": "Nie można połączyć się z usługą połączeń SoftGlaze. Sprawdź internet i spróbuj ponownie.",
+    "SOCIAL_HANDOFF_EXPIRED": "Połączenie wygasło lub zostało już użyte. Połącz ponownie."
   },
   "limit": {
     "social": {
@@ -92,5 +101,20 @@
       "title": "Osiągnięto limit kont",
       "body": "Twój dodatek obejmuje do {{limit}} kont. Usuń konto lub rozszerz dodatek, aby połączyć więcej."
     }
+  },
+  "addon": {
+    "title": "Dodatek",
+    "expires": "Aktywny do {{date}}",
+    "offersTitle": "Wybierz rozmiar",
+    "buy": "Kup",
+    "buyMore": "Dokup czas",
+    "upgrade": "Zwiększ rozmiar",
+    "stackHint": "Ponowny zakup tego samego dodatku dolicza czas po bieżącej dacie końca.",
+    "payWith": "Zapłać przez",
+    "noMethods": "Brak dostępnej metody płatności.",
+    "waiting": "Czekamy na płatność na otwartej stronie przeglądarki.",
+    "reopen": "Otwórz stronę płatności ponownie",
+    "paid": "Płatność otrzymana. Dodatek jest aktywny.",
+    "planNeeded": "Dodatki wymagają aktywnego planu Pro lub Enterprise. Najpierw kup plan."
   }
 }
