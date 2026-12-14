@@ -3,10 +3,11 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import MoveGroupModal from '@/components/MoveGroupModal.jsx';
+import WindowModeModal from '@/components/WindowModeModal.jsx';
 import TagManagerModal from '@/components/TagManagerModal.jsx';
 import { colorsFromSummary, matchesTagFilter, presetTags, tagColorOf, textOnColor, visibleTagChips } from '@/lib/profileTags.mjs';
 import { templateCsv } from '@/lib/profileImportTemplate.mjs';
-import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw, Upload, FolderInput } from 'lucide-react';
+import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw, Upload, FolderInput, AppWindow } from 'lucide-react';
 import EmptyState from '@/components/EmptyState.jsx';
 import PageHeader from '@/components/PageHeader.jsx';
 import Button from '@/components/ui/Button.jsx';
@@ -662,6 +663,7 @@ export default function ProfilesPage() {
   const [tagSummary, setTagSummary] = useState([]); // [{ name, count, color }] from main
   const [showTagManager, setShowTagManager] = useState(false);
   const [showMoveGroup, setShowMoveGroup] = useState(false);
+  const [showWindowMode, setShowWindowMode] = useState(false);
   const [filterProxy, setFilterProxy] = useState('');
   const [filterStatus, setFilterStatus] = useState('all');
   const [captchaFilter, setCaptchaFilter] = useState('all');
@@ -914,7 +916,7 @@ export default function ProfilesPage() {
   }, []);
 
   async function handleQuickGenerate(config, onProgress) {
-    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced, tags } = config;
+    const { runId, count, baseName, startIndex, groupId, newGroupName, os, randomize, proxyMode, pasted, startupUrls, proxySource, proxySpeed, proxyBlacklist, browser, screenMode, screenSize, advanced, tags, windowMode } = config;
     if (onProgress) onProgress(0, count);
     // proxySource: '' = the paid pool, 'group:<id>', 'provider:<key>', or 'free' (free proxies only).
     const { proxySource: source, proxyGroupId, provider } = quickGenProxyFields(proxySource);
@@ -932,6 +934,7 @@ export default function ProfilesPage() {
       screenSize, // { width, height } for 'fixed'
       advanced, // the Advanced fingerprint choices (batchOptions.js validates them)
       tags, // optional tags for every profile (comma-separated text; main cleans them)
+      windowMode, // 'stacked' to open every window in the deck; 'auto' follows Settings
       randomFingerprint: randomize,
       distributeVersions: randomize,
       startupUrls,
@@ -1785,6 +1788,25 @@ export default function ProfilesPage() {
                       </div>
                     </div>
                   )}
+
+                  <div className="grid grid-cols-1 lg:grid-cols-[140px_1fr] items-start gap-2 lg:gap-4">
+                    <label className="text-start lg:text-end text-muted font-medium mt-2">{t('general.windowMode')}</label>
+                    <div className="w-full">
+                      <div role="radiogroup" aria-label={t('general.windowMode')} className="flex flex-wrap gap-2">
+                        {[['auto', t('windowMode.auto')], ['stacked', t('windowMode.stacked')], ['free', t('windowMode.free')]].map(([id, label]) => {
+                          const cur = ['stacked', 'free'].includes(pd.browserSettings && pd.browserSettings.windowMode) ? pd.browserSettings.windowMode : 'auto';
+                          return (
+                            <button key={id} type="button" role="radio" aria-checked={cur === id} onClick={() => updateNestedPd('browserSettings', 'windowMode', id)}
+                              className={`flex items-center gap-2 rounded border px-4 py-2 text-sm font-medium text-foreground transition shadow-sm ${cur === id ? 'border-primary bg-primary/10' : 'border-border bg-background hover:border-muted'}`}>
+                              <span className={`flex items-center justify-center w-4 h-4 rounded-full border ${cur === id ? 'border-primary' : 'border-muted'}`}>{cur === id && <span className="w-2 h-2 rounded-full bg-primary" />}</span>
+                              {label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-xs text-muted mt-2 leading-relaxed">{t('general.windowModeHelp')}{pd.browserCore === 'Firefox' ? ` ${t('general.windowModeFirefox')}` : ''}</p>
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-[140px_1fr] items-center gap-2 lg:gap-4">
                     <label className="text-start lg:text-end text-muted font-medium">{t('general.os')}</label>
@@ -2730,6 +2752,10 @@ export default function ProfilesPage() {
               <FileSpreadsheet className="h-4 w-4" />
               {t('header.batchCreate')}
             </GuardedButton>
+            <Button variant="secondary" onClick={() => softglazeApi.switcher.toggle().catch(() => {})} title={t('switcher.openTitle')}>
+              <AppWindow className="h-4 w-4" />
+              {t('switcher.open')}
+            </Button>
             <div className="relative">
               <GuardedButton deny={perm.deny('profiles.create')} variant="secondary" aria-haspopup="dialog" aria-expanded={ioMenu === 'import'} onClick={() => setIoMenu(ioMenu === 'import' ? null : 'import')}>
                 <Upload className="h-4 w-4" />
@@ -2923,6 +2949,7 @@ export default function ProfilesPage() {
             <GuardedButton deny={perm.deny('profiles.launch')} size="sm" disabled={bulkBusy} onClick={handleBulkLaunch} className="bg-emerald-600 hover:bg-emerald-500 text-white border-transparent">{t('bulk.launch')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.launch')} size="sm" disabled={bulkBusy || selectedIds.size < 2} onClick={handleSynchronize} className="bg-violet-600 hover:bg-violet-500 text-white border-transparent" title={t('bulk.synchronizeTitle')}><Combine className="w-3.5 h-3.5 me-1" /> {t('bulk.synchronize')}</GuardedButton>
             <Button size="sm" variant="secondary" disabled={bulkBusy} onClick={handleBulkClose}>{t('bulk.close')}</Button>
+            <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => setShowWindowMode(true)} title={t('bulk.windowModeTitle')}><AppWindow className="w-3.5 h-3.5 me-1" /> {t('bulk.windowMode')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => setShowMoveGroup(true)} title={t('bulk.moveToGroupTitle')}><FolderInput className="w-3.5 h-3.5 me-1" /> {t('bulk.moveToGroup')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => setShowTagModal(true)} title={t('bulk.tagTitle')}><Tag className="w-3.5 h-3.5 me-1" /> {t('bulk.tag')}</GuardedButton>
             <GuardedButton deny={perm.deny('profiles.edit')} size="sm" variant="secondary" disabled={bulkBusy} onClick={() => { setRenameStart(1); setShowRenameModal(true); }} title={t('bulk.renameTitle')}><Pencil className="w-3.5 h-3.5 me-1" /> {t('bulk.rename')}</GuardedButton>
@@ -3343,6 +3370,9 @@ export default function ProfilesPage() {
       )}
       {activityProfile && (
         <ActivityModal profileId={activityProfile.id} profileName={activityProfile.title} onClose={() => setActivityProfile(null)} />
+      )}
+      {showWindowMode && (
+        <WindowModeModal ids={visibleSelectedIds()} onClose={() => setShowWindowMode(false)} onChanged={loadData} />
       )}
       {showMoveGroup && (
         <MoveGroupModal count={visibleSelectedIds().length} groups={groups} busy={bulkBusy} onClose={() => setShowMoveGroup(false)} onMove={handleMoveToGroup} />

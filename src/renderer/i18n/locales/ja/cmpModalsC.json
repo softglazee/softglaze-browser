@@ -57,6 +57,8 @@
     "tags": "タグ",
     "tagsHint": "(任意、カンマ区切り)",
     "tagsPlaceholder": "例: batch1, vip",
+    "stackedWindows": "ウィンドウを重ねて開く",
+    "stackedWindowsHint": "(共通の位置とサイズ)",
     "newGroupName": "新しいグループ名",
     "newGroupPlaceholder": "例: Facebook US バッチ",
     "save": "保存",

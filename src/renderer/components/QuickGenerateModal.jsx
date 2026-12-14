@@ -67,6 +67,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
   const [screenPreset, setScreenPreset] = useState('1920x1080'); // a SCREEN_PRESETS entry or 'custom'
   const [screenW, setScreenW] = useState('1920');
   const [screenH, setScreenH] = useState('1080');
+  const [stackedWindows, setStackedWindows] = useState(false); // open every window in the deck
   const [tagsText, setTagsText] = useState(''); // optional, comma-separated; main cleans and applies them
   const [showAdvanced, setShowAdvanced] = useState(false);
   const [adv, setAdv] = useState({ ...DEFAULT_ADVANCED });
@@ -212,6 +213,7 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
           screenSize: screenMode === 'fixed' && fixedSize ? fixedSize : null,
           advanced: adv,
           tags: tagsText,
+          windowMode: stackedWindows ? 'stacked' : 'auto',
           randomize,
           startupUrls: startupUrls.trim(),
           proxyMode: resolveProxyMode(),
@@ -340,6 +342,11 @@ export default function QuickGenerateModal({ osPlatforms = [], groups = [], prox
             <label htmlFor="qg-tags" className={labelCls}>{t('quickGenerate.tags')} <span className="text-muted-dark">{t('quickGenerate.tagsHint')}</span></label>
             <input id="qg-tags" className={inputCls} maxLength={400} value={tagsText} onChange={(e) => setTagsText(e.target.value)} placeholder={t('quickGenerate.tagsPlaceholder')} />
           </div>
+
+          <label className="flex items-start gap-2.5 text-[12.5px] text-foreground cursor-pointer">
+            <input type="checkbox" checked={stackedWindows} onChange={(e) => setStackedWindows(e.target.checked)} className="accent-[#6366f1] mt-0.5" />
+            <span>{t('quickGenerate.stackedWindows')} <span className="text-muted-dark">{t('quickGenerate.stackedWindowsHint')}</span></span>
+          </label>
 
           <div className="rounded-lg border border-border">
             <button type="button" aria-expanded={showAdvanced} aria-controls="qg-advanced" onClick={() => setShowAdvanced((v) => !v)} className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-[12.5px] font-medium text-foreground">

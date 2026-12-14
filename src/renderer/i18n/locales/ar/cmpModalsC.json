@@ -57,6 +57,8 @@
     "tags": "الوسوم",
     "tagsHint": "(اختياري، مفصولة بفواصل)",
     "tagsPlaceholder": "مثل batch1, vip",
+    "stackedWindows": "فتح النوافذ مكدّسة",
+    "stackedWindowsHint": "(موضع وحجم مشتركان)",
     "newGroupName": "اسم المجموعة الجديدة",
     "newGroupPlaceholder": "مثال: دفعة Facebook US",
     "save": "حفظ",

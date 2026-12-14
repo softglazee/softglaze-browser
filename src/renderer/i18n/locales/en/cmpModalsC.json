@@ -57,6 +57,8 @@
     "tags": "Tags",
     "tagsHint": "(optional, separated by commas)",
     "tagsPlaceholder": "e.g. batch1, vip",
+    "stackedWindows": "Open windows stacked",
+    "stackedWindowsHint": "(one shared position and size)",
     "newGroupName": "New group name",
     "newGroupPlaceholder": "e.g. Facebook US batch",
     "save": "Save",

@@ -684,7 +684,7 @@ function listFirefoxSessions() {
   };
   return Array.from(ffSessions.entries()).map(([sessionId, s]) => ({
     id: sessionId, sessionId, profileName: s.title, ip: s.proxyLabel,
-    uptime: fmt(s.createdAt), userDataDir: s.userDataDir, engine: 'firefox',
+    uptime: fmt(s.createdAt), userDataDir: s.userDataDir, engine: 'firefox', pid: (s.proc && s.proc.pid) || null,
     createdAt: s.createdAt.toISOString()
   }));
 }

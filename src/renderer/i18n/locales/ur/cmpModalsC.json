@@ -57,6 +57,8 @@
     "tags": "ٹیگ",
     "tagsHint": "(اختیاری، کوما سے الگ)",
     "tagsPlaceholder": "مثلاً batch1, vip",
+    "stackedWindows": "ونڈوز اسٹیک کر کے کھولیں",
+    "stackedWindowsHint": "(ایک مشترکہ جگہ اور سائز)",
     "newGroupName": "نئے گروپ کا نام",
     "newGroupPlaceholder": "مثلاً Facebook US بیچ",
     "save": "محفوظ کریں",

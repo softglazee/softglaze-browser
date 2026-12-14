@@ -57,6 +57,8 @@
     "tags": "Etiquetas",
     "tagsHint": "(opcional, separadas por comas)",
     "tagsPlaceholder": "p. ej. lote1, vip",
+    "stackedWindows": "Abrir las ventanas apiladas",
+    "stackedWindowsHint": "(una posición y un tamaño compartidos)",
     "newGroupName": "Nombre del nuevo grupo",
     "newGroupPlaceholder": "p. ej. Lote Facebook US",
     "save": "Guardar",

@@ -57,6 +57,8 @@
     "tags": "Étiquettes",
     "tagsHint": "(facultatif, séparées par des virgules)",
     "tagsPlaceholder": "p. ex. lot1, vip",
+    "stackedWindows": "Ouvrir les fenêtres empilées",
+    "stackedWindowsHint": "(une position et une taille communes)",
     "newGroupName": "Nom du nouveau groupe",
     "newGroupPlaceholder": "ex. Lot Facebook US",
     "save": "Enregistrer",

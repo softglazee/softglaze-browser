@@ -264,6 +264,15 @@ const CHANNELS = Object.freeze({
   PROFILE_TAG_ASSIGN: 'profile:tag-assign',
   PROFILE_BULK_RENAME: 'profile:bulk-rename',
   PROFILE_RENAME: 'profile:rename',
+  PROFILE_SET_WINDOW_MODE: 'profile:set-window-mode',
+  SWITCHER_LIST: 'switcher:list',
+  SWITCHER_FOCUS: 'switcher:focus',
+  SWITCHER_ARRANGE: 'switcher:arrange',
+  SWITCHER_TOGGLE: 'switcher:toggle',
+  SWITCHER_HIDE: 'switcher:hide',
+  SWITCHER_STATE: 'switcher:state',
+  SWITCHER_CONFIGURE: 'switcher:configure',
+  SWITCHER_SHOWN: 'switcher:shown',
 
   SESSION_LIST: 'session:list',
   SESSION_CLOSE: 'session:close',
@@ -570,6 +579,7 @@ const api = Object.freeze({
     tagAssign: (ids, tag, mode) => invoke(CHANNELS.PROFILE_TAG_ASSIGN, { ids, tag, mode }),
     bulkRename: (payload) => invoke(CHANNELS.PROFILE_BULK_RENAME, payload),
     rename: (id, title) => invoke(CHANNELS.PROFILE_RENAME, { id, title }),
+    setWindowMode: (ids, mode) => invoke(CHANNELS.PROFILE_SET_WINDOW_MODE, { ids, mode }),
     bulkClose: (ids) => invoke(CHANNELS.PROFILE_BULK_CLOSE, { ids }),
     grantAccess: (payload) => invoke(CHANNELS.PROFILE_ACCESS_GRANT, payload),
     revokeAccess: (payload) => invoke(CHANNELS.PROFILE_ACCESS_REVOKE, payload),
@@ -623,6 +633,21 @@ const api = Object.freeze({
     update: (payload) => invoke(CHANNELS.GROUP_UPDATE, payload),
     delete: (id) => invoke(CHANNELS.GROUP_DELETE, { id }),
     assign: (ids, groupId, newGroupName) => invoke(CHANNELS.GROUP_ASSIGN, { ids, groupId, newGroupName })
+  }),
+  switcher: Object.freeze({
+    list: () => invoke(CHANNELS.SWITCHER_LIST),
+    focus: (id) => invoke(CHANNELS.SWITCHER_FOCUS, { id }),
+    arrange: (mode, ids) => invoke(CHANNELS.SWITCHER_ARRANGE, { mode, ids }),
+    toggle: () => invoke(CHANNELS.SWITCHER_TOGGLE),
+    hide: () => invoke(CHANNELS.SWITCHER_HIDE),
+    state: () => invoke(CHANNELS.SWITCHER_STATE),
+    configure: (settings) => invoke(CHANNELS.SWITCHER_CONFIGURE, settings),
+    // Fires each time the switcher window is shown (refresh the list, focus the search box).
+    onShown: (callback) => {
+      const listener = () => { try { callback(); } catch (e) { /* ignore */ } };
+      ipcRenderer.on(CHANNELS.SWITCHER_SHOWN, listener);
+      return () => ipcRenderer.removeListener(CHANNELS.SWITCHER_SHOWN, listener);
+    }
   }),
   tags: Object.freeze({
     list: () => invoke(CHANNELS.TAG_LIST),

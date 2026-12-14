@@ -57,6 +57,8 @@
     "tags": "標籤",
     "tagsHint": "（選填，以逗號分隔）",
     "tagsPlaceholder": "例如 batch1, vip",
+    "stackedWindows": "堆疊開啟視窗",
+    "stackedWindowsHint": "（同一位置與大小）",
     "newGroupName": "新群組名稱",
     "newGroupPlaceholder": "例如：Facebook 美國批次",
     "save": "儲存",

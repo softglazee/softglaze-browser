@@ -57,6 +57,8 @@
     "tags": "Thẻ",
     "tagsHint": "(không bắt buộc, cách nhau bằng dấu phẩy)",
     "tagsPlaceholder": "ví dụ: lo1, vip",
+    "stackedWindows": "Mở cửa sổ xếp chồng",
+    "stackedWindowsHint": "(một vị trí và kích thước chung)",
     "newGroupName": "Tên nhóm mới",
     "newGroupPlaceholder": "ví dụ: Lô Facebook US",
     "save": "Lưu",

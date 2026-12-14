@@ -57,6 +57,8 @@
     "tags": "Tag",
     "tagsHint": "(opsional, pisahkan dengan koma)",
     "tagsPlaceholder": "mis. batch1, vip",
+    "stackedWindows": "Buka jendela bertumpuk",
+    "stackedWindowsHint": "(satu posisi dan ukuran bersama)",
     "newGroupName": "Nama grup baru",
     "newGroupPlaceholder": "mis. Batch Facebook US",
     "save": "Simpan",

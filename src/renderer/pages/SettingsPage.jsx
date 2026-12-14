@@ -9,6 +9,7 @@ import MonetizationSettings from '@/components/MonetizationSettings.jsx';
 import DeveloperApiSettings from '@/components/DeveloperApiSettings.jsx';
 import MigrationSettings from '@/components/MigrationSettings.jsx';
 import SyncSettings from '@/components/SyncSettings.jsx';
+import WindowsSettings from '@/components/WindowsSettings.jsx';
 import PhonesSettings from '@/components/PhonesSettings.jsx';
 import VersionCard from '@/components/dashboard/VersionCard.jsx';
 import CloudSyncSettings from '@/components/CloudSyncSettings.jsx';
@@ -1021,6 +1022,9 @@ function BehaviourSection({ sec, s, apply }) {
               </div>
             )}
           </SwitchRow>
+          <SwitchRow wired title={tx('windows.stackedTitle')} description={tx('windows.stackedDesc')} checked={Boolean(s.windows && s.windows.stacked)} onChange={(v) => apply({ windows: { stacked: v } })} />
+          <SwitchRow experimental title={tx('windows.taskbarTitle')} description={tx('windows.taskbarDesc')} checked={Boolean(s.windows && s.windows.taskbarGroup)} onChange={(v) => apply({ windows: { taskbarGroup: v } })} />
+          <WindowsSettings SwitchRow={SwitchRow} />
         </>
       )}
     </SectionBox>

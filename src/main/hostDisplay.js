@@ -41,6 +41,21 @@ function hostScreenSize() {
   }
 }
 
+// The work area (the screen minus the taskbar or menu bar) of the display a window is arranged on, in
+// device-independent pixels, as { x, y, width, height, scaleFactor } - the primary display, or the one
+// under the pointer when pointer is true. null when it cannot be read (tests, before the app is ready).
+function hostWorkArea({ pointer = false } = {}) {
+  try {
+    if (!process.versions || !process.versions.electron) return null;
+    const { screen } = require('electron');
+    const d = pointer && screen.getCursorScreenPoint ? screen.getDisplayNearestPoint(screen.getCursorScreenPoint()) : screen.getPrimaryDisplay();
+    const w = d && d.workArea;
+    return w && w.width > 0 && w.height > 0 ? { x: w.x, y: w.y, width: w.width, height: w.height, scaleFactor: d.scaleFactor || 1 } : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 // True when width x height CSS pixels at `dpr` is a physical panel that exists.
 function plausibleForDpr(width, height, dpr = 1) {
   const w = Number(width) * dpr;
@@ -58,4 +73,4 @@ function preferForDpr(resolutions, dpr = 1) {
   return ok.length ? ok : resolutions;
 }
 
-module.exports = { hostDpr, hostScreenSize, plausibleForDpr, preferForDpr, COMMON_PANELS };
+module.exports = { hostDpr, hostScreenSize, hostWorkArea, plausibleForDpr, preferForDpr, COMMON_PANELS };

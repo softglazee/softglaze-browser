@@ -164,6 +164,7 @@ export const softglazeApi = {
     tagAssign: (ids, tag, mode) => getSoftglazeApi().profiles.tagAssign(ids, tag, mode),
     bulkRename: (payload) => getSoftglazeApi().profiles.bulkRename(payload),
     rename: (id, title) => getSoftglazeApi().profiles.rename(id, title),
+    setWindowMode: (ids, mode) => getSoftglazeApi().profiles.setWindowMode(ids, mode),
     bulkClose: (ids) => getSoftglazeApi().profiles.bulkClose(ids),
     grantAccess: (payload) => getSoftglazeApi().profiles.grantAccess(payload),
     revokeAccess: (payload) => getSoftglazeApi().profiles.revokeAccess(payload),
@@ -219,6 +220,16 @@ export const softglazeApi = {
     update: (payload) => getSoftglazeApi().groups.update(payload),
     delete: (id) => getSoftglazeApi().groups.delete(id),
     assign: (ids, groupId, newGroupName) => getSoftglazeApi().groups.assign(ids, groupId, newGroupName)
+  },
+  switcher: {
+    list: () => getSoftglazeApi().switcher.list(),
+    focus: (id) => getSoftglazeApi().switcher.focus(id),
+    arrange: (mode, ids) => getSoftglazeApi().switcher.arrange(mode, ids),
+    toggle: () => getSoftglazeApi().switcher.toggle(),
+    hide: () => getSoftglazeApi().switcher.hide(),
+    state: () => getSoftglazeApi().switcher.state(),
+    configure: (settings) => getSoftglazeApi().switcher.configure(settings),
+    onShown: (cb) => getSoftglazeApi().switcher.onShown(cb)
   },
   tags: {
     list: () => getSoftglazeApi().tags.list(),
