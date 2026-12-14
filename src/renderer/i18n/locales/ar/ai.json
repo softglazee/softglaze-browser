@@ -426,7 +426,10 @@
     "get_activity": "قراءة النشاط الأخير",
     "read_memory": "قراءة ذاكرة مساحة العمل",
     "update_memory": "تحديث ذاكرة مساحة العمل",
-    "get_cdp_endpoint": "تسليم ملف إلى Playwright أو DevTools (خبير)"
+    "get_cdp_endpoint": "تسليم ملف إلى Playwright أو DevTools (خبير)",
+    "list_social_accounts": "عرض الحسابات الاجتماعية",
+    "list_social_posts": "عرض المنشورات الاجتماعية",
+    "schedule_social_post": "جدولة منشور اجتماعي"
   },
   "tokens": {
     "search": "البحث في الرموز المميزة",

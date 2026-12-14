@@ -38,6 +38,7 @@ const NEVER_EXPOSED_NAME = /cookie|2fa|totp|\botp\b|password|passwd|secret|vault
 // The only app functions the AI layer is given. Anything else passed in is refused at start-up,
 // so a cookie exporter, a delete handler or a settings writer can never be wired in by mistake.
 const ALLOWED_DEPS = Object.freeze([
+  'listSocialAccounts', 'listSocialPosts', 'scheduleSocialPost',
   'getPrisma', 'requirePermission', 'assertFeature', 'getActiveMember', 'getLicense',
   'scopedProfileWhere', 'scopedProxyWhere', 'scopedGroupWhere', 'assertCanAccessProfile', 'assertCanAccessProxy', 'partitionAccessibleProfileIds',
   'listAllSessions', 'isFirefoxSession', 'launchProfile', 'closeSession', 'markAutomationDriven',

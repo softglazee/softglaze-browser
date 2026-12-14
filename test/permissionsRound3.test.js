@@ -588,7 +588,8 @@ test('registerHandler checks the feature after sign-in and before the handler; A
   const featureOf = Object.fromEntries(TOOLS.filter((t) => t.feature).map((t) => [t.name, typeof t.feature === 'function' ? t.feature({ proxyId: 1 }) : t.feature]));
   assert.deepEqual(featureOf, {
     create_profile: 'profiles', update_profile: 'profiles', batch_generate_profiles: 'profiles', start_profile: 'profiles', assign_proxy: 'profiles',
-    rotate_proxy_ip: 'proxies', find_free_proxies: 'proxies', create_group: 'groups', move_profiles_to_group: 'groups'
+    rotate_proxy_ip: 'proxies', find_free_proxies: 'proxies', create_group: 'groups', move_profiles_to_group: 'groups',
+    list_social_accounts: 'social', list_social_posts: 'social', schedule_social_post: 'social'
   });
   assert.equal(TOOLS.find((t) => t.name === 'rotate_proxy_ip').feature({ profileId: 7 }), 'profiles');
 });

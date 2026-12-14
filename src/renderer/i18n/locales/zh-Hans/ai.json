@@ -410,7 +410,10 @@
     "get_activity": "读取最近的活动",
     "read_memory": "读取工作区记忆",
     "update_memory": "更新工作区记忆",
-    "get_cdp_endpoint": "将配置文件交给 Playwright 或 DevTools（专家）"
+    "get_cdp_endpoint": "将配置文件交给 Playwright 或 DevTools（专家）",
+    "list_social_accounts": "列出社交账号",
+    "list_social_posts": "列出社交帖子",
+    "schedule_social_post": "安排社交帖子"
   },
   "tokens": {
     "search": "搜索令牌",

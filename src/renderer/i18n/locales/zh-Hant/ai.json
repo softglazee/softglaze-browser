@@ -410,7 +410,10 @@
     "get_activity": "讀取最近的活動",
     "read_memory": "讀取工作區記憶",
     "update_memory": "更新工作區記憶",
-    "get_cdp_endpoint": "將設定檔交給 Playwright 或 DevTools（專家）"
+    "get_cdp_endpoint": "將設定檔交給 Playwright 或 DevTools（專家）",
+    "list_social_accounts": "列出社群帳號",
+    "list_social_posts": "列出社群貼文",
+    "schedule_social_post": "排程社群貼文"
   },
   "tokens": {
     "search": "搜尋權杖",

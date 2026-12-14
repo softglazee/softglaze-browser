@@ -465,7 +465,10 @@
     "get_activity": "Read recent activity",
     "read_memory": "Read the workspace memory",
     "update_memory": "Update the workspace memory",
-    "get_cdp_endpoint": "Hand a profile to Playwright or DevTools (Expert)"
+    "get_cdp_endpoint": "Hand a profile to Playwright or DevTools (Expert)",
+    "list_social_accounts": "List social accounts",
+    "list_social_posts": "List social posts",
+    "schedule_social_post": "Schedule a social post"
   },
   "tokens": {
     "search": "Search tokens",

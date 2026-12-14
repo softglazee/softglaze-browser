@@ -1,7 +1,7 @@
 'use strict';
 const path = require('node:path');
 const fs = require('node:fs');
-const { app, BrowserWindow, shell, session, protocol, ipcMain, globalShortcut, screen } = require('electron');
+const { app, BrowserWindow, shell, session, protocol, ipcMain, globalShortcut, screen, net, Tray, Menu, nativeImage } = require('electron');
 const { attachContextMenu } = require('./contextMenu');
 const { killTrackedOrphans } = require('./orphanCleanup');
 
@@ -14,7 +14,9 @@ if (!app.isPackaged && process.env.SG_USER_DATA_DIR) {
 
 const APP_SCHEME = 'app';
 protocol.registerSchemesAsPrivileged([
-  { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
+  { scheme: APP_SCHEME, privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } },
+  // Social Publisher: previews of the video and cover the person picked (src/main/social/media.js).
+  { scheme: 'sgmedia', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }
 ]);
 
 // dotenv's default cwd/.env does not exist beside a packaged executable, so try the exe folder,
@@ -157,6 +159,21 @@ function registerAppProtocol() {
   });
 }
 
+// Social Publisher "start with Windows and keep posting from the tray" (src/main/social/background.js). With the
+// setting off (the default) none of this does anything.
+let socialBg = null;
+function showMainWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) { if (mainWindow.isMinimized()) mainWindow.restore(); mainWindow.show(); mainWindow.focus(); } else createMainWindow();
+}
+function initSocialBackground() {
+  socialBg = require('./social/background').createBackground({
+    app, Tray, Menu, nativeImage, getIconPath: getAppIconPath, getMainWindow: () => mainWindow, showWindow: showMainWindow,
+    t: (k) => ({ open: 'Open SoftGlaze', quit: 'Quit' }[k] || k)
+  });
+  app.on('before-quit', () => { if (socialBg) socialBg.markQuitting(); });
+  require('./ipcHandlers').setSocialBackgroundHost({ getMainWindow: () => mainWindow, apply: (on, o) => socialBg.apply(on, o) });
+}
+
 function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1440,
@@ -181,7 +198,14 @@ function createMainWindow() {
 
   attachContextMenu(mainWindow.webContents);
 
-  mainWindow.once('ready-to-show', () => {
+  mainWindow.on('close', (e) => { try { if (socialBg) socialBg.onWindowClose(e); } catch (_) { /* close normally */ } });
+
+  mainWindow.once('ready-to-show', async () => {
+    // Started by the Windows login item with the tray setting on: stay in the tray (only that argument ever hides it).
+    if (process.argv.includes('--hidden')) {
+      try { await require('./ipcHandlers').whenSocialBackgroundReady(); } catch (_) { /* show the window */ }
+      if (socialBg && socialBg.isEnabled()) return;
+    }
     mainWindow.show();
     if (isDev) mainWindow.webContents.openDevTools({ mode: 'detach' });
   });
@@ -400,6 +424,7 @@ await killOrphanedBrowsers(); // must finish before any profile launches
   configureSessionSecurity();
 
   const { registerIpcHandlers, attemptRememberedUnlock, whenSessionReady } = require('./ipcHandlers');
+  initSocialBackground();
   registerIpcHandlers();
   // Hand keyboard focus back after native confirm()/alert() dialogs (see dialogFocus.js).
   require('./dialogFocus').registerDialogRefocus(ipcMain, () => mainWindow);
@@ -423,6 +448,7 @@ try {
 
   // Wire the app:// file server before the window loads its URL.
   registerAppProtocol();
+  require('./social/media').registerMediaProtocol({ protocol, net }, require('./ipcHandlers').getSocialMedia());
 
   createMainWindow();
 

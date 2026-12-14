@@ -406,7 +406,10 @@
     "get_activity": "最近のアクティビティを読み取る",
     "read_memory": "ワークスペースのメモリを読み取る",
     "update_memory": "ワークスペースのメモリを更新",
-    "get_cdp_endpoint": "プロファイルをPlaywrightまたはDevToolsに渡す（上級者向け）"
+    "get_cdp_endpoint": "プロファイルをPlaywrightまたはDevToolsに渡す（上級者向け）",
+    "list_social_accounts": "SNSアカウントを一覧表示",
+    "list_social_posts": "SNS投稿を一覧表示",
+    "schedule_social_post": "SNS投稿を予約"
   },
   "tokens": {
     "search": "トークンを検索",

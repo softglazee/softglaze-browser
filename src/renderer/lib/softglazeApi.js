@@ -325,7 +325,31 @@ export const softglazeApi = {
     setCredentials: (payload) => socialCall((m) => m.setCredentials(payload)),
     addonMethods: () => socialCall((m) => m.addonMethods()),
     addonBuy: (payload) => socialCall((m) => m.addonBuy(payload)),
-    addonPoll: (payload) => socialCall((m) => m.addonPoll(payload))
+    addonPoll: (payload) => socialCall((m) => m.addonPoll(payload)),
+    postsMeta: () => socialCall((m) => m.postsMeta()),
+    listPosts: (payload) => socialCall((m) => m.listPosts(payload)),
+    validatePost: (payload) => socialCall((m) => m.validatePost(payload)),
+    createPost: (payload) => socialCall((m) => m.createPost(payload)),
+    updatePost: (payload) => socialCall((m) => m.updatePost(payload)),
+    cancelPost: (payload) => socialCall((m) => m.cancelPost(payload)),
+    schedulePost: (payload) => socialCall((m) => m.schedulePost(payload)),
+    retryPost: (payload) => socialCall((m) => m.retryPost(payload)),
+    removePost: (payload) => socialCall((m) => m.removePost(payload)),
+    pickFile: (payload) => socialCall((m) => m.pickFile(payload)),
+    mediaUrl: (payload) => socialCall((m) => m.mediaUrl(payload)),
+    getTagLists: () => socialCall((m) => m.getTagLists()),
+    setTagLists: (payload) => socialCall((m) => m.setTagLists(payload)),
+    getQueueSettings: () => socialCall((m) => m.getQueueSettings()),
+    setQueueSettings: (payload) => socialCall((m) => m.setQueueSettings(payload)),
+    previewPlan: () => socialCall((m) => m.previewPlan()),
+    commitPlan: (payload) => socialCall((m) => m.commitPlan(payload)),
+    savePlanTemplate: () => socialCall((m) => m.savePlanTemplate()),
+    getBackground: () => socialCall((m) => m.getBackground()),
+    setBackground: (payload) => socialCall((m) => m.setBackground(payload)),
+    onPostEvent: (callback) => {
+      const m = window.softglaze && window.softglaze.social;
+      return m && typeof m.onPostEvent === 'function' ? m.onPostEvent(callback) : () => {};
+    }
   },
   plan: {
     usage: () => planCall((p) => p.usage()),

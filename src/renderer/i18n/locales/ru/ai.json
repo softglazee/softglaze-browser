@@ -418,7 +418,10 @@
     "get_activity": "Прочитать последние действия",
     "read_memory": "Прочитать память пространства",
     "update_memory": "Обновить память пространства",
-    "get_cdp_endpoint": "Передать профиль в Playwright или DevTools (эксперт)"
+    "get_cdp_endpoint": "Передать профиль в Playwright или DevTools (эксперт)",
+    "list_social_accounts": "Список аккаунтов соцсетей",
+    "list_social_posts": "Список публикаций в соцсетях",
+    "schedule_social_post": "Запланировать публикацию в соцсетях"
   },
   "tokens": {
     "search": "Поиск токенов",

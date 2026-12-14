@@ -106,6 +106,8 @@ const rememberStore = require('./rememberStore');
 const { tenantConfig } = require('./tenantConfig');
 const licenseClient = require('./licenseClient');
 const { createSocialHandlers } = require('./social/register');
+const { createPostHandlers } = require('./social/posts/register');
+const { createMediaTokens } = require('./social/media');
 const oneClickAuth = require('./oneClickAuth');
 const { startLoopback: startSocialLoopback } = require('./social/loopback');
 const storeBridge = require('./storeBridge');
@@ -354,6 +356,27 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_POSTS_META: 'social:posts-meta',
+  SOCIAL_POSTS_LIST: 'social:posts-list',
+  SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
+  SOCIAL_POSTS_CREATE: 'social:posts-create',
+  SOCIAL_POSTS_UPDATE: 'social:posts-update',
+  SOCIAL_POSTS_CANCEL: 'social:posts-cancel',
+  SOCIAL_POSTS_SCHEDULE: 'social:posts-schedule',
+  SOCIAL_POSTS_RETRY: 'social:posts-retry',
+  SOCIAL_POSTS_REMOVE: 'social:posts-remove',
+  SOCIAL_POSTS_EVENT: 'social:posts-event',
+  SOCIAL_PICK_FILE: 'social:pick-file',
+  SOCIAL_MEDIA_URL: 'social:media-url',
+  SOCIAL_TAGS_GET: 'social:tags-get',
+  SOCIAL_TAGS_SET: 'social:tags-set',
+  SOCIAL_QUEUE_GET: 'social:queue-get',
+  SOCIAL_QUEUE_SET: 'social:queue-set',
+  SOCIAL_PLAN_PREVIEW: 'social:plan-preview',
+  SOCIAL_PLAN_COMMIT: 'social:plan-commit',
+  SOCIAL_PLAN_TEMPLATE: 'social:plan-template',
+  SOCIAL_BACKGROUND_GET: 'social:background-get',
+  SOCIAL_BACKGROUND_SET: 'social:background-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -18051,6 +18074,14 @@ function buildAiToolDeps() {
   return {
     getPrisma,
     requirePermission,
+    // Social Publisher (add-on): the same service the page uses, gated by the add-on here. Never returns a token.
+    listSocialAccounts: async () => { await assertPlanAllows('social'); return socialAccountsService.list(); },
+    listSocialPosts: async (filter) => { await assertPlanAllows('social'); return socialPosts.service.list(filter || {}); },
+    scheduleSocialPost: async (input) => {
+      await assertPlanAllows('social');
+      const m = await getActiveMember().catch(() => null);
+      return socialPosts.service.create(input, { createdBy: m && m.id != null ? Number(m.id) : null });
+    },
     // "Visible features" for the token's member, the rule registerHandler applies to the window.
     assertFeature: async (feature) => {
       if (featureGate.featureHidden(await getActiveMember(), feature)) throw featureGate.featureOffError(feature);
@@ -18794,13 +18825,14 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.LICENSE_LIST_OWNERS, listOwnerLicenses);
   registerHandler(CHANNELS.LICENSE_CHOOSE_FREE, chooseFreePlan);
   registerHandler(CHANNELS.PLAN_USAGE, getPlanUsage);
-  const social = createSocialHandlers({
+  const socialApp = createSocialHandlers({
     getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows, requirePermission,
     ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
     newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
     licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser
-  }).handlers;
+  });
+  const social = socialApp.handlers;
   registerHandler(CHANNELS.SOCIAL_STATUS, social.status);
   registerHandler(CHANNELS.SOCIAL_OFFERS, social.offers);
   registerHandler(CHANNELS.SOCIAL_ACCOUNTS_LIST, social.accountsList);
@@ -18813,6 +18845,38 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_ADDON_METHODS, social.addonMethods);
   registerHandler(CHANNELS.SOCIAL_ADDON_BUY, social.addonBuy);
   registerHandler(CHANNELS.SOCIAL_ADDON_POLL, social.addonPoll);
+  // Composer, queue, plan import and the run-in-background setting (src/main/social/posts).
+  socialMedia = socialMedia || createMediaTokens();
+  socialAccountsService = socialApp.service;
+  socialPosts = createPostHandlers({
+    getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
+    accounts: socialApp.service, dialog, getMainWindow: () => (socialBackgroundHost && socialBackgroundHost.getMainWindow()) || BrowserWindow.getAllWindows()[0],
+    media: socialMedia, XLSX: require('xlsx'), getActiveMember,
+    background: { apply: (on, o) => (socialBackgroundHost ? socialBackgroundHost.apply(on, o) : { enabled: false, tray: false }) },
+    send: (data) => { for (const w of BrowserWindow.getAllWindows()) { try { w.webContents.send(CHANNELS.SOCIAL_POSTS_EVENT, data); } catch (e) { /* window gone */ } } }
+  });
+  registerHandler(CHANNELS.SOCIAL_POSTS_META, socialPosts.handlers.meta);
+  registerHandler(CHANNELS.SOCIAL_POSTS_LIST, socialPosts.handlers.list);
+  registerHandler(CHANNELS.SOCIAL_POSTS_VALIDATE, socialPosts.handlers.validate);
+  registerHandler(CHANNELS.SOCIAL_POSTS_CREATE, socialPosts.handlers.create);
+  registerHandler(CHANNELS.SOCIAL_POSTS_UPDATE, socialPosts.handlers.update);
+  registerHandler(CHANNELS.SOCIAL_POSTS_CANCEL, socialPosts.handlers.cancel);
+  registerHandler(CHANNELS.SOCIAL_POSTS_SCHEDULE, socialPosts.handlers.schedule);
+  registerHandler(CHANNELS.SOCIAL_POSTS_RETRY, socialPosts.handlers.retry);
+  registerHandler(CHANNELS.SOCIAL_POSTS_REMOVE, socialPosts.handlers.remove);
+  registerHandler(CHANNELS.SOCIAL_PICK_FILE, socialPosts.handlers.pickFile);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_URL, socialPosts.handlers.mediaUrl);
+  registerHandler(CHANNELS.SOCIAL_TAGS_GET, socialPosts.handlers.tagsGet);
+  registerHandler(CHANNELS.SOCIAL_TAGS_SET, socialPosts.handlers.tagsSet);
+  registerHandler(CHANNELS.SOCIAL_QUEUE_GET, socialPosts.handlers.queueGet);
+  registerHandler(CHANNELS.SOCIAL_QUEUE_SET, socialPosts.handlers.queueSet);
+  registerHandler(CHANNELS.SOCIAL_PLAN_PREVIEW, socialPosts.handlers.planPreview);
+  registerHandler(CHANNELS.SOCIAL_PLAN_COMMIT, socialPosts.handlers.planCommit);
+  registerHandler(CHANNELS.SOCIAL_PLAN_TEMPLATE, socialPosts.handlers.planTemplate);
+  registerHandler(CHANNELS.SOCIAL_BACKGROUND_GET, socialPosts.handlers.backgroundGet);
+  registerHandler(CHANNELS.SOCIAL_BACKGROUND_SET, socialPosts.handlers.backgroundSet);
+  socialBackgroundReady = socialPosts.applyBackgroundAtStart().catch(() => null);
+  socialPosts.startScheduler();
   registerHandler(CHANNELS.PLAN_ACK_FREE_WELCOME, ackFreeWelcome);
   registerHandler(CHANNELS.PLAN_SET_OPENABLE, setFreeOpenableProfiles);
   registerHandler(CHANNELS.PARTNER_DEALS_LIST, listPartnerDeals);
@@ -18928,7 +18992,19 @@ function registerIpcHandlers() {
   registered = true;
 }
 
+// Social Publisher composer: the scheduler and the media-preview tokens, set in registerIpcHandlers. The background
+// host (tray, start with Windows) is main.js's: setSocialBackgroundHost.
+let socialPosts = null;
+let socialAccountsService = null;
+let socialMedia = null;
+let socialBackgroundHost = null;
+let socialBackgroundReady = Promise.resolve(null);
+function whenSocialBackgroundReady() { return socialBackgroundReady; }
+function setSocialBackgroundHost(host) { socialBackgroundHost = host; }
+function getSocialMedia() { socialMedia = socialMedia || createMediaTokens(); return socialMedia; }
+
 async function shutdownIpcHandlers() {
+  if (socialPosts) socialPosts.stopScheduler();
   stopProxyScheduler();
   stopMacroScheduler();
   stopWarmAutopilotTimer();
@@ -18946,6 +19022,9 @@ module.exports = {
   CHANNELS,
   registerIpcHandlers,
   shutdownIpcHandlers,
+  setSocialBackgroundHost,
+  whenSocialBackgroundReady,
+  getSocialMedia,
   attemptRememberedUnlock,
   whenSessionReady,
   handleAuthProtocolUrl,

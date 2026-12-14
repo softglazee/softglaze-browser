@@ -410,7 +410,10 @@
     "get_activity": "हाल की गतिविधि पढ़ें",
     "read_memory": "वर्कस्पेस मेमोरी पढ़ें",
     "update_memory": "वर्कस्पेस मेमोरी अपडेट करें",
-    "get_cdp_endpoint": "प्रोफ़ाइल को Playwright या DevTools को सौंपें (एक्सपर्ट)"
+    "get_cdp_endpoint": "प्रोफ़ाइल को Playwright या DevTools को सौंपें (एक्सपर्ट)",
+    "list_social_accounts": "सोशल खातों की सूची",
+    "list_social_posts": "सोशल पोस्ट की सूची",
+    "schedule_social_post": "सोशल पोस्ट शेड्यूल करें"
   },
   "tokens": {
     "search": "टोकन खोजें",

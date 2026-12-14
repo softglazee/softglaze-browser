@@ -406,7 +406,10 @@
     "get_activity": "Baca aktivitas terbaru",
     "read_memory": "Baca memori ruang kerja",
     "update_memory": "Perbarui memori ruang kerja",
-    "get_cdp_endpoint": "Serahkan profil ke Playwright atau DevTools (Ahli)"
+    "get_cdp_endpoint": "Serahkan profil ke Playwright atau DevTools (Ahli)",
+    "list_social_accounts": "Daftar akun sosial",
+    "list_social_posts": "Daftar posting sosial",
+    "schedule_social_post": "Jadwalkan posting sosial"
   },
   "tokens": {
     "search": "Cari token",

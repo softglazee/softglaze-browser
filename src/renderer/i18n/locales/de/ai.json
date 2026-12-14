@@ -410,7 +410,10 @@
     "get_activity": "Letzte Aktivität lesen",
     "read_memory": "Speicher des Arbeitsbereichs lesen",
     "update_memory": "Speicher des Arbeitsbereichs aktualisieren",
-    "get_cdp_endpoint": "Profil an Playwright oder DevTools übergeben (Experte)"
+    "get_cdp_endpoint": "Profil an Playwright oder DevTools übergeben (Experte)",
+    "list_social_accounts": "Social-Media-Konten auflisten",
+    "list_social_posts": "Social-Media-Beiträge auflisten",
+    "schedule_social_post": "Social-Media-Beitrag planen"
   },
   "tokens": {
     "search": "Tokens suchen",
