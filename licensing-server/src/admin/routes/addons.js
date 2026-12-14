@@ -7,7 +7,7 @@ const prisma = require('../../db');
 const asyncHandler = require('../../middleware/asyncHandler');
 const { fail, invalid, notFound } = require('../http');
 const { audit } = require('../audit');
-const { validateAddon, invalidatePublicAddons } = require('../../addons/service');
+const { validateAddon, invalidatePublicAddons, grantAddonTerm } = require('../../addons/service');
 
 const router = express.Router();
 const where = (req, key) => ({ tenantId_key: { tenantId: req.tenant.id, key } });
@@ -15,6 +15,51 @@ const sorted = (rows) => rows.sort((a, b) => (a.sortOrder || 0) - (b.sortOrder |
 
 router.get('/', asyncHandler(async (req, res) => {
   res.json({ items: sorted(await prisma.addon.findMany({ where: { tenantId: req.tenant.id } })) });
+}));
+
+// ---- Complimentary grants: give an install an add-on without a payment (staff, testers, partners) ----
+// POST   /grants { installId, addonKey, months (1-120), note? } -> 201 { grant }; the term stacks on a live grant of the same add-on
+// GET    /grants?installId=<id>                                 -> { items: [grant] } (newest first)
+// DELETE /grants/:id                                            -> { grant } (ended now; the lease drops it at its next renewal)
+// Must come before /:key. providerRef = "admin:<note>" marks it as complimentary (payments set a payment reference).
+const publicGrant = (g) => ({
+  id: g.id, installId: g.installId, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts == null ? null : g.maxAccounts,
+  status: g.status, currentPeriodEnd: g.currentPeriodEnd, complimentary: String(g.providerRef || '').startsWith('admin:'),
+  note: String(g.providerRef || '').startsWith('admin:') ? String(g.providerRef).slice(6) : null, createdAt: g.createdAt, updatedAt: g.updatedAt
+});
+
+router.post('/grants', asyncHandler(async (req, res) => {
+  const b = req.body || {};
+  const errors = {};
+  if (typeof b.installId !== 'string' || !b.installId.trim() || b.installId.length > 64) errors.installId = 'required, an install id';
+  if (typeof b.addonKey !== 'string' || !b.addonKey) errors.addonKey = 'required, an add-on key';
+  if (!Number.isInteger(b.months) || b.months < 1 || b.months > 120) errors.months = 'integer 1-120';
+  if (b.note !== undefined && b.note !== null && (typeof b.note !== 'string' || b.note.length > 120)) errors.note = 'string, at most 120 characters';
+  if (Object.keys(errors).length) return invalid(res, errors);
+  const install = await prisma.install.findUnique({ where: { id: b.installId.trim() } });
+  if (!install || install.tenantId !== req.tenant.id) return notFound(res, 'Install');
+  const addon = await prisma.addon.findUnique({ where: where(req, b.addonKey) });
+  if (!addon) return notFound(res, 'Add-on');
+  const note = typeof b.note === 'string' ? b.note.trim() : '';
+  const grant = await grantAddonTerm(req.tenant.id, { installId: install.id, addon: { ...addon, months: b.months }, providerRef: `admin:${note}` }, prisma);
+  await audit(prisma, req, 'addon.grant', { targetType: 'addon_grant', targetId: grant.id, detail: { installId: install.id, addonKey: addon.key, months: b.months, note } });
+  res.status(201).json({ grant: publicGrant(grant) });
+}));
+
+router.get('/grants', asyncHandler(async (req, res) => {
+  const installId = typeof req.query.installId === 'string' ? req.query.installId.trim() : '';
+  if (!installId || installId.length > 64) return invalid(res, { installId: 'required' });
+  const rows = await prisma.addonGrant.findMany({ where: { tenantId: req.tenant.id, installId } });
+  rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  res.json({ items: rows.map(publicGrant) });
+}));
+
+router.delete('/grants/:id', asyncHandler(async (req, res) => {
+  const g = await prisma.addonGrant.findUnique({ where: { id: String(req.params.id) } });
+  if (!g || g.tenantId !== req.tenant.id) return notFound(res, 'Grant');
+  const grant = await prisma.addonGrant.update({ where: { id: g.id }, data: { status: 'canceled', currentPeriodEnd: new Date() } });
+  await audit(prisma, req, 'addon.grant.revoke', { targetType: 'addon_grant', targetId: g.id, detail: { installId: g.installId, addonKey: g.addonKey } });
+  res.json({ grant: publicGrant(grant) });
 }));
 
 router.get('/:key', asyncHandler(async (req, res) => {

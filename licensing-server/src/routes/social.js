@@ -3,6 +3,8 @@
 // HTTPS redirect and a client secret that must not ship in the app, so the server runs the OAuth leg and hands the
 // result to the app once. Tokens are never stored here beyond a single-use record of at most 5 minutes.
 //   GET  /v1/social/platforms?tenantId=                       -> { instagram: { facebook, instagram }, tiktok, linkedin } (booleans: set up on the server)
+//   Owner access: connect/start, connect/claim and refresh also take { ownerCert, machineHash } in place of tenantId/installId/
+//   installSecret (403 owner_cert_invalid, 503 owner_tenant_not_configured); see docs/SOCIAL-CONNECT.md.
 //   POST /v1/social/connect/start   { tenantId, installId, installSecret, platform, codeChallenge, appState, appRedirect, variant? }
 //                                   -> { authUrl, state, variant }   403 addon_required, 503 platform_not_configured
 //   GET  /v1/social/callback/:route (instagram | instagram-login | tiktok | linkedin)  the platform's redirect target (HTML/302)
@@ -12,10 +14,20 @@ const express = require('express');
 const prisma = require('../db');
 const asyncHandler = require('../middleware/asyncHandler');
 const { installRequest } = require('./installRequest');
+const { ownerContext } = require('../social/owner');
 const relay = require('../social/relay');
 const P = require('../social/platforms');
 
 const router = express.Router();
+
+// Who is asking: an install (tenantId + installId + installSecret) or, with `ownerCert` + `machineHash` in the body, the
+// source owner's machine (src/social/owner.js: no install and no add-on needed). Sends the error itself and returns null.
+async function requester(req, res) {
+  const o = await ownerContext(prisma, req.body);
+  if (o && o.error) { res.status(o.error.status).json({ error: o.error.error, message: o.error.message }); return null; }
+  if (o) return o;
+  return installRequest(req, res);
+}
 
 const PAGE = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title>
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}main{max-width:420px}h1{font-size:20px;margin:0 0 8px}p{margin:0;opacity:.75}</style></head><body><main><h1>${title}</h1><p>${body}</p></main></body></html>`;
@@ -29,16 +41,17 @@ function sendError(res, e) {
 
 router.get('/platforms', asyncHandler(async (req, res) => {
   const tenantId = typeof req.query.tenantId === 'string' ? req.query.tenantId : '';
+  // No tenantId = the owner build (it has none); the answer is booleans only, so nothing is exposed.
   const tenant = tenantId && tenantId.length <= 64 ? await prisma.tenant.findUnique({ where: { id: tenantId } }) : null;
-  if (!tenant || tenant.status !== 'active') return res.status(404).json({ error: 'unknown_tenant', message: 'Unknown tenant.' });
+  if (tenantId !== '' && (!tenant || tenant.status !== 'active')) return res.status(404).json({ error: 'unknown_tenant', message: 'Unknown tenant.' });
   res.set('Cache-Control', 'no-store').json(relay.availability());
 }));
 
 router.post('/connect/start', asyncHandler(async (req, res) => {
-  const ctx = await installRequest(req, res);
+  const ctx = await requester(req, res);
   if (!ctx) return;
   try {
-    const r = await relay.start(prisma, { tenant: ctx.tenant, install: ctx.install, body: req.body });
+    const r = await relay.start(prisma, { tenant: ctx.tenant, install: ctx.install, owner: ctx.owner === true, body: req.body });
     res.set('Cache-Control', 'no-store').json({ authUrl: r.authUrl, state: r.state, platform: r.platform, variant: r.variant });
   } catch (e) { sendError(res, e); }
 }));
@@ -53,19 +66,19 @@ router.get('/callback/:route', asyncHandler(async (req, res) => {
 }));
 
 router.post('/connect/claim', asyncHandler(async (req, res) => {
-  const ctx = await installRequest(req, res);
+  const ctx = await requester(req, res);
   if (!ctx) return;
   try {
-    const r = await relay.claim(prisma, { tenant: ctx.tenant, install: ctx.install, body: req.body });
+    const r = await relay.claim(prisma, { tenant: ctx.tenant, install: ctx.install, owner: ctx.owner === true, body: req.body });
     res.set('Cache-Control', 'no-store').json(r);
   } catch (e) { sendError(res, e); }
 }));
 
 router.post('/refresh', asyncHandler(async (req, res) => {
-  const ctx = await installRequest(req, res);
+  const ctx = await requester(req, res);
   if (!ctx) return;
   try {
-    const r = await relay.refresh(prisma, { tenant: ctx.tenant, install: ctx.install, body: req.body });
+    const r = await relay.refresh(prisma, { tenant: ctx.tenant, install: ctx.install, owner: ctx.owner === true, body: req.body });
     res.set('Cache-Control', 'no-store').json(r);
   } catch (e) { sendError(res, e); }
 }));

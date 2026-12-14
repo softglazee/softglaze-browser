@@ -70,7 +70,11 @@
     "copy": "Sao chép",
     "copied": "Đã sao chép",
     "save": "Lưu khóa",
-    "saved": "Đã lưu."
+    "saved": "Đã lưu.",
+    "connectTitle": "Địa chỉ dịch vụ kết nối",
+    "connectHelp": "Instagram, TikTok và LinkedIn kết nối qua dịch vụ kết nối của SoftGlaze. Chỉ Super Admin thấy mục này. Hãy giữ mặc định trừ khi bạn tự chạy máy chủ.",
+    "connectLabel": "Địa chỉ",
+    "connectReset": "Dùng mặc định"
   },
   "errors": {
     "generic": "Đã xảy ra lỗi. Hãy thử lại.",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "Tài khoản Instagram này không phải tài khoản chuyên nghiệp (Doanh nghiệp hoặc Nhà sáng tạo). Hãy đổi trong cài đặt Instagram rồi kết nối lại.",
     "SOCIAL_PLATFORM_REFUSED": "Nền tảng đã dừng kết nối. Hãy thử lại.",
     "SOCIAL_OFFLINE": "Không thể kết nối tới dịch vụ kết nối của SoftGlaze. Kiểm tra internet rồi thử lại.",
-    "SOCIAL_HANDOFF_EXPIRED": "Kết nối đã hết hạn hoặc đã được dùng. Hãy kết nối lại."
+    "SOCIAL_HANDOFF_EXPIRED": "Kết nối đã hết hạn hoặc đã được dùng. Hãy kết nối lại.",
+    "SOCIAL_OWNER_REFUSED": "Dịch vụ kết nối không chấp nhận chứng chỉ chủ sở hữu của máy tính này.",
+    "SOCIAL_BAD_ADDRESS": "Nhập địa chỉ web bắt đầu bằng https:// và không có đường dẫn, ví dụ https://api.softglaze.com."
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "Mở lại trang thanh toán",
     "paid": "Đã nhận thanh toán. Tiện ích bổ sung của bạn đã hoạt động.",
     "planNeeded": "Tiện ích bổ sung cần gói Pro hoặc Enterprise còn hiệu lực. Hãy mua gói trước."
+  },
+  "owner": {
+    "badge": "Quyền chủ sở hữu",
+    "body": "Bạn là Super Admin. Social Publisher đã có sẵn trong bản này, không giới hạn số tài khoản, nên không cần mua gì."
   }
 }

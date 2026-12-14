@@ -488,6 +488,19 @@ and `provision-tenant.js` for new ones); yearly = 10 x monthly:
 | `POST /v1/admin/addons` | add-on fields → `201 { addon }`; `409 addon_exists` |
 | `PATCH /v1/admin/addons/:key` | any fields except `key` (`{ "amount": 2500 }`, `{ "active": false }`) → `{ addon, changed }`; audit-logged |
 
+**Complimentary grants** (give the add-on free to staff, testers or partners; audit-logged as `addon.grant` / `addon.grant.revoke`):
+
+| Endpoint | Does |
+|---|---|
+| `POST /v1/admin/addons/grants` | `{ installId, addonKey, months (1-120), note? (<=120) }` → `201 { grant }`; `400 validation_failed`, `404` unknown install or add-on. The term stacks on a live grant of the same add-on. The grant takes the add-on's `maxAccounts` |
+| `GET /v1/admin/addons/grants?installId=<id>` | `{ items: [grant] }`, newest first |
+| `DELETE /v1/admin/addons/grants/:id` | ends the grant now (`status: canceled`) → `{ grant }`; `404` |
+
+`grant` = `{ id, installId, addonKey, kind, maxAccounts, status, currentPeriodEnd, complimentary, note, createdAt, updatedAt }`
+(`complimentary: true` = given by the admin, not paid). The add-on reaches the app in the install's next paid lease (the install
+still needs a Pro or Enterprise licence for `addons` to be in the lease). The owner's own machine needs no grant: see
+SOCIAL-CONNECT.md, "Owner access".
+
 A change reaches `GET /v1/addons/public` at once and applies to new purchases only: a grant keeps the `maxAccounts` it was bought with.
 There is no delete; set `active: false`. Add-ons are one-time terms (a term stacks on the end of the current one, no auto-renew):
 with Stripe each add-on needs a ONE-TIME Price whose lookup key is `social_25_monthly`, `social_25_yearly`, `social_100_monthly`,

@@ -9,6 +9,7 @@ import SocialAddonCard from '@/components/SocialAddonCard.jsx';
 import SocialTabs from '@/components/social/SocialTabs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
 import QueueTab from '@/components/social/QueueTab.jsx';
+import { ConnectAddressField, OwnerAccessCard } from '@/components/SocialOwnerAccess.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
 const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
@@ -131,19 +132,20 @@ function DeveloperKeys({ status, onSaved, t, errText }) {
   const [xPort, setXPort] = useState('');
   const [gId, setGId] = useState('');
   const [gSecret, setGSecret] = useState('');
+  const [addr, setAddr] = useState(''); // Super Admin only: the connect service address
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const [err, setErr] = useState('');
   useEffect(() => {
-    softglazeApi.social.getCredentials().then((v) => { setView(v); setXId(v.x.clientId); setXPort(String(v.x.port)); setGId(v.google.clientId); }).catch((e) => setErr(errText(e)));
+    softglazeApi.social.getCredentials().then((v) => { setView(v); setXId(v.x.clientId); setXPort(String(v.x.port)); setGId(v.google.clientId); if (v.connect) setAddr(v.connect.address); }).catch((e) => setErr(errText(e)));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   async function save(e) {
     e.preventDefault();
     setBusy(true); setErr(''); setMsg('');
     try {
-      const patch = { x: { clientId: xId, port: xPort }, google: { clientId: gId, ...(gSecret ? { clientSecret: gSecret } : {}) } };
+      const patch = { x: { clientId: xId, port: xPort }, google: { clientId: gId, ...(gSecret ? { clientSecret: gSecret } : {}) }, ...(view && view.connect ? { connectAddress: addr } : {}) };
       const v = await softglazeApi.social.setCredentials(patch);
-      setView(v); setGSecret(''); setMsg(t('keys.saved')); onSaved();
+      setView(v); setGSecret(''); if (v.connect) setAddr(v.connect.address); setMsg(t('keys.saved')); onSaved();
     } catch (ex) { setErr(errText(ex)); } finally { setBusy(false); }
   }
   const redirect = view ? view.x.redirectUri : status.xRedirectUri;
@@ -175,6 +177,7 @@ function DeveloperKeys({ status, onSaved, t, errText }) {
           <label className="block"><span className="text-[12px] font-semibold text-foreground">{t('keys.googleSecret')}</span>
             <input className={fieldCls} type="password" value={gSecret} onChange={(e) => setGSecret(e.target.value)} autoComplete="off" placeholder={view && view.google.hasSecret ? t('keys.secretKept') : ''} /></label>
         </fieldset>
+        <ConnectAddressField connect={view && view.connect} value={addr} onChange={setAddr} t={t} />
         <div className="flex flex-wrap items-center gap-3">
           <button type="submit" className={primaryBtn} disabled={busy}>{busy && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}{t('keys.save')}</button>
           <p role="status" className="text-[12.5px] text-muted-foreground">{msg}</p>
@@ -230,7 +233,7 @@ export default function SocialPage() {
 
   const errText = useCallback((e) => {
     const code = e && e.code;
-    const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED', 'SOCIAL_NOT_SET_UP', 'SOCIAL_NO_INSTAGRAM_ACCOUNT', 'SOCIAL_INSTAGRAM_NOT_PROFESSIONAL', 'SOCIAL_PLATFORM_REFUSED', 'SOCIAL_OFFLINE', 'SOCIAL_HANDOFF_EXPIRED'];
+    const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED', 'SOCIAL_NOT_SET_UP', 'SOCIAL_NO_INSTAGRAM_ACCOUNT', 'SOCIAL_INSTAGRAM_NOT_PROFESSIONAL', 'SOCIAL_PLATFORM_REFUSED', 'SOCIAL_OFFLINE', 'SOCIAL_HANDOFF_EXPIRED', 'SOCIAL_OWNER_REFUSED', 'SOCIAL_BAD_ADDRESS'];
     if (known.includes(code)) return t(`errors.${code}`);
     return (e && e.message) || t('errors.generic');
   }, [t]);
@@ -330,7 +333,7 @@ export default function SocialPage() {
             </div>
           )}
           <div className="grid gap-4 lg:grid-cols-2 items-start">
-            <SocialAddonCard t={t} lang={i18n.language} offers={offers} addon={status.addon} canBuy={Boolean(status.canBuy)} onChanged={load} errText={errText} />
+            {status.owner ? <OwnerAccessCard t={t} /> : <SocialAddonCard t={t} lang={i18n.language} offers={offers} addon={status.addon} canBuy={Boolean(status.canBuy)} onChanged={load} errText={errText} />}
             <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
           </div>
           </div>

@@ -70,7 +70,11 @@
     "copy": "コピー",
     "copied": "コピーしました",
     "save": "キーを保存",
-    "saved": "保存しました。"
+    "saved": "保存しました。",
+    "connectTitle": "接続サービスのアドレス",
+    "connectHelp": "Instagram、TikTok、LinkedInはSoftGlazeの接続サービス経由で接続します。この項目はスーパー管理者だけに表示されます。自前のサーバーを使う場合以外は既定のままにしてください。",
+    "connectLabel": "アドレス",
+    "connectReset": "既定に戻す"
   },
   "errors": {
     "generic": "問題が発生しました。もう一度お試しください。",
@@ -90,7 +94,9 @@
     "SOCIAL_INSTAGRAM_NOT_PROFESSIONAL": "このInstagramアカウントはプロフェッショナル(ビジネスまたはクリエイター)ではありません。Instagramの設定で切り替えてから、もう一度接続してください。",
     "SOCIAL_PLATFORM_REFUSED": "プラットフォームが接続を中止しました。もう一度お試しください。",
     "SOCIAL_OFFLINE": "SoftGlazeの接続サービスに接続できません。インターネット接続を確認して、もう一度お試しください。",
-    "SOCIAL_HANDOFF_EXPIRED": "接続の有効期限が切れたか、すでに使用されています。もう一度接続してください。"
+    "SOCIAL_HANDOFF_EXPIRED": "接続の有効期限が切れたか、すでに使用されています。もう一度接続してください。",
+    "SOCIAL_OWNER_REFUSED": "接続サービスがこのコンピューターのオーナー証明書を受け付けませんでした。",
+    "SOCIAL_BAD_ADDRESS": "https:// で始まりパスを含まないWebアドレスを入力してください(例: https://api.softglaze.com)。"
   },
   "limit": {
     "social": {
@@ -116,5 +122,9 @@
     "reopen": "支払いページをもう一度開く",
     "paid": "お支払いを確認しました。アドオンが有効になりました。",
     "planNeeded": "アドオンには有効なProまたはEnterpriseプランが必要です。先にプランを購入してください。"
+  },
+  "owner": {
+    "badge": "オーナーアクセス",
+    "body": "あなたはスーパー管理者です。このビルドではSocial Publisherがアカウント数の上限なしで含まれているため、購入は不要です。"
   }
 }

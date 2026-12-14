@@ -79,6 +79,7 @@ module.exports = {
   isTenantBuild,
   verifyOwnerCert,
   ownerCertPath,
+  readOwnerCert,
   checkOwnerCertFile,
   isCertifiedSuperAdmin
 };
