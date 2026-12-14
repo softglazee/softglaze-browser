@@ -30,6 +30,10 @@ function issueLease(tenant, license, nowMs, opts = {}) {
     // Enterprise Lifetime only (src/plans/entitlement.js seatsUnlimited): no team-member cap. Omitted otherwise, so
     // every other lease is byte-for-byte what it was; apps before 1.0.32 ignore the claim and keep the tier's 25.
     ...(opts.unlimitedSeats === true ? { unlimitedSeats: true } : {}),
+    // Add-ons the install has bought and still has time on (src/addons/service.js leaseAddons):
+    // [{ key: 'social', maxAccounts: number|null, exp: unix seconds }]. Omitted when there are none, so every lease
+    // without an add-on is byte-for-byte what it was; apps that do not know the claim ignore it.
+    ...(Array.isArray(opts.addons) && opts.addons.length ? { addons: opts.addons } : {}),
     ...(opts.mid ? { mid: String(opts.mid) } : {}),
     iat: Math.floor(now / 1000),
     exp: Math.floor(exp / 1000),

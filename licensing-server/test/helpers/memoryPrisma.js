@@ -10,6 +10,8 @@ const UNIQUE = {
   tenant: [],
   tenantPaymentConfig: [['tenantId', 'provider']],
   plan: [['tenantId', 'key']],
+  addon: [['tenantId', 'key']],
+  addonGrant: [],
   install: [['tenantId', 'machineId']],
   license: [],
   payment: [],
@@ -55,6 +57,8 @@ const UNIQUE = {
 const ID_FIELD = { jobLock: 'name' };
 
 const DEFAULTS = {
+  addon: () => ({ kind: 'social', maxAccounts: null, currency: 'USD', interval: 'month', months: 1, active: true, sortOrder: 0, description: null }),
+  addonGrant: () => ({ kind: 'social', maxAccounts: null, status: 'active', providerRef: null }),
   plan: () => ({ tier: 'pro', currency: 'USD', interval: 'month', months: 1, recurring: false, active: true, highlight: false, sortOrder: 0, features: null, limits: null, description: null }),
   install: () => ({ account: null, secretHash: null, machineHash: null, machineBoundAt: null, lastSeenAt: null, customerId: null, appVersion: null, channel: null }),
   license: () => ({ account: null, installId: null, tier: 'pro', plan: null, status: 'active', currentPeriodEnd: null, providerRef: null, rebindCount: 0, rebindWindowStart: null, customerId: null, complimentary: false, source: null, note: null, revokedAt: null, revokedReason: null }),
@@ -115,8 +119,8 @@ const DEFAULTS = {
     movedAt: null, firstClaimAt: new Date(), lastClaimAt: null, lastCheckedAt: null, lastCheckError: null
   })
 };
-const HAS_UPDATED_AT = new Set(['affiliateAccount', 'commission', 'payout', 'plan', 'license', 'customer', 'emailTemplate', 'emailOutbox', 'setting', 'segment', 'metricSnapshot', 'tenantPaymentConfig', 'storeEntitlement', 'partnerDeal', 'syncWorkspace', 'syncRecord']);
-const HAS_CREATED_AT = new Set(['tenant', 'plan', 'install', 'license', 'payment', 'licenseCode', 'customer', 'customerEvent', 'emailVerification',
+const HAS_UPDATED_AT = new Set(['addon', 'addonGrant', 'affiliateAccount', 'commission', 'payout', 'plan', 'license', 'customer', 'emailTemplate', 'emailOutbox', 'setting', 'segment', 'metricSnapshot', 'tenantPaymentConfig', 'storeEntitlement', 'partnerDeal', 'syncWorkspace', 'syncRecord']);
+const HAS_CREATED_AT = new Set(['addon', 'addonGrant', 'tenant', 'plan', 'install', 'license', 'payment', 'licenseCode', 'customer', 'customerEvent', 'emailVerification',
   'emailTemplate', 'emailOutbox', 'adminKey', 'segment', 'metricSnapshot', 'storeEntitlement', 'identity', 'authState', 'authCode', 'authSession', 'mobileDevice', 'partnerDeal', 'syncWorkspace', 'syncDevice', 'syncEnrolment',
   'affiliateAccount', 'affiliateClick', 'affiliateDownload', 'referral', 'commission', 'payout', 'payoutItem', 'affiliateFlag', 'checkoutRecovery', 'recoverySuppression', 'checkoutFeedback']);
 

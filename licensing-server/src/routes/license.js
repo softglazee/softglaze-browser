@@ -1,6 +1,8 @@
 'use strict';
 // POST /v1/license { tenantId, installId, installSecret, machineHash, appVersion?, channel?, usage? } ->
-//   paid:  { lease, exp, tier, currentPeriodEnd, type: 'paid', plan, limits }
+//   paid:  { lease, exp, tier, currentPeriodEnd, type: 'paid', plan, limits, addons }
+//          addons: [{ key: 'social', maxAccounts: number | null, exp: unix seconds }] (active add-ons only, [] when none;
+//          the same array is signed into the lease as payload.addons, which is omitted when empty)
 //   trial: { lease, exp, tier, type: 'trial', trialEndsAt, currentPeriodEnd, plan: 'trial', limits }
 //   Free:  { lease: null, status, trialEndsAt?, free: true, plan: 'free', tier: 'free', limits, usageFlags? }
 //   lock:  { lease: null, status, trialEndsAt?, free: false, lockReason: 'revoked' | 'refunded' }
@@ -24,6 +26,7 @@ const { trialLeaseFor } = require('../trials/ledger');
 const { touchInstall } = require('../customers/sync');
 const { pickLeaseLicence, accountLicencesFor } = require('../licensing');
 const { freeLimits } = require('../plans/service');
+const { leaseAddons } = require('../addons/service');
 const { limitsForLicence, seatsUnlimited, lockReasonFor, parseUsage, checkFreeUsage } = require('../plans/entitlement');
 
 const router = express.Router();
@@ -66,10 +69,12 @@ router.post('/', asyncHandler(async (req, res) => {
     return res.json({ ...base, free: true, plan: 'free', tier: 'free', limits, ...(usageFlags.length ? { usageFlags } : {}) });
   }
 
-  const lease = issueLease(tenant, lic, now, { mid: install.machineHash, unlimitedSeats: await seatsUnlimited(prisma, tenant.id, lic, now) });
+  // Add-ons (Social Publisher) ride on a paid lease only: signed into it and repeated beside it for the app to show.
+  const addons = await leaseAddons(prisma, tenant.id, install.id, now);
+  const lease = issueLease(tenant, lic, now, { mid: install.machineHash, unlimitedSeats: await seatsUnlimited(prisma, tenant.id, lic, now), addons });
   res.json({
     lease: lease.token, exp: lease.exp, tier: lease.tier, currentPeriodEnd: lic.currentPeriodEnd, type: 'paid',
-    plan: lic.plan || lease.tier, limits: await limitsForLicence(prisma, tenant.id, lic)
+    plan: lic.plan || lease.tier, limits: await limitsForLicence(prisma, tenant.id, lic), addons
   });
 }));
 

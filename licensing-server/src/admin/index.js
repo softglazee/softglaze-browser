@@ -31,6 +31,7 @@ router.use('/customers', require('./routes/customers'));
 router.use('/licenses', require('./routes/licenses'));
 router.use('/payments', require('./routes/payments'));
 router.use('/plans', require('./routes/plans'));
+router.use('/addons', require('./routes/addons'));
 router.use('/email', require('./routes/email'));
 router.use('/metrics', require('./routes/metrics'));
 router.use('/store', require('./routes/store'));

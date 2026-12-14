@@ -202,7 +202,7 @@ Legitimate PC change, two ways:
 |---|---|---|---|
 | GET | `/health` | — | liveness |
 | POST | `/v1/register` | tenant-scoped | register an install |
-| POST | `/v1/checkout` | tenant-scoped | create a hosted payment session |
+| POST | `/v1/checkout` | tenant-scoped | create a hosted payment session (`planKey`, or `addonKey` + `installId` for an add-on) |
 | POST | `/v1/webhooks/{stripe,paypal,cryptomus,safepay}/:tenantId` | provider signature | provision on payment |
 | POST | `/v1/license` | tenant-scoped | issue a signed lease (machine-bound) |
 | POST | `/v1/license/transfer` | install secret + proof of purchase | move a licence to a new PC (2 per 30 days) |
@@ -216,9 +216,10 @@ Legitimate PC change, two ways:
 | POST | `/v1/account/status` | install secret | does this install have a customer whose email we verified? (app 1.0.23 asks on every start) |
 | POST | `/v1/trial/start` | install secret + machine hash | server-side trial: signed trial lease or 409 `trial_used` |
 | GET | `/v1/plans/public?tenantId=` | none (CORS open, 60 s cache) | active plans and prices (cents) |
+| GET | `/v1/addons/public?tenantId=` | none (CORS open, 60 s cache) | active add-on offers (Social Publisher tiers) and prices (cents) |
 | GET | `/v1/checkout/methods?tenantId=` | none (CORS open, 60 s cache) | payment providers the app offers, and the Microsoft Store sales switch |
 | GET/POST | `/v1/email/unsubscribe?t=` | signed token | unsubscribe page and RFC 8058 one-click |
-| * | `/v1/admin/*` | tenant API key or scoped admin key | customers, licences, payments, plans, email, metrics, audit: docs/ADMIN-API.md |
+| * | `/v1/admin/*` | tenant API key or scoped admin key | customers, licences, payments, plans, add-ons, email, metrics, audit: docs/ADMIN-API.md |
 
 ### Provider credentials (`/v1/tenant/payment-config`)
 All keys are sealed at rest; configure the webhook URL it returns in the provider dashboard.

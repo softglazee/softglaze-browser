@@ -26,7 +26,14 @@ const DEFAULT_LOOKUP_KEYS = Object.freeze({
   'pro-lifetime': 'pro_lifetime',
   enterprise: 'enterprise_monthly',
   'enterprise-yearly': 'enterprise_yearly',
-  'enterprise-lifetime': 'enterprise_lifetime'
+  'enterprise-lifetime': 'enterprise_lifetime',
+  // Add-ons (src/addons/service.js): one-time Prices, one term each (they never auto-renew).
+  'social-25': 'social_25_monthly',
+  'social-25-yearly': 'social_25_yearly',
+  'social-100': 'social_100_monthly',
+  'social-100-yearly': 'social_100_yearly',
+  'social-unlimited': 'social_unlimited_monthly',
+  'social-unlimited-yearly': 'social_unlimited_yearly'
 });
 
 // Website only: a monthly or yearly plan bought on the website is one payment for one term (an activation
@@ -144,6 +151,8 @@ async function createCheckout({ secretKey, tenantId, plan, installId, account, w
   const stripe = client(secretKey);
   const price = web && isTermPlan(plan) ? await resolveWebTermPrice(stripe, plan, lookupKeys) : await resolvePrice(stripe, plan, lookupKeys);
   const recurring = price.type === 'recurring';
+  // An add-on is a fixed term granted by the webhook from the Payment row; a subscription Price would never grant it.
+  if (plan.addon && recurring) throw new StripeCheckoutError('stripe_price_mismatch', `The Stripe price for the add-on "${plan.key}" must be a one-time price.`);
   if (web && recurring) throw new StripeCheckoutError('install_required', 'This plan can only be bought in the app.', 400);
 
   const metadata = {

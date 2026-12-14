@@ -110,6 +110,17 @@ async function claimPendingPayment(tenant, provider, providerRef, db = prisma) {
 async function provisionFromPaymentRef(tenant, provider, providerRef, fallback = {}, db = prisma) {
   const payment = await claimPendingPayment(tenant, provider, providerRef, db);
   if (!payment) return { provisioned: false };
+  // An add-on purchase (src/addons/service.js): a term on the install's add-on grant, never a licence.
+  if (payment.method === 'addon') {
+    const addons = require('./addons/service');
+    const addon = payment.plan ? await db.addon.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: payment.plan } } }) : null;
+    if (!addon || !payment.installId) {
+      console.warn(`[licensing] payment ${payment.id}: add-on ${payment.plan || '?'} not granted (${addon ? 'no install' : 'unknown add-on'}); refund it by hand.`);
+      return { provisioned: false };
+    }
+    await addons.grantAddonTerm(tenant.id, { installId: payment.installId, addon, providerRef }, db);
+    return { provisioned: true, addon: addon.key };
+  }
   const planKey = payment.plan || fallback.planKey || null;
   const plan = planKey
     ? await db.plan.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: planKey } } })
@@ -215,6 +226,7 @@ async function revokeForRefund(tenant, { provider, sessionRef, subscriptionId },
       const won = await db.payment.updateMany({ where: { id: payment.id, status: 'paid' }, data: { status: 'refunded', refundedAt: new Date(now) } });
       if (!won || won.count !== 1) return { changed: false };
       await require('./affiliate/commissions').onPaymentRefunded(db, tenant.id, payment, { reason: 'payment refunded or charged back' });
+      if (payment.method === 'addon') return require('./addons/service').revokeAddonPayment(db, tenant.id, payment, now);
       const plan = payment.plan
         ? await db.plan.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: payment.plan } } })
         : null;

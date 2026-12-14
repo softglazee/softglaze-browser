@@ -5,7 +5,7 @@ noted. Dates are ISO 8601 in UTC. **Money is always an integer in minor units (c
 
 Contents: [Conventions](#conventions) · [Auth](#authentication) · [Customers](#customers) ·
 [Trials and installs](#trials-and-installs) · [Licences](#licences) · [Payments](#payments) ·
-[Plans](#plans) · [Free plan and partner deals](#free-plan) · [Email](#email) · [Segments](#segments) · [Settings](#settings) ·
+[Plans](#plans) · [Add-ons](#add-ons-social-publisher) · [Free plan and partner deals](#free-plan) · [Email](#email) · [Segments](#segments) · [Settings](#settings) ·
 [Metrics](#metrics) (with the maths) · [Audit log](#audit-log) · [Diagnostics](#diagnostics) ·
 [App 1.0.23: sign-up required, lead fields, payment switches](#app-1023-sign-up-required-lead-fields-payment-switches) ·
 [Public endpoints (app and website)](#public-endpoints-app-and-website) · [Privacy and retention](#privacy-and-retention)
@@ -461,6 +461,69 @@ reported (at most 35 days), still unverified. Errors: `409 not_pending`, `409 ex
 
 `{ "reason": "..." }`: ends access now (status `revoked`, licence `canceled`). Microsoft is not told: refunds
 of Store purchases go through Microsoft. Errors: `409 not_active`.
+
+---
+
+## Add-ons (Social Publisher)
+
+Add-ons are extras bought on top of a paid Pro or Enterprise licence. They are separate from plans: the `Addon` table is
+the catalogue (prices are data here, never in the app) and `AddonGrant` is what an install bought. First kind: `social`
+(Social Publisher), sold by number of connected accounts. Seeded for every tenant (migration `20261215120000_social_addons`,
+and `provision-tenant.js` for new ones); yearly = 10 x monthly:
+
+| key | maxAccounts | amount | interval |
+|---|---|---|---|
+| `social-25` / `social-25-yearly` | 25 | 1900 / 19000 | month / year |
+| `social-100` / `social-100-yearly` | 100 | 4900 / 49000 | month / year |
+| `social-unlimited` / `social-unlimited-yearly` | null (unlimited) | 9900 / 99000 | month / year |
+
+**Add-on fields**: `key` (1-60 of `a-z 0-9 - _`, fixed once created), `kind` (`social`), `name`, `maxAccounts` (1-100000 or `null`
+= unlimited), `amount` (cents), `currency`, `interval` (`month` | `year`), `months` (term per payment, 1-120), `active`,
+`sortOrder`, `description`.
+
+| Endpoint | Does |
+|---|---|
+| `GET /v1/admin/addons` | `{ items: [Addon] }`, including inactive |
+| `GET /v1/admin/addons/:key` | `{ addon }` |
+| `POST /v1/admin/addons` | add-on fields → `201 { addon }`; `409 addon_exists` |
+| `PATCH /v1/admin/addons/:key` | any fields except `key` (`{ "amount": 2500 }`, `{ "active": false }`) → `{ addon, changed }`; audit-logged |
+
+A change reaches `GET /v1/addons/public` at once and applies to new purchases only: a grant keeps the `maxAccounts` it was bought with.
+There is no delete; set `active: false`. Add-ons are one-time terms (a term stacks on the end of the current one, no auto-renew):
+with Stripe each add-on needs a ONE-TIME Price whose lookup key is `social_25_monthly`, `social_25_yearly`, `social_100_monthly`,
+`social_100_yearly`, `social_unlimited_monthly`, `social_unlimited_yearly` (override per key with `checkout.stripeLookupKeys`), amount
+equal to the add-on's; a recurring Price is refused (`stripe_price_mismatch`). A refund of the payment takes the term back.
+
+### GET /v1/addons/public?tenantId=...[&kind=social]
+
+No auth. CORS open, `Cache-Control: public, max-age=60`, cached 60 s in the server. Active add-ons, by `sortOrder` then price.
+
+```json
+[{ "key": "social-25", "kind": "social", "name": "Social Publisher 25", "maxAccounts": 25, "amount": 1900,
+   "amountDecimal": "19.00", "currency": "USD", "interval": "month", "months": 1 }]
+```
+
+Errors: `400 bad_request` (no tenantId), `404 unknown_tenant`.
+
+### POST /v1/checkout with addonKey
+
+Same request as a plan checkout, with `addonKey` instead of `planKey` and the `installId` (no website purchase):
+`{ tenantId, addonKey: "social-25", installId, provider }` → `{ url, ref, provider }`. The Payment is recorded with
+`method: "addon"` and `plan` = the add-on key; the provider webhook (Stripe, PayPal, Safepay, Cryptomus) then writes the grant. Errors:
+`409 paid_plan_required` (the install has no active paid Pro/Enterprise licence; a trial or Free install does not count),
+`404 unknown_addon`, `404 unknown_install`, `400 install_required`.
+
+### Add-ons in the licence lease
+
+`POST /v1/license` on a paid lease answers `addons` next to `lease`, and signs the same array into the lease payload as `addons`
+(omitted from the payload when empty; the response field is `[]`). Only active add-ons, one entry per kind (the one with the most accounts):
+
+```json
+{ "addons": [{ "key": "social", "maxAccounts": 25, "exp": 1797340800 }] }
+```
+
+`maxAccounts` is a number or `null` (unlimited); `exp` is Unix seconds, the end of the paid term. Add-ons come only with a paid lease: a
+trial, Free or ended plan gets none. Apps that do not know the claim ignore it.
 
 ---
 
