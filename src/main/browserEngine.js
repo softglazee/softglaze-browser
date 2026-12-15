@@ -2624,7 +2624,9 @@ function isPrivateHost(host) {
     return false;
   }
   if (h === '::1') return true;
-  if (/^(fc|fd|fe80)/.test(h)) return true; // IPv6 ULA / link-local
+  // IPv6 ULA / link-local: only for an IPv6 literal (it has a colon). Before, any NAME starting with fc/fd
+  // (fcbarcelona.com, fdic.gov) counted as local and was blocked.
+  if (h.includes(':') && /^(fc|fd|fe80)/.test(h)) return true;
   return false;
 }
 
@@ -2643,6 +2645,46 @@ function buildWebsiteRules(browserSettings) {
       return this.list.some((rule) => host === rule || host.endsWith('.' + rule) || host.includes(rule));
     }
   };
+}
+
+// Local-network block without slowing every page down. Before, "Local network access: off" turned on
+// puppeteer request interception for the whole page: every request of every page (images, scripts,
+// video segments) was paused, sent to the app and released one by one, and puppeteer also switches the
+// HTTP cache off while it intercepts. Big sites (TikTok, Instagram, Gmail) queued requests for seconds
+// and tabs could hang. Now each tab, frame and worker pauses ONLY the requests whose URL looks local
+// (CDP Fetch patterns, plain wildcards over the whole URL), the exact host is checked with
+// isPrivateHost, and the request is failed or let through. Everything else never leaves Chrome and
+// the cache stays on. A wildcard can also catch a public URL that only mentions such an address
+// (?u=http://10.0.0.1/): that one request is checked and continued, never blocked.
+// (Network.setBlockedURLs was tried first, on Chrome 158: its URLPattern form cannot match IPv4 ranges,
+// its wildcard form blocks such public URLs too, and neither reaches workers.)
+const LOCAL_NETWORK_FETCH_PATTERNS = Object.freeze([
+  '*://localhost/*', '*://localhost:*', '*://*.localhost/*', '*://*.localhost:*',
+  '*://*.local/*', '*://*.local:*',
+  '*://0.*', '*://10.*', '*://127.*', '*://169.254.*', '*://172.1?.*', '*://172.2?.*', '*://172.3?.*', '*://192.168.*',
+  '*://[*'
+].map((urlPattern) => Object.freeze({ urlPattern, requestStage: 'Request' })));
+
+// The decision for one paused request: true = block it (a local host), false = let it go.
+function isLocalNetworkUrl(url) {
+  let host = '';
+  try { host = new URL(String(url || '')).hostname; } catch (e) { return false; }
+  return isPrivateHost(host);
+}
+
+// Wires the local-network block into one CDP session (a tab, frame or worker). Returns the
+// Fetch.enable params to send; the handler answers every paused request exactly once, also on error.
+function localNetworkGuard(session) {
+  const onPaused = async (ev) => {
+    const requestId = ev && ev.requestId;
+    if (!requestId) return;
+    let block = false;
+    try { block = isLocalNetworkUrl(ev.request && ev.request.url); } catch (e) { block = false; }
+    if (block) await session.send('Fetch.failRequest', { requestId, errorReason: 'AddressUnreachable' }).catch(() => {});
+    else await session.send('Fetch.continueRequest', { requestId }).catch(() => {});
+  };
+  if (session && typeof session.on === 'function') session.on('Fetch.requestPaused', onPaused);
+  return { onPaused, params: { patterns: LOCAL_NETWORK_FETCH_PATTERNS.map((p) => ({ ...p })) } };
 }
 
 async function writeManagedPolicies(userDataDir, browserSettings) {
@@ -3502,6 +3544,9 @@ const AUTO_ATTACH_PARAMS = Object.freeze({ autoAttach: true, waitForDebuggerOnSt
 // but never runs it (Blink injects from InspectorPageAgent::DidCreateMainWorldContext, which only
 // fires for an enabled agent). Page, frame and worker sessions auto-attach their own children
 // (frames, dedicated workers) through the same handler.
+// Targets that load from the network themselves and so get the local-network block.
+const LOCAL_GUARD_TYPES = new Set(['page', 'iframe', 'worker', 'shared_worker', 'service_worker']);
+
 function attachFingerprintToNewTargets(session, conn, ctx = {}) {
   const {
     fpConfig = {},
@@ -3513,7 +3558,10 @@ function attachFingerprintToNewTargets(session, conn, ctx = {}) {
     onPrepared = null,
     // A tab waits at most this long for the setup replies before it is resumed anyway.
     resumeAfterMs = 1500,
-    callTimeoutMs = 4000
+    callTimeoutMs = 4000,
+    // Website setting "Local network access" off: every website tab, frame and worker gets the fast
+    // local-network block (localNetworkGuard) before it runs.
+    blockLocalNetwork = false
   } = ctx;
   const prepared = (info) => {
     if (info.type !== 'page' || typeof onPrepared !== 'function') return;
@@ -3555,6 +3603,10 @@ function attachFingerprintToNewTargets(session, conn, ctx = {}) {
     const internalTarget = !isPageish && /^(chrome|chrome-extension|chrome-untrusted|devtools):/i.test(String(info.url || ''));
     // fpLate is read now, not when the handler was made: it fills in after launch.
     if (!internalTarget) steps.push(...targetFingerprintCommands(kind, fpConfig, fpLate));
+    if (blockLocalNetwork && !internalTarget && child && LOCAL_GUARD_TYPES.has(kind)) {
+      const guard = localNetworkGuard(child);
+      steps.push({ method: 'Fetch.enable', params: guard.params });
+    }
     if (hasChildren) steps.push({ method: 'Target.setAutoAttach', params: { ...AUTO_ATTACH_PARAMS } });
 
     // waitForDebuggerOnStart holds every new target; it must be resumed or the tab hangs at about:blank.
@@ -4277,6 +4329,7 @@ async function launchProfileSessionNow(options = {}) {
     attachFingerprintToNewTargets(rootCdp, rootCdp.connection(), {
       fpConfig,
       fpLate,
+      blockLocalNetwork: buildWebsiteRules(browserSettings).blockLocal,
       injectSource: fpInjectSource,
       onPrepared: (targetId) => preparedTabs.mark(targetId),
       onInjectFailed: (info, methods) => console.error('[SG][fingerprint] new-tab injection FAILED (' + methods.join(', ') + ') - this tab may expose the REAL GPU/RAM/WebRTC. profile',
@@ -4451,7 +4504,11 @@ async function launchProfileSessionNow(options = {}) {
       // One interception handler, enabled only when needed: disableVideos aborts media (saves proxy
       // traffic), localNetworkAccess blocks LAN/loopback probing, blockAccess applies the host list.
       const webRules = buildWebsiteRules(browserSettings);
-      const needFilter = browserSettings.disableVideos || webRules.blockLocal || webRules.accessEnabled;
+      // The local-network block alone no longer needs this: the auto-attach gives every tab, frame and
+      // worker the fast block (localNetworkGuard). Only when the auto-attach could not be set up does it
+      // fall back to filtering here. Video blocking and the website list still need the full filter.
+      const localHere = webRules.blockLocal && !cdpAutoAttach;
+      const needFilter = browserSettings.disableVideos || localHere || webRules.accessEnabled;
       if (needFilter) {
         await targetPage.setRequestInterception(true);
         targetPage.on('request', (req) => {
@@ -4460,7 +4517,7 @@ async function launchProfileSessionNow(options = {}) {
             let host = '';
             try { host = new URL(req.url()).hostname.toLowerCase(); } catch (e) { host = ''; }
             if (host) {
-              if (webRules.blockLocal && isPrivateHost(host)) return req.abort();
+              if (webRules.blockLocal && isPrivateHost(host)) return req.abort(); // also with the guard: harmless, same rule
               if (webRules.accessEnabled) {
                 const listed = webRules.hostListed(host);
                 if (webRules.accessMode === 'blocklist' && listed) return req.abort();
@@ -5971,6 +6028,9 @@ module.exports = {
   createPreparedTargets,
   holdNewTabDocuments,
   DOCUMENT_HOLD_PATTERNS,
+  LOCAL_NETWORK_FETCH_PATTERNS,
+  isLocalNetworkUrl,
+  localNetworkGuard,
   macroRecorderClientScript,
   syncCaptureClientScript,
   // Reused by the Firefox engine so both engines open the same SoftGlaze start page.

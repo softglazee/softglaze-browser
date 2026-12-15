@@ -68,7 +68,7 @@ function isLocalNetworkHost(host) {
     return false;
   }
   if (h === '::1') return true;
-  if (/^(fc|fd|fe80)/.test(h)) return true; // IPv6 ULA / link-local
+  if (h.includes(':') && /^(fc|fd|fe80)/.test(h)) return true; // IPv6 ULA / link-local (literals only)
   return false;
 }
 
@@ -83,7 +83,7 @@ function friendlyStepError(step, raw) {
   }
   // The profile's request filter aborts a local address, which Chromium reports as a bare
   // net::ERR_FAILED; say why instead.
-  if (step.type === 'goto' && /net::ERR_(FAILED|BLOCKED_BY_CLIENT)\b/.test(msg) && isLocalNetworkHost(hostOf(step.url))) {
+  if (step.type === 'goto' && /net::ERR_(FAILED|BLOCKED_BY_CLIENT|ADDRESS_UNREACHABLE)\b/.test(msg) && isLocalNetworkHost(hostOf(step.url))) {
     return LOCAL_NETWORK_BLOCKED;
   }
   if (/net::|ERR_/i.test(msg)) return `The page did not load: ${clip(msg, 200)}`;
