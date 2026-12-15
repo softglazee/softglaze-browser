@@ -35,7 +35,8 @@
     "Proxies": "Прокси",
     "Automation": "Автоматизация",
     "Workspace": "Пространство",
-    "Team": "Команда"
+    "Team": "Команда",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "Запуск профилей",
@@ -52,7 +53,12 @@
     "settings_manage": "Изменение настроек пространства",
     "vault_manage": "Управление хранилищем личностей",
     "members_manage": "Управление участниками команды",
-    "members_delete": "Удаление участников / смена ролей"
+    "members_delete": "Удаление участников / смена ролей",
+    "chat_use": "Пользоваться чатом и обсуждениями Team Hub",
+    "chat_channels": "Создавать каналы и отправлять их в архив",
+    "chat_announce": "Публиковать объявления",
+    "chat_moderate": "Скрывать и удалять сообщения других участников",
+    "tasks_assign": "Назначать задачи другим участникам"
   },
   "features": {
     "dashboard": "Главная (только страница)",
@@ -65,7 +71,8 @@
     "trash": "Корзина",
     "members": "Участники",
     "settings": "Настройки",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "Админы",

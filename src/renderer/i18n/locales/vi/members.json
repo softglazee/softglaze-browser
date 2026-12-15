@@ -31,7 +31,8 @@
     "Proxies": "Proxy",
     "Automation": "Tự động hóa",
     "Workspace": "Không gian làm việc",
-    "Team": "Nhóm"
+    "Team": "Nhóm",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "Mở hồ sơ",
@@ -48,7 +49,12 @@
     "settings_manage": "Thay đổi cài đặt không gian làm việc",
     "vault_manage": "Quản lý Kho danh tính",
     "members_manage": "Quản lý thành viên nhóm",
-    "members_delete": "Xóa thành viên / đổi vai trò"
+    "members_delete": "Xóa thành viên / đổi vai trò",
+    "chat_use": "Dùng trò chuyện và thảo luận của Team Hub",
+    "chat_channels": "Tạo và lưu trữ kênh",
+    "chat_announce": "Đăng thông báo",
+    "chat_moderate": "Ẩn hoặc xóa tin nhắn của thành viên khác",
+    "tasks_assign": "Giao công việc cho thành viên khác"
   },
   "features": {
     "dashboard": "Bảng điều khiển (chỉ trang)",
@@ -61,7 +67,8 @@
     "trash": "Thùng rác",
     "members": "Thành viên",
     "settings": "Cài đặt",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "Quản trị",

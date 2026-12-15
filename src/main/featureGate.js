@@ -21,6 +21,7 @@
 
 const permissions = require('./permissions');
 const { SOCIAL_ACTION_CHANNELS, ADDON_ACTION_CHANNELS } = require('./social/channels');
+const { TEAM_ACTION_CHANNELS } = require('./team/channels');
 
 const FEATURE_LABELS = Object.freeze({
   dashboard: 'Dashboard',
@@ -34,7 +35,8 @@ const FEATURE_LABELS = Object.freeze({
   trash: 'Trash',
   settings: 'Settings',
   social: 'Social Publisher',
-  addons: 'Add-ons'
+  addons: 'Add-ons',
+  team: 'Team Hub'
 });
 
 const FEATURE_CHANNELS = Object.freeze({
@@ -77,7 +79,8 @@ const FEATURE_CHANNELS = Object.freeze({
     'workspace:backup', 'workspace:restore', 'monetization:set-links', 'migration:start-transfer'
   ]),
   social: SOCIAL_ACTION_CHANNELS,
-  addons: ADDON_ACTION_CHANNELS
+  addons: ADDON_ACTION_CHANNELS,
+  team: TEAM_ACTION_CHANNELS
 });
 
 const CHANNEL_FEATURE = new Map();

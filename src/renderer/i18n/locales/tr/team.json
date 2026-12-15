@@ -1,0 +1,368 @@
+{
+  "nav": {
+    "team": "Ekip"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "Ekip",
+    "description": "İşi, işin olduğu yerde konuşun. Mesajlar, diğer üye bu bilgisayarda oturum açtığında görülür.",
+    "loading": "Team Hub yükleniyor..."
+  },
+  "tabs": {
+    "inbox": "Gelen kutusu",
+    "channels": "Kanallar",
+    "direct": "Doğrudan mesajlar",
+    "tasks": "Görevler",
+    "announcements": "Duyurular",
+    "search": "Ara"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub ekipler içindir",
+      "body": "Ekibinizle üzerinde çalıştığınız profilin hemen yanında konuşun: profillerde, proxy'lerde, gruplarda ve makrolarda tartışmalar, özel mesajlar, kanallar, görevler ve vardiya devir notları. Planınızda tek koltuk var. Kullanmak için Pro veya Enterprise'a geçin ve üye ekleyin.",
+      "action": "Planları gör"
+    },
+    "no-member": {
+      "title": "Team Hub'ı kullanmak için üye ekleyin",
+      "body": "Team Hub, bu çalışma alanında oturum açan en az iki üye gerektirir. Üyeler sayfasından üye ekleyip geri gelin.",
+      "action": "Üyeleri aç"
+    },
+    "super-admin": {
+      "title": "Üye olarak oturum açın",
+      "body": "Team Hub çalışma alanı üyeleri içindir. Mesaj okumak ve yazmak için üye olarak oturum açın."
+    },
+    "off": {
+      "title": "Team Hub kapalı",
+      "body": "Çalışma alanı sahibi Team Hub'ı kapattı. Bir sahip (veya ayarları değiştirebilen bir yönetici) Ayarlar'dan açabilir."
+    },
+    "inactive": {
+      "title": "Team Hub kullanılamıyor",
+      "body": "Bu hesap şu anda Team Hub'ı kullanamaz."
+    },
+    "no-permission": {
+      "title": "Team Hub sohbeti sizin için kapalı",
+      "body": "Bir yönetici hesabınız için sohbeti kapattı."
+    }
+  },
+  "unavailable": "Team Hub bu sürümde kullanılamıyor.",
+  "common": {
+    "send": "Gönder",
+    "cancel": "İptal",
+    "save": "Kaydet",
+    "close": "Kapat",
+    "back": "Geri",
+    "retry": "Tekrar dene",
+    "loadOlder": "Eski mesajları yükle",
+    "loading": "Yükleniyor...",
+    "today": "Bugün",
+    "me": "Siz",
+    "former": "Eski üye",
+    "inactiveMember": "askıya alındı",
+    "edited": "düzenlendi",
+    "markAllRead": "Tümünü okundu işaretle",
+    "none": "Yok"
+  },
+  "roles": {
+    "OWNER": "Sahip",
+    "ADMIN": "Yönetici",
+    "MANAGER": "Müdür",
+    "OPERATOR": "Operatör"
+  },
+  "channels": {
+    "title": "Kanallar",
+    "empty": "Okumak için bir kanal seçin.",
+    "new": "Yeni kanal",
+    "name": "Kanal adı",
+    "namePlaceholder": "örneğin ısınmalar",
+    "create": "Kanal oluştur",
+    "archive": "Arşivle",
+    "restore": "Geri yükle",
+    "archived": "Arşivlendi",
+    "archivedNote": "Bu kanal arşivlendi. Salt okunurdur.",
+    "noMessages": "Henüz mesaj yok. Merhaba deyin.",
+    "needsRole": "Kanalları yalnızca sahip ve yöneticiler oluşturabilir.",
+    "mute": "Sessize al",
+    "unmute": "Sesi aç"
+  },
+  "direct": {
+    "title": "Doğrudan mesajlar",
+    "start": "Yeni mesaj",
+    "pickMember": "Üye seçin",
+    "empty": "Bir sohbet seçin veya yenisini başlatın.",
+    "noMessages": "Henüz mesaj yok. Merhaba deyin.",
+    "ownerNotice": "Çalışma alanı sahibiniz bu mesajları okuyabilir",
+    "ownerNoticeSelf": "Çalışma alanı sahibi olarak tüm özel mesajları okuyabilirsiniz. Her üye bunu söyleyen bir bildirim görür.",
+    "ownerView": "Salt okunur. Bu, diğer üyeler arasındaki bir sohbettir.",
+    "othersTitle": "Diğer üyelerin sohbetleri (sahip görünümü)",
+    "suspended": "Bu üye askıya alındı ve mesaj alamaz."
+  },
+  "thread": {
+    "title": "Tartış",
+    "button": "Tartış",
+    "buttonCount": "Tartış, {{count}} yorum",
+    "about": "Bu öğe hakkında: {{type}}",
+    "pinnedNote": "Sabitlenmiş not",
+    "pinnedNoteHint": "Bu, profilin not alanıdır.",
+    "editNote": "Notu düzenle",
+    "saveNote": "Notu kaydet",
+    "emptyNote": "Henüz not yok.",
+    "empty": "Henüz yorum yok. Tartışmayı başlatın.",
+    "noAccess": "Bu öğeye erişiminiz yok, bu yüzden tartışmasını göremezsiniz.",
+    "openTasks": "Görevler",
+    "types": {
+      "profile": "profil",
+      "proxy": "proxy",
+      "group": "grup",
+      "macro": "makro"
+    }
+  },
+  "composer": {
+    "placeholder": "Bir mesaj yazın. Birinden söz etmek için @ yazın.",
+    "placeholderThread": "Bu öğeye yorum yapın ({{type}})...",
+    "attach": "Görsel ekle",
+    "share": "Paylaş",
+    "shareProfile": "Profil paylaş...",
+    "shareProxy": "Proxy paylaş...",
+    "shareGroup": "Grup paylaş...",
+    "shareMacro": "Makro paylaş...",
+    "shareStartLink": "Başlangıç bağlantısı paylaş...",
+    "shareUrl": "Bağlantı paylaş...",
+    "urlPlaceholder": "https://",
+    "add": "Ekle",
+    "searchItems": "Ara...",
+    "noItems": "Burada paylaşılacak bir şey yok.",
+    "removeCard": "Kaldır",
+    "imageOnly": "Yalnızca görseller (PNG, JPEG, GIF, WebP) ve en fazla 10 MB eklenebilir.",
+    "tooLarge": "Bu görsel 10 MB'tan büyük.",
+    "readOnly": "Bu sohbeti okuyabilirsiniz ama yazamazsınız.",
+    "archived": "Bu kanal arşivlendi.",
+    "sending": "Gönderiliyor...",
+    "mentionBlocked": "{{names}} bu öğeyi göremiyor. Kendisine anıldığı bildirilecek ve erişim isteyebilecek, ama mesajınızı görmeyecek.",
+    "sendAnyway": "Yine de gönder",
+    "hint": "Enter gönderir, Shift+Enter yeni satır ekler"
+  },
+  "secret": {
+    "title": "Bu mesaj bir sır içeriyor gibi görünüyor",
+    "body": "Ekip arkadaşlarınız ve sahip mesajları okuyabilir. Sırrı kaldırın veya maskeyle değiştirin. SoftGlaze'de kayıtlı parolalar ve anahtarlar uygulama tarafından mesajlara asla kendiliğinden eklenmez.",
+    "kinds": {
+      "proxy": "parolalı bir proxy",
+      "password": "bir parola",
+      "apiKey": "bir API anahtarı veya jeton",
+      "twoFa": "bir 2FA tohumu",
+      "card": "bir kart numarası",
+      "stored": "SoftGlaze'de kayıtlı bir parola veya anahtar"
+    },
+    "mask": "Maskele",
+    "remove": "Kaldır",
+    "edit": "Mesajı düzenle"
+  },
+  "message": {
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "hide": "Gizle",
+    "unhide": "Göster",
+    "saveEdit": "Kaydet",
+    "confirmDelete": "Bu mesaj silinsin mi?",
+    "removedSelf": "Bu mesaj silindi.",
+    "removedModerator": "Bu mesaj bir moderatör tarafından kaldırıldı.",
+    "hiddenNote": "Bir moderatör tarafından gizlendi. Yalnızca moderatörler görür.",
+    "hiddenPlaceholder": "Bu mesaj bir moderatör tarafından gizlendi.",
+    "windowEnds": "Kendi mesajlarınızı {{minutes}} dakika boyunca düzenleyebilir veya silebilirsiniz.",
+    "image": "Görsel",
+    "moderator": "Moderatör işlemi"
+  },
+  "card": {
+    "profile": "Profil",
+    "proxy": "Proxy",
+    "group": "Grup",
+    "macro": "Makro",
+    "startLink": "Başlangıç bağlantısı",
+    "url": "Bağlantı",
+    "noAccess": "Bu öğeye ({{type}}) erişiminiz yok",
+    "missing": "Bu öğe ({{type}}) artık yok",
+    "requestAccess": "Erişim iste",
+    "requested": "İstek gönderildi",
+    "requestSent": "İstek sahibe ve yöneticilere gönderildi.",
+    "askAdmin": "Bir sahibe veya yöneticiye sorun.",
+    "copy": "Bağlantıyı kopyala",
+    "copied": "Kopyalandı",
+    "open": "Aç"
+  },
+  "inbox": {
+    "title": "Gelen kutusu",
+    "empty": "Burada bir şey yok. Anmalar, size atanan görevler, devir notları, duyurular ve erişim istekleri bu listede görünür.",
+    "unreadOnly": "Yalnızca okunmamış",
+    "filters": {
+      "all": "Tümü",
+      "mention": "Anmalar",
+      "task": "Görevler",
+      "handoff": "Devir",
+      "announcement": "Duyurular",
+      "access_request": "İstekler"
+    },
+    "mention": "{{name}} sizi andı",
+    "mentionBlocked": "{{name}} sizi göremediğiniz bir öğede ({{type}}) andı",
+    "mentionBlockedHint": "Erişim isteyebilirsiniz. Mesajı görmezsiniz.",
+    "task": "{{name}} size bir görev verdi",
+    "handoff": "{{name}} bir devir notu bıraktı",
+    "announcement": "{{name}} bir duyuru yayınladı",
+    "accessRequest": "{{name}} bir profili kullanmak istiyor",
+    "accessDecision": "İsteğiniz yanıtlandı",
+    "approved": "Onaylandı",
+    "denied": "Reddedildi",
+    "pending": "Bekliyor",
+    "approve": "Onayla",
+    "deny": "Reddet",
+    "levelUse": "Kullanabilir",
+    "levelEdit": "Düzenleyebilir",
+    "removed": "Bu mesaj kaldırıldı.",
+    "open": "Aç",
+    "markRead": "Okundu işaretle",
+    "profile": "Profil: {{title}}"
+  },
+  "tasks": {
+    "title": "Görevler",
+    "mine": "Görevlerim",
+    "created": "Benim verdiklerim",
+    "all": "Görebildiğim her şey",
+    "new": "Yeni görev",
+    "titlePlaceholder": "Ne yapılması gerekiyor?",
+    "assignee": "Atanan kişi",
+    "due": "Bitiş",
+    "noDue": "Bitiş tarihi yok",
+    "overdue": "Gecikmiş",
+    "status": {
+      "todo": "Yapılacak",
+      "doing": "Yapılıyor",
+      "done": "Bitti"
+    },
+    "empty": "Burada görev yok.",
+    "add": "Görev ekle",
+    "delete": "Görevi sil",
+    "readyMade": "Hazır listeler",
+    "readyMadeHint": "Aşağıdaki adımları ayrı görevler olarak ekler.",
+    "assignOthersOff": "Kendinize görev verebilirsiniz. Başkalarına görev vermek için görev atama izni gerekir.",
+    "about": "Konu",
+    "noSubject": "Profil veya öğe yok",
+    "lists": {
+      "warmup": {
+        "name": "Isınma",
+        "step1": "Profili açın ve giriş yapın",
+        "step2": "10 dakika boyunca birkaç normal siteye göz atın",
+        "step3": "Birkaç hesabı beğenin veya takip edin",
+        "step4": "Yarın tekrar gelin ve yineleyin"
+      },
+      "verify": {
+        "name": "Hesabı doğrula",
+        "step1": "Kod için e-posta kutusuna bakın",
+        "step2": "Doğrulama kodunu girin",
+        "step3": "İstenirse telefon numarasını ekleyin",
+        "step4": "Hesabın etkin olduğunu doğrulayın"
+      },
+      "appeal": {
+        "name": "İtiraz",
+        "step1": "Bildirimi açın ve ekran görüntüsünü kaydedin",
+        "step2": "Kısa ve kibar bir itiraz yazın",
+        "step3": "İtirazı gönderin",
+        "step4": "Yanıtı 48 saat içinde kontrol edin"
+      },
+      "replaceProxy": {
+        "name": "Proxy değiştir",
+        "step1": "Havuzdan yeni bir proxy seçin",
+        "step2": "Profile atayın",
+        "step3": "Başlatma denetimini çalıştırın",
+        "step4": "Artık kullanılmıyorsa eski proxy'yi kaldırın"
+      }
+    },
+    "doneToast": "Görev tamamlandı"
+  },
+  "announcements": {
+    "title": "Duyurular",
+    "empty": "Henüz duyuru yok.",
+    "new": "Yeni duyuru",
+    "placeholder": "Herkesin okuması gereken bir şey yazın...",
+    "requireAck": "Herkesten okuduğunu onaylamasını iste",
+    "post": "Herkese yayınla",
+    "ack": "Bunu okudum",
+    "acked": "Bunu okudunuz",
+    "readers": "Kimler okudu",
+    "readCount": "{{count}} kişi okudu",
+    "read": "Okudu",
+    "notRead": "Henüz değil",
+    "pinned": "Sabitlendi",
+    "pin": "Sabitle",
+    "unpin": "Sabitlemeyi kaldır",
+    "ownerOnly": "Duyuruları yalnızca sahip ve yöneticiler yayınlayabilir."
+  },
+  "handoff": {
+    "leaveTitle": "Devir notu bırak",
+    "leaveBody": "Sonraki kişiye nelerin açık olduğunu, nelere dikkat edeceğini ve hangi profillerle ilgili olduğunu yazın. Oturum açtığında görür.",
+    "placeholder": "Örneğin: Mağaza A ısınıyor, 15.00'ten önce başlatmayın.",
+    "send": "Not bırak ve çıkış yap",
+    "skip": "Not bırakmadan çıkış yap",
+    "readTitle": "Sizin için devir notları",
+    "readBody": "Sizden önce çalışanların bıraktığı notlar.",
+    "gotIt": "Anladım",
+    "from": "Gönderen: {{name}}"
+  },
+  "search": {
+    "placeholder": "Mesajlarda, tartışmalarda ve görevlerde ara",
+    "member": "Gönderen",
+    "anyone": "Herkes",
+    "channel": "Yer",
+    "anywhere": "Her yer",
+    "from": "Başlangıç tarihi",
+    "to": "Bitiş tarihi",
+    "hasLink": "Bağlantı içeriyor",
+    "messages": "Mesajlar",
+    "tasks": "Görevler",
+    "empty": "Sonuç yok.",
+    "typeMore": "En az 2 harf yazın veya bir filtre seçin.",
+    "inChannel": "#{{name}}",
+    "inDirect": "Özel mesaj",
+    "inThread": "Tartışma: {{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "Ekibiniz için sohbet, tartışmalar, görevler ve devir notları.",
+    "enabled": "Team Hub açık",
+    "enabledHint": "Sohbeti herkesten gizlemek için kapatın. Hiçbir şey silinmez.",
+    "retention": "Mesajları sakla",
+    "retentionForever": "Sonsuza dek (varsayılan)",
+    "retention365": "365 gün",
+    "retention90": "90 gün",
+    "retention30": "30 gün",
+    "retentionHint": "Daha eski mesajlar ve görselleri silinir. Sabitlenmiş duyurular kalır.",
+    "creators": "Kanalları kimler oluşturabilir",
+    "creatorsAdmins": "Sahip ve yöneticiler",
+    "creatorsManagers": "Sahip, yöneticiler ve müdürler",
+    "editWindow": "Kendi mesajlarını düzenleme veya silme süresi (dakika)",
+    "editWindowHint": "Moderatörler mesajları istedikleri zaman kaldırabilir. Kaldırmalar metin olmadan kaydedilir.",
+    "notifications": "SoftGlaze arka plandayken yeni mesajlar için Windows bildirimi",
+    "ownerNotice": "Çalışma alanı sahibiniz özel mesajları okuyabilir. Bu bildirim her özel mesaj ekranında görünür ve kapatılamaz.",
+    "readOnly": "Bunları yalnızca sahip veya çalışma alanı ayarlarını değiştirebilen bir yönetici değiştirebilir.",
+    "saved": "Kaydedildi",
+    "filesEncrypted": "Görseller, bu bilgisayarın işletim sisteminin sakladığı bir anahtarla şifrelenerek saklanır; başka bir bilgisayarda okunamaz.",
+    "filesPlain": "Görseller team-files klasöründe düz dosyalar olarak saklanır. Şifrelemek için Ayarlar'da veritabanı şifrelemesini açın."
+  },
+  "errors": {
+    "load": "Team Hub yüklenemedi.",
+    "send": "Mesaj gönderilemedi.",
+    "generic": "Bir şeyler ters gitti.",
+    "FORBIDDEN": "Bunu yapmaya izniniz yok.",
+    "NO_ACCESS": "Bu öğeye erişiminiz yok.",
+    "NOT_FOUND": "Bu artık yok.",
+    "EDIT_WINDOW": "Bu mesajı değiştirme süresi doldu.",
+    "ARCHIVED": "Bu kanal arşivlendi.",
+    "RECIPIENT_INACTIVE": "Bu üye şu anda mesaj alamıyor.",
+    "NO_APPROVER": "Hiçbir sahip veya yönetici bu profili paylaşamaz. Sahibi olan kişiye sorun.",
+    "TOO_LARGE": "Bu görsel 10 MB'tan büyük.",
+    "DUPLICATE": "Bu adda bir kanal zaten var.",
+    "PLAN_REQUIRED": "Team Hub, birden fazla koltuğu olan bir plan gerektirir."
+  },
+  "perm": {
+    "chatOff": "Team Hub sohbeti hesabınız için kapalı.",
+    "needsRole": "{{role}} rolü gerekir."
+  }
+}

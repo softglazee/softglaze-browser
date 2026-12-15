@@ -15,6 +15,7 @@ import NameDialog from '@/components/NameDialog.jsx';
 import NumberInput from '@/components/ui/NumberInput.jsx';
 import WarmAutopilotCard from '@/components/WarmAutopilotCard.jsx';
 import { fmtDateTime, fmtTime } from '@/lib/intl.mjs';
+import DiscussButton from '@/components/team/DiscussPanel.jsx';
 
 // The seeded English starter macros: a macro shows translated only while it is still as seeded.
 const EN_STARTERS = automationEn.starterMacros;
@@ -333,6 +334,7 @@ function MacrosPanel() {
                 <button onClick={() => setEditing(m)} title={t('macros.editSteps')} className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-semibold bg-card border border-border text-foreground hover:border-primary">
                   <Pencil className="w-3.5 h-3.5" /> {t('macros.edit')}
                 </button>
+                <DiscussButton type="macro" id={m.id} />
                 <button onClick={() => remove(m)} title={t('macros.delete')}
  className="text-muted-foreground hover:text-red-400 transition-colors">
                   <Trash2 className="w-4 h-4" />
@@ -548,7 +550,10 @@ function MacroEditorModal({ macro, onClose, onSaved }) {
               <p className="text-[11px] text-muted-foreground">{t('editorModal.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X className="w-5 h-5" /></button>
+          <div className="flex items-center gap-3">
+            {macro && <DiscussButton type="macro" id={macro.id} variant="labeled" />}
+            <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X className="w-5 h-5" /></button>
+          </div>
         </div>
 
         <div className="p-5 space-y-4 overflow-y-auto">

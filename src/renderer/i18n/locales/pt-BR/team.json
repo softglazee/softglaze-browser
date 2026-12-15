@@ -1,0 +1,368 @@
+{
+  "nav": {
+    "team": "Equipe"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "Equipe",
+    "description": "Converse sobre o trabalho onde o trabalho está. As mensagens são vistas quando o outro membro entra neste computador.",
+    "loading": "Carregando o Team Hub..."
+  },
+  "tabs": {
+    "inbox": "Caixa de entrada",
+    "channels": "Canais",
+    "direct": "Mensagens diretas",
+    "tasks": "Tarefas",
+    "announcements": "Avisos",
+    "search": "Busca"
+  },
+  "state": {
+    "one-seat": {
+      "title": "O Team Hub é para equipes",
+      "body": "Converse com sua equipe ao lado do perfil em que você trabalha: discussões em perfis, proxies, grupos e macros, mensagens privadas, canais, tarefas e notas de passagem de turno. Seu plano tem um assento. Mude para o Pro ou Enterprise e adicione membros para usar.",
+      "action": "Ver planos"
+    },
+    "no-member": {
+      "title": "Adicione membros para usar o Team Hub",
+      "body": "O Team Hub precisa de pelo menos dois membros que entrem neste espaço de trabalho. Adicione membros na página Membros e volte.",
+      "action": "Abrir Membros"
+    },
+    "super-admin": {
+      "title": "Entre como membro",
+      "body": "O Team Hub é para os membros do espaço de trabalho. Entre como membro para ler e escrever mensagens."
+    },
+    "off": {
+      "title": "O Team Hub está desativado",
+      "body": "O proprietário do espaço de trabalho desativou o Team Hub. Um proprietário (ou um admin que possa alterar configurações) pode ativá-lo em Configurações."
+    },
+    "inactive": {
+      "title": "O Team Hub não está disponível",
+      "body": "Esta conta não pode usar o Team Hub agora."
+    },
+    "no-permission": {
+      "title": "O chat do Team Hub está desativado para você",
+      "body": "Um administrador desativou o chat da sua conta."
+    }
+  },
+  "unavailable": "O Team Hub não está disponível nesta versão.",
+  "common": {
+    "send": "Enviar",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "close": "Fechar",
+    "back": "Voltar",
+    "retry": "Tentar de novo",
+    "loadOlder": "Carregar mensagens mais antigas",
+    "loading": "Carregando...",
+    "today": "Hoje",
+    "me": "Você",
+    "former": "Ex-membro",
+    "inactiveMember": "suspenso",
+    "edited": "editada",
+    "markAllRead": "Marcar tudo como lido",
+    "none": "Nenhum"
+  },
+  "roles": {
+    "OWNER": "Proprietário",
+    "ADMIN": "Admin",
+    "MANAGER": "Gerente",
+    "OPERATOR": "Operador"
+  },
+  "channels": {
+    "title": "Canais",
+    "empty": "Escolha um canal para ler.",
+    "new": "Novo canal",
+    "name": "Nome do canal",
+    "namePlaceholder": "por exemplo aquecimentos",
+    "create": "Criar canal",
+    "archive": "Arquivar",
+    "restore": "Restaurar",
+    "archived": "Arquivado",
+    "archivedNote": "Este canal está arquivado. Ele é somente leitura.",
+    "noMessages": "Ainda não há mensagens. Diga olá.",
+    "needsRole": "Só o proprietário e os admins podem criar canais.",
+    "mute": "Silenciar",
+    "unmute": "Reativar som"
+  },
+  "direct": {
+    "title": "Mensagens diretas",
+    "start": "Nova mensagem",
+    "pickMember": "Escolha um membro",
+    "empty": "Escolha uma conversa ou comece uma nova.",
+    "noMessages": "Ainda não há mensagens. Diga olá.",
+    "ownerNotice": "O proprietário do seu espaço de trabalho pode ler estas mensagens",
+    "ownerNoticeSelf": "Como proprietário do espaço de trabalho, você pode ler todas as mensagens privadas. Todo membro vê um aviso dizendo isso.",
+    "ownerView": "Somente leitura. Esta é uma conversa entre outros membros.",
+    "othersTitle": "Conversas de outros membros (visão do proprietário)",
+    "suspended": "Este membro está suspenso e não pode receber mensagens."
+  },
+  "thread": {
+    "title": "Discutir",
+    "button": "Discutir",
+    "buttonCount": "Discutir, {{count}} comentários",
+    "about": "Sobre este item: {{type}}",
+    "pinnedNote": "Nota fixada",
+    "pinnedNoteHint": "Este é o campo de notas do perfil.",
+    "editNote": "Editar nota",
+    "saveNote": "Salvar nota",
+    "emptyNote": "Ainda não há nota.",
+    "empty": "Ainda não há comentários. Comece a discussão.",
+    "noAccess": "Você não tem acesso a este item, então não pode ver a discussão dele.",
+    "openTasks": "Tarefas",
+    "types": {
+      "profile": "perfil",
+      "proxy": "proxy",
+      "group": "grupo",
+      "macro": "macro"
+    }
+  },
+  "composer": {
+    "placeholder": "Escreva uma mensagem. Digite @ para mencionar alguém.",
+    "placeholderThread": "Comente este item ({{type}})...",
+    "attach": "Anexar uma imagem",
+    "share": "Compartilhar",
+    "shareProfile": "Compartilhar perfil...",
+    "shareProxy": "Compartilhar proxy...",
+    "shareGroup": "Compartilhar grupo...",
+    "shareMacro": "Compartilhar macro...",
+    "shareStartLink": "Compartilhar link inicial...",
+    "shareUrl": "Compartilhar um link...",
+    "urlPlaceholder": "https://",
+    "add": "Adicionar",
+    "searchItems": "Buscar...",
+    "noItems": "Nada para compartilhar aqui.",
+    "removeCard": "Remover",
+    "imageOnly": "Só é possível anexar imagens (PNG, JPEG, GIF, WebP) de até 10 MB.",
+    "tooLarge": "Essa imagem tem mais de 10 MB.",
+    "readOnly": "Você pode ler esta conversa, mas não escrever nela.",
+    "archived": "Este canal está arquivado.",
+    "sending": "Enviando...",
+    "mentionBlocked": "{{names}} não pode ver este item. A pessoa será avisada de que foi mencionada e poderá pedir acesso, mas não verá sua mensagem.",
+    "sendAnyway": "Enviar mesmo assim",
+    "hint": "Enter envia, Shift+Enter adiciona uma linha"
+  },
+  "secret": {
+    "title": "Esta mensagem parece conter um segredo",
+    "body": "Colegas e o proprietário podem ler as mensagens. Remova o segredo ou troque por uma máscara. O app nunca coloca por conta própria nas mensagens as senhas e chaves salvas no SoftGlaze.",
+    "kinds": {
+      "proxy": "um proxy com senha",
+      "password": "uma senha",
+      "apiKey": "uma chave de API ou token",
+      "twoFa": "uma semente 2FA",
+      "card": "um número de cartão",
+      "stored": "uma senha ou chave salva no SoftGlaze"
+    },
+    "mask": "Mascarar",
+    "remove": "Remover",
+    "edit": "Editar mensagem"
+  },
+  "message": {
+    "edit": "Editar",
+    "delete": "Excluir",
+    "hide": "Ocultar",
+    "unhide": "Mostrar",
+    "saveEdit": "Salvar",
+    "confirmDelete": "Excluir esta mensagem?",
+    "removedSelf": "Esta mensagem foi excluída.",
+    "removedModerator": "Esta mensagem foi removida por um moderador.",
+    "hiddenNote": "Ocultada por um moderador. Só os moderadores a veem.",
+    "hiddenPlaceholder": "Esta mensagem foi ocultada por um moderador.",
+    "windowEnds": "Você pode editar ou excluir suas mensagens por {{minutes}} minutos.",
+    "image": "Imagem",
+    "moderator": "Ação de moderação"
+  },
+  "card": {
+    "profile": "Perfil",
+    "proxy": "Proxy",
+    "group": "Grupo",
+    "macro": "Macro",
+    "startLink": "Link inicial",
+    "url": "Link",
+    "noAccess": "Você não tem acesso a este item ({{type}})",
+    "missing": "Este item ({{type}}) não existe mais",
+    "requestAccess": "Pedir acesso",
+    "requested": "Pedido enviado",
+    "requestSent": "Pedido enviado ao proprietário e aos admins.",
+    "askAdmin": "Peça a um proprietário ou admin.",
+    "copy": "Copiar link",
+    "copied": "Copiado",
+    "open": "Abrir"
+  },
+  "inbox": {
+    "title": "Caixa de entrada",
+    "empty": "Nada aqui. Menções, tarefas atribuídas a você, notas de passagem, avisos e pedidos de acesso aparecem nesta lista.",
+    "unreadOnly": "Só não lidas",
+    "filters": {
+      "all": "Tudo",
+      "mention": "Menções",
+      "task": "Tarefas",
+      "handoff": "Passagem",
+      "announcement": "Avisos",
+      "access_request": "Pedidos"
+    },
+    "mention": "{{name}} mencionou você",
+    "mentionBlocked": "{{name}} mencionou você em um item ({{type}}) que você não pode ver",
+    "mentionBlockedHint": "Você pode pedir acesso. Você não verá a mensagem.",
+    "task": "{{name}} atribuiu uma tarefa a você",
+    "handoff": "{{name}} deixou uma nota de passagem",
+    "announcement": "{{name}} publicou um aviso",
+    "accessRequest": "{{name}} pede para usar um perfil",
+    "accessDecision": "Seu pedido foi respondido",
+    "approved": "Aprovado",
+    "denied": "Negado",
+    "pending": "Aguardando",
+    "approve": "Aprovar",
+    "deny": "Negar",
+    "levelUse": "Pode usar",
+    "levelEdit": "Pode editar",
+    "removed": "Esta mensagem foi removida.",
+    "open": "Abrir",
+    "markRead": "Marcar como lida",
+    "profile": "Perfil: {{title}}"
+  },
+  "tasks": {
+    "title": "Tarefas",
+    "mine": "Minhas tarefas",
+    "created": "Dadas por mim",
+    "all": "Tudo o que posso ver",
+    "new": "Nova tarefa",
+    "titlePlaceholder": "O que precisa ser feito?",
+    "assignee": "Atribuída a",
+    "due": "Prazo",
+    "noDue": "Sem prazo",
+    "overdue": "Atrasada",
+    "status": {
+      "todo": "A fazer",
+      "doing": "Fazendo",
+      "done": "Feita"
+    },
+    "empty": "Nenhuma tarefa aqui.",
+    "add": "Adicionar tarefa",
+    "delete": "Excluir tarefa",
+    "readyMade": "Listas prontas",
+    "readyMadeHint": "Adiciona os passos abaixo como tarefas separadas.",
+    "assignOthersOff": "Você pode dar tarefas a si mesmo. Dar tarefas a outros exige a permissão de atribuir tarefas.",
+    "about": "Sobre",
+    "noSubject": "Nenhum perfil ou item",
+    "lists": {
+      "warmup": {
+        "name": "Aquecimento",
+        "step1": "Abra o perfil e faça login",
+        "step2": "Navegue por alguns sites comuns por 10 minutos",
+        "step3": "Curta ou siga algumas contas",
+        "step4": "Volte amanhã e repita"
+      },
+      "verify": {
+        "name": "Verificar conta",
+        "step1": "Veja o código na caixa de e-mail",
+        "step2": "Digite o código de verificação",
+        "step3": "Adicione o número de telefone se pedirem",
+        "step4": "Confirme que a conta está ativa"
+      },
+      "appeal": {
+        "name": "Recurso",
+        "step1": "Abra o aviso e salve uma captura de tela",
+        "step2": "Escreva um recurso curto e educado",
+        "step3": "Envie o recurso",
+        "step4": "Veja a resposta em 48 horas"
+      },
+      "replaceProxy": {
+        "name": "Trocar proxy",
+        "step1": "Escolha um novo proxy do pool",
+        "step2": "Atribua ao perfil",
+        "step3": "Execute a verificação de início",
+        "step4": "Remova o proxy antigo se não for mais usado"
+      }
+    },
+    "doneToast": "Tarefa feita"
+  },
+  "announcements": {
+    "title": "Avisos",
+    "empty": "Ainda não há avisos.",
+    "new": "Novo aviso",
+    "placeholder": "Escreva algo que todos devem ler...",
+    "requireAck": "Pedir que todos confirmem a leitura",
+    "post": "Publicar para todos",
+    "ack": "Eu li",
+    "acked": "Você já leu",
+    "readers": "Quem leu",
+    "readCount": "{{count}} leram",
+    "read": "Leram",
+    "notRead": "Ainda não",
+    "pinned": "Fixado",
+    "pin": "Fixar",
+    "unpin": "Desafixar",
+    "ownerOnly": "Só o proprietário e os admins podem publicar avisos."
+  },
+  "handoff": {
+    "leaveTitle": "Deixar uma nota de passagem",
+    "leaveBody": "Conte à próxima pessoa o que está aberto, o que vigiar e de quais perfis se trata. Ela verá ao entrar.",
+    "placeholder": "Por exemplo: a Loja A está em aquecimento, não abra antes das 15h.",
+    "send": "Deixar nota e sair",
+    "skip": "Sair sem nota",
+    "readTitle": "Notas de passagem para você",
+    "readBody": "Notas deixadas por quem trabalhou antes de você.",
+    "gotIt": "Entendi",
+    "from": "De {{name}}"
+  },
+  "search": {
+    "placeholder": "Buscar mensagens, discussões e tarefas",
+    "member": "De",
+    "anyone": "Qualquer um",
+    "channel": "Em",
+    "anywhere": "Em qualquer lugar",
+    "from": "Data inicial",
+    "to": "Data final",
+    "hasLink": "Tem um link",
+    "messages": "Mensagens",
+    "tasks": "Tarefas",
+    "empty": "Nenhum resultado.",
+    "typeMore": "Digite pelo menos 2 letras ou escolha um filtro.",
+    "inChannel": "#{{name}}",
+    "inDirect": "Mensagem privada",
+    "inThread": "Discussão: {{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "Chat, discussões, tarefas e notas de passagem para sua equipe.",
+    "enabled": "O Team Hub está ativado",
+    "enabledHint": "Desative para ocultar o chat de todos. Nada é apagado.",
+    "retention": "Guardar mensagens",
+    "retentionForever": "Para sempre (padrão)",
+    "retention365": "365 dias",
+    "retention90": "90 dias",
+    "retention30": "30 dias",
+    "retentionHint": "Mensagens mais antigas e suas imagens são apagadas. Avisos fixados permanecem.",
+    "creators": "Quem pode criar canais",
+    "creatorsAdmins": "Proprietário e admins",
+    "creatorsManagers": "Proprietário, admins e gerentes",
+    "editWindow": "Editar ou excluir as próprias mensagens por (minutos)",
+    "editWindowHint": "Moderadores podem remover mensagens a qualquer momento. As remoções ficam registradas sem o texto.",
+    "notifications": "Notificação do Windows para novas mensagens quando o SoftGlaze está em segundo plano",
+    "ownerNotice": "O proprietário do seu espaço de trabalho pode ler as mensagens privadas. Este aviso aparece em toda tela de mensagens privadas e não pode ser desativado.",
+    "readOnly": "Só o proprietário, ou um admin que possa alterar as configurações do espaço de trabalho, pode mudar isto.",
+    "saved": "Salvo",
+    "filesEncrypted": "As imagens são criptografadas em repouso com uma chave guardada pelo sistema operacional deste computador, então não podem ser lidas em outro computador.",
+    "filesPlain": "As imagens ficam como arquivos comuns na pasta team-files. Ative a criptografia do banco de dados em Configurações para criptografá-las."
+  },
+  "errors": {
+    "load": "Não foi possível carregar o Team Hub.",
+    "send": "Não foi possível enviar a mensagem.",
+    "generic": "Algo deu errado.",
+    "FORBIDDEN": "Você não tem permissão para fazer isso.",
+    "NO_ACCESS": "Você não tem acesso a este item.",
+    "NOT_FOUND": "Isso não existe mais.",
+    "EDIT_WINDOW": "O prazo para alterar esta mensagem acabou.",
+    "ARCHIVED": "Este canal está arquivado.",
+    "RECIPIENT_INACTIVE": "Este membro não pode receber mensagens agora.",
+    "NO_APPROVER": "Nenhum proprietário ou admin pode compartilhar este perfil. Pergunte a quem o criou.",
+    "TOO_LARGE": "Essa imagem tem mais de 10 MB.",
+    "DUPLICATE": "Já existe um canal com este nome.",
+    "PLAN_REQUIRED": "O Team Hub precisa de um plano com mais de um assento."
+  },
+  "perm": {
+    "chatOff": "O chat do Team Hub está desativado para sua conta.",
+    "needsRole": "Exige o papel {{role}}."
+  }
+}

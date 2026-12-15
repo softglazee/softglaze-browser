@@ -56,7 +56,8 @@ const ROLES_BELOW = {
 const FEATURES = [
   ['dashboard', 'Dashboard'], ['profiles', 'Profiles'], ['groups', 'Groups'],
   ['proxies', 'Proxy pool'], ['browsers', 'Browsers'], ['extensions', 'Extensions'],
-  ['batchImport', 'Batch import'], ['trash', 'Trash'], ['members', 'Members'], ['settings', 'Settings']
+  ['batchImport', 'Batch import'], ['trash', 'Trash'], ['members', 'Members'], ['settings', 'Settings'],
+  ['team', 'Team Hub']
 ];
 
 // Mirror of permissions.js; decides which action toggles a member's role can perform.

@@ -100,7 +100,9 @@ async function decryptArchive(filePath, password) {
 // Restore checks the GCM tag before any live file is touched, so a bad backup cannot overwrite the DB.
 const WS_MAGIC = Buffer.from('SGZW1');
 
-async function exportWorkspaceArchive({ dbPath, settings = null, password, outPath }) {
+// teamFiles: Team Hub images as [{ uid, mime, data: Buffer }], stored decrypted inside this password-encrypted
+// envelope (an image key sealed by the OS would not open on another computer) and re-written on restore.
+async function exportWorkspaceArchive({ dbPath, settings = null, teamFiles = null, password, outPath }) {
   if (!password || String(password).length < 6) throw new Error('Provide an encryption password (6+ characters).');
   if (!outPath) throw new Error('No output path was provided.');
   if (!dbPath || !fs.existsSync(dbPath)) throw new Error('The workspace database file does not exist on disk.');
@@ -112,7 +114,8 @@ async function exportWorkspaceArchive({ dbPath, settings = null, password, outPa
     exportedAt: new Date().toISOString(),
     dbBytes: dbBytes.length,
     db: dbBytes.toString('base64'),
-    settings: Array.isArray(settings) ? settings : null
+    settings: Array.isArray(settings) ? settings : null,
+    teamFiles: Array.isArray(teamFiles) ? teamFiles.map((f) => ({ uid: f.uid, mime: f.mime, data: Buffer.from(f.data).toString('base64') })) : []
   };
   const plaintext = Buffer.from(JSON.stringify(payload), 'utf8');
 
@@ -124,7 +127,7 @@ async function exportWorkspaceArchive({ dbPath, settings = null, password, outPa
   const tag = cipher.getAuthTag();
 
   await fs.promises.writeFile(outPath, Buffer.concat([WS_MAGIC, salt, iv, ciphertext, tag]));
-  return { ok: true, outPath, dbBytes: dbBytes.length, settingsCount: payload.settings ? payload.settings.length : 0 };
+  return { ok: true, outPath, dbBytes: dbBytes.length, settingsCount: payload.settings ? payload.settings.length : 0, teamFilesCount: payload.teamFiles.length };
 }
 
 // Throws on a wrong password or tampered file (GCM tag). Returns the DB Buffer and settings array;
@@ -161,6 +164,7 @@ async function restoreWorkspaceArchive(filePath, password) {
   return {
     db: Buffer.from(payload.db, 'base64'),
     settings: Array.isArray(payload.settings) ? payload.settings : null,
+    teamFiles: Array.isArray(payload.teamFiles) ? payload.teamFiles.filter((f) => f && typeof f.uid === 'string' && typeof f.mime === 'string' && typeof f.data === 'string').map((f) => ({ uid: f.uid, mime: f.mime, data: Buffer.from(f.data, 'base64') })) : [],
     exportedAt: payload.exportedAt || null
   };
 }

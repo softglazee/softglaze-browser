@@ -10,6 +10,7 @@ import Button from '@/components/ui/Button.jsx';
 import { Card } from '@/components/ui/Card.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import { DenyTip } from '@/components/ui/GuardedButton.jsx';
+import DiscussButton from '@/components/team/DiscussPanel.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { usePermissions } from '@/lib/usePermissions.js';
 
@@ -316,6 +317,7 @@ export default function GroupsPage() {
                         onChange={(e) => setEditGroupName(e.target.value)}
                         className="bg-transparent border-none outline-none text-foreground text-sm w-full"
                       />
+                      <DiscussButton type="group" id={group.id} />
                       <button type="submit" className="text-emerald-400"><Check className="w-4 h-4" /></button>
                       <button type="button" onClick={() => setEditingGroupId(null)} className="text-muted"><X className="w-4 h-4" /></button>
                     </div>
@@ -345,6 +347,7 @@ export default function GroupsPage() {
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
+                      <DiscussButton type="group" id={group.id} />
                       <button
                         onClick={(e) => { e.stopPropagation(); handleDeleteGroup(group.id, group.name); }}
                         disabled={Boolean(denyManage)}

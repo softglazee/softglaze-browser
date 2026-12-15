@@ -29,7 +29,8 @@
     "Proxies": "Proxy",
     "Automation": "Otomatisasi",
     "Workspace": "Ruang kerja",
-    "Team": "Tim"
+    "Team": "Tim",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "Buka profil",
@@ -46,7 +47,12 @@
     "settings_manage": "Ubah pengaturan ruang kerja",
     "vault_manage": "Kelola Brankas Identitas",
     "members_manage": "Kelola anggota tim",
-    "members_delete": "Hapus anggota / ubah peran"
+    "members_delete": "Hapus anggota / ubah peran",
+    "chat_use": "Memakai obrolan dan diskusi Team Hub",
+    "chat_channels": "Membuat dan mengarsipkan kanal",
+    "chat_announce": "Memposting pengumuman",
+    "chat_moderate": "Menyembunyikan atau menghapus pesan anggota lain",
+    "tasks_assign": "Menugaskan tugas ke anggota lain"
   },
   "features": {
     "dashboard": "Dasbor (halaman saja)",
@@ -59,7 +65,8 @@
     "trash": "Sampah",
     "members": "Anggota",
     "settings": "Pengaturan",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "Admin",

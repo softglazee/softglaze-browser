@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard,
   Trash2, Settings, Users, ChevronsUpDown, Sun, Moon,
   ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2,
-  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus } from 'lucide-react';
+  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { renderFooterNodes, footerTextFor } from '@/lib/footerText.jsx';
@@ -22,7 +22,9 @@ import AiApprovalDialog from '@/components/ai/AiApprovalDialog.jsx';
 import { PlanLimitPrompt, FreeWelcomeDialog, ChooseOpenableDialog } from '@/components/FreePlan.jsx';
 import { useAiApprovals } from '@/components/ai/AiApprovalsProvider.jsx';
 import { canManageAi } from '@/lib/aiCore.mjs';
-import { canManageVault } from '@/lib/memberPermissions.mjs';
+import { canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
+import { useTeamSummary } from '@/lib/useTeam.js';
+import { HandoffCompose, HandoffInbound } from '@/components/team/HandoffDialog.jsx';
 
 function ThemeToggle({ collapsed }) {
   const { t } = useTranslation();
@@ -90,7 +92,11 @@ const SECTIONS = [
   },
   {
     labelKey: 'nav.sectionTeam',
-    items: [{ path: '/members', labelKey: 'nav.members', icon: Users, featureKey: 'members' }]
+    items: [
+      // Team Hub: the badge counts the inbox and unread private messages.
+      { path: '/team', labelKey: 'team:nav.team', icon: MessagesSquare, featureKey: 'team', badgeKey: 'team', badgeTone: 'warning' },
+      { path: '/members', labelKey: 'nav.members', icon: Users, featureKey: 'members' }
+    ]
   },
   {
     // Vendor testing; the Super Admin role exists only on the source owner's machine.
@@ -307,6 +313,13 @@ export default function AppShell({ children }) {
     try { await softglazeApi.members.logout(); } catch (e) { /* proceed to reload anyway */ }
     window.location.reload();
   }
+  // Signing out offers a handoff note first when Team Hub is usable for this member.
+  const teamOn = meLoaded && Boolean(me) && featureVisible(me, 'team');
+  const teamSummary = useTeamSummary(teamOn);
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  function requestLogout() {
+    if (teamOn && teamSummary && teamSummary.state === 'ok') { setOpen(false); setHandoffOpen(true); } else doLogout();
+  }
 
   const initials = me?.initials || 'SG';
   const name = me?.name || t('shell.localWorkspace');
@@ -315,7 +328,8 @@ export default function AppShell({ children }) {
   const badges = {
     profiles: counts.profiles ? String(counts.profiles) : '',
     providers: String(PROVIDERS.length),
-    aiApprovals: aiApprovals.queue.length ? String(aiApprovals.queue.length) : ''
+    aiApprovals: aiApprovals.queue.length ? String(aiApprovals.queue.length) : '',
+    team: teamSummary && teamSummary.badge > 0 ? (teamSummary.badge > 99 ? '99+' : String(teamSummary.badge)) : ''
   };
   const canSee = makeCanSee(me);
 
@@ -424,7 +438,7 @@ export default function AppShell({ children }) {
               pwFor={pwFor} pw={pw} setPw={setPw}
               err={err}
               onLock={doLock}
-              onLogout={doLogout}
+              onLogout={requestLogout}
               onAccount={() => { closeMenu(); navigate('/account'); }}
               onManageMembers={() => { closeMenu(); navigate('/members'); }}
             />
@@ -441,6 +455,8 @@ export default function AppShell({ children }) {
         {footer.enabled && <FooterBar text={footer.text} />}
       </main>
       <ResilienceToasts />
+      {teamOn && <HandoffCompose open={handoffOpen} onDone={doLogout} onCancel={() => setHandoffOpen(false)} />}
+      {teamOn && <HandoffInbound />}
       <AiApprovalDialog />
       <PlanLimitPrompt onChooseProfiles={() => setChooseOpen(true)} />
       {freeWelcome && <FreeWelcomeDialog usage={freeWelcome} onDone={() => setFreeWelcome(null)} />}

@@ -1,0 +1,368 @@
+{
+  "nav": {
+    "team": "Tim"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "Tim",
+    "description": "Bahas pekerjaan di tempat pekerjaan itu berada. Pesan terlihat saat anggota lain masuk di komputer ini.",
+    "loading": "Memuat Team Hub..."
+  },
+  "tabs": {
+    "inbox": "Kotak masuk",
+    "channels": "Kanal",
+    "direct": "Pesan langsung",
+    "tasks": "Tugas",
+    "announcements": "Pengumuman",
+    "search": "Cari"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub untuk tim",
+      "body": "Bicara dengan tim Anda tepat di samping profil yang sedang dikerjakan: diskusi pada profil, proxy, grup, dan makro, pesan pribadi, kanal, tugas, dan catatan serah terima shift. Paket Anda hanya punya satu kursi. Tingkatkan ke Pro atau Enterprise dan tambahkan anggota untuk memakainya.",
+      "action": "Lihat paket"
+    },
+    "no-member": {
+      "title": "Tambahkan anggota untuk memakai Team Hub",
+      "body": "Team Hub membutuhkan minimal dua anggota yang masuk ke ruang kerja ini. Tambahkan anggota di halaman Anggota, lalu kembali.",
+      "action": "Buka Anggota"
+    },
+    "super-admin": {
+      "title": "Masuk sebagai anggota",
+      "body": "Team Hub untuk anggota ruang kerja. Masuk sebagai anggota untuk membaca dan menulis pesan."
+    },
+    "off": {
+      "title": "Team Hub dimatikan",
+      "body": "Pemilik ruang kerja mematikan Team Hub. Pemilik (atau Admin yang boleh mengubah pengaturan) dapat menyalakannya di Pengaturan."
+    },
+    "inactive": {
+      "title": "Team Hub tidak tersedia",
+      "body": "Akun ini tidak dapat memakai Team Hub saat ini."
+    },
+    "no-permission": {
+      "title": "Obrolan Team Hub mati untuk Anda",
+      "body": "Administrator mematikan obrolan untuk akun Anda."
+    }
+  },
+  "unavailable": "Team Hub tidak tersedia di versi ini.",
+  "common": {
+    "send": "Kirim",
+    "cancel": "Batal",
+    "save": "Simpan",
+    "close": "Tutup",
+    "back": "Kembali",
+    "retry": "Coba lagi",
+    "loadOlder": "Muat pesan lebih lama",
+    "loading": "Memuat...",
+    "today": "Hari ini",
+    "me": "Anda",
+    "former": "Mantan anggota",
+    "inactiveMember": "ditangguhkan",
+    "edited": "diedit",
+    "markAllRead": "Tandai semua sudah dibaca",
+    "none": "Tidak ada"
+  },
+  "roles": {
+    "OWNER": "Pemilik",
+    "ADMIN": "Admin",
+    "MANAGER": "Manajer",
+    "OPERATOR": "Operator"
+  },
+  "channels": {
+    "title": "Kanal",
+    "empty": "Pilih kanal untuk dibaca.",
+    "new": "Kanal baru",
+    "name": "Nama kanal",
+    "namePlaceholder": "misalnya pemanasan",
+    "create": "Buat kanal",
+    "archive": "Arsipkan",
+    "restore": "Pulihkan",
+    "archived": "Diarsipkan",
+    "archivedNote": "Kanal ini diarsipkan. Hanya bisa dibaca.",
+    "noMessages": "Belum ada pesan. Sapa dulu.",
+    "needsRole": "Hanya Pemilik dan Admin yang dapat membuat kanal.",
+    "mute": "Bisukan",
+    "unmute": "Bunyikan"
+  },
+  "direct": {
+    "title": "Pesan langsung",
+    "start": "Pesan baru",
+    "pickMember": "Pilih anggota",
+    "empty": "Pilih percakapan, atau mulai yang baru.",
+    "noMessages": "Belum ada pesan. Sapa dulu.",
+    "ownerNotice": "Pemilik ruang kerja Anda dapat membaca pesan ini",
+    "ownerNoticeSelf": "Sebagai Pemilik ruang kerja Anda dapat membaca semua pesan pribadi. Setiap anggota melihat pemberitahuan tentang hal ini.",
+    "ownerView": "Hanya baca. Ini percakapan antar anggota lain.",
+    "othersTitle": "Percakapan anggota lain (tampilan Pemilik)",
+    "suspended": "Anggota ini ditangguhkan dan tidak dapat menerima pesan."
+  },
+  "thread": {
+    "title": "Diskusi",
+    "button": "Diskusi",
+    "buttonCount": "Diskusi, {{count}} komentar",
+    "about": "Tentang item ini: {{type}}",
+    "pinnedNote": "Catatan tersemat",
+    "pinnedNoteHint": "Ini adalah kolom catatan profil.",
+    "editNote": "Edit catatan",
+    "saveNote": "Simpan catatan",
+    "emptyNote": "Belum ada catatan.",
+    "empty": "Belum ada komentar. Mulai diskusi.",
+    "noAccess": "Anda tidak punya akses ke item ini, jadi tidak dapat melihat diskusinya.",
+    "openTasks": "Tugas",
+    "types": {
+      "profile": "profil",
+      "proxy": "proxy",
+      "group": "grup",
+      "macro": "makro"
+    }
+  },
+  "composer": {
+    "placeholder": "Tulis pesan. Ketik @ untuk menyebut seseorang.",
+    "placeholderThread": "Komentari item ini ({{type}})...",
+    "attach": "Lampirkan gambar",
+    "share": "Bagikan",
+    "shareProfile": "Bagikan profil...",
+    "shareProxy": "Bagikan proxy...",
+    "shareGroup": "Bagikan grup...",
+    "shareMacro": "Bagikan makro...",
+    "shareStartLink": "Bagikan tautan awal...",
+    "shareUrl": "Bagikan tautan...",
+    "urlPlaceholder": "https://",
+    "add": "Tambah",
+    "searchItems": "Cari...",
+    "noItems": "Tidak ada yang bisa dibagikan di sini.",
+    "removeCard": "Hapus",
+    "imageOnly": "Hanya gambar (PNG, JPEG, GIF, WebP) hingga 10 MB yang dapat dilampirkan.",
+    "tooLarge": "Gambar itu lebih besar dari 10 MB.",
+    "readOnly": "Anda dapat membaca percakapan ini tetapi tidak menulis di dalamnya.",
+    "archived": "Kanal ini diarsipkan.",
+    "sending": "Mengirim...",
+    "mentionBlocked": "{{names}} tidak dapat melihat item ini. Mereka akan diberi tahu bahwa disebut dan dapat meminta akses, tetapi tidak akan melihat pesan Anda.",
+    "sendAnyway": "Tetap kirim",
+    "hint": "Enter mengirim, Shift+Enter menambah baris"
+  },
+  "secret": {
+    "title": "Pesan ini tampaknya berisi rahasia",
+    "body": "Rekan tim dan Pemilik dapat membaca pesan. Hapus rahasia itu, atau ganti dengan masker. Kata sandi dan kunci yang tersimpan di SoftGlaze tidak pernah dimasukkan ke pesan oleh aplikasi sendiri.",
+    "kinds": {
+      "proxy": "proxy dengan kata sandi",
+      "password": "kata sandi",
+      "apiKey": "kunci API atau token",
+      "twoFa": "seed 2FA",
+      "card": "nomor kartu",
+      "stored": "kata sandi atau kunci yang tersimpan di SoftGlaze"
+    },
+    "mask": "Samarkan",
+    "remove": "Hapus",
+    "edit": "Edit pesan"
+  },
+  "message": {
+    "edit": "Edit",
+    "delete": "Hapus",
+    "hide": "Sembunyikan",
+    "unhide": "Tampilkan",
+    "saveEdit": "Simpan",
+    "confirmDelete": "Hapus pesan ini?",
+    "removedSelf": "Pesan ini telah dihapus.",
+    "removedModerator": "Pesan ini dihapus oleh moderator.",
+    "hiddenNote": "Disembunyikan moderator. Hanya moderator yang melihatnya.",
+    "hiddenPlaceholder": "Pesan ini disembunyikan oleh moderator.",
+    "windowEnds": "Anda dapat mengedit atau menghapus pesan sendiri selama {{minutes}} menit.",
+    "image": "Gambar",
+    "moderator": "Tindakan moderator"
+  },
+  "card": {
+    "profile": "Profil",
+    "proxy": "Proxy",
+    "group": "Grup",
+    "macro": "Makro",
+    "startLink": "Tautan awal",
+    "url": "Tautan",
+    "noAccess": "Anda tidak punya akses ke item ini ({{type}})",
+    "missing": "Item ini ({{type}}) sudah tidak ada",
+    "requestAccess": "Minta akses",
+    "requested": "Permintaan terkirim",
+    "requestSent": "Permintaan dikirim ke Pemilik dan Admin.",
+    "askAdmin": "Tanyakan kepada Pemilik atau Admin.",
+    "copy": "Salin tautan",
+    "copied": "Disalin",
+    "open": "Buka"
+  },
+  "inbox": {
+    "title": "Kotak masuk",
+    "empty": "Belum ada apa-apa. Sebutan, tugas untuk Anda, catatan serah terima, pengumuman, dan permintaan akses muncul di daftar ini.",
+    "unreadOnly": "Hanya belum dibaca",
+    "filters": {
+      "all": "Semua",
+      "mention": "Sebutan",
+      "task": "Tugas",
+      "handoff": "Serah terima",
+      "announcement": "Pengumuman",
+      "access_request": "Permintaan"
+    },
+    "mention": "{{name}} menyebut Anda",
+    "mentionBlocked": "{{name}} menyebut Anda pada item ({{type}}) yang tidak dapat Anda lihat",
+    "mentionBlockedHint": "Anda dapat meminta akses. Anda tidak akan melihat pesannya.",
+    "task": "{{name}} memberi Anda tugas",
+    "handoff": "{{name}} meninggalkan catatan serah terima",
+    "announcement": "{{name}} memposting pengumuman",
+    "accessRequest": "{{name}} meminta memakai profil",
+    "accessDecision": "Permintaan Anda sudah dijawab",
+    "approved": "Disetujui",
+    "denied": "Ditolak",
+    "pending": "Menunggu",
+    "approve": "Setujui",
+    "deny": "Tolak",
+    "levelUse": "Boleh memakai",
+    "levelEdit": "Boleh mengedit",
+    "removed": "Pesan ini sudah dihapus.",
+    "open": "Buka",
+    "markRead": "Tandai sudah dibaca",
+    "profile": "Profil: {{title}}"
+  },
+  "tasks": {
+    "title": "Tugas",
+    "mine": "Tugas saya",
+    "created": "Diberikan oleh saya",
+    "all": "Semua yang bisa saya lihat",
+    "new": "Tugas baru",
+    "titlePlaceholder": "Apa yang perlu dikerjakan?",
+    "assignee": "Ditugaskan ke",
+    "due": "Tenggat",
+    "noDue": "Tanpa tenggat",
+    "overdue": "Terlambat",
+    "status": {
+      "todo": "Akan dikerjakan",
+      "doing": "Dikerjakan",
+      "done": "Selesai"
+    },
+    "empty": "Tidak ada tugas di sini.",
+    "add": "Tambah tugas",
+    "delete": "Hapus tugas",
+    "readyMade": "Daftar siap pakai",
+    "readyMadeHint": "Menambahkan langkah di bawah sebagai tugas terpisah.",
+    "assignOthersOff": "Anda dapat memberi tugas ke diri sendiri. Memberi tugas ke orang lain memerlukan izin menugaskan.",
+    "about": "Tentang",
+    "noSubject": "Tanpa profil atau item",
+    "lists": {
+      "warmup": {
+        "name": "Pemanasan",
+        "step1": "Buka profil dan masuk",
+        "step2": "Jelajahi beberapa situs biasa selama 10 menit",
+        "step3": "Sukai atau ikuti beberapa akun",
+        "step4": "Kembali besok dan ulangi"
+      },
+      "verify": {
+        "name": "Verifikasi akun",
+        "step1": "Cek kotak email untuk kode",
+        "step2": "Masukkan kode verifikasi",
+        "step3": "Tambahkan nomor telepon jika diminta",
+        "step4": "Pastikan akun aktif"
+      },
+      "appeal": {
+        "name": "Banding",
+        "step1": "Buka pemberitahuan dan simpan tangkapan layar",
+        "step2": "Tulis banding yang singkat dan sopan",
+        "step3": "Kirim banding",
+        "step4": "Cek jawabannya dalam 48 jam"
+      },
+      "replaceProxy": {
+        "name": "Ganti proxy",
+        "step1": "Pilih proxy baru dari kumpulan",
+        "step2": "Tetapkan ke profil",
+        "step3": "Jalankan pemeriksaan peluncuran",
+        "step4": "Hapus proxy lama jika sudah tidak dipakai"
+      }
+    },
+    "doneToast": "Tugas selesai"
+  },
+  "announcements": {
+    "title": "Pengumuman",
+    "empty": "Belum ada pengumuman.",
+    "new": "Pengumuman baru",
+    "placeholder": "Tulis sesuatu yang harus dibaca semua orang...",
+    "requireAck": "Minta semua orang mengonfirmasi sudah membaca",
+    "post": "Posting ke semua",
+    "ack": "Saya sudah membaca ini",
+    "acked": "Anda sudah membaca ini",
+    "readers": "Siapa yang sudah membaca",
+    "readCount": "{{count}} sudah membaca",
+    "read": "Sudah baca",
+    "notRead": "Belum",
+    "pinned": "Disematkan",
+    "pin": "Sematkan",
+    "unpin": "Lepas sematan",
+    "ownerOnly": "Hanya Pemilik dan Admin yang dapat memposting pengumuman."
+  },
+  "handoff": {
+    "leaveTitle": "Tinggalkan catatan serah terima",
+    "leaveBody": "Beri tahu orang berikutnya apa yang masih terbuka, apa yang perlu dipantau, dan profil mana yang dimaksud. Mereka melihatnya saat masuk.",
+    "placeholder": "Contoh: Toko A sedang pemanasan, jangan buka sebelum jam 15.00.",
+    "send": "Tinggalkan catatan dan keluar",
+    "skip": "Keluar tanpa catatan",
+    "readTitle": "Catatan serah terima untuk Anda",
+    "readBody": "Catatan dari orang yang bekerja sebelum Anda.",
+    "gotIt": "Mengerti",
+    "from": "Dari {{name}}"
+  },
+  "search": {
+    "placeholder": "Cari pesan, diskusi, dan tugas",
+    "member": "Dari",
+    "anyone": "Siapa saja",
+    "channel": "Di",
+    "anywhere": "Di mana saja",
+    "from": "Dari tanggal",
+    "to": "Sampai tanggal",
+    "hasLink": "Memiliki tautan",
+    "messages": "Pesan",
+    "tasks": "Tugas",
+    "empty": "Tidak ada hasil.",
+    "typeMore": "Ketik minimal 2 huruf, atau pilih filter.",
+    "inChannel": "#{{name}}",
+    "inDirect": "Pesan pribadi",
+    "inThread": "Diskusi: {{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "Obrolan, diskusi, tugas, dan catatan serah terima untuk tim Anda.",
+    "enabled": "Team Hub menyala",
+    "enabledHint": "Matikan untuk menyembunyikan obrolan dari semua orang. Tidak ada yang dihapus.",
+    "retention": "Simpan pesan",
+    "retentionForever": "Selamanya (bawaan)",
+    "retention365": "365 hari",
+    "retention90": "90 hari",
+    "retention30": "30 hari",
+    "retentionHint": "Pesan lebih lama dan gambarnya dihapus. Pengumuman tersemat tetap ada.",
+    "creators": "Siapa yang dapat membuat kanal",
+    "creatorsAdmins": "Pemilik dan Admin",
+    "creatorsManagers": "Pemilik, Admin, dan Manajer",
+    "editWindow": "Edit atau hapus pesan sendiri selama (menit)",
+    "editWindowHint": "Moderator dapat menghapus pesan kapan saja. Penghapusan dicatat tanpa teksnya.",
+    "notifications": "Notifikasi Windows untuk pesan baru saat SoftGlaze berjalan di latar belakang",
+    "ownerNotice": "Pemilik ruang kerja Anda dapat membaca pesan pribadi. Pemberitahuan ini tampil di setiap layar pesan pribadi dan tidak dapat dimatikan.",
+    "readOnly": "Hanya Pemilik, atau Admin yang boleh mengubah pengaturan ruang kerja, yang dapat mengubah ini.",
+    "saved": "Tersimpan",
+    "filesEncrypted": "Gambar dienkripsi saat disimpan dengan kunci yang dipegang sistem operasi komputer ini, sehingga tidak dapat dibaca di komputer lain.",
+    "filesPlain": "Gambar disimpan sebagai berkas biasa di folder team-files. Aktifkan enkripsi basis data di Pengaturan untuk mengenkripsinya."
+  },
+  "errors": {
+    "load": "Team Hub tidak dapat dimuat.",
+    "send": "Pesan tidak dapat dikirim.",
+    "generic": "Terjadi kesalahan.",
+    "FORBIDDEN": "Anda tidak diizinkan melakukan ini.",
+    "NO_ACCESS": "Anda tidak punya akses ke item ini.",
+    "NOT_FOUND": "Itu sudah tidak ada.",
+    "EDIT_WINDOW": "Waktu untuk mengubah pesan ini sudah lewat.",
+    "ARCHIVED": "Kanal ini diarsipkan.",
+    "RECIPIENT_INACTIVE": "Anggota ini tidak dapat menerima pesan saat ini.",
+    "NO_APPROVER": "Tidak ada Pemilik atau Admin yang dapat membagikan profil ini. Tanyakan kepada pemiliknya.",
+    "TOO_LARGE": "Gambar itu lebih besar dari 10 MB.",
+    "DUPLICATE": "Kanal dengan nama ini sudah ada.",
+    "PLAN_REQUIRED": "Team Hub membutuhkan paket dengan lebih dari satu kursi."
+  },
+  "perm": {
+    "chatOff": "Obrolan Team Hub dimatikan untuk akun Anda.",
+    "needsRole": "Membutuhkan peran {{role}}."
+  }
+}

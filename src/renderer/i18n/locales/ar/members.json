@@ -39,7 +39,8 @@
     "Proxies": "البروكسيات",
     "Automation": "الأتمتة",
     "Workspace": "مساحة العمل",
-    "Team": "الفريق"
+    "Team": "الفريق",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "تشغيل الملفات",
@@ -56,7 +57,12 @@
     "settings_manage": "تغيير إعدادات مساحة العمل",
     "vault_manage": "إدارة خزنة الهويات",
     "members_manage": "إدارة أعضاء الفريق",
-    "members_delete": "حذف الأعضاء / تغيير الأدوار"
+    "members_delete": "حذف الأعضاء / تغيير الأدوار",
+    "chat_use": "استخدام دردشة ونقاشات Team Hub",
+    "chat_channels": "إنشاء القنوات وأرشفتها",
+    "chat_announce": "نشر الإعلانات",
+    "chat_moderate": "إخفاء رسائل الأعضاء الآخرين أو حذفها",
+    "tasks_assign": "إسناد المهام إلى أعضاء آخرين"
   },
   "features": {
     "dashboard": "لوحة التحكم (الصفحة فقط)",
@@ -69,7 +75,8 @@
     "trash": "سلة المهملات",
     "members": "الأعضاء",
     "settings": "الإعدادات",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "المسؤولون",

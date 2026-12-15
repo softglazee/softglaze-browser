@@ -29,7 +29,8 @@
     "Proxies": "プロキシ",
     "Automation": "自動化",
     "Workspace": "ワークスペース",
-    "Team": "チーム"
+    "Team": "チーム",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "プロファイルを起動",
@@ -46,7 +47,12 @@
     "settings_manage": "ワークスペースの設定を変更",
     "vault_manage": "アイデンティティ保管庫を管理",
     "members_manage": "チームメンバーを管理",
-    "members_delete": "メンバーの削除 / ロールの変更"
+    "members_delete": "メンバーの削除 / ロールの変更",
+    "chat_use": "Team Hub のチャットとディスカッションを使う",
+    "chat_channels": "チャンネルの作成とアーカイブ",
+    "chat_announce": "お知らせを投稿する",
+    "chat_moderate": "他のメンバーのメッセージを非表示・削除する",
+    "tasks_assign": "他のメンバーにタスクを割り当てる"
   },
   "features": {
     "dashboard": "ダッシュボード（ページのみ）",
@@ -59,7 +65,8 @@
     "trash": "ゴミ箱",
     "members": "メンバー",
     "settings": "設定",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "管理者",

@@ -55,6 +55,7 @@ const browserDownloader = require('./browserDownloader');
 const firefoxEngine = require('./firefoxEngine');
 const localApi = require('./localApi');
 const aiActor = require('./ai/actor');
+const { createTeamHandlers } = require('./team/register');
 const ai = require('./ai');
 const { registerAiIpc, createWindowEmitter, canAnswerApproval } = require('./ai/ipc');
 const mobile = require('./mobile');
@@ -420,6 +421,8 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  TEAM_CALL: 'team:call', // Team Hub: { op, args } (src/main/team/register.js)
+  TEAM_EVENT: 'team:event', // main -> renderer push: something changed in Team Hub
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
   TEAM_SEAT_USAGE: 'team:seat-usage',
   TEAM_EXPORT_ACTIVITY: 'team:export-activity',
@@ -13609,6 +13612,8 @@ async function afterDbReady() {
   retryPendingProfileWipes().catch((e) => console.error('[SG][profile] pending wipe retry failed', e && e.message ? e.message : e));
   sessionRestore = restoreSession();
   await sessionRestore;
+  // Team Hub retention once at start (then hourly while the app runs).
+  if (teamHubRuntime) teamHubRuntime.service.runRetention().catch((e) => console.error('[SG][team] retention failed', e && e.message ? e.message : e));
   try { await seedStarters(); } catch (e) { /* best-effort */ }
   try { await refreshSeededStarterMacros(); } catch (e) { /* best-effort; retried at the next start */ }
   // First-run browser fleet - fire-and-forget so the window opens immediately.
@@ -13716,14 +13721,29 @@ async function workspaceBackup(payload) {
     filters: [{ name: i18nMain.t('dialogs.backupFilter'), extensions: ['sgzw'] }]
   });
   if (save.canceled || !save.filePath) return { cancelled: true };
-  const res = await profileArchive.exportWorkspaceArchive({ dbPath, settings, password, outPath: save.filePath });
+  const teamFiles = await collectTeamFiles();
+  const res = await profileArchive.exportWorkspaceArchive({ dbPath, settings, teamFiles, password, outPath: save.filePath });
   await writeSetting('workspaceLastBackupAt', new Date().toISOString()).catch(() => {});
   // The size shown is the saved file's (database, settings and encryption together), as Explorer
   // shows it; dbBytes is only the database inside it.
   let fileBytes = null;
   try { fileBytes = (await fs.stat(save.filePath)).size; } catch (e) { fileBytes = null; }
-  return { ok: true, path: save.filePath, fileBytes, dbBytes: res.dbBytes, settingsCount: res.settingsCount };
+  return { ok: true, path: save.filePath, fileBytes, dbBytes: res.dbBytes, settingsCount: res.settingsCount, teamFilesCount: res.teamFilesCount };
 }
+
+// Team Hub images (team-files/), read through the files module so encrypted ones come out as plain images.
+async function collectTeamFiles() {
+  if (!teamHubRuntime) return [];
+  const out = [];
+  try {
+    for (const r of await getPrisma().$queryRawUnsafe('SELECT "uid", "mime" FROM "TeamFile"')) {
+      const data = await teamHubRuntime.files.read(r.uid, r.mime);
+      if (data) out.push({ uid: r.uid, mime: r.mime, data });
+    }
+  } catch (e) { /* no Team Hub tables yet */ }
+  return out;
+}
+
 
 async function workspaceRestore(payload) {
   await requireOwnerOrSuper('restore the workspace');
@@ -13773,6 +13793,8 @@ async function workspaceRestore(payload) {
   // the once-per-run pass in afterDbReady runs again for it (its own Setting keeps it once per link).
   rotationLinksAdoptedThisRun = false;
   await afterDbReady();
+  // Team Hub images go back into team-files/ (encrypted again when database encryption is on).
+  if (typeof teamHubRuntime !== 'undefined' && teamHubRuntime) { for (const f of restored.teamFiles || []) { try { await teamHubRuntime.files.write(f.uid, f.mime, f.data); } catch (e) { console.error('[SG][team] restoring an image failed', e && e.message); } } }
   // Keychain-sealed secrets (enc:v1:, DPAPI) only open for the Windows user that sealed them;
   // report the ones this restore could not open so the UI can say so.
   let unreadableSecrets = [];
@@ -14590,6 +14612,71 @@ async function setMemberInstructions(payload) {
 
 // Workspace-wide activity feed: ActivityLog joined with member names and profile titles.
 // Per-install only; cross-machine metrics would need a central backend.
+// ---- Team Hub wiring (the chat itself is src/main/team) ----
+// A member who may share this profile with someone (Admin and up, edit access, the requester in their tree).
+async function teamCanGrantAccess(approver, profileId, requesterId) {
+  if (!approver || permissions.rankOf(approver.role) < permissions.ROLE_RANK.ADMIN) return false;
+  if (approver.role === 'SUPER_ADMIN') return Boolean(await getPrisma().profile.findUnique({ where: { id: profileId }, select: { id: true } }));
+  if (permissions.effectivePermissions(approver).actions['profiles.share'] === false) return false;
+  const db = getPrisma();
+  const all = await db.member.findMany();
+  const visible = permissions.visibleMemberIds(all, approver);
+  if (!visible.has(requesterId)) return false;
+  const p = await db.profile.findUnique({ where: { id: profileId }, select: PROFILE_ACCESS_SELECT });
+  return Boolean(p) && permissions.profileRowAccessible(visible, p, true);
+}
+
+// The same write as grantProfileAccess, on behalf of the approver who answered a Team Hub request.
+async function teamGrantAccess({ profileId, memberId, level, grantedBy }) {
+  const db = getPrisma();
+  const target = await db.member.findUnique({ where: { id: memberId } });
+  if (!target) throw new Error('Target member not found.');
+  await db.profileAccess.upsert({
+    where: { profileId_memberId: { profileId, memberId } },
+    update: { level, grantedByMemberId: grantedBy > 0 ? grantedBy : null },
+    create: { profileId, memberId, level, grantedByMemberId: grantedBy > 0 ? grantedBy : null }
+  });
+  await logAudit('profile.share', { profileId, detail: { member: target.name, level, via: 'team-hub-request' } });
+}
+
+// Set when the handlers are registered; afterDbReady runs retention and backup reads the image files.
+let teamHubRuntime = null;
+
+function teamHubDeps() {
+  const { app, BrowserWindow, Notification } = require('electron');
+  return {
+    getPrisma, readSetting, writeSetting,
+    getActor: () => getActiveMember(),
+    isTokenCall: () => aiActor.current() != null,
+    audit: (action, opts) => logAudit(action, opts),
+    filesDir: () => require('node:path').join(app.getPath('userData'), 'team-files'),
+    // Images are encrypted at rest while the workspace database is (a per-install key sealed by the OS).
+    encryptFiles: () => database.isDbEncryptionEnabled(),
+    sealer: secretStore,
+    // The Super Admin is listed for others once it has written something (it has no database row).
+    superAdminActive: async () => {
+      if (permissions.isSuperAdminId(actingMemberId())) return true;
+      try { return (await getPrisma().$queryRawUnsafe('SELECT 1 AS x FROM "Message" WHERE "authorId" = -1 LIMIT 1')).length > 0; } catch (e) { return false; }
+    },
+    canGrantAccess: teamCanGrantAccess,
+    grantAccess: teamGrantAccess,
+    // Plans with one seat see what Team Hub does instead of the chat (seats null = no cap).
+    planAllows: async () => { const l = await currentPlanLimits(); return l.seats == null || l.seats > 1; },
+    emit: (event) => {
+      try {
+        for (const w of BrowserWindow.getAllWindows()) { try { w.webContents.send(CHANNELS.TEAM_EVENT, event); } catch (e) { /* window gone */ } }
+        // A Windows notification when the app is in the background and the member turned them on. It says
+        // who wrote, never what.
+        if (event && event.kind === 'message' && Notification && Notification.isSupported() && !BrowserWindow.getAllWindows().some((w) => w.isFocused())) {
+          readSetting('teamHub', null).then((s) => {
+            if (s && s.osNotifications === true) new Notification({ title: 'SoftGlaze Team Hub', body: event.mentions && event.mentions.length ? 'You have a new mention.' : 'You have a new message.' }).show();
+          }).catch(() => {});
+        }
+      } catch (e) { /* no windows (tests) */ }
+    }
+  };
+}
+
 async function getTeamActivity(payload) {
   await requirePermission('members.manage');
   const input = (payload && typeof payload === 'object') ? payload : {};
@@ -18944,6 +19031,10 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.IP_PROVIDERS_UPDATE_CREDENTIALS, updateIpProviderCredentials);
   registerHandler(CHANNELS.IP_PROVIDERS_TOGGLE_STATUS, toggleIpProviderStatus);
   registerHandler(CHANNELS.TEAM_ACTIVITY, getTeamActivity);
+  // Team Hub (src/main/team): chat, threads, tasks, inbox. One request channel; the ops live in team/register.js.
+  const teamHub = createTeamHandlers(teamHubDeps());
+  teamHubRuntime = teamHub;
+  registerHandler(CHANNELS.TEAM_CALL, teamHub.call);
   registerHandler(CHANNELS.TEAM_REASSIGN_PROFILES, reassignProfiles);
   registerHandler(CHANNELS.TEAM_SEAT_USAGE, getSeatUsage);
   registerHandler(CHANNELS.TEAM_EXPORT_ACTIVITY, exportTeamActivity);
