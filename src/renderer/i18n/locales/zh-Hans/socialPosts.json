@@ -4,7 +4,8 @@
     "label": "Social Publisher 分区",
     "accounts": "账号",
     "compose": "撰写",
-    "queue": "队列"
+    "queue": "队列",
+    "posts": "帖子"
   },
   "compose": {
     "modeLabel": "如何添加帖子",
@@ -75,7 +76,8 @@
       "kids": "此视频专为儿童制作"
     },
     "instagram": {
-      "feed": "同时显示在个人主页网格中"
+      "feed": "同时显示在个人主页网格中",
+      "coverNote": "Instagram 使用视频中的一帧作为封面。无法从这台电脑发送封面图片。"
     },
     "tiktok": {
       "posting": "正在发布到 TikTok 账号 {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "第三方品牌（品牌内容）",
       "music": "我同意 TikTok 的音乐使用确认。",
       "preview": "TikTok 文字预览",
-      "previewEmpty": "暂无可显示的内容。"
+      "previewEmpty": "暂无可显示的内容。",
+      "aiGenerated": "此视频由 AI 生成（TikTok 会添加标签）"
     },
     "when": {
       "title": "时间",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "平台处理视频的时间过长。",
     "PUBLISH_FAILED": "发布失败。",
     "SESSION_EXPIRED": "上传会话已过期。",
-    "CANCELLED": "已取消。"
+    "CANCELLED": "已取消。",
+    "TIKTOK_DAILY_LIMIT": "此账号已达到 TikTok 的每日发布上限。请明天再试。",
+    "TIKTOK_BANNED": "TikTok 目前不允许此账号发布。",
+    "TIKTOK_APP_CAP": "SoftGlaze 已达到 TikTok 的每日上限。稍后重试。",
+    "TIKTOK_UNAUDITED": "在 SoftGlaze 通过 TikTok 审核之前，TikTok 只允许发布私密内容。请选择私密选项。",
+    "TIKTOK_PRIVACY_MISMATCH": "此 TikTok 账号目前不提供所选的隐私级别。请打开该帖子重新选择。",
+    "TIKTOK_OPTION_DISABLED": "您允许的评论、合拍或拼接选项在此 TikTok 账号中已关闭。",
+    "TIKTOK_TOO_LONG": "视频长度超过此 TikTok 账号可发布的上限。",
+    "TIKTOK_SPAM": "TikTok 因垃圾内容风险拦截了此帖子。"
   },
   "issues": {
     "generic": "有内容需要修正（{{code}}）。",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "有多个配置文件使用此名称。请使用其编号。",
     "PERSON_NO_ACCOUNTS": "此人员没有已连接的账号。",
     "PLATFORM_NOT_CONNECTED": "此人员在该平台上没有已连接的账号。"
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram 使用了视频中的一帧作为封面，而不是您的图片。",
+    "PERMALINK_MISSING": "帖子已发布，但 Instagram 尚未提供其链接。",
+    "NO_PUBLIC_ID": "帖子已发布。对于私密帖子或仍在审核中的帖子，TikTok 不提供公开链接。",
+    "LINK_SCOPE": "帖子已发布，但无法读取链接。请重新连接账号以允许读取。",
+    "COVER_NOT_SUPPORTED": "LinkedIn 不接受从这里发送封面图片。",
+    "THUMBNAIL_FAILED": "帖子已发布，但未能设置缩略图。"
+  },
+  "library": {
+    "totals": {
+      "title": "最近 {{n}} 天合计",
+      "none": "首次刷新后会显示数据。",
+      "chartTitle": "每日播放量，最近 {{n}} 天",
+      "chartAria": "最近 {{n}} 天的每日播放量，从 {{from}} 到 {{to}}",
+      "byPlatform": "按平台",
+      "byPerson": "按人员",
+      "noPerson": "无人员"
+    },
+    "filters": {
+      "person": "人员",
+      "platform": "平台",
+      "allPlatforms": "所有平台",
+      "search": "搜索",
+      "searchPlaceholder": "文案、标题、账号或人员"
+    },
+    "refresh": "刷新数据",
+    "refreshOne": "刷新",
+    "refreshHint": "数据会按计划自动刷新。点击“刷新”也会读取 X，X 对每个返回的数据收费。",
+    "refreshed": "已更新 {{n}} 个帖子。{{u}} 个没有可用数据。",
+    "bulk": {
+      "label": "已选帖子",
+      "all": "全选",
+      "selected": "已选 {{n}} 个",
+      "copyLabelled": "复制带标签的链接",
+      "copyLinks": "仅复制链接",
+      "csv": "导出 CSV",
+      "pick": "选择 {{label}}"
+    },
+    "copy": {
+      "link": "复制链接",
+      "withLabel": "带标签复制",
+      "done": "已复制：{{label}}",
+      "many": "已复制 {{n}} 个链接。",
+      "skipped": "已略过 {{n}} 个没有公开链接的帖子。",
+      "noLink": "此帖子还没有公开链接。",
+      "failed": "无法复制链接。"
+    },
+    "stats": {
+      "views": "播放量",
+      "likes": "点赞",
+      "comments": "评论",
+      "shares": "分享",
+      "saves": "收藏",
+      "reach": "触达",
+      "never": "尚未读取数据。",
+      "updated": "数据读取于 {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "此平台不提供该帖子的数据。",
+        "AUTH": "请重新连接账号以读取数据。",
+        "GONE": "该帖子已不在平台上。",
+        "RATE_LIMITED": "平台要求稍等。请稍后再试。",
+        "NETWORK": "无法连接到平台。请稍后再试。",
+        "SERVER": "平台出现问题。请稍后再试。"
+      }
+    },
+    "history": {
+      "title": "历史",
+      "few": "历史记录至少需要两次读取。随着数据刷新会逐渐填充。",
+      "aria": "{{metric}}，共 {{n}} 次读取，从 {{from}} 到 {{to}}"
+    },
+    "edit": {
+      "title": "发布后编辑",
+      "fieldTitle": "标题",
+      "fieldCaption": "描述或文案",
+      "fieldTags": "标签",
+      "tagsHint": "新标签，用空格或逗号分隔",
+      "tagsKeep": "留空则保留当前标签。填写后会替换所有标签。",
+      "chooseCover": "选择新的缩略图",
+      "coverHint": "JPG 或 PNG，最大 2 MB。",
+      "save": "保存更改",
+      "nothing": "没有任何更改。",
+      "saved": "已保存到平台。",
+      "reconnectYouTube": "要更改标题、描述或标签，请重新连接此 YouTube 账号一次，以便授予该权限。缩略图现在即可更改。",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram 不允许发布后编辑。",
+        "TIKTOK_NO_EDIT": "TikTok 不允许发布后编辑。",
+        "X_NO_EDIT": "X 不允许发布后编辑。",
+        "ACCOUNT_GONE": "此账号已不再连接。",
+        "NO_EDIT": "此帖子发布后无法编辑。"
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "请先重新连接账号。",
+        "VALIDATION": "此更改不符合平台规则。",
+        "GONE": "该帖子已不在平台上。",
+        "AUTH": "平台拒绝了已保存的登录。请重新连接账号。",
+        "FILE_MISSING": "找不到图片文件。"
+      }
+    },
+    "settings": {
+      "title": "数据刷新",
+      "auto": "自动刷新数据",
+      "autoHint": "SoftGlaze 打开时运行，或在已开启后台运行时在后台进行。除非开启下方选项，否则会跳过 X。",
+      "every": "每（小时）",
+      "window": "仅限最近（天）内的帖子",
+      "refreshX": "同时自动刷新 X 的帖子",
+      "refreshXHint": "X 对每个返回的数据收费。"
+    },
+    "empty": {
+      "title": "尚未发布任何内容",
+      "body": "已发布的帖子会显示在这里，附带链接、数据以及仍可编辑的内容。"
+    },
+    "accountGone": "账号已移除",
+    "close": "关闭"
   }
 }

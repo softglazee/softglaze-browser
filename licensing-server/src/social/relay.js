@@ -147,4 +147,4 @@ function availability() {
   };
 }
 
-module.exports = { start, callback, claim, refresh, availability, callbackUrl, STATE_TTL_MS, HANDOFF_TTL_MS };
+module.exports = { start, callback, claim, refresh, availability, callbackUrl, requireAddon, STATE_TTL_MS, HANDOFF_TTL_MS };

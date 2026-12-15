@@ -4,7 +4,8 @@
     "label": "Social Publisher 區段",
     "accounts": "帳號",
     "compose": "撰寫",
-    "queue": "佇列"
+    "queue": "佇列",
+    "posts": "貼文"
   },
   "compose": {
     "modeLabel": "如何新增貼文",
@@ -75,7 +76,8 @@
       "kids": "此影片是專為兒童製作"
     },
     "instagram": {
-      "feed": "同時顯示在個人檔案格狀版面中"
+      "feed": "同時顯示在個人檔案格狀版面中",
+      "coverNote": "Instagram 會使用影片中的一格畫面作為封面。無法從這台電腦傳送封面圖片。"
     },
     "tiktok": {
       "posting": "正在發佈到 TikTok 帳號 {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "第三方品牌（品牌內容）",
       "music": "我同意 TikTok 的音樂使用確認。",
       "preview": "TikTok 文字預覽",
-      "previewEmpty": "目前沒有可顯示的內容。"
+      "previewEmpty": "目前沒有可顯示的內容。",
+      "aiGenerated": "此影片由 AI 生成（TikTok 會加上標籤）"
     },
     "when": {
       "title": "時間",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "平台處理影片的時間過長。",
     "PUBLISH_FAILED": "發佈失敗。",
     "SESSION_EXPIRED": "上傳工作階段已過期。",
-    "CANCELLED": "已取消。"
+    "CANCELLED": "已取消。",
+    "TIKTOK_DAILY_LIMIT": "此帳號已達 TikTok 的每日發布上限。請明天再試。",
+    "TIKTOK_BANNED": "TikTok 目前不允許此帳號發布。",
+    "TIKTOK_APP_CAP": "SoftGlaze 已達 TikTok 的每日上限。稍後重試。",
+    "TIKTOK_UNAUDITED": "在 SoftGlaze 通過 TikTok 審核之前，TikTok 只允許發布私人內容。請選擇私人選項。",
+    "TIKTOK_PRIVACY_MISMATCH": "此 TikTok 帳號目前不提供所選的隱私等級。請開啟該貼文重新選擇。",
+    "TIKTOK_OPTION_DISABLED": "您允許的留言、合拍或接拍選項在此 TikTok 帳號中已關閉。",
+    "TIKTOK_TOO_LONG": "影片長度超過此 TikTok 帳號可發布的上限。",
+    "TIKTOK_SPAM": "TikTok 因垃圾內容風險封鎖了此貼文。"
   },
   "issues": {
     "generic": "有內容需要修正（{{code}}）。",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "有多個設定檔使用此名稱。請使用其編號。",
     "PERSON_NO_ACCOUNTS": "此人員沒有已連結的帳號。",
     "PLATFORM_NOT_CONNECTED": "此人員在該平台上沒有已連結的帳號。"
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram 使用了影片中的一格畫面作為封面，而不是您的圖片。",
+    "PERMALINK_MISSING": "貼文已發布，但 Instagram 尚未提供其連結。",
+    "NO_PUBLIC_ID": "貼文已發布。對於私人貼文或仍在審核中的貼文，TikTok 不提供公開連結。",
+    "LINK_SCOPE": "貼文已發布，但無法讀取連結。請重新連接帳號以允許讀取。",
+    "COVER_NOT_SUPPORTED": "LinkedIn 不接受從這裡傳送封面圖片。",
+    "THUMBNAIL_FAILED": "貼文已發布，但未能設定縮圖。"
+  },
+  "library": {
+    "totals": {
+      "title": "最近 {{n}} 天合計",
+      "none": "首次重新整理後會顯示數據。",
+      "chartTitle": "每日觀看次數，最近 {{n}} 天",
+      "chartAria": "最近 {{n}} 天的每日觀看次數，從 {{from}} 到 {{to}}",
+      "byPlatform": "依平台",
+      "byPerson": "依人員",
+      "noPerson": "無人員"
+    },
+    "filters": {
+      "person": "人員",
+      "platform": "平台",
+      "allPlatforms": "所有平台",
+      "search": "搜尋",
+      "searchPlaceholder": "文案、標題、帳號或人員"
+    },
+    "refresh": "重新整理數據",
+    "refreshOne": "重新整理",
+    "refreshHint": "數據會依排程自動重新整理。按「重新整理」也會讀取 X，X 對每筆回傳的數據收費。",
+    "refreshed": "已更新 {{n}} 則貼文。{{u}} 則沒有可用數據。",
+    "bulk": {
+      "label": "已選貼文",
+      "all": "全選",
+      "selected": "已選 {{n}} 則",
+      "copyLabelled": "複製附標籤的連結",
+      "copyLinks": "僅複製連結",
+      "csv": "匯出 CSV",
+      "pick": "選取 {{label}}"
+    },
+    "copy": {
+      "link": "複製連結",
+      "withLabel": "附標籤複製",
+      "done": "已複製：{{label}}",
+      "many": "已複製 {{n}} 個連結。",
+      "skipped": "已略過 {{n}} 則沒有公開連結的貼文。",
+      "noLink": "此貼文還沒有公開連結。",
+      "failed": "無法複製連結。"
+    },
+    "stats": {
+      "views": "觀看次數",
+      "likes": "按讚",
+      "comments": "留言",
+      "shares": "分享",
+      "saves": "收藏",
+      "reach": "觸及",
+      "never": "尚未讀取數據。",
+      "updated": "數據讀取於 {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "此平台不提供該貼文的數據。",
+        "AUTH": "請重新連接帳號以讀取數據。",
+        "GONE": "該貼文已不在平台上。",
+        "RATE_LIMITED": "平台要求稍候。請稍後再試。",
+        "NETWORK": "無法連線到平台。請稍後再試。",
+        "SERVER": "平台發生問題。請稍後再試。"
+      }
+    },
+    "history": {
+      "title": "歷史",
+      "few": "歷史紀錄至少需要兩次讀取。隨著數據重新整理會逐漸填滿。",
+      "aria": "{{metric}}，共 {{n}} 次讀取，從 {{from}} 到 {{to}}"
+    },
+    "edit": {
+      "title": "發布後編輯",
+      "fieldTitle": "標題",
+      "fieldCaption": "說明或文案",
+      "fieldTags": "標籤",
+      "tagsHint": "新標籤，以空格或逗號分隔",
+      "tagsKeep": "留空則保留目前標籤。填寫後會取代所有標籤。",
+      "chooseCover": "選擇新的縮圖",
+      "coverHint": "JPG 或 PNG，最大 2 MB。",
+      "save": "儲存變更",
+      "nothing": "沒有任何變更。",
+      "saved": "已儲存到平台。",
+      "reconnectYouTube": "要變更標題、說明或標籤，請重新連接此 YouTube 帳號一次，以便授予該權限。縮圖現在即可變更。",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram 不允許發布後編輯。",
+        "TIKTOK_NO_EDIT": "TikTok 不允許發布後編輯。",
+        "X_NO_EDIT": "X 不允許發布後編輯。",
+        "ACCOUNT_GONE": "此帳號已不再連接。",
+        "NO_EDIT": "此貼文發布後無法編輯。"
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "請先重新連接帳號。",
+        "VALIDATION": "此變更不符合平台規則。",
+        "GONE": "該貼文已不在平台上。",
+        "AUTH": "平台拒絕了已儲存的登入。請重新連接帳號。",
+        "FILE_MISSING": "找不到圖片檔案。"
+      }
+    },
+    "settings": {
+      "title": "數據重新整理",
+      "auto": "自動重新整理數據",
+      "autoHint": "SoftGlaze 開啟時執行，或在已開啟背景執行時於背景進行。除非開啟下方選項，否則會略過 X。",
+      "every": "每（小時）",
+      "window": "僅限最近（天）內的貼文",
+      "refreshX": "同時自動重新整理 X 的貼文",
+      "refreshXHint": "X 對每筆回傳的數據收費。"
+    },
+    "empty": {
+      "title": "尚未發布任何內容",
+      "body": "已發布的貼文會顯示在這裡，附有連結、數據以及仍可編輯的內容。"
+    },
+    "accountGone": "帳號已移除",
+    "close": "關閉"
   }
 }

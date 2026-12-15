@@ -4,7 +4,8 @@
     "label": "Bereiche von Social Publisher",
     "accounts": "Konten",
     "compose": "Verfassen",
-    "queue": "Warteschlange"
+    "queue": "Warteschlange",
+    "posts": "Beiträge"
   },
   "compose": {
     "modeLabel": "So fügen Sie Beiträge hinzu",
@@ -75,7 +76,8 @@
       "kids": "Dieses Video ist für Kinder gemacht"
     },
     "instagram": {
-      "feed": "Auch im Profilraster anzeigen"
+      "feed": "Auch im Profilraster anzeigen",
+      "coverNote": "Instagram nimmt ein Bild aus dem Video als Cover. Ein Coverbild kann von diesem Computer nicht gesendet werden."
     },
     "tiktok": {
       "posting": "Posten im TikTok-Konto {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "Die Marke eines Dritten (Markeninhalt)",
       "music": "Ich stimme der Musiknutzungsbestätigung von TikTok zu.",
       "preview": "Vorschau des TikTok-Textes",
-      "previewEmpty": "Noch nichts anzuzeigen."
+      "previewEmpty": "Noch nichts anzuzeigen.",
+      "aiGenerated": "Dieses Video ist KI-generiert (TikTok fügt eine Kennzeichnung hinzu)"
     },
     "when": {
       "title": "Wann",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "Die Plattform hat zu lange für die Verarbeitung des Videos gebraucht.",
     "PUBLISH_FAILED": "Das Posten ist fehlgeschlagen.",
     "SESSION_EXPIRED": "Die Upload-Sitzung ist abgelaufen.",
-    "CANCELLED": "Abgebrochen."
+    "CANCELLED": "Abgebrochen.",
+    "TIKTOK_DAILY_LIMIT": "Das Tageslimit von TikTok für dieses Konto ist erreicht. Versuche es morgen erneut.",
+    "TIKTOK_BANNED": "TikTok erlaubt diesem Konto gerade keine Beiträge.",
+    "TIKTOK_APP_CAP": "Das Tageslimit von TikTok für SoftGlaze ist erreicht. Neuer Versuch später.",
+    "TIKTOK_UNAUDITED": "TikTok erlaubt nur private Beiträge, bis SoftGlaze die Prüfung von TikTok besteht. Wähle die private Option.",
+    "TIKTOK_PRIVACY_MISMATCH": "Dieses TikTok-Konto bietet die gewählte Sichtbarkeit gerade nicht an. Öffne den Beitrag und wähle neu.",
+    "TIKTOK_OPTION_DISABLED": "Eine erlaubte Option für Kommentare, Duett oder Stitch ist in diesem TikTok-Konto ausgeschaltet.",
+    "TIKTOK_TOO_LONG": "Das Video ist länger, als dieses TikTok-Konto posten darf.",
+    "TIKTOK_SPAM": "TikTok hat diesen Beitrag als Spam-Risiko blockiert."
   },
   "issues": {
     "generic": "Etwas muss korrigiert werden ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Mehr als ein Profil hat diesen Namen. Verwenden Sie die Nummer.",
     "PERSON_NO_ACCOUNTS": "Diese Person hat keine verbundenen Konten.",
     "PLATFORM_NOT_CONNECTED": "Die Person hat auf dieser Plattform kein verbundenes Konto."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram hat ein Bild aus dem Video als Cover genommen, nicht dein Bild.",
+    "PERMALINK_MISSING": "Der Beitrag ist online, aber Instagram hat den Link noch nicht geliefert.",
+    "NO_PUBLIC_ID": "Der Beitrag ist online. TikTok gibt für private Beiträge oder Beiträge in Prüfung keinen öffentlichen Link.",
+    "LINK_SCOPE": "Der Beitrag ist online, aber der Link konnte nicht gelesen werden. Verbinde das Konto neu, um das zu erlauben.",
+    "COVER_NOT_SUPPORTED": "LinkedIn übernimmt von hier kein Coverbild.",
+    "THUMBNAIL_FAILED": "Der Beitrag ist online, aber das Vorschaubild wurde nicht gesetzt."
+  },
+  "library": {
+    "totals": {
+      "title": "Summen der letzten {{n}} Tage",
+      "none": "Zahlen erscheinen nach der ersten Aktualisierung.",
+      "chartTitle": "Aufrufe pro Tag, letzte {{n}} Tage",
+      "chartAria": "Aufrufe pro Tag in den letzten {{n}} Tagen, von {{from}} bis {{to}}",
+      "byPlatform": "Nach Plattform",
+      "byPerson": "Nach Person",
+      "noPerson": "Keine Person"
+    },
+    "filters": {
+      "person": "Person",
+      "platform": "Plattform",
+      "allPlatforms": "Alle Plattformen",
+      "search": "Suchen",
+      "searchPlaceholder": "Beschreibung, Titel, Konto oder Person"
+    },
+    "refresh": "Zahlen aktualisieren",
+    "refreshOne": "Aktualisieren",
+    "refreshHint": "Die Zahlen aktualisieren sich nach Zeitplan von selbst. Ein Klick auf Aktualisieren liest auch X, das jede Zahl berechnet.",
+    "refreshed": "{{n}} Beiträge aktualisiert. Für {{u}} sind keine Zahlen verfügbar.",
+    "bulk": {
+      "label": "Ausgewählte Beiträge",
+      "all": "Alle auswählen",
+      "selected": "{{n}} ausgewählt",
+      "copyLabelled": "Links mit Beschriftung kopieren",
+      "copyLinks": "Nur Links kopieren",
+      "csv": "CSV exportieren",
+      "pick": "{{label}} auswählen"
+    },
+    "copy": {
+      "link": "Link kopieren",
+      "withLabel": "Mit Beschriftung kopieren",
+      "done": "Kopiert: {{label}}",
+      "many": "{{n}} Links kopiert.",
+      "skipped": "{{n}} ohne öffentlichen Link wurden weggelassen.",
+      "noLink": "Dieser Beitrag hat noch keinen öffentlichen Link.",
+      "failed": "Der Link konnte nicht kopiert werden."
+    },
+    "stats": {
+      "views": "Aufrufe",
+      "likes": "Likes",
+      "comments": "Kommentare",
+      "shares": "Geteilt",
+      "saves": "Gespeichert",
+      "reach": "Reichweite",
+      "never": "Zahlen noch nicht gelesen.",
+      "updated": "Zahlen gelesen {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "Diese Plattform liefert für diesen Beitrag keine Zahlen.",
+        "AUTH": "Verbinde das Konto neu, um die Zahlen zu lesen.",
+        "GONE": "Der Beitrag ist nicht mehr auf der Plattform.",
+        "RATE_LIMITED": "Die Plattform bittet um Wartezeit. Versuche es später erneut.",
+        "NETWORK": "Die Plattform war nicht erreichbar. Versuche es später erneut.",
+        "SERVER": "Die Plattform hatte ein Problem. Versuche es später erneut."
+      }
+    },
+    "history": {
+      "title": "Verlauf",
+      "few": "Der Verlauf braucht mindestens zwei Messungen. Er füllt sich mit jeder Aktualisierung.",
+      "aria": "{{metric}} über {{n}} Messungen, von {{from}} bis {{to}}"
+    },
+    "edit": {
+      "title": "Nach dem Posten bearbeiten",
+      "fieldTitle": "Titel",
+      "fieldCaption": "Beschreibung oder Text",
+      "fieldTags": "Tags",
+      "tagsHint": "Neue Tags, getrennt durch Leerzeichen oder Kommas",
+      "tagsKeep": "Leer lassen, um die aktuellen Tags zu behalten. Wenn du etwas einträgst, ersetzt es alle Tags.",
+      "chooseCover": "Neues Vorschaubild wählen",
+      "coverHint": "JPG oder PNG, bis 2 MB.",
+      "save": "Änderungen speichern",
+      "nothing": "Es wurde nichts geändert.",
+      "saved": "Auf der Plattform gespeichert.",
+      "reconnectYouTube": "Um Titel, Beschreibung oder Tags zu ändern, verbinde dieses YouTube-Konto einmal neu, damit es diese Berechtigung geben kann. Das Vorschaubild kannst du jetzt ändern.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram erlaubt kein Bearbeiten nach dem Posten.",
+        "TIKTOK_NO_EDIT": "TikTok erlaubt kein Bearbeiten nach dem Posten.",
+        "X_NO_EDIT": "X erlaubt kein Bearbeiten nach dem Posten.",
+        "ACCOUNT_GONE": "Dieses Konto ist nicht mehr verbunden.",
+        "NO_EDIT": "Dieser Beitrag kann nach dem Posten nicht bearbeitet werden."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Verbinde zuerst das Konto neu.",
+        "VALIDATION": "Die Änderung entspricht nicht den Regeln der Plattform.",
+        "GONE": "Der Beitrag ist nicht mehr auf der Plattform.",
+        "AUTH": "Die Plattform hat die gespeicherte Anmeldung abgelehnt. Verbinde das Konto neu.",
+        "FILE_MISSING": "Die Bilddatei fehlt."
+      }
+    },
+    "settings": {
+      "title": "Zahlen aktualisieren",
+      "auto": "Zahlen automatisch aktualisieren",
+      "autoHint": "Läuft, solange SoftGlaze offen ist, oder im Hintergrund, wenn das eingeschaltet ist. X wird übersprungen, außer die Option unten ist an.",
+      "every": "Alle (Stunden)",
+      "window": "Nur Beiträge der letzten (Tage)",
+      "refreshX": "X-Beiträge ebenfalls automatisch aktualisieren",
+      "refreshXHint": "X berechnet jede gelieferte Zahl."
+    },
+    "empty": {
+      "title": "Noch nichts veröffentlicht",
+      "body": "Veröffentlichte Beiträge erscheinen hier mit Link, Zahlen und dem, was sich noch bearbeiten lässt."
+    },
+    "accountGone": "Konto entfernt",
+    "close": "Schließen"
   }
 }

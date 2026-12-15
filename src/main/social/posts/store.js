@@ -34,6 +34,7 @@ function createPostStore(prisma) {
   const client = () => (typeof prisma === 'function' ? prisma() : prisma);
   const posts = () => client().socialPost;
   const targets = () => client().socialPostTarget;
+  const stats = () => client().socialPostStat;
   const include = { targets: { orderBy: { id: 'asc' } } };
 
   return {
@@ -97,6 +98,37 @@ function createPostStore(prisma) {
       for (const r of rows) if (!m.has(r.socialAccountId)) m.set(r.socialAccountId, new Date(r.startedAt).getTime());
       return m;
     },
+    // ---- Posts library --------------------------------------------------------------------------------------
+    // Published targets, newest first, each with its post: { ...target, post }.
+    async listPublished({ profileId = null, platform = null, from = null, to = null, take = 2000 } = {}) {
+      const where = { status: 'published' };
+      if (platform) where.platform = platform;
+      if (from || to) where.publishedAt = { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lt: new Date(to) } : {}) };
+      if (profileId != null) where.post = { profileId: Number(profileId) };
+      const rows = await targets().findMany({ where, include: { post: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }], take });
+      return rows.map((r) => ({ ...targetRow(r), post: postRow(r.post) }));
+    },
+    async getTargetWithPost(id) {
+      const r = await targets().findUnique({ where: { id: Number(id) }, include: { post: true } });
+      return r ? { ...targetRow(r), post: postRow(r.post) } : null;
+    },
+    // Writes the latest numbers on the target and adds a snapshot to the history (at most one per target per hour).
+    async saveStats(id, numbers, at, { minGapMs = 60 * 60 * 1000 } = {}) {
+      const data = { statViews: numbers.views, statLikes: numbers.likes, statComments: numbers.comments, statShares: numbers.shares, statSaves: numbers.saves, statReach: numbers.reach, statsAt: new Date(at), statsError: null };
+      await targets().update({ where: { id: Number(id) }, data });
+      const last = await stats().findFirst({ where: { targetId: Number(id) }, orderBy: { capturedAt: 'desc' } });
+      const snap = { views: numbers.views, likes: numbers.likes, comments: numbers.comments, shares: numbers.shares, saves: numbers.saves, reach: numbers.reach };
+      if (last && at - new Date(last.capturedAt).getTime() < minGapMs) { await stats().update({ where: { id: last.id }, data: { ...snap, capturedAt: new Date(at) } }); return false; }
+      await stats().create({ data: { targetId: Number(id), capturedAt: new Date(at), ...snap } });
+      return true;
+    },
+    async saveStatsError(id, code, at) { await targets().update({ where: { id: Number(id) }, data: { statsError: String(code).slice(0, 40), statsAt: new Date(at) } }); },
+    // Snapshots since `from` for the given targets (or all), oldest first.
+    async statHistory({ targetIds = null, from }) {
+      const where = { capturedAt: { gte: new Date(from) }, ...(targetIds ? { targetId: { in: targetIds.map(Number) } } : {}) };
+      return stats().findMany({ where, orderBy: { capturedAt: 'asc' }, take: 50000 });
+    },
+    async pruneStats(before) { const r = await stats().deleteMany({ where: { capturedAt: { lt: new Date(before) } } }); return (r && r.count) || 0; },
     // Items still counting against a daily cap in [from, to): { socialAccountId, platform, at, postId }.
     async countingTargets(from, to, { excludePostId = null } = {}) {
       const rows = await targets().findMany({

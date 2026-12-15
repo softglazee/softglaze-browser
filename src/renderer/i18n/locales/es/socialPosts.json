@@ -4,7 +4,8 @@
     "label": "Secciones de Social Publisher",
     "accounts": "Cuentas",
     "compose": "Redactar",
-    "queue": "Cola"
+    "queue": "Cola",
+    "posts": "Publicaciones"
   },
   "compose": {
     "modeLabel": "Cómo añadir publicaciones",
@@ -75,7 +76,8 @@
       "kids": "Este vídeo está hecho para niños"
     },
     "instagram": {
-      "feed": "Mostrarlo también en la cuadrícula del perfil"
+      "feed": "Mostrarlo también en la cuadrícula del perfil",
+      "coverNote": "Instagram usa un fotograma del vídeo como portada. Desde este ordenador no se puede enviar una imagen de portada."
     },
     "tiktok": {
       "posting": "Publicando en la cuenta de TikTok {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "La marca de un tercero (contenido de marca)",
       "music": "Acepto la Confirmación de uso de música de TikTok.",
       "preview": "Vista previa del texto de TikTok",
-      "previewEmpty": "Aún no hay nada que mostrar."
+      "previewEmpty": "Aún no hay nada que mostrar.",
+      "aiGenerated": "Este vídeo está generado por IA (TikTok añade una etiqueta)"
     },
     "when": {
       "title": "Cuándo",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "La plataforma tardó demasiado en procesar el vídeo.",
     "PUBLISH_FAILED": "Error al publicar.",
     "SESSION_EXPIRED": "La sesión de subida caducó.",
-    "CANCELLED": "Cancelada."
+    "CANCELLED": "Cancelada.",
+    "TIKTOK_DAILY_LIMIT": "Se alcanzó el límite diario de TikTok para esta cuenta. Inténtalo mañana.",
+    "TIKTOK_BANNED": "TikTok no permite publicar a esta cuenta ahora mismo.",
+    "TIKTOK_APP_CAP": "Se alcanzó el límite diario de TikTok para SoftGlaze. Se reintentará más tarde.",
+    "TIKTOK_UNAUDITED": "TikTok solo permite publicaciones privadas hasta que SoftGlaze supere su revisión. Elige la opción privada.",
+    "TIKTOK_PRIVACY_MISMATCH": "Esta cuenta de TikTok no ofrece ahora el nivel de privacidad elegido. Abre la publicación y elige de nuevo.",
+    "TIKTOK_OPTION_DISABLED": "Una opción de comentarios, dúo o stitch que permitiste está desactivada en esta cuenta de TikTok.",
+    "TIKTOK_TOO_LONG": "El vídeo es más largo de lo que esta cuenta de TikTok puede publicar.",
+    "TIKTOK_SPAM": "TikTok bloqueó esta publicación por riesgo de spam."
   },
   "issues": {
     "generic": "Algo necesita corrección ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Más de un perfil tiene este nombre. Usa su número.",
     "PERSON_NO_ACCOUNTS": "Esta persona no tiene cuentas conectadas.",
     "PLATFORM_NOT_CONNECTED": "La persona no tiene una cuenta conectada en esta plataforma."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram usó un fotograma del vídeo como portada, no tu imagen.",
+    "PERMALINK_MISSING": "La publicación salió, pero Instagram aún no dio su enlace.",
+    "NO_PUBLIC_ID": "La publicación salió. TikTok no da enlace público para publicaciones privadas o en revisión.",
+    "LINK_SCOPE": "La publicación salió, pero no se pudo leer el enlace. Vuelve a conectar la cuenta para permitirlo.",
+    "COVER_NOT_SUPPORTED": "LinkedIn no acepta una imagen de portada desde aquí.",
+    "THUMBNAIL_FAILED": "La publicación salió, pero no se puso la miniatura."
+  },
+  "library": {
+    "totals": {
+      "title": "Totales de los últimos {{n}} días",
+      "none": "Las cifras aparecen tras la primera actualización.",
+      "chartTitle": "Visualizaciones por día, últimos {{n}} días",
+      "chartAria": "Visualizaciones por día en los últimos {{n}} días, de {{from}} a {{to}}",
+      "byPlatform": "Por plataforma",
+      "byPerson": "Por persona",
+      "noPerson": "Sin persona"
+    },
+    "filters": {
+      "person": "Persona",
+      "platform": "Plataforma",
+      "allPlatforms": "Todas las plataformas",
+      "search": "Buscar",
+      "searchPlaceholder": "Texto, título, cuenta o persona"
+    },
+    "refresh": "Actualizar cifras",
+    "refreshOne": "Actualizar",
+    "refreshHint": "Las cifras se actualizan solas según un horario. Al pulsar Actualizar también se lee X, que cobra por cada cifra.",
+    "refreshed": "{{n}} publicaciones actualizadas. {{u}} no tienen cifras disponibles.",
+    "bulk": {
+      "label": "Publicaciones seleccionadas",
+      "all": "Seleccionar todo",
+      "selected": "{{n}} seleccionadas",
+      "copyLabelled": "Copiar enlaces con etiquetas",
+      "copyLinks": "Copiar solo los enlaces",
+      "csv": "Exportar CSV",
+      "pick": "Seleccionar {{label}}"
+    },
+    "copy": {
+      "link": "Copiar enlace",
+      "withLabel": "Copiar con etiqueta",
+      "done": "Copiado: {{label}}",
+      "many": "{{n}} enlaces copiados.",
+      "skipped": "{{n}} sin enlace público se dejaron fuera.",
+      "noLink": "Esta publicación aún no tiene enlace público.",
+      "failed": "No se pudo copiar el enlace."
+    },
+    "stats": {
+      "views": "Visualizaciones",
+      "likes": "Me gusta",
+      "comments": "Comentarios",
+      "shares": "Compartidos",
+      "saves": "Guardados",
+      "reach": "Alcance",
+      "never": "Cifras aún sin leer.",
+      "updated": "Cifras leídas {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "Esta plataforma no da las cifras de esta publicación.",
+        "AUTH": "Vuelve a conectar la cuenta para leer las cifras.",
+        "GONE": "La publicación ya no está en la plataforma.",
+        "RATE_LIMITED": "La plataforma pidió esperar. Inténtalo más tarde.",
+        "NETWORK": "No se pudo conectar con la plataforma. Inténtalo más tarde.",
+        "SERVER": "La plataforma tuvo un problema. Inténtalo más tarde."
+      }
+    },
+    "history": {
+      "title": "Historial",
+      "few": "El historial necesita al menos dos lecturas. Se completa a medida que se actualizan las cifras.",
+      "aria": "{{metric}} en {{n}} lecturas, de {{from}} a {{to}}"
+    },
+    "edit": {
+      "title": "Editar tras publicar",
+      "fieldTitle": "Título",
+      "fieldCaption": "Descripción o texto",
+      "fieldTags": "Etiquetas",
+      "tagsHint": "Etiquetas nuevas, separadas por espacios o comas",
+      "tagsKeep": "Déjalo vacío para mantener las etiquetas actuales. Si escribes algo, sustituye todas las etiquetas.",
+      "chooseCover": "Elegir una miniatura nueva",
+      "coverHint": "JPG o PNG, hasta 2 MB.",
+      "save": "Guardar cambios",
+      "nothing": "No se cambió nada.",
+      "saved": "Guardado en la plataforma.",
+      "reconnectYouTube": "Para cambiar el título, la descripción o las etiquetas, vuelve a conectar esta cuenta de YouTube una vez para que pueda dar ese permiso. La miniatura se puede cambiar ahora.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram no permite editar después de publicar.",
+        "TIKTOK_NO_EDIT": "TikTok no permite editar después de publicar.",
+        "X_NO_EDIT": "X no permite editar después de publicar.",
+        "ACCOUNT_GONE": "Esta cuenta ya no está conectada.",
+        "NO_EDIT": "Esta publicación no se puede editar después de publicar."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Primero vuelve a conectar la cuenta.",
+        "VALIDATION": "El cambio no cumple las reglas de la plataforma.",
+        "GONE": "La publicación ya no está en la plataforma.",
+        "AUTH": "La plataforma rechazó el inicio de sesión guardado. Vuelve a conectar la cuenta.",
+        "FILE_MISSING": "Falta el archivo de imagen."
+      }
+    },
+    "settings": {
+      "title": "Actualización de cifras",
+      "auto": "Actualizar las cifras automáticamente",
+      "autoHint": "Funciona mientras SoftGlaze está abierto, o en segundo plano si está activado. X se omite salvo que la opción de abajo esté activa.",
+      "every": "Cada (horas)",
+      "window": "Solo publicaciones de los últimos (días)",
+      "refreshX": "Actualizar también automáticamente las publicaciones de X",
+      "refreshXHint": "X cobra por cada cifra que da."
+    },
+    "empty": {
+      "title": "Aún no hay nada publicado",
+      "body": "Las publicaciones que salieron aparecen aquí con su enlace, sus cifras y lo que todavía se puede editar."
+    },
+    "accountGone": "cuenta eliminada",
+    "close": "Cerrar"
   }
 }

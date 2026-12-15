@@ -19,7 +19,8 @@ const GOOGLE = Object.freeze({
   tokenUrl: 'https://oauth2.googleapis.com/token',
   revokeUrl: 'https://oauth2.googleapis.com/revoke',
   channelsUrl: 'https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true',
-  scopes: Object.freeze(['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly'])
+  // youtube.force-ssl is what videos.update (edit title, description, tags after posting) accepts; youtube.upload is not enough for it.
+  scopes: Object.freeze(['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly', 'https://www.googleapis.com/auth/youtube.force-ssl'])
 });
 
 const X = Object.freeze({

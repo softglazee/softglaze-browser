@@ -200,7 +200,7 @@ function createSocialHandlers(ctx) {
   };
 
   service.startScheduler();
-  return { handlers, service, credentials };
+  return { handlers, service, credentials, relay };
 }
 
 module.exports = { createSocialHandlers, sanitizeOffers };

@@ -377,6 +377,14 @@ const CHANNELS = Object.freeze({
   SOCIAL_PLAN_TEMPLATE: 'social:plan-template',
   SOCIAL_BACKGROUND_GET: 'social:background-get',
   SOCIAL_BACKGROUND_SET: 'social:background-set',
+  SOCIAL_LIBRARY_LIST: 'social:library-list',
+  SOCIAL_LIBRARY_LINKS: 'social:library-links',
+  SOCIAL_LIBRARY_REFRESH: 'social:library-refresh',
+  SOCIAL_LIBRARY_TOTALS: 'social:library-totals',
+  SOCIAL_LIBRARY_HISTORY: 'social:library-history',
+  SOCIAL_LIBRARY_EDIT: 'social:library-edit',
+  SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
+  SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -18864,6 +18872,8 @@ function registerIpcHandlers() {
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
     accounts: socialApp.service, dialog, getMainWindow: () => (socialBackgroundHost && socialBackgroundHost.getMainWindow()) || BrowserWindow.getAllWindows()[0],
     media: socialMedia, XLSX: require('xlsx'), getActiveMember,
+    // Temporary public video URL for Instagram Login accounts (the connect service) and who is asking.
+    relay: socialApp.relay, connectBaseUrl: () => { const c = tenantConfig(); return c && c.enabled ? c.apiBaseUrl : ''; },
     background: { apply: (on, o) => (socialBackgroundHost ? socialBackgroundHost.apply(on, o) : { enabled: false, tray: false }) },
     send: (data) => { for (const w of BrowserWindow.getAllWindows()) { try { w.webContents.send(CHANNELS.SOCIAL_POSTS_EVENT, data); } catch (e) { /* window gone */ } } }
   });
@@ -18887,6 +18897,14 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_PLAN_TEMPLATE, socialPosts.handlers.planTemplate);
   registerHandler(CHANNELS.SOCIAL_BACKGROUND_GET, socialPosts.handlers.backgroundGet);
   registerHandler(CHANNELS.SOCIAL_BACKGROUND_SET, socialPosts.handlers.backgroundSet);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_LIST, socialPosts.handlers.libraryList);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_LINKS, socialPosts.handlers.libraryLinks);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_REFRESH, socialPosts.handlers.libraryRefresh);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_TOTALS, socialPosts.handlers.libraryTotals);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_HISTORY, socialPosts.handlers.libraryHistory);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_EDIT, socialPosts.handlers.libraryEdit);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, socialPosts.handlers.librarySettingsGet);
+  registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, socialPosts.handlers.librarySettingsSet);
   socialBackgroundReady = socialPosts.applyBackgroundAtStart().catch(() => null);
   socialPosts.startScheduler();
   registerHandler(CHANNELS.PLAN_ACK_FREE_WELCOME, ackFreeWelcome);

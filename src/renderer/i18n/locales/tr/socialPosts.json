@@ -4,7 +4,8 @@
     "label": "Social Publisher bölümleri",
     "accounts": "Hesaplar",
     "compose": "Oluştur",
-    "queue": "Sıra"
+    "queue": "Sıra",
+    "posts": "Gönderiler"
   },
   "compose": {
     "modeLabel": "Gönderiler nasıl eklenir",
@@ -75,7 +76,8 @@
       "kids": "Bu video çocuklar için hazırlandı"
     },
     "instagram": {
-      "feed": "Profil ızgarasında da göster"
+      "feed": "Profil ızgarasında da göster",
+      "coverNote": "Instagram kapak olarak videodan bir kare kullanır. Bu bilgisayardan kapak görseli gönderilemez."
     },
     "tiktok": {
       "posting": "{{name}} TikTok hesabına paylaşılıyor",
@@ -90,7 +92,8 @@
       "brandedContent": "Üçüncü tarafın markası (markalı içerik)",
       "music": "TikTok'un Müzik Kullanımı Onayı'nı kabul ediyorum.",
       "preview": "TikTok metninin önizlemesi",
-      "previewEmpty": "Henüz gösterilecek bir şey yok."
+      "previewEmpty": "Henüz gösterilecek bir şey yok.",
+      "aiGenerated": "Bu video yapay zekâ ile üretildi (TikTok etiket ekler)"
     },
     "when": {
       "title": "Ne zaman",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "Platform videoyu işlerken çok uzun sürdü.",
     "PUBLISH_FAILED": "Paylaşım başarısız oldu.",
     "SESSION_EXPIRED": "Yükleme oturumunun süresi doldu.",
-    "CANCELLED": "İptal edildi."
+    "CANCELLED": "İptal edildi.",
+    "TIKTOK_DAILY_LIMIT": "TikTok'un bu hesap için günlük sınırına ulaşıldı. Yarın tekrar deneyin.",
+    "TIKTOK_BANNED": "TikTok şu anda bu hesabın paylaşım yapmasına izin vermiyor.",
+    "TIKTOK_APP_CAP": "TikTok'un SoftGlaze için günlük sınırına ulaşıldı. Daha sonra tekrar denenecek.",
+    "TIKTOK_UNAUDITED": "SoftGlaze TikTok'un incelemesinden geçene kadar TikTok yalnızca özel gönderilere izin verir. Özel seçeneği seçin.",
+    "TIKTOK_PRIVACY_MISMATCH": "Bu TikTok hesabı şu anda seçilen gizlilik düzeyini sunmuyor. Gönderiyi açıp yeniden seçin.",
+    "TIKTOK_OPTION_DISABLED": "İzin verdiğiniz yorum, düet veya stitch seçeneği bu TikTok hesabında kapalı.",
+    "TIKTOK_TOO_LONG": "Video, bu TikTok hesabının paylaşabileceğinden uzun.",
+    "TIKTOK_SPAM": "TikTok bu gönderiyi spam riski olarak engelledi."
   },
   "issues": {
     "generic": "Düzeltilmesi gereken bir şey var ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Birden fazla profil bu ada sahip. Numarasını kullanın.",
     "PERSON_NO_ACCOUNTS": "Bu kişinin bağlı hesabı yok.",
     "PLATFORM_NOT_CONNECTED": "Kişinin bu platformda bağlı hesabı yok."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram kapak olarak videodan bir kare kullandı, sizin görselinizi değil.",
+    "PERMALINK_MISSING": "Gönderi yayınlandı ama Instagram bağlantısını henüz vermedi.",
+    "NO_PUBLIC_ID": "Gönderi yayınlandı. TikTok, özel veya incelemedeki gönderiler için herkese açık bağlantı vermez.",
+    "LINK_SCOPE": "Gönderi yayınlandı ama bağlantı okunamadı. İzin vermek için hesabı yeniden bağlayın.",
+    "COVER_NOT_SUPPORTED": "LinkedIn buradan kapak görseli almaz.",
+    "THUMBNAIL_FAILED": "Gönderi yayınlandı ama küçük resim ayarlanmadı."
+  },
+  "library": {
+    "totals": {
+      "title": "Son {{n}} günün toplamları",
+      "none": "Sayılar ilk yenilemeden sonra görünür.",
+      "chartTitle": "Günlük görüntülenme, son {{n}} gün",
+      "chartAria": "Son {{n}} günde günlük görüntülenme, {{from}} ile {{to}} arası",
+      "byPlatform": "Platforma göre",
+      "byPerson": "Kişiye göre",
+      "noPerson": "Kişi yok"
+    },
+    "filters": {
+      "person": "Kişi",
+      "platform": "Platform",
+      "allPlatforms": "Tüm platformlar",
+      "search": "Ara",
+      "searchPlaceholder": "Açıklama, başlık, hesap veya kişi"
+    },
+    "refresh": "Sayıları yenile",
+    "refreshOne": "Yenile",
+    "refreshHint": "Sayılar zamanlamaya göre kendiliğinden yenilenir. Yenile'ye basmak X'i de okur ve X verdiği her sayı için ücret alır.",
+    "refreshed": "{{n}} gönderi güncellendi. {{u}} gönderi için sayı yok.",
+    "bulk": {
+      "label": "Seçilen gönderiler",
+      "all": "Tümünü seç",
+      "selected": "{{n}} seçildi",
+      "copyLabelled": "Bağlantıları etiketle kopyala",
+      "copyLinks": "Yalnızca bağlantıları kopyala",
+      "csv": "CSV olarak dışa aktar",
+      "pick": "{{label}} öğesini seç"
+    },
+    "copy": {
+      "link": "Bağlantıyı kopyala",
+      "withLabel": "Etiketle kopyala",
+      "done": "Kopyalandı: {{label}}",
+      "many": "{{n}} bağlantı kopyalandı.",
+      "skipped": "Herkese açık bağlantısı olmayan {{n}} gönderi dışarıda bırakıldı.",
+      "noLink": "Bu gönderinin henüz herkese açık bağlantısı yok.",
+      "failed": "Bağlantı kopyalanamadı."
+    },
+    "stats": {
+      "views": "Görüntülenme",
+      "likes": "Beğeni",
+      "comments": "Yorum",
+      "shares": "Paylaşım",
+      "saves": "Kaydetme",
+      "reach": "Erişim",
+      "never": "Sayılar henüz okunmadı.",
+      "updated": "Sayılar {{when}} okundu",
+      "errors": {
+        "NOT_AVAILABLE": "Bu platform bu gönderi için sayıları vermiyor.",
+        "AUTH": "Sayıları okumak için hesabı yeniden bağlayın.",
+        "GONE": "Gönderi artık platformda değil.",
+        "RATE_LIMITED": "Platform beklemenizi istedi. Daha sonra tekrar deneyin.",
+        "NETWORK": "Platforma ulaşılamadı. Daha sonra tekrar deneyin.",
+        "SERVER": "Platformda bir sorun oluştu. Daha sonra tekrar deneyin."
+      }
+    },
+    "history": {
+      "title": "Geçmiş",
+      "few": "Geçmiş için en az iki okuma gerekir. Sayılar yenilendikçe dolar.",
+      "aria": "{{metric}}, {{n}} okuma, {{from}} ile {{to}} arası"
+    },
+    "edit": {
+      "title": "Paylaştıktan sonra düzenle",
+      "fieldTitle": "Başlık",
+      "fieldCaption": "Açıklama veya metin",
+      "fieldTags": "Etiketler",
+      "tagsHint": "Yeni etiketler, boşluk veya virgülle ayrılmış",
+      "tagsKeep": "Mevcut etiketleri korumak için boş bırakın. Doldurursanız tüm etiketler değişir.",
+      "chooseCover": "Yeni küçük resim seç",
+      "coverHint": "JPG veya PNG, en çok 2 MB.",
+      "save": "Değişiklikleri kaydet",
+      "nothing": "Hiçbir şey değişmedi.",
+      "saved": "Platformda kaydedildi.",
+      "reconnectYouTube": "Başlığı, açıklamayı veya etiketleri değiştirmek için bu YouTube hesabını bir kez yeniden bağlayın ki bu izni verebilsin. Küçük resim şimdi değiştirilebilir.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram paylaşımdan sonra düzenlemeye izin vermez.",
+        "TIKTOK_NO_EDIT": "TikTok paylaşımdan sonra düzenlemeye izin vermez.",
+        "X_NO_EDIT": "X paylaşımdan sonra düzenlemeye izin vermez.",
+        "ACCOUNT_GONE": "Bu hesap artık bağlı değil.",
+        "NO_EDIT": "Bu gönderi paylaşıldıktan sonra düzenlenemez."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Önce hesabı yeniden bağlayın.",
+        "VALIDATION": "Değişiklik platformun kurallarına uymuyor.",
+        "GONE": "Gönderi artık platformda değil.",
+        "AUTH": "Platform kayıtlı oturumu reddetti. Hesabı yeniden bağlayın.",
+        "FILE_MISSING": "Görsel dosyası bulunamadı."
+      }
+    },
+    "settings": {
+      "title": "Sayıları yenileme",
+      "auto": "Sayıları otomatik yenile",
+      "autoHint": "SoftGlaze açıkken veya açıksa arka planda çalışır. Aşağıdaki seçenek açık değilse X atlanır.",
+      "every": "Her (saat)",
+      "window": "Yalnızca son (gün) içindeki gönderiler",
+      "refreshX": "X gönderilerini de otomatik yenile",
+      "refreshXHint": "X verdiği her sayı için ücret alır."
+    },
+    "empty": {
+      "title": "Henüz yayınlanan bir şey yok",
+      "body": "Yayınlanan gönderiler burada bağlantısı, sayıları ve hâlâ düzenlenebilecekleriyle görünür."
+    },
+    "accountGone": "hesap kaldırıldı",
+    "close": "Kapat"
   }
 }

@@ -4,7 +4,8 @@
     "label": "Social Publisher のセクション",
     "accounts": "アカウント",
     "compose": "作成",
-    "queue": "キュー"
+    "queue": "キュー",
+    "posts": "投稿"
   },
   "compose": {
     "modeLabel": "投稿の追加方法",
@@ -75,7 +76,8 @@
       "kids": "この動画は子ども向けです"
     },
     "instagram": {
-      "feed": "プロフィールのグリッドにも表示する"
+      "feed": "プロフィールのグリッドにも表示する",
+      "coverNote": "Instagramは動画の1フレームをカバーにします。このパソコンからカバー画像は送れません。"
     },
     "tiktok": {
       "posting": "TikTok アカウント {{name}} に投稿します",
@@ -90,7 +92,8 @@
       "brandedContent": "第三者のブランド（ブランドコンテンツ）",
       "music": "TikTok の音楽使用の確認に同意します。",
       "preview": "TikTok テキストのプレビュー",
-      "previewEmpty": "表示できるものはまだありません。"
+      "previewEmpty": "表示できるものはまだありません。",
+      "aiGenerated": "この動画はAI生成です（TikTokがラベルを付けます）"
     },
     "when": {
       "title": "日時",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "プラットフォームでの動画の処理に時間がかかりすぎました。",
     "PUBLISH_FAILED": "投稿に失敗しました。",
     "SESSION_EXPIRED": "アップロードのセッションが期限切れになりました。",
-    "CANCELLED": "キャンセルしました。"
+    "CANCELLED": "キャンセルしました。",
+    "TIKTOK_DAILY_LIMIT": "このアカウントのTikTokの1日の上限に達しました。明日もう一度お試しください。",
+    "TIKTOK_BANNED": "現在、TikTokはこのアカウントの投稿を許可していません。",
+    "TIKTOK_APP_CAP": "SoftGlazeのTikTok 1日の上限に達しました。後でもう一度試します。",
+    "TIKTOK_UNAUDITED": "SoftGlazeがTikTokの審査を通過するまで、TikTokでは非公開の投稿のみ可能です。非公開の項目を選んでください。",
+    "TIKTOK_PRIVACY_MISMATCH": "このTikTokアカウントでは、選んだ公開範囲が現在利用できません。投稿を開いて選び直してください。",
+    "TIKTOK_OPTION_DISABLED": "許可したコメント、デュエット、スティッチのいずれかが、このTikTokアカウントでオフになっています。",
+    "TIKTOK_TOO_LONG": "動画がこのTikTokアカウントで投稿できる長さを超えています。",
+    "TIKTOK_SPAM": "TikTokがこの投稿をスパムのおそれとしてブロックしました。"
   },
   "issues": {
     "generic": "修正が必要な点があります ({{code}})。",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "この名前のプロフィールが複数あります。番号を使用してください。",
     "PERSON_NO_ACCOUNTS": "この担当者には接続済みのアカウントがありません。",
     "PLATFORM_NOT_CONNECTED": "この担当者はこのプラットフォームに接続済みのアカウントがありません。"
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagramは、あなたの画像ではなく動画の1フレームをカバーにしました。",
+    "PERMALINK_MISSING": "投稿は公開されましたが、Instagramからリンクがまだ届いていません。",
+    "NO_PUBLIC_ID": "投稿は公開されました。TikTokは非公開の投稿や審査中の投稿には公開リンクを出しません。",
+    "LINK_SCOPE": "投稿は公開されましたが、リンクを読み取れませんでした。許可するにはアカウントをもう一度接続してください。",
+    "COVER_NOT_SUPPORTED": "LinkedInはここからカバー画像を受け付けません。",
+    "THUMBNAIL_FAILED": "投稿は公開されましたが、サムネイルは設定されませんでした。"
+  },
+  "library": {
+    "totals": {
+      "title": "直近{{n}}日間の合計",
+      "none": "数値は最初の更新後に表示されます。",
+      "chartTitle": "1日あたりの再生数（直近{{n}}日間）",
+      "chartAria": "直近{{n}}日間の1日あたりの再生数（{{from}}から{{to}}）",
+      "byPlatform": "プラットフォーム別",
+      "byPerson": "人別",
+      "noPerson": "人なし"
+    },
+    "filters": {
+      "person": "人",
+      "platform": "プラットフォーム",
+      "allPlatforms": "すべてのプラットフォーム",
+      "search": "検索",
+      "searchPlaceholder": "キャプション、タイトル、アカウント、人"
+    },
+    "refresh": "数値を更新",
+    "refreshOne": "更新",
+    "refreshHint": "数値はスケジュールに従って自動で更新されます。「更新」を押すとXも読み取り、Xは取得した数値ごとに料金がかかります。",
+    "refreshed": "{{n}}件の投稿を更新しました。{{u}}件は数値を取得できません。",
+    "bulk": {
+      "label": "選択した投稿",
+      "all": "すべて選択",
+      "selected": "{{n}}件選択中",
+      "copyLabelled": "ラベル付きでリンクをコピー",
+      "copyLinks": "リンクのみコピー",
+      "csv": "CSVを書き出す",
+      "pick": "{{label}}を選択"
+    },
+    "copy": {
+      "link": "リンクをコピー",
+      "withLabel": "ラベル付きでコピー",
+      "done": "コピーしました：{{label}}",
+      "many": "{{n}}件のリンクをコピーしました。",
+      "skipped": "公開リンクのない{{n}}件は除きました。",
+      "noLink": "この投稿にはまだ公開リンクがありません。",
+      "failed": "リンクをコピーできませんでした。"
+    },
+    "stats": {
+      "views": "再生数",
+      "likes": "いいね",
+      "comments": "コメント",
+      "shares": "シェア",
+      "saves": "保存",
+      "reach": "リーチ",
+      "never": "数値はまだ取得していません。",
+      "updated": "数値の取得：{{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "このプラットフォームは、この投稿の数値を提供していません。",
+        "AUTH": "数値を読み取るには、アカウントをもう一度接続してください。",
+        "GONE": "この投稿はプラットフォーム上にもうありません。",
+        "RATE_LIMITED": "プラットフォームから待つよう求められました。後でもう一度お試しください。",
+        "NETWORK": "プラットフォームに接続できませんでした。後でもう一度お試しください。",
+        "SERVER": "プラットフォームで問題が起きました。後でもう一度お試しください。"
+      }
+    },
+    "history": {
+      "title": "履歴",
+      "few": "履歴には2回以上の取得が必要です。数値が更新されるたびに増えていきます。",
+      "aria": "{{metric}}（{{n}}回の取得、{{from}}から{{to}}）"
+    },
+    "edit": {
+      "title": "投稿後の編集",
+      "fieldTitle": "タイトル",
+      "fieldCaption": "説明またはキャプション",
+      "fieldTags": "タグ",
+      "tagsHint": "新しいタグ（スペースまたはカンマ区切り）",
+      "tagsKeep": "空のままにすると現在のタグを保持します。入力するとすべてのタグが置き換わります。",
+      "chooseCover": "新しいサムネイルを選ぶ",
+      "coverHint": "JPGまたはPNG、2 MBまで。",
+      "save": "変更を保存",
+      "nothing": "変更はありません。",
+      "saved": "プラットフォームに保存しました。",
+      "reconnectYouTube": "タイトル、説明、タグを変更するには、このYouTubeアカウントを1回だけ接続し直して、その権限を与えられるようにしてください。サムネイルは今すぐ変更できます。",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagramは投稿後の編集を許可していません。",
+        "TIKTOK_NO_EDIT": "TikTokは投稿後の編集を許可していません。",
+        "X_NO_EDIT": "Xは投稿後の編集を許可していません。",
+        "ACCOUNT_GONE": "このアカウントはもう接続されていません。",
+        "NO_EDIT": "この投稿は投稿後に編集できません。"
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "先にアカウントを接続し直してください。",
+        "VALIDATION": "この変更はプラットフォームのルールを満たしていません。",
+        "GONE": "この投稿はプラットフォーム上にもうありません。",
+        "AUTH": "プラットフォームが保存済みのサインインを拒否しました。アカウントを接続し直してください。",
+        "FILE_MISSING": "画像ファイルが見つかりません。"
+      }
+    },
+    "settings": {
+      "title": "数値の更新",
+      "auto": "数値を自動で更新する",
+      "autoHint": "SoftGlazeを開いている間、またはバックグラウンド実行がオンのときに動きます。下のオプションがオンでない限りXは対象外です。",
+      "every": "更新間隔（時間）",
+      "window": "対象は直近（日数）の投稿のみ",
+      "refreshX": "Xの投稿も自動で更新する",
+      "refreshXHint": "Xは取得した数値ごとに料金がかかります。"
+    },
+    "empty": {
+      "title": "まだ公開した投稿はありません",
+      "body": "公開された投稿が、リンク、数値、まだ編集できる内容とともにここに表示されます。"
+    },
+    "accountGone": "アカウント削除済み",
+    "close": "閉じる"
   }
 }

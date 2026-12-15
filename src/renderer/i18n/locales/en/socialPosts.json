@@ -4,7 +4,8 @@
     "label": "Social Publisher sections",
     "accounts": "Accounts",
     "compose": "Compose",
-    "queue": "Queue"
+    "queue": "Queue",
+    "posts": "Posts"
   },
   "compose": {
     "modeLabel": "How to add posts",
@@ -75,7 +76,8 @@
       "kids": "This video is made for kids"
     },
     "instagram": {
-      "feed": "Also show it on the profile grid"
+      "feed": "Also show it on the profile grid",
+      "coverNote": "Instagram uses a frame of the video as the cover. A cover image cannot be sent from this computer."
     },
     "tiktok": {
       "posting": "Posting to the TikTok account {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "A third party's brand (branded content)",
       "music": "I agree to TikTok's Music Usage Confirmation.",
       "preview": "Preview of the TikTok text",
-      "previewEmpty": "Nothing to show yet."
+      "previewEmpty": "Nothing to show yet.",
+      "aiGenerated": "This video is AI-generated (TikTok adds a label)"
     },
     "when": {
       "title": "When",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "The platform took too long to process the video.",
     "PUBLISH_FAILED": "Posting failed.",
     "SESSION_EXPIRED": "The upload session expired.",
-    "CANCELLED": "Cancelled."
+    "CANCELLED": "Cancelled.",
+    "TIKTOK_DAILY_LIMIT": "TikTok's daily post limit for this account is reached. Try again tomorrow.",
+    "TIKTOK_BANNED": "TikTok does not let this account post right now.",
+    "TIKTOK_APP_CAP": "TikTok's daily limit for SoftGlaze is reached. Trying again later.",
+    "TIKTOK_UNAUDITED": "TikTok only allows private posts until SoftGlaze passes TikTok's review. Choose the private option.",
+    "TIKTOK_PRIVACY_MISMATCH": "This TikTok account does not offer the chosen privacy level right now. Open the post and choose again.",
+    "TIKTOK_OPTION_DISABLED": "A comment, duet or stitch option you allowed is switched off in this TikTok account.",
+    "TIKTOK_TOO_LONG": "The video is longer than this TikTok account can post.",
+    "TIKTOK_SPAM": "TikTok blocked this post as a spam risk."
   },
   "issues": {
     "generic": "Something needs fixing ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "More than one profile has this name. Use its number.",
     "PERSON_NO_ACCOUNTS": "This person has no connected accounts.",
     "PLATFORM_NOT_CONNECTED": "The person has no connected account on this platform."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram used a frame of the video as the cover, not your image.",
+    "PERMALINK_MISSING": "The post went out, but Instagram did not give its link yet.",
+    "NO_PUBLIC_ID": "The post went out. TikTok gives no public link for private posts or posts still in review.",
+    "LINK_SCOPE": "The post went out, but the link could not be read. Reconnect the account to allow it.",
+    "COVER_NOT_SUPPORTED": "LinkedIn does not take a cover image from here.",
+    "THUMBNAIL_FAILED": "The post went out, but the thumbnail was not set."
+  },
+  "library": {
+    "totals": {
+      "title": "Totals, last {{n}} days",
+      "none": "Numbers appear after the first refresh.",
+      "chartTitle": "Views per day, last {{n}} days",
+      "chartAria": "Views per day over the last {{n}} days, from {{from}} to {{to}}",
+      "byPlatform": "By platform",
+      "byPerson": "By person",
+      "noPerson": "No person"
+    },
+    "filters": {
+      "person": "Person",
+      "platform": "Platform",
+      "allPlatforms": "All platforms",
+      "search": "Search",
+      "searchPlaceholder": "Caption, title, account or person"
+    },
+    "refresh": "Refresh numbers",
+    "refreshOne": "Refresh",
+    "refreshHint": "Numbers refresh by themselves on a schedule. Pressing Refresh also reads X, which charges for every number it gives.",
+    "refreshed": "Updated {{n}} posts. {{u}} have no numbers available.",
+    "bulk": {
+      "label": "Selected posts",
+      "all": "Select all",
+      "selected": "{{n}} selected",
+      "copyLabelled": "Copy links with labels",
+      "copyLinks": "Copy links only",
+      "csv": "Export CSV",
+      "pick": "Select {{label}}"
+    },
+    "copy": {
+      "link": "Copy link",
+      "withLabel": "Copy with label",
+      "done": "Copied: {{label}}",
+      "many": "Copied {{n}} links.",
+      "skipped": "{{n}} without a public link were left out.",
+      "noLink": "This post has no public link yet.",
+      "failed": "The link could not be copied."
+    },
+    "stats": {
+      "views": "Views",
+      "likes": "Likes",
+      "comments": "Comments",
+      "shares": "Shares",
+      "saves": "Saves",
+      "reach": "Reach",
+      "never": "Numbers not read yet.",
+      "updated": "Numbers read {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "This platform does not give the numbers for this post.",
+        "AUTH": "Reconnect the account to read the numbers.",
+        "GONE": "The post is no longer on the platform.",
+        "RATE_LIMITED": "The platform asked to wait. Try again later.",
+        "NETWORK": "Could not reach the platform. Try again later.",
+        "SERVER": "The platform had a problem. Try again later."
+      }
+    },
+    "history": {
+      "title": "History",
+      "few": "The history needs at least two readings. It fills in as the numbers refresh.",
+      "aria": "{{metric}} over {{n}} readings, from {{from}} to {{to}}"
+    },
+    "edit": {
+      "title": "Edit after posting",
+      "fieldTitle": "Title",
+      "fieldCaption": "Description or caption",
+      "fieldTags": "Tags",
+      "tagsHint": "New tags, separated by spaces or commas",
+      "tagsKeep": "Leave empty to keep the current tags. Filling it replaces all tags.",
+      "chooseCover": "Choose a new thumbnail",
+      "coverHint": "JPG or PNG, up to 2 MB.",
+      "save": "Save changes",
+      "nothing": "Nothing was changed.",
+      "saved": "Saved on the platform.",
+      "reconnectYouTube": "To change the title, description or tags, reconnect this YouTube account once so it can give that permission. The thumbnail can be changed now.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram doesn't allow editing after posting.",
+        "TIKTOK_NO_EDIT": "TikTok doesn't allow editing after posting.",
+        "X_NO_EDIT": "X doesn't allow editing after posting.",
+        "ACCOUNT_GONE": "This account is no longer connected.",
+        "NO_EDIT": "This post cannot be edited after posting."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Reconnect the account first.",
+        "VALIDATION": "The change does not meet the platform's rules.",
+        "GONE": "The post is no longer on the platform.",
+        "AUTH": "The platform refused the saved sign-in. Reconnect the account.",
+        "FILE_MISSING": "The image file is missing."
+      }
+    },
+    "settings": {
+      "title": "Numbers refresh",
+      "auto": "Refresh numbers automatically",
+      "autoHint": "Runs while SoftGlaze is open, or in the background when that is switched on. X is skipped unless the option below is on.",
+      "every": "Every (hours)",
+      "window": "Only posts from the last (days)",
+      "refreshX": "Also refresh X posts automatically",
+      "refreshXHint": "X charges for every number it gives."
+    },
+    "empty": {
+      "title": "Nothing published yet",
+      "body": "Posts that went out appear here with their link, numbers and what can still be edited."
+    },
+    "accountGone": "account removed",
+    "close": "Close"
   }
 }

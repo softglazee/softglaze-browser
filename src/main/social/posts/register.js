@@ -8,6 +8,9 @@ const { createPostStore } = require('./store');
 const { createPostService } = require('./service');
 const { createScheduler } = require('./scheduler');
 const { createPublishers } = require('../publishers');
+const { createMediaHost } = require('../mediaHost');
+const { createLibraryService } = require('./library');
+const { createEditor } = require('./edit');
 const plan = require('./plan');
 const { VIDEO_EXT, IMAGE_EXT } = require('./rules');
 const { SETTING_KEY } = require('../background');
@@ -20,13 +23,16 @@ const nodeFileExists = async (p) => { try { return (await fsp.stat(p)).isFile();
 function createPostHandlers(ctx) {
   const {
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
-    accounts, dialog, getMainWindow, media, background, XLSX, send, getActiveMember, fileExists = nodeFileExists
+    accounts, dialog, getMainWindow, media, background, XLSX, send, getActiveMember, fileExists = nodeFileExists,
+    relay = null, connectBaseUrl = () => ''
   } = ctx;
   const fetchFn = ctx.fetch || ((...a) => fetch(...a));
   const emit = (ev) => { try { send(ev); } catch (_) { /* no window */ } };
 
   const store = createPostStore(getPrisma);
-  const publishers = createPublishers({ fetch: fetchFn });
+  // Instagram accounts connected with Instagram Login need a public video URL: the connect service hosts the file briefly.
+  const mediaHost = relay && typeof relay.who === 'function' ? createMediaHost({ fetch: fetchFn, who: () => relay.who(), baseUrl: connectBaseUrl }) : null;
+  const publishers = createPublishers({ fetch: fetchFn, mediaHost });
   let svc = null;
   const scheduler = createScheduler({
     store, publishers, emit,
@@ -44,6 +50,19 @@ function createPostHandlers(ctx) {
       return new Map(rows.map((r) => [r.id, r.title]));
     },
     settings: { read: readSetting, write: writeSetting }
+  });
+
+  const profileTitles = async (ids) => {
+    const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
+    return new Map(rows.map((r) => [r.id, r.title]));
+  };
+  const library = createLibraryService({
+    store, fetch: fetchFn, emit, profileTitles, editor: createEditor({ fetch: fetchFn }),
+    listAccounts: () => accounts.list(),
+    getAccessToken: (id) => accounts.getAccessToken(id),
+    markNeedsReconnect: (id) => accounts.markNeedsReconnect(id),
+    settings: { read: readSetting, write: writeSetting },
+    mediaUrl: (p) => (p ? media.urlFor(p) : null)
   });
 
   const gated = (handler, { manage = false, profile = false } = {}) => async (payload, event) => {
@@ -122,6 +141,19 @@ function createPostHandlers(ctx) {
     // The "start with Windows and keep posting from the tray" setting. Readable and writable without the add-on
     // gate being a problem: it is gated like the rest, so it only appears for people who have the add-on.
     backgroundGet: gated(async () => ({ enabled: (await readSetting(SETTING_KEY, false)) === true, store: Boolean(process.windowsStore) })),
+    // ---- Posts library ----
+    libraryList: gated(async (p) => ({ rows: await library.list({ profileId: p.profileId, platform: p.platform, from: p.from, to: p.to, search: p.search, locale: p.locale }) })),
+    libraryLinks: gated(async (p) => library.links({ ids: p.ids, locale: p.locale })),
+    libraryRefresh: gated(async (p) => library.refresh({ targetIds: Array.isArray(p.ids) ? p.ids.map(Number).filter(Number.isInteger) : null, includeX: p.includeX === true ? true : null })),
+    libraryTotals: gated(async (p) => library.totals({ days: p.days, profileId: p.profileId })),
+    libraryHistory: gated(async (p) => library.history({ targetId: p.targetId, days: p.days })),
+    libraryEdit: gated(async (p) => {
+      try { return { ok: true, ...(await library.edit({ targetId: Number(p.targetId), patch: p.patch })) }; } catch (e) {
+        return { ok: false, code: (e && e.code) || 'EDIT_FAILED', message: String((e && e.message) || e).slice(0, 300) };
+      }
+    }),
+    librarySettingsGet: gated(async () => library.getSettings()),
+    librarySettingsSet: gated(async (p) => library.setSettings(p), { manage: true }),
     backgroundSet: gated(async (p) => {
       const on = p.enabled === true;
       await writeSetting(SETTING_KEY, on);
@@ -134,12 +166,12 @@ function createPostHandlers(ctx) {
   function startScheduler({ retryMs = 30000 } = {}) {
     if (booting) return;
     const attempt = async () => {
-      try { await scheduler.start(); booting = null; } catch (_) { booting = setTimeout(attempt, retryMs); if (booting.unref) booting.unref(); }
+      try { await scheduler.start(); library.start({ isActive: async () => { try { return ((await currentPlanLimits()).social || {}).enabled === true; } catch (_) { return false; } } }); booting = null; } catch (_) { booting = setTimeout(attempt, retryMs); if (booting.unref) booting.unref(); }
     };
     booting = setTimeout(attempt, 5000);
     if (booting.unref) booting.unref();
   }
-  function stopScheduler() { if (booting) { clearTimeout(booting); booting = null; } scheduler.stop(); }
+  function stopScheduler() { if (booting) { clearTimeout(booting); booting = null; } scheduler.stop(); library.stop(); }
 
   // Applies the saved background setting (login item and tray) at start. Resolves when done.
   async function applyBackgroundAtStart() {
@@ -149,7 +181,7 @@ function createPostHandlers(ctx) {
     } catch (_) { return { enabled: false }; }
   }
 
-  return { handlers, service: svc, scheduler, store, startScheduler, stopScheduler, applyBackgroundAtStart };
+  return { handlers, service: svc, scheduler, store, library, startScheduler, stopScheduler, applyBackgroundAtStart };
 }
 
 module.exports = { createPostHandlers };

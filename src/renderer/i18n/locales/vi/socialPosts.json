@@ -4,7 +4,8 @@
     "label": "Các phần của Social Publisher",
     "accounts": "Tài khoản",
     "compose": "Soạn bài",
-    "queue": "Hàng đợi"
+    "queue": "Hàng đợi",
+    "posts": "Bài đăng"
   },
   "compose": {
     "modeLabel": "Cách thêm bài đăng",
@@ -75,7 +76,8 @@
       "kids": "Video này dành cho trẻ em"
     },
     "instagram": {
-      "feed": "Hiển thị cả trên lưới hồ sơ"
+      "feed": "Hiển thị cả trên lưới hồ sơ",
+      "coverNote": "Instagram dùng một khung hình của video làm ảnh bìa. Không thể gửi ảnh bìa từ máy tính này."
     },
     "tiktok": {
       "posting": "Đăng lên tài khoản TikTok {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "Thương hiệu của bên thứ ba (nội dung thương hiệu)",
       "music": "Tôi đồng ý với Xác nhận sử dụng nhạc của TikTok.",
       "preview": "Xem trước văn bản TikTok",
-      "previewEmpty": "Chưa có gì để hiển thị."
+      "previewEmpty": "Chưa có gì để hiển thị.",
+      "aiGenerated": "Video này do AI tạo (TikTok sẽ thêm nhãn)"
     },
     "when": {
       "title": "Khi nào",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "Nền tảng xử lý video quá lâu.",
     "PUBLISH_FAILED": "Đăng bài thất bại.",
     "SESSION_EXPIRED": "Phiên tải lên đã hết hạn.",
-    "CANCELLED": "Đã hủy."
+    "CANCELLED": "Đã hủy.",
+    "TIKTOK_DAILY_LIMIT": "Đã đạt giới hạn hằng ngày của TikTok cho tài khoản này. Hãy thử lại vào ngày mai.",
+    "TIKTOK_BANNED": "TikTok hiện không cho tài khoản này đăng bài.",
+    "TIKTOK_APP_CAP": "Đã đạt giới hạn hằng ngày của TikTok cho SoftGlaze. Sẽ thử lại sau.",
+    "TIKTOK_UNAUDITED": "TikTok chỉ cho phép bài đăng riêng tư cho đến khi SoftGlaze vượt qua đợt xét duyệt của TikTok. Hãy chọn tùy chọn riêng tư.",
+    "TIKTOK_PRIVACY_MISMATCH": "Tài khoản TikTok này hiện không có mức riêng tư đã chọn. Hãy mở bài đăng và chọn lại.",
+    "TIKTOK_OPTION_DISABLED": "Một tùy chọn bình luận, duet hoặc stitch bạn đã cho phép đang bị tắt trong tài khoản TikTok này.",
+    "TIKTOK_TOO_LONG": "Video dài hơn mức tài khoản TikTok này có thể đăng.",
+    "TIKTOK_SPAM": "TikTok đã chặn bài đăng này vì nguy cơ spam."
   },
   "issues": {
     "generic": "Có điều cần sửa ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Có nhiều hồ sơ cùng tên này. Hãy dùng số của hồ sơ.",
     "PERSON_NO_ACCOUNTS": "Người này không có tài khoản nào được kết nối.",
     "PLATFORM_NOT_CONNECTED": "Người này không có tài khoản được kết nối trên nền tảng này."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram đã dùng một khung hình của video làm ảnh bìa, không phải ảnh của bạn.",
+    "PERMALINK_MISSING": "Bài đã đăng nhưng Instagram chưa cung cấp liên kết.",
+    "NO_PUBLIC_ID": "Bài đã đăng. TikTok không cung cấp liên kết công khai cho bài riêng tư hoặc bài đang được xét duyệt.",
+    "LINK_SCOPE": "Bài đã đăng nhưng không đọc được liên kết. Hãy kết nối lại tài khoản để cho phép.",
+    "COVER_NOT_SUPPORTED": "LinkedIn không nhận ảnh bìa từ đây.",
+    "THUMBNAIL_FAILED": "Bài đã đăng nhưng ảnh thu nhỏ chưa được đặt."
+  },
+  "library": {
+    "totals": {
+      "title": "Tổng {{n}} ngày qua",
+      "none": "Số liệu sẽ hiện sau lần làm mới đầu tiên.",
+      "chartTitle": "Lượt xem mỗi ngày, {{n}} ngày qua",
+      "chartAria": "Lượt xem mỗi ngày trong {{n}} ngày qua, từ {{from}} đến {{to}}",
+      "byPlatform": "Theo nền tảng",
+      "byPerson": "Theo người",
+      "noPerson": "Không có người"
+    },
+    "filters": {
+      "person": "Người",
+      "platform": "Nền tảng",
+      "allPlatforms": "Tất cả nền tảng",
+      "search": "Tìm kiếm",
+      "searchPlaceholder": "Chú thích, tiêu đề, tài khoản hoặc người"
+    },
+    "refresh": "Làm mới số liệu",
+    "refreshOne": "Làm mới",
+    "refreshHint": "Số liệu tự làm mới theo lịch. Nhấn Làm mới cũng sẽ đọc X, nơi tính phí cho mỗi số liệu.",
+    "refreshed": "Đã cập nhật {{n}} bài. {{u}} bài không có số liệu.",
+    "bulk": {
+      "label": "Bài đã chọn",
+      "all": "Chọn tất cả",
+      "selected": "Đã chọn {{n}}",
+      "copyLabelled": "Sao chép liên kết kèm nhãn",
+      "copyLinks": "Chỉ sao chép liên kết",
+      "csv": "Xuất CSV",
+      "pick": "Chọn {{label}}"
+    },
+    "copy": {
+      "link": "Sao chép liên kết",
+      "withLabel": "Sao chép kèm nhãn",
+      "done": "Đã sao chép: {{label}}",
+      "many": "Đã sao chép {{n}} liên kết.",
+      "skipped": "Đã bỏ qua {{n}} bài không có liên kết công khai.",
+      "noLink": "Bài này chưa có liên kết công khai.",
+      "failed": "Không thể sao chép liên kết."
+    },
+    "stats": {
+      "views": "Lượt xem",
+      "likes": "Lượt thích",
+      "comments": "Bình luận",
+      "shares": "Lượt chia sẻ",
+      "saves": "Lượt lưu",
+      "reach": "Phạm vi tiếp cận",
+      "never": "Chưa đọc số liệu.",
+      "updated": "Số liệu đọc lúc {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "Nền tảng này không cung cấp số liệu cho bài này.",
+        "AUTH": "Hãy kết nối lại tài khoản để đọc số liệu.",
+        "GONE": "Bài không còn trên nền tảng.",
+        "RATE_LIMITED": "Nền tảng yêu cầu chờ. Hãy thử lại sau.",
+        "NETWORK": "Không kết nối được nền tảng. Hãy thử lại sau.",
+        "SERVER": "Nền tảng gặp sự cố. Hãy thử lại sau."
+      }
+    },
+    "history": {
+      "title": "Lịch sử",
+      "few": "Lịch sử cần ít nhất hai lần đọc. Nó đầy dần khi số liệu được làm mới.",
+      "aria": "{{metric}} qua {{n}} lần đọc, từ {{from}} đến {{to}}"
+    },
+    "edit": {
+      "title": "Chỉnh sửa sau khi đăng",
+      "fieldTitle": "Tiêu đề",
+      "fieldCaption": "Mô tả hoặc chú thích",
+      "fieldTags": "Thẻ",
+      "tagsHint": "Thẻ mới, cách nhau bằng dấu cách hoặc dấu phẩy",
+      "tagsKeep": "Để trống để giữ các thẻ hiện tại. Nếu điền, tất cả thẻ sẽ bị thay thế.",
+      "chooseCover": "Chọn ảnh thu nhỏ mới",
+      "coverHint": "JPG hoặc PNG, tối đa 2 MB.",
+      "save": "Lưu thay đổi",
+      "nothing": "Không có gì thay đổi.",
+      "saved": "Đã lưu trên nền tảng.",
+      "reconnectYouTube": "Để đổi tiêu đề, mô tả hoặc thẻ, hãy kết nối lại tài khoản YouTube này một lần để nó có thể cấp quyền đó. Ảnh thu nhỏ có thể đổi ngay bây giờ.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram không cho chỉnh sửa sau khi đăng.",
+        "TIKTOK_NO_EDIT": "TikTok không cho chỉnh sửa sau khi đăng.",
+        "X_NO_EDIT": "X không cho chỉnh sửa sau khi đăng.",
+        "ACCOUNT_GONE": "Tài khoản này không còn được kết nối.",
+        "NO_EDIT": "Bài này không thể chỉnh sửa sau khi đăng."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Hãy kết nối lại tài khoản trước.",
+        "VALIDATION": "Thay đổi không đáp ứng quy tắc của nền tảng.",
+        "GONE": "Bài không còn trên nền tảng.",
+        "AUTH": "Nền tảng đã từ chối đăng nhập đã lưu. Hãy kết nối lại tài khoản.",
+        "FILE_MISSING": "Thiếu tệp hình ảnh."
+      }
+    },
+    "settings": {
+      "title": "Làm mới số liệu",
+      "auto": "Tự động làm mới số liệu",
+      "autoHint": "Chạy khi SoftGlaze đang mở, hoặc chạy nền nếu đã bật. X bị bỏ qua trừ khi bật tùy chọn bên dưới.",
+      "every": "Mỗi (giờ)",
+      "window": "Chỉ bài trong (ngày) qua",
+      "refreshX": "Tự động làm mới cả bài đăng X",
+      "refreshXHint": "X tính phí cho mỗi số liệu cung cấp."
+    },
+    "empty": {
+      "title": "Chưa đăng gì",
+      "body": "Các bài đã đăng hiện ở đây cùng liên kết, số liệu và những gì vẫn có thể chỉnh sửa."
+    },
+    "accountGone": "đã xóa tài khoản",
+    "close": "Đóng"
   }
 }
