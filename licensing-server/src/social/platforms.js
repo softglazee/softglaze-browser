@@ -9,6 +9,11 @@
 //     SOCIAL_INSTAGRAM_APP_ID / SOCIAL_INSTAGRAM_APP_SECRET      (the Instagram app id/secret of the Meta app)
 //   Facebook Pages (platform "facebook"): the SAME Meta app as Instagram via Facebook Login for Business
 //     (SOCIAL_FACEBOOK_APP_ID / SOCIAL_FACEBOOK_APP_SECRET), its own redirect URI .../callback/facebook
+//   Newer Meta apps only offer "Unified login" (Facebook Login for Business with a configuration): the permissions live in
+//   a configuration made in the App Dashboard, and the login dialog takes config_id instead of scope.
+//     SOCIAL_FACEBOOK_CONFIG_ID        used for Instagram (variant "facebook") and, unless the next one is set, Pages
+//     SOCIAL_FACEBOOK_PAGES_CONFIG_ID  optional, a separate configuration for Facebook Pages
+//   With neither set the dialog asks with scope as before.
 //   TikTok:   SOCIAL_TIKTOK_CLIENT_KEY / SOCIAL_TIKTOK_CLIENT_SECRET
 //   LinkedIn: SOCIAL_LINKEDIN_CLIENT_ID / SOCIAL_LINKEDIN_CLIENT_SECRET
 //             SOCIAL_LINKEDIN_ORGS=on adds Company Page scopes (Community Management API must be approved)
@@ -143,6 +148,16 @@ const expiryFrom = (seconds) => { const n = Number(seconds); return Number.isFin
 const scopeList = (s, fallback) => (typeof s === 'string' && s ? s.split(/[\s,]+/).filter(Boolean) : fallback);
 
 // ---- Authorize URLs ----
+// Meta's login dialog. With a configuration id (Facebook Login for Business, "Unified login") the permissions come from the
+// configuration, so config_id replaces scope and override_default_response_type keeps the answer a code, as the
+// dashboard's own login URL does. A malformed id is ignored rather than sent.
+function metaDialogUrl(c, redirectUri, state, configId, scopes) {
+  const q = new URLSearchParams({ client_id: c.id, redirect_uri: redirectUri, state, response_type: 'code' });
+  if (/^\d{5,25}$/.test(configId)) { q.set('config_id', configId); q.set('override_default_response_type', 'true'); }
+  else q.set('scope', scopes.join(','));
+  return `https://www.facebook.com/${graphVersion()}/dialog/oauth?${q.toString()}`;
+}
+
 // -> the URL to open in the person's profile. `state` is the relay's own random state.
 function buildAuthUrl({ platform, variant, redirectUri, state }) {
   const c = credsFor(platform, variant);
@@ -152,12 +167,10 @@ function buildAuthUrl({ platform, variant, redirectUri, state }) {
     return `https://www.instagram.com/oauth/authorize?${q.toString()}`;
   }
   if (platform === 'instagram') {
-    const q = new URLSearchParams({ client_id: c.id, redirect_uri: redirectUri, state, response_type: 'code', scope: SCOPES.facebook.join(',') });
-    return `https://www.facebook.com/${graphVersion()}/dialog/oauth?${q.toString()}`;
+    return metaDialogUrl(c, redirectUri, state, env('SOCIAL_FACEBOOK_CONFIG_ID'), SCOPES.facebook);
   }
   if (platform === 'facebook') {
-    const q = new URLSearchParams({ client_id: c.id, redirect_uri: redirectUri, state, response_type: 'code', scope: SCOPES.facebookPages.join(',') });
-    return `https://www.facebook.com/${graphVersion()}/dialog/oauth?${q.toString()}`;
+    return metaDialogUrl(c, redirectUri, state, env('SOCIAL_FACEBOOK_PAGES_CONFIG_ID') || env('SOCIAL_FACEBOOK_CONFIG_ID'), SCOPES.facebookPages);
   }
   if (platform === 'tiktok') {
     const q = new URLSearchParams({ client_key: c.id, response_type: 'code', scope: SCOPES.tiktok.join(','), redirect_uri: redirectUri, state });

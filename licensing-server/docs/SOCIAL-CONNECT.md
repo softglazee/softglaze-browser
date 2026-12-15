@@ -55,6 +55,7 @@ Replace the host with the real `PUBLIC_BASE_URL` (production: `https://api.softg
 | Variable | Purpose |
 |---|---|
 | `SOCIAL_FACEBOOK_APP_ID`, `SOCIAL_FACEBOOK_APP_SECRET` | Instagram via Facebook Login for Business (default type: Page token, direct upload from the PC) and Facebook Pages (the same Meta app) |
+| `SOCIAL_FACEBOOK_CONFIG_ID` (optional), `SOCIAL_FACEBOOK_PAGES_CONFIG_ID` (optional) | Newer Meta apps only offer "Unified login" (Facebook Login for Business). Make a configuration in the App Dashboard (User access token, Instagram accounts and Pages, the publishing permissions) and set its id: the login dialog then sends `config_id` instead of `scope`. The Pages id defaults to the first one. Not secret. |
 | `SOCIAL_INSTAGRAM_APP_ID`, `SOCIAL_INSTAGRAM_APP_SECRET` | Instagram via Instagram Login (the Instagram app id and secret of the Meta app, not the Facebook ones) |
 | `SOCIAL_TIKTOK_CLIENT_KEY`, `SOCIAL_TIKTOK_CLIENT_SECRET` | TikTok Login Kit |
 | `SOCIAL_LINKEDIN_CLIENT_ID`, `SOCIAL_LINKEDIN_CLIENT_SECRET` | LinkedIn app with "Share on LinkedIn" |
