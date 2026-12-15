@@ -39,9 +39,9 @@ function defaultMembers() {
 }
 
 // items: { 'profile:1': { title, visibleTo: [ids] } }
-function createHarness({ members = defaultMembers(), items = null, settings = {}, startLinks = [], known = [] } = {}) {
-  const database = new DatabaseSync(':memory:');
-  migrate(database);
+function createHarness({ members = defaultMembers(), items = null, settings = {}, startLinks = [], known = [], db: injectedDb = null, now = null } = {}) {
+  const database = injectedDb ? null : new DatabaseSync(':memory:');
+  if (database) migrate(database);
   const state = { members, settings: { ...settings }, audit: [], events: [], grants: [], files: new Map(), notes: new Map(), items: items || {
     'profile:1': { title: 'Shop A', subtitle: 'US group', visibleTo: [1, 2, 3, 4] },
     'profile:2': { title: 'Shop B', subtitle: 'EU group', visibleTo: [1, 2] },
@@ -49,9 +49,9 @@ function createHarness({ members = defaultMembers(), items = null, settings = {}
     'group:1': { title: 'Warm', subtitle: '', visibleTo: [1, 2, 3] },
     'macro:1': { title: 'Login macro', subtitle: '', visibleTo: [1, 2, 3, 4] }
   } };
-  const db = fromNodeSqlite(database);
+  const db = injectedDb || fromNodeSqlite(database);
   const service = createTeamService({
-    db, now: createClock(() => 1_800_000_000_000),
+    db, now: now || createClock(() => 1_800_000_000_000),
     settings: { get: async () => state.settings, set: async (s) => { state.settings = s; } },
     members: { list: async () => state.members },
     subjects: {

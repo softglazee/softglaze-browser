@@ -39,3 +39,6 @@ src/firefox-extension/.amo-upload-uuid
 dist_store_native/
 native/store-addon/build/
 dist-start/
+
+# Team Hub real-Prisma test: throwaway generated client
+.tmp-team-prisma/
