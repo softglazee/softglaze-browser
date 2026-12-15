@@ -202,7 +202,7 @@ function createTeamService(deps) {
        FROM "Conversation" c LEFT JOIN "ConversationMember" cm ON cm."conversationId" = c."id" AND cm."memberId" = ?
        WHERE c."kind" = 'channel' ORDER BY (c."title" = 'general') DESC, c."archivedAt" IS NOT NULL, c."title" COLLATE NOCASE`, [actor.id, actor.id]);
     const direct = await db.all(
-      `SELECT c.*, cm."lastReadAt" AS "lastReadAt",
+      `SELECT c.*, cm."lastReadAt" AS "lastReadAt", cm."muted" AS "muted",
         (SELECT COUNT(*) FROM "Message" m WHERE m."conversationId" = c."id" AND m."createdAt" > cm."lastReadAt" AND m."authorId" <> ? AND m."deletedAt" IS NULL) AS "unread",
         (SELECT MAX(m2."createdAt") FROM "Message" m2 WHERE m2."conversationId" = c."id") AS "lastAt"
        FROM "Conversation" c JOIN "ConversationMember" cm ON cm."conversationId" = c."id" AND cm."memberId" = ?
@@ -210,7 +210,7 @@ function createTeamService(deps) {
     const outDirect = [];
     for (const c of direct) {
       const label = await convLabel(actor, c, people);
-      outDirect.push({ id: c.id, uid: c.uid, kind: 'direct', title: label.title, other: label.other, unread: c.unread, lastAt: c.lastAt || c.createdAt, ownerView: false });
+      outDirect.push({ id: c.id, uid: c.uid, kind: 'direct', title: label.title, other: label.other, unread: c.unread, muted: Boolean(c.muted), lastAt: c.lastAt || c.createdAt, ownerView: false });
     }
     let ownerView = [];
     if (policy.isOwner(actor)) {
@@ -223,7 +223,7 @@ function createTeamService(deps) {
       }
     }
     return {
-      channels: channels.map((c) => ({ id: c.id, uid: c.uid, kind: 'channel', title: c.title, archived: Boolean(c.archivedAt), unread: c.archivedAt ? 0 : (c.unread || 0), lastAt: c.lastAt || null, isGeneral: c.title === 'general' })),
+      channels: channels.map((c) => ({ id: c.id, uid: c.uid, kind: 'channel', title: c.title, archived: Boolean(c.archivedAt), muted: Boolean(c.muted), unread: c.archivedAt ? 0 : (c.unread || 0), lastAt: c.lastAt || null, isGeneral: c.title === 'general' })),
       direct: outDirect, ownerView, settings: { editWindowMin: settings.editWindowMin }
     };
   }
@@ -814,7 +814,7 @@ function createTeamService(deps) {
 
   async function getSettings(actor) {
     const s = await ctx.settings();
-    return { ...s, canManage: Boolean(actor) && policy.canManageSettings(actor), ownerCanRead: true, retentionChoices: policy.RETENTION_CHOICES };
+    return { ...s, canManage: Boolean(actor) && policy.canManageSettings(actor), ownerCanRead: true, retentionChoices: policy.RETENTION_CHOICES, filesEncrypted: Boolean(deps.files && deps.files.encrypting && deps.files.encrypting()) };
   }
 
   async function setSettings(actor, patch) {

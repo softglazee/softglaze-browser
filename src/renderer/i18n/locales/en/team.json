@@ -342,7 +342,9 @@
     "notifications": "Windows notification for new messages when SoftGlaze is in the background",
     "ownerNotice": "Your workspace Owner can read private messages. This notice is shown on every private message screen and cannot be turned off.",
     "readOnly": "Only the Owner, or an Admin who may change workspace settings, can change these.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "filesEncrypted": "Images are encrypted at rest with a key kept by this computer's operating system, so they cannot be read on another computer.",
+    "filesPlain": "Images are stored as plain files in the team-files folder. Turn on database encryption in Settings to encrypt them."
   },
   "errors": {
     "load": "Could not load Team Hub.",

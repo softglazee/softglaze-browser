@@ -342,7 +342,9 @@
     "notifications": "SoftGlaze 在后台时，为新消息显示 Windows 通知",
     "ownerNotice": "你的工作区所有者可以阅读私信。此提示显示在每个私信界面，且无法关闭。",
     "readOnly": "只有所有者，或有权更改工作区设置的管理员，才能更改这些设置。",
-    "saved": "已保存"
+    "saved": "已保存",
+    "filesEncrypted": "图片使用由这台电脑的操作系统保管的密钥加密存储，因此无法在其他电脑上读取。",
+    "filesPlain": "图片以普通文件形式保存在 team-files 文件夹中。请在设置中开启数据库加密以加密它们。"
   },
   "errors": {
     "load": "无法加载 Team Hub。",

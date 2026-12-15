@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { MessagesSquare, Eye } from 'lucide-react';
+import { MessagesSquare, Eye, Image as ImageIcon } from 'lucide-react';
 import Switch from '@/components/ui/Switch.jsx';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/Card.jsx';
 import { teamCall } from '@/lib/useTeam.js';
@@ -53,6 +53,7 @@ export default function TeamHubSettings() {
             <Switch checked={s.osNotifications} disabled={locked} onChange={(v) => set({ osNotifications: v })} label={t('settings.notifications')} />
           </div>
         </div>
+        <p className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2.5 text-[12.5px] text-muted-foreground" role="note"><ImageIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{s.filesEncrypted ? t('settings.filesEncrypted') : t('settings.filesPlain')}</p>
         <p className="mt-3 flex items-start gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2.5 text-[12.5px] text-muted-foreground"><Eye className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{t('settings.ownerNotice')}</p>
         {err && <p role="alert" className="mt-2 text-[12.5px] text-red-400">{err}</p>}
         {saved && <p role="status" className="mt-2 text-[12.5px]" style={{ color: 'var(--success)' }}>{t('settings.saved')}</p>}

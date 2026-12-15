@@ -342,7 +342,9 @@
     "notifications": "Notificação do Windows para novas mensagens quando o SoftGlaze está em segundo plano",
     "ownerNotice": "O proprietário do seu espaço de trabalho pode ler as mensagens privadas. Este aviso aparece em toda tela de mensagens privadas e não pode ser desativado.",
     "readOnly": "Só o proprietário, ou um admin que possa alterar as configurações do espaço de trabalho, pode mudar isto.",
-    "saved": "Salvo"
+    "saved": "Salvo",
+    "filesEncrypted": "As imagens são criptografadas em repouso com uma chave guardada pelo sistema operacional deste computador, então não podem ser lidas em outro computador.",
+    "filesPlain": "As imagens ficam como arquivos comuns na pasta team-files. Ative a criptografia do banco de dados em Configurações para criptografá-las."
   },
   "errors": {
     "load": "Não foi possível carregar o Team Hub.",

@@ -59,7 +59,7 @@ function createHarness({ members = defaultMembers(), items = null, settings = {}
         const out = new Map();
         for (const { type, id } of list) {
           const it = state.items[`${type}:${id}`];
-          out.set(`${type}:${id}`, it ? { exists: true, visible: Boolean(actor) && it.visibleTo.includes(actor.id), title: it.title, subtitle: it.subtitle } : { exists: false, visible: false });
+          out.set(`${type}:${id}`, it ? { exists: true, visible: Boolean(actor) && (actor.role === 'SUPER_ADMIN' || it.visibleTo.includes(actor.id)), title: it.title, subtitle: it.subtitle } : { exists: false, visible: false });
         }
         return out;
       },
@@ -67,7 +67,7 @@ function createHarness({ members = defaultMembers(), items = null, settings = {}
       setNote: async (actor, id, text) => { state.notes.set(id, text); }
     },
     startLinks: async () => startLinks,
-    canGrantAccess: async (approver, profileId) => Boolean((state.items[`profile:${profileId}`] || { visibleTo: [] }).visibleTo.includes(approver.id)),
+    canGrantAccess: async (approver, profileId) => approver.role === 'SUPER_ADMIN' || Boolean((state.items[`profile:${profileId}`] || { visibleTo: [] }).visibleTo.includes(approver.id)),
     grantAccess: async (g) => { state.grants.push(g); state.items[`profile:${g.profileId}`].visibleTo.push(g.memberId); },
     audit: async (action, opts) => { state.audit.push({ action, ...(opts || {}) }); },
     knownSecrets: async () => known,

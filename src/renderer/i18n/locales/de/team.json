@@ -342,7 +342,9 @@
     "notifications": "Windows-Benachrichtigung bei neuen Nachrichten, wenn SoftGlaze im Hintergrund läuft",
     "ownerNotice": "Der Inhaber Ihres Arbeitsbereichs kann private Nachrichten lesen. Dieser Hinweis erscheint auf jedem Bildschirm mit privaten Nachrichten und lässt sich nicht ausschalten.",
     "readOnly": "Nur der Inhaber oder ein Admin, der Arbeitsbereich-Einstellungen ändern darf, kann das ändern.",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "filesEncrypted": "Bilder werden im Ruhezustand mit einem Schlüssel verschlüsselt, den das Betriebssystem dieses Computers verwahrt. Auf einem anderen Computer sind sie nicht lesbar.",
+    "filesPlain": "Bilder liegen als normale Dateien im Ordner team-files. Schalten Sie die Datenbankverschlüsselung in den Einstellungen ein, um sie zu verschlüsseln."
   },
   "errors": {
     "load": "Team Hub konnte nicht geladen werden.",

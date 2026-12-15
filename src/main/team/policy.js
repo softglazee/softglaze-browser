@@ -27,8 +27,10 @@ function normalizeSettings(raw) {
   };
 }
 
+// The Super Admin (the source owner's pseudo-member, id -1) takes part like an Owner.
+const isSuper = (m) => Boolean(m) && String(m.role).toUpperCase() === 'SUPER_ADMIN';
 function isActive(member) {
-  return Boolean(member) && member.id != null && member.id > 0 && member.status !== 'suspended' && member.status !== 'banned'
+  return Boolean(member) && member.id != null && (member.id > 0 || isSuper(member)) && member.status !== 'suspended' && member.status !== 'banned'
     && member.inviteStatus !== 'pending';
 }
 
@@ -39,7 +41,7 @@ function action(member, key) {
 }
 
 const rank = (m) => permissions.rankOf(m && m.role);
-const isOwner = (m) => Boolean(m) && String(m.role).toUpperCase() === 'OWNER';
+const isOwner = (m) => Boolean(m) && (String(m.role).toUpperCase() === 'OWNER' || isSuper(m));
 
 const canUse = (member, settings) => settings.enabled && action(member, 'chat.use');
 const canAnnounce = (member) => action(member, 'chat.announce') && rank(member) >= permissions.ROLE_RANK.ADMIN;
@@ -70,6 +72,6 @@ function withinEditWindow(message, settings, now) {
 
 module.exports = {
   SUBJECT_TYPES, RETENTION_CHOICES, DEFAULT_SETTINGS, normalizeSettings,
-  isActive, isOwner, rank, canUse, canAnnounce, canModerate, canCreateChannel, canManageSettings, canAssignOthers,
+  isActive, isOwner, isSuper, rank, canUse, canAnnounce, canModerate, canCreateChannel, canManageSettings, canAssignOthers,
   directAccess, withinEditWindow
 };

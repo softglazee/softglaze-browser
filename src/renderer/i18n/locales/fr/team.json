@@ -342,7 +342,9 @@
     "notifications": "Notification Windows pour les nouveaux messages quand SoftGlaze est en arrière-plan",
     "ownerNotice": "Le propriétaire de votre espace de travail peut lire les messages privés. Cet avis s'affiche sur chaque écran de messages privés et ne peut pas être désactivé.",
     "readOnly": "Seul le propriétaire, ou un admin autorisé à changer les paramètres de l'espace de travail, peut modifier ceci.",
-    "saved": "Enregistré"
+    "saved": "Enregistré",
+    "filesEncrypted": "Les images sont chiffrées au repos avec une clé gardée par le système d'exploitation de cet ordinateur ; elles ne sont donc pas lisibles sur un autre ordinateur.",
+    "filesPlain": "Les images sont stockées comme de simples fichiers dans le dossier team-files. Activez le chiffrement de la base de données dans les Paramètres pour les chiffrer."
   },
   "errors": {
     "load": "Impossible de charger Team Hub.",

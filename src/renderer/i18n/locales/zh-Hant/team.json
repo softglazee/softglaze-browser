@@ -342,7 +342,9 @@
     "notifications": "SoftGlaze 在背景時，為新訊息顯示 Windows 通知",
     "ownerNotice": "你的工作區擁有者可以閱讀私訊。此提示顯示在每個私訊畫面，且無法關閉。",
     "readOnly": "只有擁有者，或有權變更工作區設定的管理員，才能變更這些設定。",
-    "saved": "已儲存"
+    "saved": "已儲存",
+    "filesEncrypted": "圖片使用由這台電腦的作業系統保管的金鑰加密儲存，因此無法在其他電腦上讀取。",
+    "filesPlain": "圖片以一般檔案形式儲存在 team-files 資料夾中。請在設定中開啟資料庫加密以加密它們。"
   },
   "errors": {
     "load": "無法載入 Team Hub。",

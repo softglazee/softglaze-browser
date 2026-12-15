@@ -342,7 +342,9 @@
     "notifications": "Thông báo Windows cho tin nhắn mới khi SoftGlaze chạy nền",
     "ownerNotice": "Chủ sở hữu không gian làm việc có thể đọc tin nhắn riêng. Thông báo này hiện trên mọi màn hình tin nhắn riêng và không thể tắt.",
     "readOnly": "Chỉ chủ sở hữu, hoặc quản trị viên được đổi cài đặt không gian làm việc, mới thay đổi được các mục này.",
-    "saved": "Đã lưu"
+    "saved": "Đã lưu",
+    "filesEncrypted": "Ảnh được mã hóa khi lưu bằng một khóa do hệ điều hành của máy này giữ, nên không đọc được trên máy khác.",
+    "filesPlain": "Ảnh được lưu thành tệp thường trong thư mục team-files. Bật mã hóa cơ sở dữ liệu trong Cài đặt để mã hóa chúng."
   },
   "errors": {
     "load": "Không tải được Team Hub.",

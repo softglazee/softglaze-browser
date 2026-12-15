@@ -342,7 +342,9 @@
     "notifications": "Notifikasi Windows untuk pesan baru saat SoftGlaze berjalan di latar belakang",
     "ownerNotice": "Pemilik ruang kerja Anda dapat membaca pesan pribadi. Pemberitahuan ini tampil di setiap layar pesan pribadi dan tidak dapat dimatikan.",
     "readOnly": "Hanya Pemilik, atau Admin yang boleh mengubah pengaturan ruang kerja, yang dapat mengubah ini.",
-    "saved": "Tersimpan"
+    "saved": "Tersimpan",
+    "filesEncrypted": "Gambar dienkripsi saat disimpan dengan kunci yang dipegang sistem operasi komputer ini, sehingga tidak dapat dibaca di komputer lain.",
+    "filesPlain": "Gambar disimpan sebagai berkas biasa di folder team-files. Aktifkan enkripsi basis data di Pengaturan untuk mengenkripsinya."
   },
   "errors": {
     "load": "Team Hub tidak dapat dimuat.",

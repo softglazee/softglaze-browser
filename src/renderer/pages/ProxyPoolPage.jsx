@@ -1491,7 +1491,10 @@ export default function ProxyPoolPage() {
         <DialogContent title={isEditing ? t('form.dialogTitleEdit') : t('form.dialogTitleCreate')} className="rounded border-border bg-card">
           <form onSubmit={handleSaveProxy}>
             <DialogHeader>
-              <DialogTitle>{isEditing ? t('form.titleEdit') : t('form.titleCreate')}</DialogTitle>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <DialogTitle>{isEditing ? t('form.titleEdit') : t('form.titleCreate')}</DialogTitle>
+                {isEditing && <DiscussButton type="proxy" id={proxyForm.id} variant="labeled" />}
+              </div>
               <DialogDescription>
                 {isEditing ? t('form.descriptionEdit') : t('form.descriptionCreate')}
               </DialogDescription>

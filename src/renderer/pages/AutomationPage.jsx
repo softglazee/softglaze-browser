@@ -550,7 +550,10 @@ function MacroEditorModal({ macro, onClose, onSaved }) {
               <p className="text-[11px] text-muted-foreground">{t('editorModal.subtitle')}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X className="w-5 h-5" /></button>
+          <div className="flex items-center gap-3">
+            {macro && <DiscussButton type="macro" id={macro.id} variant="labeled" />}
+            <button onClick={onClose} className="text-muted-foreground hover:text-foreground"><X className="w-5 h-5" /></button>
+          </div>
         </div>
 
         <div className="p-5 space-y-4 overflow-y-auto">

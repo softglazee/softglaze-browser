@@ -90,6 +90,11 @@ export default function ConversationsTab({ kind, summary, people }) {
     try { await teamCall('channel-archive', { id: current.id, archived: !current.archived }); await load(); } catch (x) { setErr(teamErrorText(x, (k, o) => t(k, o))); }
   }
 
+  async function toggleMute() {
+    try { await teamCall('mute', { conversationId: current.id, muted: !current.muted }); await load(); refreshTeamSummary(); } catch (x) { setErr(teamErrorText(x, (k, o) => t(k, o))); }
+  }
+  const muteControl = current && !current.ownerView
+    ? <Button size="sm" variant="ghost" onClick={toggleMute} aria-pressed={Boolean(current.muted)} title={current.muted ? t('channels.unmute') : t('channels.mute')}>{current.muted ? <BellOff className="h-3.5 w-3.5" /> : <Bell className="h-3.5 w-3.5" />}<span className="hidden sm:inline">{current.muted ? t('channels.unmute') : t('channels.mute')}</span></Button> : null;
   const noCreate = kind === 'channel' && summary && !summary.canCreateChannel ? t('channels.needsRole') : null;
   const archivedControls = kind === 'channel' && current && !current.isGeneral && summary && summary.canCreateChannel
     ? <Button size="sm" variant="ghost" onClick={toggleArchive}>{current.archived ? <><ArchiveRestore className="h-3.5 w-3.5" />{t('channels.restore')}</> : <><Archive className="h-3.5 w-3.5" />{t('channels.archive')}</>}</Button> : null;
@@ -144,7 +149,7 @@ export default function ConversationsTab({ kind, summary, people }) {
         )}
       </aside>
       <section className={`${active ? 'flex' : 'hidden lg:flex'} min-h-0 min-w-0 flex-col`}>
-        {active ? <ConversationPane key={active} id={active} summary={{ ...(summary || {}), title: current && current.title }} people={people} onBack={() => setActive(null)} onChanged={load} archivedControls={archivedControls} />
+        {active ? <ConversationPane key={active} id={active} summary={{ ...(summary || {}), title: current && current.title }} people={people} onBack={() => setActive(null)} onChanged={load} archivedControls={<>{muteControl}{archivedControls}</>} />
           : <div className="flex flex-1 items-center justify-center p-8 text-center text-sm text-muted-foreground">{kind === 'channel' ? t('channels.empty') : t('direct.empty')}</div>}
       </section>
     </div>

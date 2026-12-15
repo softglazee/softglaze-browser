@@ -103,7 +103,7 @@ test('revoked chat.use, Team Hub off and a one-seat plan all close Team Hub', as
   assert.equal((await s.summary(h.as(4))).state, 'one-seat');
   await rejects(s.listConversations(h.as(4)), 'PLAN_REQUIRED');
   assert.equal((await s.summary(null)).state, 'no-member');
-  assert.equal((await s.summary({ id: -1, role: 'SUPER_ADMIN' })).state, 'super-admin');
+  assert.equal((await s.summary({ id: -1, role: 'SUPER_ADMIN', name: 'Super Admin', status: 'active' })).state, 'ok', 'the Super Admin uses Team Hub, even on a one-seat plan');
 });
 
 test('only the Owner (or an Admin with settings.manage) changes Team Hub settings', async () => {

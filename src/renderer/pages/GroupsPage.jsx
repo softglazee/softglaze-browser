@@ -317,6 +317,7 @@ export default function GroupsPage() {
                         onChange={(e) => setEditGroupName(e.target.value)}
                         className="bg-transparent border-none outline-none text-foreground text-sm w-full"
                       />
+                      <DiscussButton type="group" id={group.id} />
                       <button type="submit" className="text-emerald-400"><Check className="w-4 h-4" /></button>
                       <button type="button" onClick={() => setEditingGroupId(null)} className="text-muted"><X className="w-4 h-4" /></button>
                     </div>

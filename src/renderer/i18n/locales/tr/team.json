@@ -342,7 +342,9 @@
     "notifications": "SoftGlaze arka plandayken yeni mesajlar için Windows bildirimi",
     "ownerNotice": "Çalışma alanı sahibiniz özel mesajları okuyabilir. Bu bildirim her özel mesaj ekranında görünür ve kapatılamaz.",
     "readOnly": "Bunları yalnızca sahip veya çalışma alanı ayarlarını değiştirebilen bir yönetici değiştirebilir.",
-    "saved": "Kaydedildi"
+    "saved": "Kaydedildi",
+    "filesEncrypted": "Görseller, bu bilgisayarın işletim sisteminin sakladığı bir anahtarla şifrelenerek saklanır; başka bir bilgisayarda okunamaz.",
+    "filesPlain": "Görseller team-files klasöründe düz dosyalar olarak saklanır. Şifrelemek için Ayarlar'da veritabanı şifrelemesini açın."
   },
   "errors": {
     "load": "Team Hub yüklenemedi.",

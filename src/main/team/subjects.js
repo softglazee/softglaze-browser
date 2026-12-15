@@ -67,7 +67,7 @@ function createSubjects({ getPrisma }) {
     const row = await db.profile.findUnique({ where: { id }, select: { notes: true, ownerMemberId: true, assignedMemberId: true, accesses: { select: { memberId: true, level: true } } } });
     if (!row) return null;
     const visible = await visibleFor(actor, await db.member.findMany({ select: { id: true, role: true, parentMemberId: true } }));
-    const canEdit = permissions.profileRowAccessible(visible, row, true) && permissions.effectivePermissions(actor).actions['profiles.edit'] !== false;
+    const canEdit = (actor.role === 'SUPER_ADMIN' || permissions.profileRowAccessible(visible, row, true)) && permissions.effectivePermissions(actor).actions['profiles.edit'] !== false;
     return { text: row.notes || '', canEdit };
   }
 

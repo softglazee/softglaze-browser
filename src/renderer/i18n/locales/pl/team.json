@@ -342,7 +342,9 @@
     "notifications": "Powiadomienie Windows o nowych wiadomościach, gdy SoftGlaze działa w tle",
     "ownerNotice": "Właściciel Twojej przestrzeni roboczej może czytać wiadomości prywatne. Ta informacja jest widoczna na każdym ekranie wiadomości prywatnych i nie można jej wyłączyć.",
     "readOnly": "Zmienić to może tylko właściciel lub administrator, który może zmieniać ustawienia przestrzeni roboczej.",
-    "saved": "Zapisano"
+    "saved": "Zapisano",
+    "filesEncrypted": "Obrazy są szyfrowane w spoczynku kluczem przechowywanym przez system operacyjny tego komputera, więc nie da się ich odczytać na innym komputerze.",
+    "filesPlain": "Obrazy są zapisane jako zwykłe pliki w folderze team-files. Włącz szyfrowanie bazy danych w Ustawieniach, aby je zaszyfrować."
   },
   "errors": {
     "load": "Nie udało się wczytać Team Hub.",

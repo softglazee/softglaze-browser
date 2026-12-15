@@ -8,6 +8,7 @@ const { fromPrisma } = require('./store');
 const { createSubjects } = require('./subjects');
 const { createFiles } = require('./files');
 const { coded } = require('./context');
+const permissions = require('../permissions');
 
 const SETTING_KEY = 'teamHub';
 
@@ -34,17 +35,19 @@ function createTeamHandlers(deps) {
     return known.list;
   }
 
+  const files = createFiles({ dir: () => deps.filesDir(), encrypt: deps.encryptFiles, sealer: deps.sealer });
   const service = createTeamService({
     db: fromPrisma(deps.getPrisma),
     settings: { get: () => deps.readSetting(SETTING_KEY, null), set: (v) => deps.writeSetting(SETTING_KEY, v) },
-    members: { list: () => deps.getPrisma().member.findMany({ select: { id: true, name: true, role: true, status: true, inviteStatus: true, parentMemberId: true, permissionsJson: true, color: true, initials: true } }) },
+    // The Super Admin (the source owner, no database row) takes part as an Owner-level member named "Super Admin".
+    members: { list: async () => [...await deps.getPrisma().member.findMany({ select: { id: true, name: true, role: true, status: true, inviteStatus: true, parentMemberId: true, permissionsJson: true, color: true, initials: true } }), ...(deps.superAdminActive && await deps.superAdminActive() ? [permissions.SUPER_ADMIN] : [])] },
     subjects,
     startLinks: async () => { const g = await deps.readSetting('globalSettings', {}); return Array.isArray(g.startPageLinks) ? g.startPageLinks.filter((l) => l && l.url) : []; },
     canGrantAccess: (approver, profileId, requesterId) => deps.canGrantAccess(approver, profileId, requesterId),
     grantAccess: (g) => deps.grantAccess(g),
     audit: (action, opts) => deps.audit(action, opts),
     knownSecrets,
-    files: createFiles(() => deps.filesDir()),
+    files,
     planAllows: deps.planAllows,
     emit: (e) => deps.emit(e)
   });
@@ -99,7 +102,7 @@ function createTeamHandlers(deps) {
     return fn(actor, args && typeof args === 'object' ? args : {});
   }
 
-  return { call, service, OPS: Object.keys(OPS) };
+  return { call, service, files, OPS: Object.keys(OPS) };
 }
 
 module.exports = { createTeamHandlers, SETTING_KEY };

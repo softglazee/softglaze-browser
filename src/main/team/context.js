@@ -22,7 +22,7 @@ function createContext(deps) {
   function peopleFrom(list) {
     const byId = new Map(list.map((m) => [m.id, m]));
     const dto = (id) => {
-      const m = byId.get(id);
+      const m = byId.get(id) || (Number(id) === -1 ? { id: -1, name: 'Super Admin', initials: 'SA', color: '#f59e0b', role: 'SUPER_ADMIN', status: 'active' } : null);
       if (!m) return { id: id == null ? null : id, name: null, initials: null, color: null, role: null, former: true };
       return { id: m.id, name: m.name, initials: m.initials || String(m.name || '?').slice(0, 2).toUpperCase(), color: m.color || null, role: m.role, former: false, inactive: !policy.isActive(m) };
     };
@@ -32,8 +32,8 @@ function createContext(deps) {
   // Why Team Hub is not usable for this member right now, or null when it is.
   async function stateFor(actor) {
     if (!actor) return 'no-member';
-    if (actor.id == null || actor.id < 0) return 'super-admin';
-    if (deps.planAllows && !(await deps.planAllows())) return 'one-seat';
+    // The Super Admin is exempt from the seat count, like everywhere else in the app.
+    if (!policy.isSuper(actor) && deps.planAllows && !(await deps.planAllows())) return 'one-seat';
     const s = await settings();
     if (!s.enabled) return 'off';
     if (!policy.isActive(actor)) return 'inactive';
