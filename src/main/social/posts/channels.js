@@ -23,13 +23,22 @@ const POST_CHANNELS = Object.freeze({
   SOCIAL_PLAN_COMMIT: 'social:plan-commit',
   SOCIAL_PLAN_TEMPLATE: 'social:plan-template',
   SOCIAL_BACKGROUND_GET: 'social:background-get',
-  SOCIAL_BACKGROUND_SET: 'social:background-set'
+  SOCIAL_BACKGROUND_SET: 'social:background-set',
+  SOCIAL_LIBRARY_LIST: 'social:library-list',
+  SOCIAL_LIBRARY_LINKS: 'social:library-links',
+  SOCIAL_LIBRARY_REFRESH: 'social:library-refresh',
+  SOCIAL_LIBRARY_TOTALS: 'social:library-totals',
+  SOCIAL_LIBRARY_HISTORY: 'social:library-history',
+  SOCIAL_LIBRARY_EDIT: 'social:library-edit',
+  SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
+  SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set'
 });
 
 // Channels that change something (the "Visible features" gate refuses them for a member with the page off).
 const POST_ACTION_CHANNELS = Object.freeze([
   'social:posts-create', 'social:posts-update', 'social:posts-cancel', 'social:posts-schedule', 'social:posts-retry', 'social:posts-remove',
-  'social:tags-set', 'social:queue-set', 'social:plan-commit', 'social:background-set'
+  'social:tags-set', 'social:queue-set', 'social:plan-commit', 'social:background-set',
+  'social:library-refresh', 'social:library-edit', 'social:library-settings-set'
 ]);
 
 module.exports = { POST_CHANNELS, POST_ACTION_CHANNELS };

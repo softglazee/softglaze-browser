@@ -37,6 +37,9 @@ function TargetRow({ target, live, post, lang, t, onRetry }) {
       {status === 'queued' && target.nextAttemptAt && target.attempts > 0 && <span className={hintCls}>{t('queue.retryAt', { when: new Date(target.nextAttemptAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })}</span>}
       {target.permalink && <span className="inline-flex items-center gap-1 ms-auto"><CopyLink target={target} post={post} lang={lang} t={t} />
         <a className="inline-flex items-center gap-1 min-h-8 px-2 rounded-md text-[12px] font-semibold text-primary hover:bg-primary/10" href={target.permalink} target="_blank" rel="noreferrer"><ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />{t('queue.open')}</a></span>}
+      {status === 'published' && typeof target.error === 'string' && target.error.startsWith('warnings:') && (
+        <span className={`basis-full ${hintCls}`}>{target.error.slice(9).split(',').map((w) => t(`warnings.${w.trim().split(':')[0]}`, { defaultValue: '' })).filter(Boolean).join(' ')}</span>
+      )}
       {status === 'failed' && (
         <span className="basis-full flex flex-wrap items-start gap-2 text-[12.5px]" style={dangerStyle}>
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /><span className="flex-1 basis-56 [overflow-wrap:anywhere]">{err}</span>

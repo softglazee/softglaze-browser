@@ -9,6 +9,7 @@ import SocialAddonCard from '@/components/SocialAddonCard.jsx';
 import SocialTabs from '@/components/social/SocialTabs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
 import QueueTab from '@/components/social/QueueTab.jsx';
+import PostsTab from '@/components/social/PostsTab.jsx';
 import { ConnectAddressField, OwnerAccessCard } from '@/components/SocialOwnerAccess.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
@@ -290,6 +291,7 @@ export default function SocialPage() {
         <div className="space-y-6">
           <SocialTabs tab={tab} onChange={setTab} />
           {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
+          {tab === 'posts' && <PostsTab profiles={profiles} refreshKey={queueKey} />}
           {tab === 'queue' && <QueueTab profiles={profiles} refreshKey={queueKey} onEdit={(p) => { setEditing(p); setTab('compose'); }} />}
           <div className={tab === 'accounts' ? 'space-y-6' : 'hidden'}>
           <div className="flex flex-wrap items-center justify-between gap-3">

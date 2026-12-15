@@ -1,17 +1,19 @@
 'use strict';
 const { createYouTubePublisher } = require('./youtube');
 const { createXPublisher } = require('./x');
-const { createStub } = require('./stubs');
+const { createInstagramPublisher } = require('./instagram');
+const { createTikTokPublisher } = require('./tiktok');
+const { createLinkedInPublisher } = require('./linkedin');
 
 // -> { youtube, x, instagram, tiktok, linkedin }, each { publish(target, post, account, ctx) }.
-// A platform's real publisher replaces its stub here when its connect service lands.
+// deps: { fetch, files?, mediaHost? (temporary public video URL, for Instagram Login), sleep?, now? }
 function createPublishers(deps) {
   return {
     youtube: createYouTubePublisher(deps),
     x: createXPublisher(deps),
-    instagram: createStub('instagram'),
-    tiktok: createStub('tiktok'),
-    linkedin: createStub('linkedin')
+    instagram: createInstagramPublisher(deps),
+    tiktok: createTikTokPublisher(deps),
+    linkedin: createLinkedInPublisher(deps)
   };
 }
 

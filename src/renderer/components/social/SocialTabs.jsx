@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-export const SOCIAL_TABS = ['accounts', 'compose', 'queue'];
+export const SOCIAL_TABS = ['accounts', 'compose', 'queue', 'posts'];
 
-// Accounts | Compose | Queue, as a real tablist (arrow keys move between the tabs).
+// Accounts | Compose | Queue | Posts, as a real tablist (arrow keys move between the tabs).
 export default function SocialTabs({ tab, onChange }) {
   const { t } = useTranslation('socialPosts');
   const onKey = (e) => {

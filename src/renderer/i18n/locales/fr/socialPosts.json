@@ -4,7 +4,8 @@
     "label": "Sections de Social Publisher",
     "accounts": "Comptes",
     "compose": "Rédiger",
-    "queue": "File d'attente"
+    "queue": "File d'attente",
+    "posts": "Publications"
   },
   "compose": {
     "modeLabel": "Comment ajouter des publications",
@@ -75,7 +76,8 @@
       "kids": "Cette vidéo est destinée aux enfants"
     },
     "instagram": {
-      "feed": "L'afficher aussi dans la grille du profil"
+      "feed": "L'afficher aussi dans la grille du profil",
+      "coverNote": "Instagram utilise une image de la vidéo comme couverture. Une image de couverture ne peut pas être envoyée depuis cet ordinateur."
     },
     "tiktok": {
       "posting": "Publication sur le compte TikTok {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "La marque d'un tiers (contenu de marque)",
       "music": "J'accepte la Confirmation d'utilisation de la musique de TikTok.",
       "preview": "Aperçu du texte TikTok",
-      "previewEmpty": "Rien à afficher pour l'instant."
+      "previewEmpty": "Rien à afficher pour l'instant.",
+      "aiGenerated": "Cette vidéo est générée par IA (TikTok ajoute une mention)"
     },
     "when": {
       "title": "Quand",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "La plateforme a mis trop de temps à traiter la vidéo.",
     "PUBLISH_FAILED": "La publication a échoué.",
     "SESSION_EXPIRED": "La session d'envoi a expiré.",
-    "CANCELLED": "Annulée."
+    "CANCELLED": "Annulée.",
+    "TIKTOK_DAILY_LIMIT": "La limite quotidienne de TikTok pour ce compte est atteinte. Réessayez demain.",
+    "TIKTOK_BANNED": "TikTok ne permet pas à ce compte de publier pour le moment.",
+    "TIKTOK_APP_CAP": "La limite quotidienne de TikTok pour SoftGlaze est atteinte. Nouvel essai plus tard.",
+    "TIKTOK_UNAUDITED": "TikTok n'autorise que les publications privées tant que SoftGlaze n'a pas passé son examen. Choisissez l'option privée.",
+    "TIKTOK_PRIVACY_MISMATCH": "Ce compte TikTok ne propose pas le niveau de confidentialité choisi pour le moment. Ouvrez la publication et choisissez à nouveau.",
+    "TIKTOK_OPTION_DISABLED": "Une option de commentaires, duo ou stitch que vous avez autorisée est désactivée dans ce compte TikTok.",
+    "TIKTOK_TOO_LONG": "La vidéo est plus longue que ce que ce compte TikTok peut publier.",
+    "TIKTOK_SPAM": "TikTok a bloqué cette publication comme risque de spam."
   },
   "issues": {
     "generic": "Quelque chose doit être corrigé ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Plusieurs profils portent ce nom. Utilisez son numéro.",
     "PERSON_NO_ACCOUNTS": "Cette personne n'a aucun compte connecté.",
     "PLATFORM_NOT_CONNECTED": "La personne n'a aucun compte connecté sur cette plateforme."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram a utilisé une image de la vidéo comme couverture, pas la vôtre.",
+    "PERMALINK_MISSING": "La publication est en ligne, mais Instagram n'a pas encore donné son lien.",
+    "NO_PUBLIC_ID": "La publication est en ligne. TikTok ne donne pas de lien public pour les publications privées ou en cours d'examen.",
+    "LINK_SCOPE": "La publication est en ligne, mais le lien n'a pas pu être lu. Reconnectez le compte pour l'autoriser.",
+    "COVER_NOT_SUPPORTED": "LinkedIn n'accepte pas d'image de couverture depuis ici.",
+    "THUMBNAIL_FAILED": "La publication est en ligne, mais la miniature n'a pas été définie."
+  },
+  "library": {
+    "totals": {
+      "title": "Totaux des {{n}} derniers jours",
+      "none": "Les chiffres apparaissent après la première actualisation.",
+      "chartTitle": "Vues par jour, {{n}} derniers jours",
+      "chartAria": "Vues par jour sur les {{n}} derniers jours, de {{from}} à {{to}}",
+      "byPlatform": "Par plateforme",
+      "byPerson": "Par personne",
+      "noPerson": "Aucune personne"
+    },
+    "filters": {
+      "person": "Personne",
+      "platform": "Plateforme",
+      "allPlatforms": "Toutes les plateformes",
+      "search": "Rechercher",
+      "searchPlaceholder": "Texte, titre, compte ou personne"
+    },
+    "refresh": "Actualiser les chiffres",
+    "refreshOne": "Actualiser",
+    "refreshHint": "Les chiffres s'actualisent seuls selon un calendrier. Cliquer sur Actualiser lit aussi X, qui facture chaque chiffre donné.",
+    "refreshed": "{{n}} publications mises à jour. {{u}} n'ont pas de chiffres disponibles.",
+    "bulk": {
+      "label": "Publications sélectionnées",
+      "all": "Tout sélectionner",
+      "selected": "{{n}} sélectionnées",
+      "copyLabelled": "Copier les liens avec étiquettes",
+      "copyLinks": "Copier les liens seuls",
+      "csv": "Exporter en CSV",
+      "pick": "Sélectionner {{label}}"
+    },
+    "copy": {
+      "link": "Copier le lien",
+      "withLabel": "Copier avec l'étiquette",
+      "done": "Copié : {{label}}",
+      "many": "{{n}} liens copiés.",
+      "skipped": "{{n}} sans lien public ont été laissés de côté.",
+      "noLink": "Cette publication n'a pas encore de lien public.",
+      "failed": "Le lien n'a pas pu être copié."
+    },
+    "stats": {
+      "views": "Vues",
+      "likes": "J'aime",
+      "comments": "Commentaires",
+      "shares": "Partages",
+      "saves": "Enregistrements",
+      "reach": "Portée",
+      "never": "Chiffres pas encore lus.",
+      "updated": "Chiffres lus {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "Cette plateforme ne donne pas les chiffres de cette publication.",
+        "AUTH": "Reconnectez le compte pour lire les chiffres.",
+        "GONE": "La publication n'est plus sur la plateforme.",
+        "RATE_LIMITED": "La plateforme demande d'attendre. Réessayez plus tard.",
+        "NETWORK": "La plateforme est injoignable. Réessayez plus tard.",
+        "SERVER": "La plateforme a eu un problème. Réessayez plus tard."
+      }
+    },
+    "history": {
+      "title": "Historique",
+      "few": "L'historique demande au moins deux relevés. Il se remplit à chaque actualisation.",
+      "aria": "{{metric}} sur {{n}} relevés, de {{from}} à {{to}}"
+    },
+    "edit": {
+      "title": "Modifier après publication",
+      "fieldTitle": "Titre",
+      "fieldCaption": "Description ou texte",
+      "fieldTags": "Tags",
+      "tagsHint": "Nouveaux tags, séparés par des espaces ou des virgules",
+      "tagsKeep": "Laissez vide pour garder les tags actuels. Si vous écrivez quelque chose, tous les tags sont remplacés.",
+      "chooseCover": "Choisir une nouvelle miniature",
+      "coverHint": "JPG ou PNG, jusqu'à 2 Mo.",
+      "save": "Enregistrer les modifications",
+      "nothing": "Rien n'a été modifié.",
+      "saved": "Enregistré sur la plateforme.",
+      "reconnectYouTube": "Pour modifier le titre, la description ou les tags, reconnectez une fois ce compte YouTube afin qu'il puisse donner cette autorisation. La miniature peut être changée dès maintenant.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram ne permet pas la modification après publication.",
+        "TIKTOK_NO_EDIT": "TikTok ne permet pas la modification après publication.",
+        "X_NO_EDIT": "X ne permet pas la modification après publication.",
+        "ACCOUNT_GONE": "Ce compte n'est plus connecté.",
+        "NO_EDIT": "Cette publication ne peut pas être modifiée après publication."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Reconnectez d'abord le compte.",
+        "VALIDATION": "La modification ne respecte pas les règles de la plateforme.",
+        "GONE": "La publication n'est plus sur la plateforme.",
+        "AUTH": "La plateforme a refusé la connexion enregistrée. Reconnectez le compte.",
+        "FILE_MISSING": "Le fichier image est introuvable."
+      }
+    },
+    "settings": {
+      "title": "Actualisation des chiffres",
+      "auto": "Actualiser les chiffres automatiquement",
+      "autoHint": "Fonctionne tant que SoftGlaze est ouvert, ou en arrière-plan si cette option est activée. X est ignoré sauf si l'option ci-dessous est activée.",
+      "every": "Toutes les (heures)",
+      "window": "Seulement les publications des (jours) derniers jours",
+      "refreshX": "Actualiser aussi automatiquement les publications X",
+      "refreshXHint": "X facture chaque chiffre donné."
+    },
+    "empty": {
+      "title": "Rien n'est encore publié",
+      "body": "Les publications parties apparaissent ici avec leur lien, leurs chiffres et ce qui peut encore être modifié."
+    },
+    "accountGone": "compte supprimé",
+    "close": "Fermer"
   }
 }

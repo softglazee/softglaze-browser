@@ -67,3 +67,22 @@ They are separate from the sign-in keys (`FACEBOOK_APP_ID`, `LINKEDIN_CLIENT_ID`
 - Instagram Login: scopes `instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights`; `api.instagram.com/oauth/access_token`, then `graph.instagram.com/access_token?grant_type=ig_exchange_token` (secret), 60-day token, app renews at 30 days left. Personal accounts are refused (`instagram_not_professional`).
 - TikTok: scopes `user.info.basic, video.publish, video.list`; the web flow documents no PKCE, so none is sent (the hex SHA-256 challenge is only for the desktop flow). Access token 2 h, refresh token 180 days and it rotates: the app stores each new one. The username needs `user.info.profile`, which is not requested, so the display name is shown.
 - LinkedIn: `openid profile w_member_social`; 60-day access token; refresh tokens exist only for approved partners, otherwise the account shows "Needs reconnect" at expiry.
+
+## Temporary video hosting (Instagram Login)
+Instagram's publishing API with Instagram Login (graph.instagram.com) only accepts a public `video_url`. The app uploads the file
+here, publishes with the returned URL, then deletes it. Code: `src/social/media.js`, routes in `src/routes/social.js`.
+
+| Call | Auth | Result |
+|---|---|---|
+| `POST /v1/social/media` raw video body (`Content-Type: video/mp4`, `Content-Length` required) | headers `X-SG-Tenant`, `X-SG-Install`, `X-SG-Secret` (an install with an active add-on), or `X-SG-Owner-Cert` (base64url JSON of owner.cert) + `X-SG-Machine` (the owner path, no add-on) | `201 { id, url, size, expiresAt }`; `400/401/403` as the other routes, `403 addon_required`, `411 length_required`, `413 too_large`, `415 unsupported_media`, `429 too_many_files` |
+| `GET /v1/social/media/:id` | none: the 128-bit random id is the secret | the file as `video/mp4`, `Range` supported (`206`), `404` once deleted or expired |
+| `DELETE /v1/social/media/:id` | same headers as the upload; only the install that uploaded it | `{ deleted }` |
+
+Only MP4/MOV is kept (the `ftyp` box is checked). Files are stored on disk under `SOCIAL_MEDIA_DIR` (default `<tmp>/softglaze-social-media`),
+deleted after 24 hours (sweep on every upload and every 15 minutes) and on `DELETE`; abandoned partial uploads go after an hour.
+
+| Variable | Default |
+|---|---|
+| `SOCIAL_MEDIA_DIR` | `<os tmp>/softglaze-social-media` |
+| `SOCIAL_MEDIA_MAX_MB` | `512` |
+| `SOCIAL_MEDIA_MAX_FILES` | `5` videos held at once per install |

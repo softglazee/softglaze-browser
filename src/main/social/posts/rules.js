@@ -49,7 +49,8 @@ const OPTION_SCHEMAS = Object.freeze({
       { key: 'musicConsent', kind: 'consent', default: false, required: true },
       { key: 'commercialContent', kind: 'toggle', default: false },
       { key: 'yourBrand', kind: 'toggle', default: false },
-      { key: 'brandedContent', kind: 'toggle', default: false }
+      { key: 'brandedContent', kind: 'toggle', default: false },
+      { key: 'aiGenerated', kind: 'toggle', default: false }
     ],
     showCreatorNickname: true,
     showPreview: true

@@ -4,7 +4,8 @@
     "label": "Bagian Social Publisher",
     "accounts": "Akun",
     "compose": "Buat",
-    "queue": "Antrean"
+    "queue": "Antrean",
+    "posts": "Postingan"
   },
   "compose": {
     "modeLabel": "Cara menambah posting",
@@ -75,7 +76,8 @@
       "kids": "Video ini dibuat untuk anak-anak"
     },
     "instagram": {
-      "feed": "Tampilkan juga di grid profil"
+      "feed": "Tampilkan juga di grid profil",
+      "coverNote": "Instagram memakai satu bingkai video sebagai sampul. Gambar sampul tidak bisa dikirim dari komputer ini."
     },
     "tiktok": {
       "posting": "Memposting ke akun TikTok {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "Merek pihak ketiga (konten bermerek)",
       "music": "Saya menyetujui Konfirmasi Penggunaan Musik TikTok.",
       "preview": "Pratinjau teks TikTok",
-      "previewEmpty": "Belum ada yang ditampilkan."
+      "previewEmpty": "Belum ada yang ditampilkan.",
+      "aiGenerated": "Video ini dibuat oleh AI (TikTok menambahkan label)"
     },
     "when": {
       "title": "Kapan",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "Platform terlalu lama memproses video.",
     "PUBLISH_FAILED": "Posting gagal.",
     "SESSION_EXPIRED": "Sesi unggah telah kedaluwarsa.",
-    "CANCELLED": "Dibatalkan."
+    "CANCELLED": "Dibatalkan.",
+    "TIKTOK_DAILY_LIMIT": "Batas harian TikTok untuk akun ini tercapai. Coba lagi besok.",
+    "TIKTOK_BANNED": "TikTok tidak mengizinkan akun ini memposting saat ini.",
+    "TIKTOK_APP_CAP": "Batas harian TikTok untuk SoftGlaze tercapai. Mencoba lagi nanti.",
+    "TIKTOK_UNAUDITED": "TikTok hanya mengizinkan postingan privat sampai SoftGlaze lolos peninjauan TikTok. Pilih opsi privat.",
+    "TIKTOK_PRIVACY_MISMATCH": "Akun TikTok ini saat ini tidak menawarkan tingkat privasi yang dipilih. Buka postingan dan pilih lagi.",
+    "TIKTOK_OPTION_DISABLED": "Opsi komentar, duet, atau stitch yang Anda izinkan dimatikan di akun TikTok ini.",
+    "TIKTOK_TOO_LONG": "Video lebih panjang dari yang bisa diposting akun TikTok ini.",
+    "TIKTOK_SPAM": "TikTok memblokir postingan ini sebagai risiko spam."
   },
   "issues": {
     "generic": "Ada yang perlu diperbaiki ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Lebih dari satu profil memiliki nama ini. Gunakan nomornya.",
     "PERSON_NO_ACCOUNTS": "Orang ini tidak memiliki akun yang terhubung.",
     "PLATFORM_NOT_CONNECTED": "Orang ini tidak memiliki akun yang terhubung di platform ini."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "Instagram memakai satu bingkai video sebagai sampul, bukan gambar Anda.",
+    "PERMALINK_MISSING": "Postingan sudah tayang, tetapi Instagram belum memberikan tautannya.",
+    "NO_PUBLIC_ID": "Postingan sudah tayang. TikTok tidak memberi tautan publik untuk postingan privat atau yang masih ditinjau.",
+    "LINK_SCOPE": "Postingan sudah tayang, tetapi tautannya tidak bisa dibaca. Hubungkan ulang akun untuk mengizinkannya.",
+    "COVER_NOT_SUPPORTED": "LinkedIn tidak menerima gambar sampul dari sini.",
+    "THUMBNAIL_FAILED": "Postingan sudah tayang, tetapi gambar mini tidak terpasang."
+  },
+  "library": {
+    "totals": {
+      "title": "Total {{n}} hari terakhir",
+      "none": "Angka muncul setelah penyegaran pertama.",
+      "chartTitle": "Tayangan per hari, {{n}} hari terakhir",
+      "chartAria": "Tayangan per hari selama {{n}} hari terakhir, dari {{from}} sampai {{to}}",
+      "byPlatform": "Menurut platform",
+      "byPerson": "Menurut orang",
+      "noPerson": "Tanpa orang"
+    },
+    "filters": {
+      "person": "Orang",
+      "platform": "Platform",
+      "allPlatforms": "Semua platform",
+      "search": "Cari",
+      "searchPlaceholder": "Teks, judul, akun, atau orang"
+    },
+    "refresh": "Segarkan angka",
+    "refreshOne": "Segarkan",
+    "refreshHint": "Angka disegarkan sendiri sesuai jadwal. Menekan Segarkan juga membaca X, yang menagih setiap angka yang diberikan.",
+    "refreshed": "{{n}} postingan diperbarui. {{u}} tidak punya angka.",
+    "bulk": {
+      "label": "Postingan terpilih",
+      "all": "Pilih semua",
+      "selected": "{{n}} terpilih",
+      "copyLabelled": "Salin tautan dengan label",
+      "copyLinks": "Salin tautan saja",
+      "csv": "Ekspor CSV",
+      "pick": "Pilih {{label}}"
+    },
+    "copy": {
+      "link": "Salin tautan",
+      "withLabel": "Salin dengan label",
+      "done": "Disalin: {{label}}",
+      "many": "{{n}} tautan disalin.",
+      "skipped": "{{n}} tanpa tautan publik dilewati.",
+      "noLink": "Postingan ini belum punya tautan publik.",
+      "failed": "Tautan tidak bisa disalin."
+    },
+    "stats": {
+      "views": "Tayangan",
+      "likes": "Suka",
+      "comments": "Komentar",
+      "shares": "Dibagikan",
+      "saves": "Disimpan",
+      "reach": "Jangkauan",
+      "never": "Angka belum dibaca.",
+      "updated": "Angka dibaca {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "Platform ini tidak memberikan angka untuk postingan ini.",
+        "AUTH": "Hubungkan ulang akun untuk membaca angka.",
+        "GONE": "Postingan sudah tidak ada di platform.",
+        "RATE_LIMITED": "Platform meminta menunggu. Coba lagi nanti.",
+        "NETWORK": "Platform tidak dapat dijangkau. Coba lagi nanti.",
+        "SERVER": "Platform mengalami masalah. Coba lagi nanti."
+      }
+    },
+    "history": {
+      "title": "Riwayat",
+      "few": "Riwayat butuh minimal dua pembacaan. Terisi seiring angka disegarkan.",
+      "aria": "{{metric}} dalam {{n}} pembacaan, dari {{from}} sampai {{to}}"
+    },
+    "edit": {
+      "title": "Edit setelah diposting",
+      "fieldTitle": "Judul",
+      "fieldCaption": "Deskripsi atau teks",
+      "fieldTags": "Tag",
+      "tagsHint": "Tag baru, dipisahkan spasi atau koma",
+      "tagsKeep": "Kosongkan untuk mempertahankan tag saat ini. Jika diisi, semua tag diganti.",
+      "chooseCover": "Pilih gambar mini baru",
+      "coverHint": "JPG atau PNG, hingga 2 MB.",
+      "save": "Simpan perubahan",
+      "nothing": "Tidak ada yang diubah.",
+      "saved": "Tersimpan di platform.",
+      "reconnectYouTube": "Untuk mengubah judul, deskripsi, atau tag, hubungkan ulang akun YouTube ini sekali agar bisa memberi izin itu. Gambar mini bisa diubah sekarang.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "Instagram tidak mengizinkan edit setelah diposting.",
+        "TIKTOK_NO_EDIT": "TikTok tidak mengizinkan edit setelah diposting.",
+        "X_NO_EDIT": "X tidak mengizinkan edit setelah diposting.",
+        "ACCOUNT_GONE": "Akun ini tidak lagi terhubung.",
+        "NO_EDIT": "Postingan ini tidak bisa diedit setelah diposting."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Hubungkan ulang akun terlebih dahulu.",
+        "VALIDATION": "Perubahan tidak memenuhi aturan platform.",
+        "GONE": "Postingan sudah tidak ada di platform.",
+        "AUTH": "Platform menolak login yang tersimpan. Hubungkan ulang akun.",
+        "FILE_MISSING": "File gambar tidak ditemukan."
+      }
+    },
+    "settings": {
+      "title": "Penyegaran angka",
+      "auto": "Segarkan angka secara otomatis",
+      "autoHint": "Berjalan saat SoftGlaze terbuka, atau di latar belakang jika itu diaktifkan. X dilewati kecuali opsi di bawah aktif.",
+      "every": "Setiap (jam)",
+      "window": "Hanya postingan dari (hari) terakhir",
+      "refreshX": "Segarkan juga postingan X secara otomatis",
+      "refreshXHint": "X menagih setiap angka yang diberikan."
+    },
+    "empty": {
+      "title": "Belum ada yang dipublikasikan",
+      "body": "Postingan yang sudah tayang muncul di sini dengan tautan, angka, dan apa yang masih bisa diedit."
+    },
+    "accountGone": "akun dihapus",
+    "close": "Tutup"
   }
 }

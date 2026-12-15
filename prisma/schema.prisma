@@ -602,10 +602,37 @@ model SocialPostTarget {
   nextAttemptAt   DateTime?
   startedAt       DateTime?
   publishedAt     DateTime?
+  // Latest numbers from the platform (Posts library); the history is in SocialPostStat. Null = the platform gave none.
+  statViews       Int?
+  statLikes       Int?
+  statComments    Int?
+  statShares      Int?
+  statSaves       Int?
+  statReach       Int?
+  statsAt         DateTime?
+  statsError      String? // short code when the last refresh could not read them (NOT_AVAILABLE, AUTH, GONE, ...)
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
+  stats           SocialPostStat[]
 
   @@index([postId])
   @@index([status, nextAttemptAt])
   @@index([socialAccountId])
+}
+
+// One snapshot of a published target's numbers (the Posts library's stats refresher; kept for 400 days).
+model SocialPostStat {
+  id         Int              @id @default(autoincrement())
+  targetId   Int
+  target     SocialPostTarget @relation(fields: [targetId], references: [id], onDelete: Cascade)
+  capturedAt DateTime         @default(now())
+  views      Int?
+  likes      Int?
+  comments   Int?
+  shares     Int?
+  saves      Int?
+  reach      Int?
+
+  @@index([targetId, capturedAt])
+  @@index([capturedAt])
 }

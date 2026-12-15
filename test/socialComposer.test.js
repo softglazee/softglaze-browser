@@ -314,11 +314,11 @@ test('X: over 280 is refused up front; failed media processing is final; a lost 
   await assert.rejects(createXPublisher({ fetch: lost, files }).publish({ platform: 'x' }, { title: '', caption: 'hi', tags: [], videoPath: 'v.mp4' }, { id: 2 }, { getAccessToken: async () => 't' }), (e) => e.code === 'UNCERTAIN' && !e.retryable);
 });
 
-test('Instagram, TikTok and LinkedIn publishers say clearly that they are not connected yet', async () => {
-  const p = createPublishers({ fetch: async () => res(200, {}) });
-  for (const name of ['instagram', 'tiktok', 'linkedin']) {
-    await assert.rejects(p[name].publish({}, {}, {}, {}), (e) => e.code === 'NOT_CONNECTED_YET' && e.retryable === false && /not connected yet/i.test(e.message));
-  }
+test('all five platforms have a real publisher; Instagram Login without the connect service says so', async () => {
+  const p = createPublishers({ fetch: async () => res(200, {}), files: { size: async () => 10, read: async () => Buffer.alloc(10) } });
+  assert.deepStrictEqual(Object.keys(p).sort(), ['instagram', 'linkedin', 'tiktok', 'x', 'youtube']);
+  for (const name of Object.keys(p)) assert.strictEqual(typeof p[name].publish, 'function');
+  await assert.rejects(p.instagram.publish({}, { title: '', caption: 'c', tags: [], videoPath: 'v.mp4' }, { id: 1, variant: 'instagram', externalId: '1' }, { getAccessToken: async () => 't' }), (e) => e.code === 'NOT_CONNECTED_YET' && e.retryable === false);
 });
 
 // ---- scheduler --------------------------------------------------------------------------------------------
@@ -536,7 +536,8 @@ test('service: problems come back as issues and nothing is queued', async () => 
   assert.ok((await code({ title: '' })).includes('TITLE_REQUIRED'));
   assert.ok((await code({ profileId: 8 })).includes('ACCOUNT_OTHER_PERSON'));
   assert.ok((await code({ targets: [{ socialAccountId: 6 }] })).includes('ACCOUNT_NOT_CONNECTED'));
-  assert.ok((await code({ targets: [{ socialAccountId: 3, privacy: 'SELF_ONLY', options: { musicConsent: true } }] })).includes('PLATFORM_COMING_SOON'));
+  const tk = await svc.validate(input({ targets: [{ socialAccountId: 3, privacy: 'SELF_ONLY', options: { musicConsent: true } }] }));
+  assert.ok(!tk.issues.some((i) => i.code === 'PLATFORM_COMING_SOON'), 'TikTok can be posted to now');
   assert.deepStrictEqual(await code({ targets: [] }), ['NO_TARGETS']);
   assert.strictEqual(store.posts.length, 0);
 });
@@ -632,12 +633,13 @@ test('plan: preview flags unknown person, missing file, too long, platform not c
   assert.strictEqual(o2[0].ok, true);
 });
 
-test('plan: a platform that cannot be posted to yet blocks its row with a clear reason', async () => {
+test('plan: Instagram, TikTok and LinkedIn rows are checked like the others (no coming-soon gate)', async () => {
   const { svc } = makeService();
   const parsed = plan.parseRows([['Person', 'Video', 'Title', 'Date', 'Time'], ['Ali', 'v.mp4', 'T', '2026-12-21', '18:00']]);
   const out = await plan.preview(parsed.rows, { people: [{ id: 7, title: 'Ali' }], accounts: ACCOUNTS, check: (i) => svc.check(i), now: T0 });
-  assert.ok(out[0].issues.some((i) => i.code === 'PLATFORM_COMING_SOON' && i.platform === 'tiktok'));
-  assert.strictEqual(out[0].ok, false);
+  assert.ok(!out[0].issues.some((i) => i.code === 'PLATFORM_COMING_SOON'));
+  assert.ok(out[0].platforms.includes('tiktok'), 'the TikTok account is in the row');
+  assert.ok(out[0].issues.some((i) => i.platform === 'tiktok' && i.code === 'TIKTOK_PRIVACY_REQUIRED'), 'and is held to TikTok\'s own rules');
 });
 
 test('plan: rows in one file count against each other\'s daily cap', async () => {

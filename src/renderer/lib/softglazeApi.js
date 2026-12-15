@@ -346,6 +346,14 @@ export const softglazeApi = {
     savePlanTemplate: () => socialCall((m) => m.savePlanTemplate()),
     getBackground: () => socialCall((m) => m.getBackground()),
     setBackground: (payload) => socialCall((m) => m.setBackground(payload)),
+    listLibrary: (payload) => socialCall((m) => m.listLibrary(payload)),
+    libraryLinks: (payload) => socialCall((m) => m.libraryLinks(payload)),
+    refreshLibrary: (payload) => socialCall((m) => m.refreshLibrary(payload)),
+    libraryTotals: (payload) => socialCall((m) => m.libraryTotals(payload)),
+    libraryHistory: (payload) => socialCall((m) => m.libraryHistory(payload)),
+    editPublished: (payload) => socialCall((m) => m.editPublished(payload)),
+    getLibrarySettings: (payload) => socialCall((m) => m.getLibrarySettings(payload)),
+    setLibrarySettings: (payload) => socialCall((m) => m.setLibrarySettings(payload)),
     onPostEvent: (callback) => {
       const m = window.softglaze && window.softglaze.social;
       return m && typeof m.onPostEvent === 'function' ? m.onPostEvent(callback) : () => {};

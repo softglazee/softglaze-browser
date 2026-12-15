@@ -57,6 +57,8 @@ function createRelayClient({ transport, identity, tenantId, owner = null, now = 
   }
 
   return {
+    // Who is asking, for the temporary media host: { fields, opts, owner } (see who()).
+    who,
     // -> { authUrl, state, variant }
     start: ({ platform, variant, codeChallenge, appState, appRedirect }) => call('/v1/social/connect/start', { platform, ...(variant ? { variant } : {}), codeChallenge, appState, appRedirect }),
     // -> { platform, variant, accounts: [{ externalId, handle, displayName, avatarUrl, accessToken, refreshToken, expiresAt, scopes, kind }] }

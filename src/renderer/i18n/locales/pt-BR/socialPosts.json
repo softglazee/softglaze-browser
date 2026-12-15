@@ -4,7 +4,8 @@
     "label": "Seções do Social Publisher",
     "accounts": "Contas",
     "compose": "Criar",
-    "queue": "Fila"
+    "queue": "Fila",
+    "posts": "Publicações"
   },
   "compose": {
     "modeLabel": "Como adicionar publicações",
@@ -75,7 +76,8 @@
       "kids": "Este vídeo é feito para crianças"
     },
     "instagram": {
-      "feed": "Mostrar também na grade do perfil"
+      "feed": "Mostrar também na grade do perfil",
+      "coverNote": "O Instagram usa um quadro do vídeo como capa. Uma imagem de capa não pode ser enviada deste computador."
     },
     "tiktok": {
       "posting": "Publicando na conta do TikTok {{name}}",
@@ -90,7 +92,8 @@
       "brandedContent": "Marca de terceiros (conteúdo de marca)",
       "music": "Concordo com a Confirmação de Uso de Música do TikTok.",
       "preview": "Prévia do texto do TikTok",
-      "previewEmpty": "Nada para mostrar ainda."
+      "previewEmpty": "Nada para mostrar ainda.",
+      "aiGenerated": "Este vídeo foi gerado por IA (o TikTok adiciona um rótulo)"
     },
     "when": {
       "title": "Quando",
@@ -205,7 +208,15 @@
     "PROCESSING_TIMEOUT": "A plataforma demorou demais para processar o vídeo.",
     "PUBLISH_FAILED": "A publicação falhou.",
     "SESSION_EXPIRED": "A sessão de envio expirou.",
-    "CANCELLED": "Cancelada."
+    "CANCELLED": "Cancelada.",
+    "TIKTOK_DAILY_LIMIT": "O limite diário do TikTok para esta conta foi atingido. Tente novamente amanhã.",
+    "TIKTOK_BANNED": "O TikTok não permite que esta conta publique agora.",
+    "TIKTOK_APP_CAP": "O limite diário do TikTok para o SoftGlaze foi atingido. Nova tentativa mais tarde.",
+    "TIKTOK_UNAUDITED": "O TikTok só permite publicações privadas até o SoftGlaze passar pela análise dele. Escolha a opção privada.",
+    "TIKTOK_PRIVACY_MISMATCH": "Esta conta do TikTok não oferece agora o nível de privacidade escolhido. Abra a publicação e escolha de novo.",
+    "TIKTOK_OPTION_DISABLED": "Uma opção de comentários, dueto ou stitch que você permitiu está desativada nesta conta do TikTok.",
+    "TIKTOK_TOO_LONG": "O vídeo é mais longo do que esta conta do TikTok pode publicar.",
+    "TIKTOK_SPAM": "O TikTok bloqueou esta publicação como risco de spam."
   },
   "issues": {
     "generic": "Algo precisa ser corrigido ({{code}}).",
@@ -245,5 +256,119 @@
     "PERSON_AMBIGUOUS": "Mais de um perfil tem este nome. Use o número dele.",
     "PERSON_NO_ACCOUNTS": "Esta pessoa não tem contas conectadas.",
     "PLATFORM_NOT_CONNECTED": "A pessoa não tem conta conectada nesta plataforma."
+  },
+  "warnings": {
+    "COVER_IMAGE_IGNORED": "O Instagram usou um quadro do vídeo como capa, não a sua imagem.",
+    "PERMALINK_MISSING": "A publicação saiu, mas o Instagram ainda não deu o link dela.",
+    "NO_PUBLIC_ID": "A publicação saiu. O TikTok não dá link público para publicações privadas ou em análise.",
+    "LINK_SCOPE": "A publicação saiu, mas o link não pôde ser lido. Reconecte a conta para permitir.",
+    "COVER_NOT_SUPPORTED": "O LinkedIn não aceita imagem de capa a partir daqui.",
+    "THUMBNAIL_FAILED": "A publicação saiu, mas a miniatura não foi definida."
+  },
+  "library": {
+    "totals": {
+      "title": "Totais dos últimos {{n}} dias",
+      "none": "Os números aparecem após a primeira atualização.",
+      "chartTitle": "Visualizações por dia, últimos {{n}} dias",
+      "chartAria": "Visualizações por dia nos últimos {{n}} dias, de {{from}} a {{to}}",
+      "byPlatform": "Por plataforma",
+      "byPerson": "Por pessoa",
+      "noPerson": "Sem pessoa"
+    },
+    "filters": {
+      "person": "Pessoa",
+      "platform": "Plataforma",
+      "allPlatforms": "Todas as plataformas",
+      "search": "Pesquisar",
+      "searchPlaceholder": "Legenda, título, conta ou pessoa"
+    },
+    "refresh": "Atualizar números",
+    "refreshOne": "Atualizar",
+    "refreshHint": "Os números se atualizam sozinhos em um horário. Clicar em Atualizar também lê o X, que cobra por cada número.",
+    "refreshed": "{{n}} publicações atualizadas. {{u}} não têm números disponíveis.",
+    "bulk": {
+      "label": "Publicações selecionadas",
+      "all": "Selecionar tudo",
+      "selected": "{{n}} selecionadas",
+      "copyLabelled": "Copiar links com rótulos",
+      "copyLinks": "Copiar só os links",
+      "csv": "Exportar CSV",
+      "pick": "Selecionar {{label}}"
+    },
+    "copy": {
+      "link": "Copiar link",
+      "withLabel": "Copiar com rótulo",
+      "done": "Copiado: {{label}}",
+      "many": "{{n}} links copiados.",
+      "skipped": "{{n}} sem link público ficaram de fora.",
+      "noLink": "Esta publicação ainda não tem link público.",
+      "failed": "Não foi possível copiar o link."
+    },
+    "stats": {
+      "views": "Visualizações",
+      "likes": "Curtidas",
+      "comments": "Comentários",
+      "shares": "Compartilhamentos",
+      "saves": "Salvamentos",
+      "reach": "Alcance",
+      "never": "Números ainda não lidos.",
+      "updated": "Números lidos {{when}}",
+      "errors": {
+        "NOT_AVAILABLE": "Esta plataforma não fornece os números desta publicação.",
+        "AUTH": "Reconecte a conta para ler os números.",
+        "GONE": "A publicação não está mais na plataforma.",
+        "RATE_LIMITED": "A plataforma pediu para esperar. Tente novamente mais tarde.",
+        "NETWORK": "Não foi possível acessar a plataforma. Tente novamente mais tarde.",
+        "SERVER": "A plataforma teve um problema. Tente novamente mais tarde."
+      }
+    },
+    "history": {
+      "title": "Histórico",
+      "few": "O histórico precisa de pelo menos duas leituras. Ele se completa conforme os números são atualizados.",
+      "aria": "{{metric}} em {{n}} leituras, de {{from}} a {{to}}"
+    },
+    "edit": {
+      "title": "Editar depois de publicar",
+      "fieldTitle": "Título",
+      "fieldCaption": "Descrição ou legenda",
+      "fieldTags": "Tags",
+      "tagsHint": "Novas tags, separadas por espaços ou vírgulas",
+      "tagsKeep": "Deixe vazio para manter as tags atuais. Se preencher, todas as tags são substituídas.",
+      "chooseCover": "Escolher uma nova miniatura",
+      "coverHint": "JPG ou PNG, até 2 MB.",
+      "save": "Salvar alterações",
+      "nothing": "Nada foi alterado.",
+      "saved": "Salvo na plataforma.",
+      "reconnectYouTube": "Para mudar o título, a descrição ou as tags, reconecte esta conta do YouTube uma vez para que ela possa dar essa permissão. A miniatura pode ser mudada agora.",
+      "reasons": {
+        "INSTAGRAM_NO_EDIT": "O Instagram não permite editar depois de publicar.",
+        "TIKTOK_NO_EDIT": "O TikTok não permite editar depois de publicar.",
+        "X_NO_EDIT": "O X não permite editar depois de publicar.",
+        "ACCOUNT_GONE": "Esta conta não está mais conectada.",
+        "NO_EDIT": "Esta publicação não pode ser editada depois de publicada."
+      },
+      "errors": {
+        "EDIT_NEEDS_RECONNECT": "Reconecte a conta primeiro.",
+        "VALIDATION": "A alteração não cumpre as regras da plataforma.",
+        "GONE": "A publicação não está mais na plataforma.",
+        "AUTH": "A plataforma recusou o login salvo. Reconecte a conta.",
+        "FILE_MISSING": "O arquivo de imagem não foi encontrado."
+      }
+    },
+    "settings": {
+      "title": "Atualização dos números",
+      "auto": "Atualizar os números automaticamente",
+      "autoHint": "Funciona enquanto o SoftGlaze está aberto, ou em segundo plano se isso estiver ativado. O X é pulado, a menos que a opção abaixo esteja ativa.",
+      "every": "A cada (horas)",
+      "window": "Só publicações dos últimos (dias)",
+      "refreshX": "Atualizar também automaticamente as publicações do X",
+      "refreshXHint": "O X cobra por cada número que fornece."
+    },
+    "empty": {
+      "title": "Nada publicado ainda",
+      "body": "As publicações que saíram aparecem aqui com o link, os números e o que ainda pode ser editado."
+    },
+    "accountGone": "conta removida",
+    "close": "Fechar"
   }
 }

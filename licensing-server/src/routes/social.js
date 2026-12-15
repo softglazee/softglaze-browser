@@ -17,6 +17,7 @@ const { installRequest } = require('./installRequest');
 const { ownerContext } = require('../social/owner');
 const relay = require('../social/relay');
 const P = require('../social/platforms');
+const { publicBaseUrl } = require('../env');
 
 const router = express.Router();
 
@@ -82,5 +83,74 @@ router.post('/refresh', asyncHandler(async (req, res) => {
     res.set('Cache-Control', 'no-store').json(r);
   } catch (e) { sendError(res, e); }
 }));
+
+// ---- Temporary video hosting (src/social/media.js) -------------------------------------------------------------------
+//   POST   /v1/social/media        raw video body (video/mp4), Content-Length required   -> { id, url, size, expiresAt }
+//   DELETE /v1/social/media/:id    -> { deleted }                      (only the install that uploaded it)
+//   GET    /v1/social/media/:id    PUBLIC (the id is the secret), video/mp4, Range supported
+// The raw body cannot carry the identity fields, so they travel as headers: X-SG-Tenant, X-SG-Install, X-SG-Secret, or for
+// the owner X-SG-Owner-Cert (base64url JSON of the certificate) + X-SG-Machine. Same checks as the other routes.
+const media = require('../social/media');
+
+function identityBody(req) {
+  const h = (n) => (typeof req.headers[n] === 'string' ? req.headers[n] : '');
+  const cert = h('x-sg-owner-cert');
+  if (cert) {
+    let ownerCert = null;
+    try { ownerCert = JSON.parse(Buffer.from(cert, 'base64url').toString('utf8')); } catch (_) { ownerCert = {}; }
+    return { ownerCert, machineHash: h('x-sg-machine') };
+  }
+  return { tenantId: h('x-sg-tenant'), installId: h('x-sg-install'), installSecret: h('x-sg-secret') };
+}
+
+// -> { ownerKey } after the same authentication as /connect/claim (install or owner) and the add-on check, or null (answered).
+async function mediaRequester(req, res) {
+  req.body = identityBody(req);
+  const o = await ownerContext(prisma, req.body);
+  if (o && o.error) { res.status(o.error.status).json({ error: o.error.error, message: o.error.message }); return null; }
+  const ctx = o || await installRequest(req, res);
+  if (!ctx) return null;
+  if (!ctx.owner) {
+    try { await relay.requireAddon(prisma, ctx.tenant.id, ctx.install.id, Date.now()); } catch (e) { sendError(res, e); return null; }
+  }
+  return { ownerKey: `${ctx.tenant.id}:${ctx.install.id}` };
+}
+const mediaError = (res, e) => {
+  if (e && e.mediaError) return res.status(e.status || 400).json({ error: e.mediaError, message: e.message });
+  throw e;
+};
+
+router.post('/media', asyncHandler(async (req, res) => {
+  const who = await mediaRequester(req, res);
+  if (!who) { req.resume(); return; }
+  const len = req.headers['content-length'] === undefined ? null : Number(req.headers['content-length']);
+  try {
+    const r = await media.save(req, { ownerKey: who.ownerKey, declaredLength: len });
+    res.set('Cache-Control', 'no-store').status(201).json({ id: r.id, url: `${String(publicBaseUrl).replace(/\/+$/, '')}/v1/social/media/${r.id}`, size: r.size, expiresAt: r.expiresAt });
+  } catch (e) { mediaError(res, e); }
+}));
+
+router.delete('/media/:id', asyncHandler(async (req, res) => {
+  const who = await mediaRequester(req, res);
+  if (!who) return;
+  try { res.set('Cache-Control', 'no-store').json({ deleted: await media.remove(String(req.params.id || ''), who.ownerKey) }); } catch (e) { mediaError(res, e); }
+}));
+
+router.get('/media/:id', asyncHandler(async (req, res) => {
+  const f = await media.open(String(req.params.id || ''));
+  if (!f) return res.status(404).set('Cache-Control', 'no-store').json({ error: 'not_found', message: 'This file does not exist or has expired.' });
+  const range = media.parseRange(req.headers.range, f.size);
+  const base = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Content-Disposition': 'inline; filename="video.mp4"' };
+  if (range === 'invalid') return res.status(416).set({ ...base, 'Content-Range': `bytes */${f.size}` }).end();
+  const [start, end, status] = range ? [range.start, range.end, 206] : [0, f.size - 1, 200];
+  res.status(status).set({ ...base, 'Content-Length': String(end - start + 1), ...(range ? { 'Content-Range': `bytes ${start}-${end}/${f.size}` } : {}) });
+  if (req.method === 'HEAD') return res.end();
+  const stream = require('node:fs').createReadStream(f.path, { start, end });
+  stream.on('error', () => res.destroy());
+  stream.pipe(res);
+}));
+
+// Left-over files go after 24 hours; this also runs on every upload.
+setInterval(() => { media.sweep().catch(() => {}); }, 15 * 60 * 1000).unref();
 
 module.exports = router;

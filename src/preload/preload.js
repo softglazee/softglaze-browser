@@ -208,6 +208,14 @@ const CHANNELS = Object.freeze({
   SOCIAL_PLAN_TEMPLATE: 'social:plan-template',
   SOCIAL_BACKGROUND_GET: 'social:background-get',
   SOCIAL_BACKGROUND_SET: 'social:background-set',
+  SOCIAL_LIBRARY_LIST: 'social:library-list',
+  SOCIAL_LIBRARY_LINKS: 'social:library-links',
+  SOCIAL_LIBRARY_REFRESH: 'social:library-refresh',
+  SOCIAL_LIBRARY_TOTALS: 'social:library-totals',
+  SOCIAL_LIBRARY_HISTORY: 'social:library-history',
+  SOCIAL_LIBRARY_EDIT: 'social:library-edit',
+  SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
+  SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -818,6 +826,15 @@ const api = Object.freeze({
     savePlanTemplate: () => invoke(CHANNELS.SOCIAL_PLAN_TEMPLATE),
     getBackground: () => invoke(CHANNELS.SOCIAL_BACKGROUND_GET),
     setBackground: (payload) => invoke(CHANNELS.SOCIAL_BACKGROUND_SET, payload),
+    // Posts library: published posts, links, numbers, edit after publishing.
+    listLibrary: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_LIST, payload),
+    libraryLinks: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_LINKS, payload),
+    refreshLibrary: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_REFRESH, payload),
+    libraryTotals: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_TOTALS, payload),
+    libraryHistory: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_HISTORY, payload),
+    editPublished: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_EDIT, payload),
+    getLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, payload),
+    setLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, payload),
     // Live progress of the queue: { type: 'target' | 'post', postId, targetId?, status, percent?, ... }.
     onPostEvent: (callback) => {
       const listener = (_event, data) => { try { callback(data); } catch (e) { /* ignore */ } };

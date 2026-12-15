@@ -74,6 +74,7 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
           <Toggle id={`${uid}-kids`} checked={opts.madeForKids === true} onChange={(c) => setOpt('madeForKids', c)} label={t('compose.youtube.kids')} />
         </div>
       )}
+      {platform === 'instagram' && form.coverPath && <p className={hintCls}>{t('compose.instagram.coverNote')}</p>}
       {platform === 'instagram' && <Toggle id={`${uid}-feed`} checked={opts.shareToFeed !== false} onChange={(c) => setOpt('shareToFeed', c)} label={t('compose.instagram.feed')} />}
       {platform === 'tiktok' && (
         <div className="space-y-1">
@@ -88,6 +89,7 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
               <Toggle id={`${uid}-branded`} checked={opts.brandedContent === true} onChange={(c) => setOpt('brandedContent', c)} label={t('compose.tiktok.brandedContent')} />
             </div>
           )}
+          <Toggle id={`${uid}-aigc`} checked={opts.aiGenerated === true} onChange={(c) => setOpt('aiGenerated', c)} label={t('compose.tiktok.aiGenerated')} />
           <Toggle id={`${uid}-music`} checked={opts.musicConsent === true} onChange={(c) => setOpt('musicConsent', c)} label={t('compose.tiktok.music')} />
           <div className="rounded-lg bg-secondary/60 p-3 mt-2">
             <p className="text-[12px] font-semibold text-foreground">{t('compose.tiktok.preview')}</p>

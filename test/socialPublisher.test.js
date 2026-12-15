@@ -150,7 +150,7 @@ test('YouTube authorize URL carries PKCE, offline access, consent and both scope
   assert.strictEqual(q.get('access_type'), 'offline');
   assert.strictEqual(q.get('prompt'), 'consent');
   assert.strictEqual(q.get('state'), 'S');
-  assert.deepStrictEqual(q.get('scope').split(' '), ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly']);
+  assert.deepStrictEqual(q.get('scope').split(' '), ['https://www.googleapis.com/auth/youtube.upload', 'https://www.googleapis.com/auth/youtube.readonly', 'https://www.googleapis.com/auth/youtube.force-ssl']);
 });
 
 test('X authorize URL: PKCE public client, exact redirect, write scopes and offline.access', () => {
