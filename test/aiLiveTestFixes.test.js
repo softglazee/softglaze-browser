@@ -365,7 +365,7 @@ test('page_navigate: a local address blocked by the default setting gets a plain
 
 test('page_navigate: the local-network rule matches the one the profile request filter uses', () => {
   const { isPrivateHost } = engineFns(['isPrivateHost']);
-  const hosts = ['localhost', 'a.localhost', 'nas.local', '127.0.0.1', '0.0.0.0', '10.1.2.3', '169.254.1.1', '172.15.0.1', '172.16.0.1', '172.31.255.255', '172.32.0.1', '192.168.0.1', '192.169.0.1', '8.8.8.8', '[::1]', '::1', 'fd00::1', 'fe80::1', '2001:db8::1', 'example.com', ''];
+  const hosts = ['localhost', 'a.localhost', 'nas.local', '127.0.0.1', '0.0.0.0', '10.1.2.3', '169.254.1.1', '172.15.0.1', '172.16.0.1', '172.31.255.255', '172.32.0.1', '192.168.0.1', '192.169.0.1', '8.8.8.8', '[::1]', '::1', 'fd00::1', 'fe80::1', '2001:db8::1', 'example.com', 'fcbarcelona.com', 'fdic.gov', 'fe80.example', ''];
   for (const host of hosts) assert.equal(pageTools.isLocalNetworkHost(host), isPrivateHost(host), host);
 });
 
