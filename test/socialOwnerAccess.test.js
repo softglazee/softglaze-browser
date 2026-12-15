@@ -126,7 +126,7 @@ test('status: the Super Admin has owner access, nothing to buy, and the relay is
   assert.strictEqual(s.owner, true);
   assert.strictEqual(s.canBuy, false);
   assert.strictEqual(s.enabled, true);
-  assert.deepStrictEqual(s.relayAvailable, { instagram: { facebook: true, instagram: false }, tiktok: true, linkedin: true });
+  assert.deepStrictEqual(s.relayAvailable, { instagram: { facebook: true, instagram: false }, facebook: true, tiktok: true, linkedin: true });
   assert.deepStrictEqual(h.requested[0].o, { timeoutMs: 8000, baseUrl: DEFAULT_CONNECT_ADDRESS });
   assert.strictEqual(h.requested[0].p, '/v1/social/platforms');
   h.service.stopScheduler();

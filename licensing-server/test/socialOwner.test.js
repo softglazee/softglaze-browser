@@ -149,25 +149,26 @@ test('admin grants: give, list, stack and revoke an add-on, audit-logged', async
   await db.license.create({ data: { tenantId: 'tenant1', installId: inst.installId, tier: 'pro', plan: 'pro', status: 'active', currentPeriodEnd: new Date(Date.now() + 30 * DAY) } });
   const lease = () => call('POST', '/v1/license', { body: { tenantId: 'tenant1', ...inst } });
 
-  assert.equal((await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'social-25', months: 0 } })).status, 400);
-  assert.equal((await admin('POST', '/addons/grants', { body: { installId: 'missing', addonKey: 'social-25', months: 1 } })).status, 404);
+  assert.equal((await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'social-tiktok', months: 0 } })).status, 400);
+  assert.equal((await admin('POST', '/addons/grants', { body: { installId: 'missing', addonKey: 'social-tiktok', months: 1 } })).status, 404);
   assert.equal((await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'nope', months: 1 } })).status, 404);
-  assert.equal((await call('POST', '/v1/admin/addons/grants', { body: { installId: inst.installId, addonKey: 'social-25', months: 1 } })).status, 401, 'needs the admin key');
+  assert.equal((await call('POST', '/v1/admin/addons/grants', { body: { installId: inst.installId, addonKey: 'social-tiktok', months: 1 } })).status, 401, 'needs the admin key');
 
-  const made = await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'social-25', months: 3, note: 'Ali, tester' } });
+  const made = await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'social-tiktok', months: 3, note: 'Ali, tester' } });
   assert.equal(made.status, 201, made.text);
   assert.equal(made.json.grant.complimentary, true);
   assert.equal(made.json.grant.note, 'Ali, tester');
-  assert.equal(made.json.grant.maxAccounts, 25);
+  assert.equal(made.json.grant.maxAccounts, null);
+  assert.deepEqual(made.json.grant.platforms, ['tiktok']);
   const days = (new Date(made.json.grant.currentPeriodEnd) - Date.now()) / DAY;
   assert.ok(days > 80 && days < 100, `3 months, got ${days} days`);
-  assert.deepEqual((await lease()).json.addons.map((a) => [a.key, a.maxAccounts]), [['social', 25]], 'the lease carries it');
+  assert.deepEqual((await lease()).json.addons.map((a) => [a.key, a.maxAccounts]), [['social', null]], 'the lease carries it');
   // the relay accepts the install now
   const k = pkce();
   const st = await call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...inst, platform: 'tiktok', codeChallenge: k.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: 'http://127.0.0.1:42998/callback' } });
   assert.equal(st.status, 200, st.text);
 
-  const again = await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'social-25', months: 1 } });
+  const again = await admin('POST', '/addons/grants', { body: { installId: inst.installId, addonKey: 'social-tiktok', months: 1 } });
   assert.ok(new Date(again.json.grant.currentPeriodEnd) > new Date(made.json.grant.currentPeriodEnd), 'a second term stacks');
   const list = await admin('GET', `/addons/grants?installId=${inst.installId}`);
   assert.equal(list.status, 200);
@@ -179,7 +180,7 @@ test('admin grants: give, list, stack and revoke an add-on, audit-logged', async
   assert.equal(del.json.grant.status, 'canceled');
   assert.deepEqual((await lease()).json.addons, [], 'revoked');
   assert.equal((await admin('DELETE', '/addons/grants/missing')).status, 404);
-  assert.equal((await admin('GET', '/addons/social-25')).status, 200, 'the catalogue routes still work');
+  assert.equal((await admin('GET', '/addons/social-tiktok')).status, 200, 'the catalogue routes still work');
 
   const actions = (await db.adminAudit.findMany({ where: { tenantId: 'tenant1' } })).map((a) => a.action);
   assert.ok(actions.includes('addon.grant') && actions.includes('addon.grant.revoke'));

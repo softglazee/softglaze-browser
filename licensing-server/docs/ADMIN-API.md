@@ -468,17 +468,25 @@ of Store purchases go through Microsoft. Errors: `409 not_active`.
 
 Add-ons are extras bought on top of a paid Pro or Enterprise licence. They are separate from plans: the `Addon` table is
 the catalogue (prices are data here, never in the app) and `AddonGrant` is what an install bought. First kind: `social`
-(Social Publisher), sold by number of connected accounts. Seeded for every tenant (migration `20261215120000_social_addons`,
-and `provision-tenant.js` for new ones); yearly = 10 x monthly:
+(Social Publisher), sold per platform (owner decision, 15 Dec 2026): one add-on for each of TikTok, Instagram, YouTube,
+Facebook Pages, X and LinkedIn, plus an all-in-one bundle. Accounts are unlimited for now (`maxAccounts` stays on the row so
+size tiers can come back). Seeded for every tenant (migration `20261215180000_social_platform_addons`, and `provision-tenant.js`
+for new ones); yearly = 10 x monthly. The bundle is the six platforms minus 1 dollar. The earlier size tiers
+(`social-25`, `social-100`, `social-unlimited` and their yearly keys, never sold) are switched off by that migration, not
+deleted; a grant that still points at one covers every platform.
 
-| key | maxAccounts | amount | interval |
+| key | name | platforms | amount (monthly / yearly) |
 |---|---|---|---|
-| `social-25` / `social-25-yearly` | 25 | 1900 / 19000 | month / year |
-| `social-100` / `social-100-yearly` | 100 | 4900 / 49000 | month / year |
-| `social-unlimited` / `social-unlimited-yearly` | null (unlimited) | 9900 / 99000 | month / year |
+| `social-bundle` / `social-bundle-yearly` | Social Publisher: all-in-one | all six | 500 / 5000 |
+| `social-tiktok` / `social-tiktok-yearly` | TikTok Auto Poster | tiktok | 100 / 1000 |
+| `social-instagram` / `social-instagram-yearly` | Instagram Auto Poster | instagram | 100 / 1000 |
+| `social-youtube` / `social-youtube-yearly` | YouTube Uploader | youtube | 100 / 1000 |
+| `social-facebook` / `social-facebook-yearly` | Facebook Page Poster | facebook | 100 / 1000 |
+| `social-x` / `social-x-yearly` | X Poster | x | 100 / 1000 |
+| `social-linkedin` / `social-linkedin-yearly` | LinkedIn Poster | linkedin | 100 / 1000 |
 
 **Add-on fields**: `key` (1-60 of `a-z 0-9 - _`, fixed once created), `kind` (`social`), `name`, `maxAccounts` (1-100000 or `null`
-= unlimited), `amount` (cents), `currency`, `interval` (`month` | `year`), `months` (term per payment, 1-120), `active`,
+= unlimited), `platforms` (non-empty array of `tiktok instagram youtube facebook x linkedin`, or `null` = all), `amount` (cents), `currency`, `interval` (`month` | `year`), `months` (term per payment, 1-120), `active`,
 `sortOrder`, `description`.
 
 | Endpoint | Does |
@@ -492,19 +500,19 @@ and `provision-tenant.js` for new ones); yearly = 10 x monthly:
 
 | Endpoint | Does |
 |---|---|
-| `POST /v1/admin/addons/grants` | `{ installId, addonKey, months (1-120), note? (<=120) }` → `201 { grant }`; `400 validation_failed`, `404` unknown install or add-on. The term stacks on a live grant of the same add-on. The grant takes the add-on's `maxAccounts` |
+| `POST /v1/admin/addons/grants` | `{ installId, addonKey, months (1-120), note? (<=120) }` → `201 { grant }`; `400 validation_failed`, `404` unknown install or add-on. The term stacks on a live grant of the same add-on. The grant takes the add-on's `maxAccounts` and `platforms`; any key works (`social-tiktok`, `social-bundle`, ...) |
 | `GET /v1/admin/addons/grants?installId=<id>` | `{ items: [grant] }`, newest first |
 | `DELETE /v1/admin/addons/grants/:id` | ends the grant now (`status: canceled`) → `{ grant }`; `404` |
 
-`grant` = `{ id, installId, addonKey, kind, maxAccounts, status, currentPeriodEnd, complimentary, note, createdAt, updatedAt }`
+`grant` = `{ id, installId, addonKey, kind, maxAccounts, platforms, status, currentPeriodEnd, complimentary, note, createdAt, updatedAt }`
 (`complimentary: true` = given by the admin, not paid). The add-on reaches the app in the install's next paid lease (the install
 still needs a Pro or Enterprise licence for `addons` to be in the lease). The owner's own machine needs no grant: see
 SOCIAL-CONNECT.md, "Owner access".
 
-A change reaches `GET /v1/addons/public` at once and applies to new purchases only: a grant keeps the `maxAccounts` it was bought with.
+A change reaches `GET /v1/addons/public` at once and applies to new purchases only: a grant keeps the `maxAccounts` and `platforms` it was bought with.
 There is no delete; set `active: false`. Add-ons are one-time terms (a term stacks on the end of the current one, no auto-renew):
-with Stripe each add-on needs a ONE-TIME Price whose lookup key is `social_25_monthly`, `social_25_yearly`, `social_100_monthly`,
-`social_100_yearly`, `social_unlimited_monthly`, `social_unlimited_yearly` (override per key with `checkout.stripeLookupKeys`), amount
+with Stripe each add-on needs a ONE-TIME Price whose lookup key is `social_<platform>_monthly` / `social_<platform>_yearly` for `tiktok`, `instagram`, `youtube`, `facebook`, `x`,
+`linkedin` (12 Prices) and `social_bundle_monthly` / `social_bundle_yearly` (14 in all; override per key with `checkout.stripeLookupKeys`), amount
 equal to the add-on's; a recurring Price is refused (`stripe_price_mismatch`). A refund of the payment takes the term back.
 
 ### GET /v1/addons/public?tenantId=...[&kind=social]
@@ -512,8 +520,8 @@ equal to the add-on's; a recurring Price is refused (`stripe_price_mismatch`). A
 No auth. CORS open, `Cache-Control: public, max-age=60`, cached 60 s in the server. Active add-ons, by `sortOrder` then price.
 
 ```json
-[{ "key": "social-25", "kind": "social", "name": "Social Publisher 25", "maxAccounts": 25, "amount": 1900,
-   "amountDecimal": "19.00", "currency": "USD", "interval": "month", "months": 1 }]
+[{ "key": "social-tiktok", "kind": "social", "name": "TikTok Auto Poster", "maxAccounts": null, "platforms": ["tiktok"],
+   "description": null, "amount": 100, "amountDecimal": "1.00", "currency": "USD", "interval": "month", "months": 1 }]
 ```
 
 Errors: `400 bad_request` (no tenantId), `404 unknown_tenant`.
@@ -521,7 +529,7 @@ Errors: `400 bad_request` (no tenantId), `404 unknown_tenant`.
 ### POST /v1/checkout with addonKey
 
 Same request as a plan checkout, with `addonKey` instead of `planKey` and the `installId` (no website purchase):
-`{ tenantId, addonKey: "social-25", installId, provider }` → `{ url, ref, provider }`. The Payment is recorded with
+`{ tenantId, addonKey: "social-tiktok", installId, provider }` → `{ url, ref, provider }`. The Payment is recorded with
 `method: "addon"` and `plan` = the add-on key; the provider webhook (Stripe, PayPal, Safepay, Cryptomus) then writes the grant. Errors:
 `409 paid_plan_required` (the install has no active paid Pro/Enterprise licence; a trial or Free install does not count),
 `404 unknown_addon`, `404 unknown_install`, `400 install_required`.
@@ -529,13 +537,18 @@ Same request as a plan checkout, with `addonKey` instead of `planKey` and the `i
 ### Add-ons in the licence lease
 
 `POST /v1/license` on a paid lease answers `addons` next to `lease`, and signs the same array into the lease payload as `addons`
-(omitted from the payload when empty; the response field is `[]`). Only active add-ons, one entry per kind (the one with the most accounts):
+(omitted from the payload when empty; the response field is `[]`). Only active add-ons, ONE entry per kind: all the install's active grants are merged.
 
 ```json
-{ "addons": [{ "key": "social", "maxAccounts": 25, "exp": 1797340800 }] }
+{ "addons": [{ "key": "social", "maxAccounts": null, "exp": 1828876800,
+  "platforms": [{ "id": "tiktok", "exp": 1797340800 }, { "id": "youtube", "exp": 1828876800 }] }] }
 ```
 
-`maxAccounts` is a number or `null` (unlimited); `exp` is Unix seconds, the end of the paid term. Add-ons come only with a paid lease: a
+`platforms` lists the platforms the install may use, each with its own end date (Unix seconds): the latest end among the grants that
+cover it, so each platform expires independently (the bundle covers all six; a grant made before per-platform add-ons covers all six
+too). `maxAccounts` is the most any active grant allows, `null` = unlimited; `exp` is the latest of the platform dates. An entry
+without `platforms` (an older server) means all platforms. The relay refuses `connect/start`, `connect/claim` and `refresh` for a
+platform not in the list: `403 platform_not_bought` (with `platform`), or `403 addon_required` when nothing is active. Add-ons come only with a paid lease: a
 trial, Free or ended plan gets none. Apps that do not know the claim ignore it.
 
 ---

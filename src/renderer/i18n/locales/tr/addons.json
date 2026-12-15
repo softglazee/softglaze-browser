@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Ek paketler",
+  "title": "Ek paketler",
+  "subtitle": "Planınız için ekstralar. Yalnızca kullandığınız platformlar için ödeyin ya da altısını daha ucuza alın.",
+  "loading": "Ek paketler yükleniyor...",
+  "interval": {
+    "label": "Faturalama dönemi",
+    "month": "ay",
+    "year": "yıl",
+    "monthToggle": "Aylık",
+    "yearToggle": "Yıllık"
+  },
+  "card": {
+    "buy": "Satın al",
+    "buyMore": "Daha fazla süre al",
+    "noPrice": "Fiyat yok",
+    "active": "Etkin",
+    "activeUntil": "{{date}} tarihine kadar etkin",
+    "notActive": "Etkin değil",
+    "ownerIncluded": "Dahil (Sahip)",
+    "yearSaving": "Bu, on iki aylık ödemeden {{amount}} daha az."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "En iyi değer",
+    "desc": "TikTok, Instagram, YouTube, Facebook Sayfaları, X ve LinkedIn tek bir ek pakette. Bağladığınız tüm hesaplar için her platformda video paylaşın.",
+    "includes": "Dahil platformlar",
+    "allActive": "Altı platformun tümü {{date}} tarihine kadar etkin",
+    "someActive": "{{total}} platformdan {{n}} tanesi etkin",
+    "save": "Altı ayrı ek pakete göre {{amount}} (%{{percent}}) tasarruf edin"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Bağlı her TikTok hesabına video planlayın ve paylaşın. Gizlilik, yorumlar, düet ve stitch TikTok kurallarına uyar."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Instagram profesyonel hesaplarına (İşletme veya İçerik Üreticisi) Reels’i tam belirlediğiniz saatte paylaşın."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "YouTube kanallarınıza başlık, açıklama, etiket, küçük resim ve isteğe bağlı YouTube zamanlamasıyla video yükleyin."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Yönettiğiniz Facebook Sayfalarına başlık, açıklama ve kapak görseliyle video paylaşın.",
+      "note": "Yalnızca Sayfalar. Meta, kişisel profillere paylaşım yapılmasına izin vermez."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "X hesaplarınıza video paylaşın. X, API kullanımını ücretlendirir; bu yüzden kendi X geliştirici anahtarlarınızı eklersiniz."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "LinkedIn’de üye olarak ya da LinkedIn sayfa erişimini onayladıktan sonra Şirket Sayfası olarak video paylaşın."
+    }
+  },
+  "pay": {
+    "payWith": "Ödeme yöntemi",
+    "noMethods": "Şu anda kullanılabilir bir ödeme yöntemi yok.",
+    "unavailable": "Ek paketler SoftGlaze masaüstü uygulamasından satın alınır. Bu sürüm ödemeyi alamaz.",
+    "waiting": "Açılan tarayıcı sayfasında ödemeniz bekleniyor.",
+    "reopen": "Ödeme sayfasını yeniden aç",
+    "cancel": "İptal",
+    "paid": "Ödeme alındı. Ek paketiniz etkin.",
+    "planNeeded": "Ek paketler için etkin bir Pro veya Enterprise plan gerekir. Önce bir plan satın alın.",
+    "seePlans": "Planları gör"
+  },
+  "note": {
+    "plan": "Ek paketler, etkin bir Pro veya Enterprise planın üzerine çalışır.",
+    "stack": "Aynı ek paketi tekrar almak, süresini mevcut bitiş tarihinin sonuna ekler."
+  },
+  "owner": {
+    "note": "Bu, sahip sürümüdür. Tüm platformlar dahildir, satın alınacak bir şey yok."
+  },
+  "empty": {
+    "title": "Fiyatlar kullanılamıyor",
+    "body": "SoftGlaze ek paket fiyatlarını yükleyemedi. İnternet bağlantınızı kontrol edip yeniden deneyin.",
+    "retry": "Yeniden dene"
+  },
+  "link": {
+    "title": "Ek paketler",
+    "lockedBody": "Social Publisher platform başına satılır. İhtiyacınız olan platformları seçin ya da altısını daha ucuza alın.",
+    "activeBody": "Eklediğiniz platformlar burada listelenir. Ek paketler sayfasından daha fazlasını ekleyin veya yenileyin.",
+    "from": "Platform başına ayda {{price}} fiyatından başlayan.",
+    "bundle": "Altısı ayda {{price}}.",
+    "saves": "Bu {{amount}} tasarruf sağlar.",
+    "open": "Ek paketleri aç",
+    "cta": "Ek paket seç"
+  },
+  "platformLocked": {
+    "buy": "Satın al",
+    "add": "{{name}} paketini ayda {{price}} karşılığında ekle",
+    "addNoPrice": "{{name}} ekle"
+  },
+  "errors": {
+    "generic": "Bir şeyler ters gitti. Yeniden deneyin.",
+    "SOCIAL_UNAVAILABLE": "Ek paket satın alma bu sürümde kullanılamıyor.",
+    "SOCIAL_NO_METHOD": "Bu ödeme yöntemi kullanılamıyor.",
+    "SOCIAL_OFFLINE": "SoftGlaze sunucusuna ulaşılamadı. İnternet bağlantınızı kontrol edin.",
+    "SOCIAL_PAY_FAILED": "Ödeme sayfası açılmadı. Yeniden deneyin.",
+    "SOCIAL_UNKNOWN_ADDON": "Bu ek paket satışta değil.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "{{platform}} ek paketi etkin değil. Ek paketler sayfasından ekleyin.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "Hiçbir Facebook Sayfasına izin verilmedi. Yeniden bağlanın ve kullanılacak Sayfaları seçin.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "Bu Sayfalarda paylaşım yapamazsınız. Sayfa yöneticisi size İçerik oluşturma görevini vermeli, ardından yeniden bağlanın.",
+    "PLATFORM_NOT_BOUGHT": "{{platform}} ek paketi etkin değil. Ek paketler sayfasından ekleyin."
+  }
+}

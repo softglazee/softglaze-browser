@@ -10,7 +10,7 @@
 //           client_id for a public client, redirect URI is matched exactly, `offline.access` is required for a
 //           refresh token, scope `media` "replaces deprecated alias media.write" (old tokens keep working).
 
-const PLATFORMS = Object.freeze(['instagram', 'tiktok', 'youtube', 'x', 'linkedin']);
+const PLATFORMS = Object.freeze(['instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin']);
 // Connect straight from the app in this release; the others need the SoftGlaze connect service.
 const DIRECT_PLATFORMS = Object.freeze(['youtube', 'x']);
 

@@ -121,6 +121,7 @@ model Addon {
   kind        String   @default("social") @db.VarChar(30)
   name        String   @db.VarChar(120)
   maxAccounts Int? // null = unlimited
+  platforms   Json? // ["tiktok", ...] the platforms it unlocks; null = all (migration 20261215180000_social_platform_addons)
   amount      Int // minor units (cents)
   currency    String   @default("USD") @db.VarChar(3)
   interval    String   @default("month") @db.VarChar(10) // month | year
@@ -146,6 +147,7 @@ model AddonGrant {
   addonKey         String   @db.VarChar(60)
   kind             String   @default("social") @db.VarChar(30)
   maxAccounts      Int?
+  platforms        Json? // copied from the add-on at purchase; null = all platforms (grants made before per-platform add-ons)
   status           String   @default("active") @db.VarChar(12) // active | canceled
   currentPeriodEnd DateTime
   providerRef      String?

@@ -43,9 +43,9 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
       {platform === 'tiktok' && (
         <p className="text-[13px] text-foreground">{t('compose.tiktok.posting', { name: account.displayName || account.handle || '' })}</p>
       )}
-      {(platform === 'youtube' || platform === 'tiktok' || platform === 'x' || platform === 'instagram' || platform === 'linkedin') && (
+      {(platform === 'youtube' || platform === 'tiktok' || platform === 'x' || platform === 'instagram' || platform === 'linkedin' || platform === 'facebook') && (
         <div className="grid gap-3 sm:grid-cols-2">
-          {(platform === 'youtube' || platform === 'tiktok') && (
+          {(platform === 'youtube' || platform === 'tiktok' || platform === 'facebook') && (
             <div className={platform === 'youtube' ? '' : 'sm:col-span-2'}>
               <label className={labelCls} htmlFor={`${uid}-title`}>{t('compose.override.title')}</label>
               <input id={`${uid}-title`} className={fieldCls} value={v.title || ''} placeholder={form.title} onChange={(e) => set({ title: e.target.value })} maxLength={500} />

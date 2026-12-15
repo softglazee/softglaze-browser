@@ -4,7 +4,7 @@ import {
   LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard,
   Trash2, Settings, Users, ChevronsUpDown, Sun, Moon,
   ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2,
-  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2 } from 'lucide-react';
+  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { renderFooterNodes, footerTextFor } from '@/lib/footerText.jsx';
@@ -63,6 +63,7 @@ const SECTIONS = [
       // SoftGlaze AI: Owner/Admin only (spec §10). The badge counts requests waiting.
       { path: '/ai', labelKey: 'nav.ai', icon: Sparkles, aiOnly: true, badgeKey: 'aiApprovals', badgeTone: 'warning' },
       { path: '/social', labelKey: 'nav.social', icon: Share2, featureKey: 'social' },
+      { path: '/addons', labelKey: 'nav.addons', icon: PackagePlus, featureKey: 'addons' },
       { path: '/start-links', labelKey: 'nav.startLinks', icon: Link2 },
       { path: '/profiles', labelKey: 'nav.profiles', icon: Fingerprint, badgeKey: 'profiles', featureKey: 'profiles' },
       { path: '/groups', labelKey: 'nav.groups', icon: Layers, featureKey: 'groups' },

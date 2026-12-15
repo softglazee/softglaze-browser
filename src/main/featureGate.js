@@ -20,7 +20,7 @@
 //     automation.run, SoftGlaze AI follows its own Owner/Admin rule.
 
 const permissions = require('./permissions');
-const { SOCIAL_ACTION_CHANNELS } = require('./social/channels');
+const { SOCIAL_ACTION_CHANNELS, ADDON_ACTION_CHANNELS } = require('./social/channels');
 
 const FEATURE_LABELS = Object.freeze({
   dashboard: 'Dashboard',
@@ -33,7 +33,8 @@ const FEATURE_LABELS = Object.freeze({
   members: 'Members',
   trash: 'Trash',
   settings: 'Settings',
-  social: 'Social Publisher'
+  social: 'Social Publisher',
+  addons: 'Add-ons'
 });
 
 const FEATURE_CHANNELS = Object.freeze({
@@ -75,7 +76,8 @@ const FEATURE_CHANNELS = Object.freeze({
     'email:set-config', 'email:test', 'sync:configure', 'sync:run', 'db:enable-encryption', 'db:disable-encryption',
     'workspace:backup', 'workspace:restore', 'monetization:set-links', 'migration:start-transfer'
   ]),
-  social: SOCIAL_ACTION_CHANNELS
+  social: SOCIAL_ACTION_CHANNELS,
+  addons: ADDON_ACTION_CHANNELS
 });
 
 const CHANNEL_FEATURE = new Map();

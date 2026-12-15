@@ -6,16 +6,20 @@ const { createSocialService } = require('./service');
 const { createCredentialStore } = require('./credentials');
 const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
-const { normalizeAddons } = require('./addons');
+const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons');
 const { createOwnerAccess } = require('./ownerAccess');
 
 function sanitizeOffers(list) {
   if (!Array.isArray(list)) return [];
   const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
-  return list.slice(0, 10).map((o) => (o && typeof o === 'object' ? {
+  return list.slice(0, 60).map((o) => (o && typeof o === 'object' ? {
     key: str(o.key, 64),
     label: str(o.label || o.name, 80),
     maxAccounts: Number.isInteger(o.maxAccounts) && o.maxAccounts > 0 ? o.maxAccounts : null,
+    // Which platforms it unlocks (the bundle: all six). An offer from an older server has none: it unlocks all.
+    platforms: Array.isArray(o.platforms) ? SOCIAL_PLATFORMS.filter((p) => o.platforms.includes(p)) : [...SOCIAL_PLATFORMS],
+    description: str(o.description, 300) || null,
+    months: Number.isInteger(o.months) && o.months > 0 && o.months <= 120 ? o.months : null,
     amount: Number.isFinite(Number(o.amount)) ? Number(o.amount) : null,
     currency: /^[A-Za-z]{3}$/.test(String(o.currency || '')) ? String(o.currency).toUpperCase() : 'USD',
     interval: str(o.interval || o.period, 16)
@@ -47,13 +51,21 @@ function createSocialHandlers(ctx) {
     owner: ownerAccess.relayContext
   }) : null;
 
-  // The Social Publisher entry of the signed lease: { maxAccounts, exp (unix s) } or null.
+  // The Social Publisher entry of the signed lease: { maxAccounts, exp (unix s), platforms: [{ id, exp }] } or null.
+  // An entry from a server that predates per-platform add-ons has every platform, ending at exp.
   async function addonEntry() {
     if (!getBackendEntitlement) return null;
     const ent = await getBackendEntitlement().catch(() => null);
     const e = normalizeAddons(ent && ent.addons).find((a) => a.key === 'social');
-    return e ? { maxAccounts: e.maxAccounts, exp: e.exp } : null;
+    return e ? { maxAccounts: e.maxAccounts, exp: e.exp, platforms: e.platforms || SOCIAL_PLATFORMS.map((id) => ({ id, exp: e.exp })) } : null;
   }
+  const entryView = (e) => (e ? {
+    maxAccounts: e.maxAccounts, expiresAt: new Date(e.exp * 1000).toISOString(),
+    platforms: e.platforms.map((p) => ({ id: p.id, expiresAt: new Date(p.exp * 1000).toISOString() }))
+  } : null);
+  // What the lease says changed after a payment: the same platforms with the same end dates means nothing was added.
+  // An entry without platforms (the page's own `before` from an older build) means every platform until exp.
+  const entrySignature = (e) => (e ? JSON.stringify([e.maxAccounts, e.exp, (e.platforms || SOCIAL_PLATFORMS.map((id) => ({ id, exp: e.exp }))).map((p) => [p.id, p.exp])]) : '');
 
   const credentials = createCredentialStore({
     settings: { read: readSetting, write: writeSetting },
@@ -121,14 +133,17 @@ function createSocialHandlers(ctx) {
 
   const status = async () => {
     const limits = await currentPlanLimits();
-    const l = limits.social || { enabled: false, maxAccounts: 0 };
+    const l = limits.social || { enabled: false, maxAccounts: 0, platforms: [], expires: {} };
     const owner = limits.exempt === true; // the certified Super Admin: Owner access, no add-on to buy
     const c = await credentials.view();
     const entry = l.enabled ? await addonEntry() : null;
     const available = relay ? await relay.platforms() : null; // null = not known (offline or an older server)
     return {
       enabled: l.enabled === true,
-      addon: entry ? { maxAccounts: entry.maxAccounts, expiresAt: new Date(entry.exp * 1000).toISOString() } : null,
+      addon: entryView(entry),
+      // Per platform: bought and not ended? (the owner build has all of them, with no end date.) The Add-ons page and the
+      // Social Publisher page read this to show "Add TikTok Auto Poster" instead of Connect.
+      access: Object.fromEntries(SOCIAL_PLATFORMS.map((id) => [id, { active: platformAllowed(l, id), expiresAt: l.expires && l.expires[id] ? new Date(l.expires[id] * 1000).toISOString() : null }])),
       owner,
       canBuy: !owner && Boolean(relay && tenantConfig().enabled),
       relayAvailable: available,
@@ -144,9 +159,9 @@ function createSocialHandlers(ctx) {
   // The automated payment methods the licensing server has switched on (the Microsoft Store does not sell add-ons).
   async function addonMethods() {
     await requirePurchaser('buy an add-on');
-    if (!listPaymentMethods || !tenantConfig().enabled) return { methods: [], current: await addonEntry() };
+    if (!listPaymentMethods || !tenantConfig().enabled) return { methods: [], current: entryView(await addonEntry()) };
     const all = await listPaymentMethods().catch(() => ({ methods: [] }));
-    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: await addonEntry() };
+    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(await addonEntry()) };
   }
   // -> { url, ref, provider, addonKey, before }: open `url`, then poll addonPoll({ before }) until the licence shows it.
   async function addonBuy(p) {
@@ -172,8 +187,8 @@ function createSocialHandlers(ctx) {
     if (refreshBackendLease) await refreshBackendLease().catch(() => null);
     const now = await addonEntry();
     const b = p && p.before && typeof p.before === 'object' ? p.before : null;
-    const paid = Boolean(now) && (!b || now.exp !== b.exp || now.maxAccounts !== b.maxAccounts);
-    return { paid, addon: now ? { maxAccounts: now.maxAccounts, expiresAt: new Date(now.exp * 1000).toISOString() } : null };
+    const paid = Boolean(now) && (!b || entrySignature(now) !== entrySignature(b));
+    return { paid, addon: entryView(now) };
   }
 
   const handlers = {

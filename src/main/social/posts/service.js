@@ -37,7 +37,9 @@ const targetInput = (t) => ({ socialAccountId: t.socialAccountId, platform: t.pl
 
 function createPostService(deps) {
   const {
-    store, scheduler, listAccounts, profileTitles = async () => new Map(), fileExists, settings, now = () => Date.now(), emit = () => {}
+    store, scheduler, listAccounts, profileTitles = async () => new Map(), fileExists, settings, now = () => Date.now(), emit = () => {},
+    // async (platform) => boolean: is the platform's add-on active right now? (absent = no per-platform check, e.g. in tests)
+    platformAllowed = null
   } = deps;
   if (!store || !listAccounts || !fileExists || !settings) throw new Error('createPostService: missing dependency.');
 
@@ -72,6 +74,7 @@ function createPostService(deps) {
     for (const t of targets) {
       const a = accounts.get(t.socialAccountId);
       if (!a) { issues.push({ platform: null, code: 'ACCOUNT_GONE', field: 'targets' }); continue; }
+      if (platformAllowed && !(await platformAllowed(a.platform))) issues.push({ platform: a.platform, code: 'PLATFORM_NOT_BOUGHT', field: 'targets' });
       if (post.profileId != null && a.profileId !== post.profileId) issues.push({ platform: a.platform, code: 'ACCOUNT_OTHER_PERSON', field: 'targets' });
       if (a.status !== 'connected') issues.push({ platform: a.platform, code: 'ACCOUNT_NOT_CONNECTED', field: 'targets' });
       else if (!PLATFORMS.includes(a.platform)) issues.push({ platform: a.platform, code: 'PLATFORM_COMING_SOON', field: 'targets' });

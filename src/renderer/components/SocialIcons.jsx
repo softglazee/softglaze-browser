@@ -12,6 +12,8 @@ export function PlatformIcon({ platform, className = 'w-4 h-4' }) {
       return <svg {...COMMON} className={className}><rect x="2.5" y="5.5" width="19" height="13" rx="4" /><path d="M10 9.5v5l4.5-2.5z" fill="currentColor" /></svg>;
     case 'x':
       return <svg {...COMMON} className={className}><path d="M5 5l14 14M19 5L5 19" /></svg>;
+    case 'facebook':
+      return <svg {...COMMON} className={className}><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M15.5 20.5v-6.5h2l.4-2.5h-2.4V9.8c0-.8.4-1.3 1.4-1.3h1.1V6.3c-.4-.1-1.2-.2-2-.2-2 0-3.2 1.2-3.2 3.3v2.1h-2V14h2v6.5" /></svg>;
     case 'linkedin':
       return <svg {...COMMON} className={className}><rect x="3.5" y="3.5" width="17" height="17" rx="3" /><path d="M8 10.5V16M8 8v.01M12 16v-5.5M12 13c0-1.5 1-2.6 2.4-2.6S17 11.3 17 13v3" /></svg>;
     default:
@@ -19,4 +21,4 @@ export function PlatformIcon({ platform, className = 'w-4 h-4' }) {
   }
 }
 
-export const PLATFORM_NAMES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', x: 'X', linkedin: 'LinkedIn' };
+export const PLATFORM_NAMES = { instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', facebook: 'Facebook', x: 'X', linkedin: 'LinkedIn' };

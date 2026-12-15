@@ -28,12 +28,21 @@ const DEFAULT_LOOKUP_KEYS = Object.freeze({
   'enterprise-yearly': 'enterprise_yearly',
   'enterprise-lifetime': 'enterprise_lifetime',
   // Add-ons (src/addons/service.js): one-time Prices, one term each (they never auto-renew).
-  'social-25': 'social_25_monthly',
-  'social-25-yearly': 'social_25_yearly',
-  'social-100': 'social_100_monthly',
-  'social-100-yearly': 'social_100_yearly',
-  'social-unlimited': 'social_unlimited_monthly',
-  'social-unlimited-yearly': 'social_unlimited_yearly'
+  // Social Publisher add-ons (one-time Prices): social_<platform>_monthly / _yearly, and the all-in-one bundle.
+  'social-bundle': 'social_bundle_monthly',
+  'social-bundle-yearly': 'social_bundle_yearly',
+  'social-tiktok': 'social_tiktok_monthly',
+  'social-tiktok-yearly': 'social_tiktok_yearly',
+  'social-instagram': 'social_instagram_monthly',
+  'social-instagram-yearly': 'social_instagram_yearly',
+  'social-youtube': 'social_youtube_monthly',
+  'social-youtube-yearly': 'social_youtube_yearly',
+  'social-facebook': 'social_facebook_monthly',
+  'social-facebook-yearly': 'social_facebook_yearly',
+  'social-x': 'social_x_monthly',
+  'social-x-yearly': 'social_x_yearly',
+  'social-linkedin': 'social_linkedin_monthly',
+  'social-linkedin-yearly': 'social_linkedin_yearly'
 });
 
 // Website only: a monthly or yearly plan bought on the website is one payment for one term (an activation

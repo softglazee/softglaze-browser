@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18next from 'i18next';
 import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2, UserRound, X as XIcon } from 'lucide-react';
 import PageHeader from '@/components/PageHeader.jsx';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
-import SocialAddonCard from '@/components/SocialAddonCard.jsx';
+import AddonsLinkCard from '@/components/addons/AddonsLinkCard.jsx';
+import PlatformBuyButton, { FacebookNote } from '@/components/addons/PlatformBuyButton.jsx';
 import SocialTabs from '@/components/social/SocialTabs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
 import QueueTab from '@/components/social/QueueTab.jsx';
@@ -54,7 +56,7 @@ function connectMode(platform, status) {
   return av[platform] ? { kind: 'relay', variants: [null] } : { kind: 'notSetUp' };
 }
 
-function PlatformSlot({ platform, accounts, mode, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, offers, onConnect, onReconnect, onDisconnect, t }) {
   const name = PLATFORM_NAMES[platform];
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 border-t border-border first:border-t-0">
@@ -78,20 +80,21 @@ function PlatformSlot({ platform, accounts, mode, busy, full, onConnect, onRecon
             </div>
           </div>
         ))}
-        {accounts.length === 0 && (mode.kind === 'direct' || mode.kind === 'relay' ? (
+        {accounts.length === 0 && (mode.kind === 'direct' || mode.kind === 'relay' ? (bought === false ? <PlatformBuyButton platform={platform} offers={offers} /> : (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <button type="button" className={secondaryBtn} disabled={busy || full} onClick={() => onConnect(platform, mode.kind === 'relay' && platform === 'instagram' ? mode.variants[0] : undefined)}><Plus className="w-4 h-4" aria-hidden="true" />{t('actions.connect')}</button>
             {mode.kind === 'relay' && platform === 'instagram' && mode.variants.length > 1 ? (
               <button type="button" className="text-[12px] text-primary underline underline-offset-2 min-h-8" disabled={busy || full} onClick={() => onConnect(platform, 'instagram')}>{t('actions.instagramLogin')}</button>
             ) : null}
           </div>
-        ) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : t('actions.comingSoon')}</span>)}
+        )) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : t('actions.comingSoon')}</span>)}
+        {platform === 'facebook' && accounts.length === 0 && bought !== false && (mode.kind === 'relay') ? <FacebookNote /> : null}
       </div>
     </li>
   );
 }
 
-function PersonCard({ person, status, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+function PersonCard({ person, status, offers, busy, full, onConnect, onReconnect, onDisconnect, t }) {
   const unlinked = person.profileId == null;
   return (
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-label={unlinked ? t('people.unlinkedTitle') : person.title}>
@@ -104,7 +107,7 @@ function PersonCard({ person, status, busy, full, onConnect, onReconnect, onDisc
       </header>
       <ul className="mt-2">
         {PLATFORM_ORDER.map((platform) => (
-          <PlatformSlot key={platform} platform={platform} accounts={person.byPlatform[platform] || []} mode={connectMode(platform, status)} busy={busy} full={full}
+          <PlatformSlot key={platform} platform={platform} accounts={person.byPlatform[platform] || []} mode={connectMode(platform, status)} busy={busy} full={full} bought={!status.access || (status.access[platform] || {}).active !== false} offers={offers}
             onConnect={(p, variant) => onConnect(person.profileId, p, variant)} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
         ))}
       </ul>
@@ -189,7 +192,7 @@ function DeveloperKeys({ status, onSaved, t, errText }) {
   );
 }
 
-function LockedState({ offers, status, onChanged, errText, t, lang }) {
+function LockedState({ offers, status, t }) {
   const navigate = useNavigate();
   return (
     <div className="grid gap-6 lg:grid-cols-2 items-start">
@@ -209,7 +212,7 @@ function LockedState({ offers, status, onChanged, errText, t, lang }) {
         <p className="mt-5 text-[12.5px] text-muted-foreground">{t('locked.needsPlan')}</p>
         <div className="mt-4"><button type="button" className={secondaryBtn} onClick={() => navigate('/billing')}><Sparkles className="w-4 h-4" aria-hidden="true" />{t('locked.cta')}</button></div>
       </section>
-      <SocialAddonCard t={t} lang={lang} offers={offers} addon={null} canBuy={Boolean(status.canBuy)} onChanged={onChanged} errText={errText} />
+      <AddonsLinkCard status={status} offers={offers} locked />
     </div>
   );
 }
@@ -236,6 +239,8 @@ export default function SocialPage() {
     const code = e && e.code;
     const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED', 'SOCIAL_NOT_SET_UP', 'SOCIAL_NO_INSTAGRAM_ACCOUNT', 'SOCIAL_INSTAGRAM_NOT_PROFESSIONAL', 'SOCIAL_PLATFORM_REFUSED', 'SOCIAL_OFFLINE', 'SOCIAL_HANDOFF_EXPIRED', 'SOCIAL_OWNER_REFUSED', 'SOCIAL_BAD_ADDRESS'];
     if (known.includes(code)) return t(`errors.${code}`);
+    // Per-platform add-ons and Facebook Pages: the wording lives in the Add-ons namespace.
+    if (['SOCIAL_PLATFORM_NOT_BOUGHT', 'SOCIAL_NO_FACEBOOK_PAGE', 'SOCIAL_FACEBOOK_NO_RIGHTS'].includes(code)) return i18next.t(`addons:errors.${code}`, { platform: PLATFORM_NAMES[e.platform] || e.platform || '' });
     return (e && e.message) || t('errors.generic');
   }, [t]);
 
@@ -287,7 +292,7 @@ export default function SocialPage() {
   return (
     <div className="p-4 sm:p-8">
       {header}
-      {!status.enabled ? <LockedState offers={offers} status={status} onChanged={load} errText={errText} t={t} lang={i18n.language} /> : (
+      {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
         <div className="space-y-6">
           <SocialTabs tab={tab} onChange={setTab} />
           {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
@@ -311,7 +316,7 @@ export default function SocialPage() {
             )}
           </div>
 
-          {busy && ['youtube', 'x', 'instagram', 'tiktok', 'linkedin'].includes(busy) && (
+          {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
             <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">
               <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" aria-hidden="true" />
               <span className="flex-1 basis-60">{t('actions.waiting', { platform: PLATFORM_NAMES[busy] })}</span>
@@ -329,13 +334,13 @@ export default function SocialPage() {
           ) : (
             <div className="columns-[34rem] gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
               {people.map((p) => (
-                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} status={status} busy={Boolean(busy)} full={usage.full}
+                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} status={status} offers={offers} busy={Boolean(busy)} full={usage.full}
                   onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
               ))}
             </div>
           )}
           <div className="grid gap-4 lg:grid-cols-2 items-start">
-            {status.owner ? <OwnerAccessCard t={t} /> : <SocialAddonCard t={t} lang={i18n.language} offers={offers} addon={status.addon} canBuy={Boolean(status.canBuy)} onChanged={load} errText={errText} />}
+            {status.owner ? <OwnerAccessCard t={t} /> : <AddonsLinkCard status={status} offers={offers} />}
             <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
           </div>
           </div>

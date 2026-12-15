@@ -7,7 +7,7 @@
 // server's short error code) like licenseClient.requestJson. identity: async () => { installId, installSecret } | null.
 const { OAuthError } = require('./providers');
 
-const RELAY_PLATFORMS = Object.freeze(['instagram', 'tiktok', 'linkedin']);
+const RELAY_PLATFORMS = Object.freeze(['instagram', 'facebook', 'tiktok', 'linkedin']);
 const VARIANTS = Object.freeze(['facebook', 'instagram']);
 const PLATFORMS_TTL_MS = 60 * 1000;
 
@@ -18,6 +18,7 @@ function mapServerError(e) {
   const code = e && e.code;
   if (code === 'platform_not_configured') return err('This platform is not set up on the SoftGlaze connect service yet.', 'SOCIAL_NOT_SET_UP');
   if (code === 'addon_required') return err('Social Publisher is not active for this install.', 'PLAN_LIMIT', { limit: 'social' });
+  if (code === 'platform_not_bought') return err(`The ${e.platform || 'platform'} add-on is not active for this install.`, 'SOCIAL_PLATFORM_NOT_BOUGHT', { platform: e.platform || null });
   if (code === 'owner_cert_invalid') return err('The connect service did not accept the owner certificate.', 'SOCIAL_OWNER_REFUSED');
   if (code === 'owner_tenant_not_configured') return err('The connect service has no owner tenant set.', 'SOCIAL_OWNER_REFUSED');
   if (code === 'invalid_handoff') return err('The connection expired or was already used. Connect again.', 'SOCIAL_HANDOFF_EXPIRED');
@@ -29,6 +30,8 @@ function mapServerError(e) {
 const RETURN_ERRORS = Object.freeze({
   access_denied: 'SOCIAL_DENIED',
   no_instagram_account: 'SOCIAL_NO_INSTAGRAM_ACCOUNT',
+  no_facebook_page: 'SOCIAL_NO_FACEBOOK_PAGE',
+  facebook_page_no_rights: 'SOCIAL_FACEBOOK_NO_RIGHTS',
   instagram_not_professional: 'SOCIAL_INSTAGRAM_NOT_PROFESSIONAL',
   platform_not_configured: 'SOCIAL_NOT_SET_UP',
   platform_unreachable: 'SOCIAL_OFFLINE',
@@ -86,7 +89,7 @@ function createRelayClient({ transport, identity, tenantId, owner = null, now = 
       let value = null;
       try {
         const r = o ? await transport.get('/v1/social/platforms', { baseUrl: o.baseUrl }) : await transport.get(`/v1/social/platforms?tenantId=${encodeURIComponent(tenantId())}`);
-        if (r && typeof r === 'object' && r.tiktok !== undefined) value = { instagram: { facebook: Boolean(r.instagram && r.instagram.facebook), instagram: Boolean(r.instagram && r.instagram.instagram) }, tiktok: Boolean(r.tiktok), linkedin: Boolean(r.linkedin) };
+        if (r && typeof r === 'object' && r.tiktok !== undefined) value = { instagram: { facebook: Boolean(r.instagram && r.instagram.facebook), instagram: Boolean(r.instagram && r.instagram.instagram) }, facebook: r.facebook === undefined ? Boolean(r.instagram && r.instagram.facebook) : Boolean(r.facebook), tiktok: Boolean(r.tiktok), linkedin: Boolean(r.linkedin) };
       } catch (_) { value = null; }
       cache = { at: now(), value, mode };
       return value;

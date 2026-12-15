@@ -134,7 +134,10 @@ async function linkedin({ fetch: f, token, ids, account, version = LINKEDIN_VERS
   return out;
 }
 
-const READERS = { youtube, x, instagram, tiktok, linkedin };
+// Facebook Page videos: posts/statsFacebook.js (given this module's StatsError so the library recognises its errors).
+const facebook = (args) => require('./statsFacebook').facebook({ ...args, StatsError });
+
+const READERS = { youtube, x, instagram, tiktok, facebook, linkedin };
 
 // -> Map(externalId -> numbers | StatsError) for the posts of ONE account. `token` is the account's access token.
 async function readStats(platform, args) {

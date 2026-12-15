@@ -1,13 +1,13 @@
 'use strict';
 // /v1/admin/addons: the add-on catalogue (Social Publisher tiers). List, read, create, change price / name / limits,
 // enable or disable. A change reaches GET /v1/addons/public at once. Existing grants keep what was paid for
-// (maxAccounts is copied into the grant at purchase).
+// (maxAccounts and platforms are copied into the grant at purchase).
 const express = require('express');
 const prisma = require('../../db');
 const asyncHandler = require('../../middleware/asyncHandler');
 const { fail, invalid, notFound } = require('../http');
 const { audit } = require('../audit');
-const { validateAddon, invalidatePublicAddons, grantAddonTerm } = require('../../addons/service');
+const { validateAddon, invalidatePublicAddons, grantAddonTerm, cleanPlatforms } = require('../../addons/service');
 
 const router = express.Router();
 const where = (req, key) => ({ tenantId_key: { tenantId: req.tenant.id, key } });
@@ -18,12 +18,12 @@ router.get('/', asyncHandler(async (req, res) => {
 }));
 
 // ---- Complimentary grants: give an install an add-on without a payment (staff, testers, partners) ----
-// POST   /grants { installId, addonKey, months (1-120), note? } -> 201 { grant }; the term stacks on a live grant of the same add-on
+// POST   /grants { installId, addonKey (any add-on key, e.g. social-tiktok or social-bundle), months (1-120), note? } -> 201 { grant }; the term stacks on a live grant of the same add-on
 // GET    /grants?installId=<id>                                 -> { items: [grant] } (newest first)
 // DELETE /grants/:id                                            -> { grant } (ended now; the lease drops it at its next renewal)
 // Must come before /:key. providerRef = "admin:<note>" marks it as complimentary (payments set a payment reference).
 const publicGrant = (g) => ({
-  id: g.id, installId: g.installId, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts == null ? null : g.maxAccounts,
+  id: g.id, installId: g.installId, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts == null ? null : g.maxAccounts, platforms: cleanPlatforms(g.platforms),
   status: g.status, currentPeriodEnd: g.currentPeriodEnd, complimentary: String(g.providerRef || '').startsWith('admin:'),
   note: String(g.providerRef || '').startsWith('admin:') ? String(g.providerRef).slice(6) : null, createdAt: g.createdAt, updatedAt: g.updatedAt
 });
