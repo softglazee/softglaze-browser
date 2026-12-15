@@ -1,0 +1,366 @@
+{
+  "nav": {
+    "team": "Nhóm"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "Nhóm",
+    "description": "Trao đổi về công việc ngay nơi có công việc. Tin nhắn được xem khi thành viên kia đăng nhập trên máy tính này.",
+    "loading": "Đang tải Team Hub..."
+  },
+  "tabs": {
+    "inbox": "Hộp thư đến",
+    "channels": "Kênh",
+    "direct": "Tin nhắn trực tiếp",
+    "tasks": "Công việc",
+    "announcements": "Thông báo",
+    "search": "Tìm kiếm"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub dành cho nhóm",
+      "body": "Trò chuyện với nhóm ngay cạnh hồ sơ bạn đang làm: thảo luận trên hồ sơ, proxy, nhóm và macro, tin nhắn riêng, kênh, công việc và ghi chú bàn giao ca. Gói của bạn có một chỗ. Nâng cấp lên Pro hoặc Enterprise và thêm thành viên để dùng.",
+      "action": "Xem các gói"
+    },
+    "no-member": {
+      "title": "Thêm thành viên để dùng Team Hub",
+      "body": "Team Hub cần ít nhất hai thành viên đăng nhập vào không gian làm việc này. Thêm thành viên ở trang Thành viên rồi quay lại.",
+      "action": "Mở Thành viên"
+    },
+    "super-admin": {
+      "title": "Đăng nhập với tư cách thành viên",
+      "body": "Team Hub dành cho thành viên của không gian làm việc. Hãy đăng nhập với tư cách thành viên để đọc và viết tin nhắn."
+    },
+    "off": {
+      "title": "Team Hub đang tắt",
+      "body": "Chủ sở hữu không gian làm việc đã tắt Team Hub. Chủ sở hữu (hoặc quản trị viên được đổi cài đặt) có thể bật lại trong Cài đặt."
+    },
+    "inactive": {
+      "title": "Team Hub không khả dụng",
+      "body": "Tài khoản này hiện không thể dùng Team Hub."
+    },
+    "no-permission": {
+      "title": "Trò chuyện Team Hub đang tắt với bạn",
+      "body": "Quản trị viên đã tắt trò chuyện cho tài khoản của bạn."
+    }
+  },
+  "unavailable": "Team Hub không có trong bản này.",
+  "common": {
+    "send": "Gửi",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "close": "Đóng",
+    "back": "Quay lại",
+    "retry": "Thử lại",
+    "loadOlder": "Tải tin nhắn cũ hơn",
+    "loading": "Đang tải...",
+    "today": "Hôm nay",
+    "me": "Bạn",
+    "former": "Cựu thành viên",
+    "inactiveMember": "đã bị tạm khóa",
+    "edited": "đã sửa",
+    "markAllRead": "Đánh dấu tất cả đã đọc",
+    "none": "Không có"
+  },
+  "roles": {
+    "OWNER": "Chủ sở hữu",
+    "ADMIN": "Quản trị",
+    "MANAGER": "Quản lý",
+    "OPERATOR": "Nhân viên"
+  },
+  "channels": {
+    "title": "Kênh",
+    "empty": "Chọn một kênh để đọc.",
+    "new": "Kênh mới",
+    "name": "Tên kênh",
+    "namePlaceholder": "ví dụ khởi động tài khoản",
+    "create": "Tạo kênh",
+    "archive": "Lưu trữ",
+    "restore": "Khôi phục",
+    "archived": "Đã lưu trữ",
+    "archivedNote": "Kênh này đã được lưu trữ. Chỉ đọc.",
+    "noMessages": "Chưa có tin nhắn. Hãy chào hỏi.",
+    "needsRole": "Chỉ chủ sở hữu và quản trị viên mới tạo được kênh.",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng"
+  },
+  "direct": {
+    "title": "Tin nhắn trực tiếp",
+    "start": "Tin nhắn mới",
+    "pickMember": "Chọn một thành viên",
+    "empty": "Chọn một cuộc trò chuyện hoặc bắt đầu cuộc mới.",
+    "noMessages": "Chưa có tin nhắn. Hãy chào hỏi.",
+    "ownerNotice": "Chủ sở hữu không gian làm việc của bạn có thể đọc các tin nhắn này",
+    "ownerNoticeSelf": "Là chủ sở hữu không gian làm việc, bạn có thể đọc mọi tin nhắn riêng. Mỗi thành viên đều thấy thông báo nói rõ điều này.",
+    "ownerView": "Chỉ đọc. Đây là cuộc trò chuyện giữa các thành viên khác.",
+    "othersTitle": "Cuộc trò chuyện của thành viên khác (chế độ chủ sở hữu)",
+    "suspended": "Thành viên này đang bị tạm khóa và không nhận được tin nhắn."
+  },
+  "thread": {
+    "title": "Thảo luận",
+    "button": "Thảo luận",
+    "buttonCount": "Thảo luận, {{count}} bình luận",
+    "about": "Về mục này: {{type}}",
+    "pinnedNote": "Ghi chú đã ghim",
+    "pinnedNoteHint": "Đây là trường ghi chú của hồ sơ.",
+    "editNote": "Sửa ghi chú",
+    "saveNote": "Lưu ghi chú",
+    "emptyNote": "Chưa có ghi chú.",
+    "empty": "Chưa có bình luận. Hãy bắt đầu thảo luận.",
+    "noAccess": "Bạn không có quyền truy cập mục này nên không xem được thảo luận của nó.",
+    "openTasks": "Công việc",
+    "types": {
+      "profile": "hồ sơ",
+      "proxy": "proxy",
+      "group": "nhóm",
+      "macro": "macro"
+    }
+  },
+  "composer": {
+    "placeholder": "Viết tin nhắn. Gõ @ để nhắc đến ai đó.",
+    "placeholderThread": "Bình luận về mục này ({{type}})...",
+    "attach": "Đính kèm ảnh",
+    "share": "Chia sẻ",
+    "shareProfile": "Chia sẻ hồ sơ...",
+    "shareProxy": "Chia sẻ proxy...",
+    "shareGroup": "Chia sẻ nhóm...",
+    "shareMacro": "Chia sẻ macro...",
+    "shareStartLink": "Chia sẻ liên kết khởi động...",
+    "shareUrl": "Chia sẻ một liên kết...",
+    "urlPlaceholder": "https://",
+    "add": "Thêm",
+    "searchItems": "Tìm kiếm...",
+    "noItems": "Không có gì để chia sẻ ở đây.",
+    "removeCard": "Gỡ",
+    "imageOnly": "Chỉ đính kèm được ảnh (PNG, JPEG, GIF, WebP) tối đa 10 MB.",
+    "tooLarge": "Ảnh đó lớn hơn 10 MB.",
+    "readOnly": "Bạn đọc được cuộc trò chuyện này nhưng không viết được.",
+    "archived": "Kênh này đã được lưu trữ.",
+    "sending": "Đang gửi...",
+    "mentionBlocked": "{{names}} không xem được mục này. Họ sẽ được báo là đã được nhắc đến và có thể xin quyền truy cập, nhưng sẽ không thấy tin nhắn của bạn.",
+    "sendAnyway": "Vẫn gửi",
+    "hint": "Enter để gửi, Shift+Enter để xuống dòng"
+  },
+  "secret": {
+    "title": "Tin nhắn này có vẻ chứa thông tin bí mật",
+    "body": "Đồng đội và chủ sở hữu có thể đọc tin nhắn. Hãy xóa thông tin bí mật hoặc thay bằng dấu che. Ứng dụng không bao giờ tự đưa mật khẩu và khóa đã lưu trong SoftGlaze vào tin nhắn.",
+    "kinds": {
+      "proxy": "một proxy có mật khẩu",
+      "password": "một mật khẩu",
+      "apiKey": "một khóa API hoặc token",
+      "twoFa": "một mã gốc 2FA",
+      "card": "một số thẻ",
+      "stored": "một mật khẩu hoặc khóa đã lưu trong SoftGlaze"
+    },
+    "mask": "Che đi",
+    "remove": "Xóa đi",
+    "edit": "Sửa tin nhắn"
+  },
+  "message": {
+    "edit": "Sửa",
+    "delete": "Xóa",
+    "hide": "Ẩn",
+    "unhide": "Hiện",
+    "saveEdit": "Lưu",
+    "confirmDelete": "Xóa tin nhắn này?",
+    "removedSelf": "Tin nhắn này đã bị xóa.",
+    "removedModerator": "Tin nhắn này đã bị người điều hành gỡ.",
+    "hiddenNote": "Bị người điều hành ẩn. Chỉ người điều hành thấy.",
+    "hiddenPlaceholder": "Tin nhắn này đã bị người điều hành ẩn.",
+    "windowEnds": "Bạn có thể sửa hoặc xóa tin nhắn của mình trong {{minutes}} phút.",
+    "image": "Ảnh",
+    "moderator": "Thao tác điều hành"
+  },
+  "card": {
+    "profile": "Hồ sơ",
+    "proxy": "Proxy",
+    "group": "Nhóm",
+    "macro": "Macro",
+    "startLink": "Liên kết khởi động",
+    "url": "Liên kết",
+    "noAccess": "Bạn không có quyền truy cập mục này ({{type}})",
+    "missing": "Mục này ({{type}}) không còn tồn tại",
+    "requestAccess": "Xin quyền truy cập",
+    "requested": "Đã gửi yêu cầu",
+    "requestSent": "Đã gửi yêu cầu tới chủ sở hữu và quản trị viên.",
+    "askAdmin": "Hãy hỏi chủ sở hữu hoặc quản trị viên.",
+    "copy": "Sao chép liên kết",
+    "copied": "Đã sao chép",
+    "open": "Mở"
+  },
+  "inbox": {
+    "title": "Hộp thư đến",
+    "empty": "Chưa có gì. Lượt nhắc, công việc giao cho bạn, ghi chú bàn giao, thông báo và yêu cầu truy cập sẽ hiện trong danh sách này.",
+    "unreadOnly": "Chỉ chưa đọc",
+    "filters": {
+      "all": "Tất cả",
+      "mention": "Lượt nhắc",
+      "task": "Công việc",
+      "handoff": "Bàn giao",
+      "announcement": "Thông báo",
+      "access_request": "Yêu cầu"
+    },
+    "mention": "{{name}} đã nhắc đến bạn",
+    "mentionBlocked": "{{name}} đã nhắc đến bạn ở một mục ({{type}}) bạn không xem được",
+    "mentionBlockedHint": "Bạn có thể xin quyền truy cập. Bạn sẽ không thấy tin nhắn.",
+    "task": "{{name}} đã giao cho bạn một công việc",
+    "handoff": "{{name}} đã để lại ghi chú bàn giao",
+    "announcement": "{{name}} đã đăng một thông báo",
+    "accessRequest": "{{name}} xin dùng một hồ sơ",
+    "accessDecision": "Yêu cầu của bạn đã được trả lời",
+    "approved": "Đã duyệt",
+    "denied": "Đã từ chối",
+    "pending": "Đang chờ",
+    "approve": "Duyệt",
+    "deny": "Từ chối",
+    "levelUse": "Được dùng",
+    "levelEdit": "Được sửa",
+    "removed": "Tin nhắn này đã bị gỡ.",
+    "open": "Mở",
+    "markRead": "Đánh dấu đã đọc",
+    "profile": "Hồ sơ: {{title}}"
+  },
+  "tasks": {
+    "title": "Công việc",
+    "mine": "Việc của tôi",
+    "created": "Tôi đã giao",
+    "all": "Mọi thứ tôi thấy được",
+    "new": "Công việc mới",
+    "titlePlaceholder": "Cần làm gì?",
+    "assignee": "Giao cho",
+    "due": "Hạn",
+    "noDue": "Không có hạn",
+    "overdue": "Quá hạn",
+    "status": {
+      "todo": "Cần làm",
+      "doing": "Đang làm",
+      "done": "Xong"
+    },
+    "empty": "Không có công việc nào ở đây.",
+    "add": "Thêm công việc",
+    "delete": "Xóa công việc",
+    "readyMade": "Danh sách có sẵn",
+    "readyMadeHint": "Thêm các bước bên dưới thành các công việc riêng.",
+    "assignOthersOff": "Bạn có thể tự giao việc cho mình. Giao cho người khác cần quyền giao công việc.",
+    "about": "Về",
+    "noSubject": "Không có hồ sơ hay mục nào",
+    "lists": {
+      "warmup": {
+        "name": "Khởi động tài khoản",
+        "step1": "Mở hồ sơ và đăng nhập",
+        "step2": "Duyệt vài trang web bình thường trong 10 phút",
+        "step3": "Thích hoặc theo dõi vài tài khoản",
+        "step4": "Quay lại vào ngày mai và lặp lại"
+      },
+      "verify": {
+        "name": "Xác minh tài khoản",
+        "step1": "Xem mã trong hộp thư email",
+        "step2": "Nhập mã xác minh",
+        "step3": "Thêm số điện thoại nếu được hỏi",
+        "step4": "Xác nhận tài khoản đang hoạt động"
+      },
+      "appeal": {
+        "name": "Khiếu nại",
+        "step1": "Mở thông báo và lưu ảnh chụp màn hình",
+        "step2": "Viết một đơn khiếu nại ngắn, lịch sự",
+        "step3": "Gửi đơn khiếu nại",
+        "step4": "Kiểm tra phản hồi sau 48 giờ"
+      },
+      "replaceProxy": {
+        "name": "Thay proxy",
+        "step1": "Chọn proxy mới từ kho",
+        "step2": "Gán cho hồ sơ",
+        "step3": "Chạy kiểm tra khi khởi chạy",
+        "step4": "Gỡ proxy cũ nếu không dùng nữa"
+      }
+    },
+    "doneToast": "Công việc đã xong"
+  },
+  "announcements": {
+    "title": "Thông báo",
+    "empty": "Chưa có thông báo.",
+    "new": "Thông báo mới",
+    "placeholder": "Viết điều mọi người nên đọc...",
+    "requireAck": "Yêu cầu mọi người xác nhận đã đọc",
+    "post": "Đăng cho mọi người",
+    "ack": "Tôi đã đọc",
+    "acked": "Bạn đã đọc",
+    "readers": "Ai đã đọc",
+    "readCount": "{{count}} người đã đọc",
+    "read": "Đã đọc",
+    "notRead": "Chưa",
+    "pinned": "Đã ghim",
+    "pin": "Ghim",
+    "unpin": "Bỏ ghim",
+    "ownerOnly": "Chỉ chủ sở hữu và quản trị viên mới đăng được thông báo."
+  },
+  "handoff": {
+    "leaveTitle": "Để lại ghi chú bàn giao",
+    "leaveBody": "Cho người sau biết việc gì đang mở, cần để ý gì và liên quan đến hồ sơ nào. Họ sẽ thấy khi đăng nhập.",
+    "placeholder": "Ví dụ: Cửa hàng A đang khởi động, đừng mở trước 15 giờ.",
+    "send": "Để lại ghi chú và đăng xuất",
+    "skip": "Đăng xuất không để ghi chú",
+    "readTitle": "Ghi chú bàn giao dành cho bạn",
+    "readBody": "Ghi chú của những người làm trước bạn.",
+    "gotIt": "Đã hiểu",
+    "from": "Từ {{name}}"
+  },
+  "search": {
+    "placeholder": "Tìm tin nhắn, thảo luận và công việc",
+    "member": "Từ",
+    "anyone": "Bất kỳ ai",
+    "channel": "Trong",
+    "anywhere": "Mọi nơi",
+    "from": "Từ ngày",
+    "to": "Đến ngày",
+    "hasLink": "Có liên kết",
+    "messages": "Tin nhắn",
+    "tasks": "Công việc",
+    "empty": "Không có kết quả.",
+    "typeMore": "Gõ ít nhất 2 chữ cái hoặc chọn một bộ lọc.",
+    "inChannel": "#{{name}}",
+    "inDirect": "Tin nhắn riêng",
+    "inThread": "Thảo luận: {{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "Trò chuyện, thảo luận, công việc và ghi chú bàn giao cho nhóm của bạn.",
+    "enabled": "Team Hub đang bật",
+    "enabledHint": "Tắt để ẩn trò chuyện với mọi người. Không có gì bị xóa.",
+    "retention": "Giữ tin nhắn",
+    "retentionForever": "Mãi mãi (mặc định)",
+    "retention365": "365 ngày",
+    "retention90": "90 ngày",
+    "retention30": "30 ngày",
+    "retentionHint": "Tin nhắn cũ hơn và ảnh của chúng sẽ bị xóa. Thông báo đã ghim được giữ lại.",
+    "creators": "Ai được tạo kênh",
+    "creatorsAdmins": "Chủ sở hữu và quản trị viên",
+    "creatorsManagers": "Chủ sở hữu, quản trị viên và quản lý",
+    "editWindow": "Sửa hoặc xóa tin nhắn của mình trong (phút)",
+    "editWindowHint": "Người điều hành có thể gỡ tin nhắn bất cứ lúc nào. Việc gỡ được ghi lại mà không kèm nội dung.",
+    "notifications": "Thông báo Windows cho tin nhắn mới khi SoftGlaze chạy nền",
+    "ownerNotice": "Chủ sở hữu không gian làm việc có thể đọc tin nhắn riêng. Thông báo này hiện trên mọi màn hình tin nhắn riêng và không thể tắt.",
+    "readOnly": "Chỉ chủ sở hữu, hoặc quản trị viên được đổi cài đặt không gian làm việc, mới thay đổi được các mục này.",
+    "saved": "Đã lưu"
+  },
+  "errors": {
+    "load": "Không tải được Team Hub.",
+    "send": "Không gửi được tin nhắn.",
+    "generic": "Đã xảy ra lỗi.",
+    "FORBIDDEN": "Bạn không được phép làm việc này.",
+    "NO_ACCESS": "Bạn không có quyền truy cập mục này.",
+    "NOT_FOUND": "Mục đó không còn nữa.",
+    "EDIT_WINDOW": "Đã hết thời gian để thay đổi tin nhắn này.",
+    "ARCHIVED": "Kênh này đã được lưu trữ.",
+    "RECIPIENT_INACTIVE": "Thành viên này hiện không nhận được tin nhắn.",
+    "NO_APPROVER": "Không chủ sở hữu hay quản trị viên nào chia sẻ được hồ sơ này. Hãy hỏi người sở hữu nó.",
+    "TOO_LARGE": "Ảnh đó lớn hơn 10 MB.",
+    "DUPLICATE": "Đã có kênh với tên này.",
+    "PLAN_REQUIRED": "Team Hub cần gói có nhiều hơn một chỗ."
+  },
+  "perm": {
+    "chatOff": "Trò chuyện Team Hub đang tắt cho tài khoản của bạn.",
+    "needsRole": "Cần vai trò {{role}}."
+  }
+}

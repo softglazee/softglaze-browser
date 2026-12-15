@@ -276,6 +276,18 @@ export const softglazeApi = {
     setInstructions: (id, instructions) => getSoftglazeApi().members.setInstructions(id, instructions),
     setStatus: (payload) => getSoftglazeApi().members.setStatus(payload)
   },
+  // Team Hub (chat, threads, tasks, inbox). An older preload has no teamHub: calls reject instead of throwing.
+  teamHub: {
+    call: (op, args) => {
+      const m = window.softglaze && window.softglaze.teamHub;
+      if (!m) return Promise.reject(Object.assign(new Error('Team Hub is not available in this build.'), { code: 'TEAM_UNAVAILABLE' }));
+      try { return Promise.resolve(m.call(op, args)); } catch (e) { return Promise.reject(e); }
+    },
+    onEvent: (callback) => {
+      const m = window.softglaze && window.softglaze.teamHub;
+      return m && m.onEvent ? m.onEvent(callback) : () => {};
+    }
+  },
   team: {
     activity: (limit) => getSoftglazeApi().team.activity(limit),
     reassignProfiles: (payload) => getSoftglazeApi().team.reassignProfiles(payload),

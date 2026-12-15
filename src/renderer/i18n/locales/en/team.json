@@ -1,0 +1,366 @@
+{
+  "nav": {
+    "team": "Team"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "Team",
+    "description": "Talk about the work where the work is. Messages are seen when the other member signs in on this computer.",
+    "loading": "Loading Team Hub..."
+  },
+  "tabs": {
+    "inbox": "Inbox",
+    "channels": "Channels",
+    "direct": "Direct messages",
+    "tasks": "Tasks",
+    "announcements": "Announcements",
+    "search": "Search"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub is for teams",
+      "body": "Talk to your team next to the profile you are working on: discussion threads on profiles, proxies, groups and macros, private messages, channels, tasks and shift handoff notes. Your plan has one seat. Upgrade to Pro or Enterprise and add members to use it.",
+      "action": "See plans"
+    },
+    "no-member": {
+      "title": "Add team members to use Team Hub",
+      "body": "Team Hub needs at least two members who sign in to this workspace. Add members on the Members page, then come back.",
+      "action": "Open Members"
+    },
+    "super-admin": {
+      "title": "Sign in as a member",
+      "body": "Team Hub is for workspace members. Sign in as a member to read and write messages."
+    },
+    "off": {
+      "title": "Team Hub is turned off",
+      "body": "The workspace Owner turned Team Hub off. An Owner (or an Admin who may change settings) can turn it on in Settings."
+    },
+    "inactive": {
+      "title": "Team Hub is not available",
+      "body": "This account cannot use Team Hub right now."
+    },
+    "no-permission": {
+      "title": "Team Hub chat is off for you",
+      "body": "An administrator turned off chat for your account."
+    }
+  },
+  "unavailable": "Team Hub is not available in this build.",
+  "common": {
+    "send": "Send",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "back": "Back",
+    "retry": "Try again",
+    "loadOlder": "Load older messages",
+    "loading": "Loading...",
+    "today": "Today",
+    "me": "You",
+    "former": "Former member",
+    "inactiveMember": "suspended",
+    "edited": "edited",
+    "markAllRead": "Mark all as read",
+    "none": "None"
+  },
+  "roles": {
+    "OWNER": "Owner",
+    "ADMIN": "Admin",
+    "MANAGER": "Manager",
+    "OPERATOR": "Operator"
+  },
+  "channels": {
+    "title": "Channels",
+    "empty": "Pick a channel to read it.",
+    "new": "New channel",
+    "name": "Channel name",
+    "namePlaceholder": "for example warm-ups",
+    "create": "Create channel",
+    "archive": "Archive",
+    "restore": "Restore",
+    "archived": "Archived",
+    "archivedNote": "This channel is archived. It is read only.",
+    "noMessages": "No messages yet. Say hello.",
+    "needsRole": "Only the Owner and Admins can create channels.",
+    "mute": "Mute",
+    "unmute": "Unmute"
+  },
+  "direct": {
+    "title": "Direct messages",
+    "start": "New message",
+    "pickMember": "Choose a member",
+    "empty": "Pick a conversation, or start a new one.",
+    "noMessages": "No messages yet. Say hello.",
+    "ownerNotice": "Your workspace Owner can read these messages",
+    "ownerNoticeSelf": "As the workspace Owner you can read all private messages. Every member sees a notice that says so.",
+    "ownerView": "Read only. This is a conversation between other members.",
+    "othersTitle": "Other members' conversations (Owner view)",
+    "suspended": "This member is suspended and cannot receive messages."
+  },
+  "thread": {
+    "title": "Discuss",
+    "button": "Discuss",
+    "buttonCount": "Discuss, {{count}} comments",
+    "about": "About this {{type}}",
+    "pinnedNote": "Pinned note",
+    "pinnedNoteHint": "This is the profile's notes field.",
+    "editNote": "Edit note",
+    "saveNote": "Save note",
+    "emptyNote": "No note yet.",
+    "empty": "No comments yet. Start the discussion.",
+    "noAccess": "You do not have access to this item, so you cannot see its discussion.",
+    "openTasks": "Tasks",
+    "types": {
+      "profile": "profile",
+      "proxy": "proxy",
+      "group": "group",
+      "macro": "macro"
+    }
+  },
+  "composer": {
+    "placeholder": "Write a message. Type @ to mention someone.",
+    "placeholderThread": "Comment on this {{type}}...",
+    "attach": "Attach an image",
+    "share": "Share",
+    "shareProfile": "Share profile...",
+    "shareProxy": "Share proxy...",
+    "shareGroup": "Share group...",
+    "shareMacro": "Share macro...",
+    "shareStartLink": "Share start link...",
+    "shareUrl": "Share a link...",
+    "urlPlaceholder": "https://",
+    "add": "Add",
+    "searchItems": "Search...",
+    "noItems": "Nothing to share here.",
+    "removeCard": "Remove",
+    "imageOnly": "Only images (PNG, JPEG, GIF, WebP) up to 10 MB can be attached.",
+    "tooLarge": "That image is larger than 10 MB.",
+    "readOnly": "You can read this conversation but not write in it.",
+    "archived": "This channel is archived.",
+    "sending": "Sending...",
+    "mentionBlocked": "{{names}} cannot see this item. They will be told they were mentioned and can ask for access, but they will not see your message.",
+    "sendAnyway": "Send anyway",
+    "hint": "Enter sends, Shift+Enter adds a line"
+  },
+  "secret": {
+    "title": "This message looks like it contains a secret",
+    "body": "Teammates and the Owner can read messages. Remove the secret, or replace it with a mask. Passwords and keys already stored in SoftGlaze are never put into messages by the app itself.",
+    "kinds": {
+      "proxy": "a proxy with a password",
+      "password": "a password",
+      "apiKey": "an API key or token",
+      "twoFa": "a 2FA seed",
+      "card": "a card number",
+      "stored": "a password or key saved in SoftGlaze"
+    },
+    "mask": "Mask it",
+    "remove": "Remove it",
+    "edit": "Edit message"
+  },
+  "message": {
+    "edit": "Edit",
+    "delete": "Delete",
+    "hide": "Hide",
+    "unhide": "Unhide",
+    "saveEdit": "Save",
+    "confirmDelete": "Delete this message?",
+    "removedSelf": "This message was deleted.",
+    "removedModerator": "This message was removed by a moderator.",
+    "hiddenNote": "Hidden by a moderator. Only moderators see it.",
+    "hiddenPlaceholder": "This message was hidden by a moderator.",
+    "windowEnds": "You can edit or delete your own messages for {{minutes}} minutes.",
+    "image": "Image",
+    "moderator": "Moderator action"
+  },
+  "card": {
+    "profile": "Profile",
+    "proxy": "Proxy",
+    "group": "Group",
+    "macro": "Macro",
+    "startLink": "Start link",
+    "url": "Link",
+    "noAccess": "You don't have access to this {{type}}",
+    "missing": "This {{type}} no longer exists",
+    "requestAccess": "Request access",
+    "requested": "Request sent",
+    "requestSent": "Request sent to the Owner and Admins.",
+    "askAdmin": "Ask an Owner or Admin.",
+    "copy": "Copy link",
+    "copied": "Copied",
+    "open": "Open"
+  },
+  "inbox": {
+    "title": "Inbox",
+    "empty": "Nothing here. Mentions, tasks assigned to you, handoff notes, announcements and access requests show up in this list.",
+    "unreadOnly": "Unread only",
+    "filters": {
+      "all": "All",
+      "mention": "Mentions",
+      "task": "Tasks",
+      "handoff": "Handoff",
+      "announcement": "Announcements",
+      "access_request": "Requests"
+    },
+    "mention": "{{name}} mentioned you",
+    "mentionBlocked": "{{name}} mentioned you on a {{type}} you can't see",
+    "mentionBlockedHint": "You can ask for access. You will not see the message.",
+    "task": "{{name}} gave you a task",
+    "handoff": "{{name}} left a handoff note",
+    "announcement": "{{name}} posted an announcement",
+    "accessRequest": "{{name}} asks to use a profile",
+    "accessDecision": "Your request was answered",
+    "approved": "Approved",
+    "denied": "Denied",
+    "pending": "Waiting",
+    "approve": "Approve",
+    "deny": "Deny",
+    "levelUse": "Can use",
+    "levelEdit": "Can edit",
+    "removed": "This message was removed.",
+    "open": "Open",
+    "markRead": "Mark as read",
+    "profile": "Profile: {{title}}"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "mine": "My tasks",
+    "created": "Given by me",
+    "all": "Everything I can see",
+    "new": "New task",
+    "titlePlaceholder": "What needs doing?",
+    "assignee": "Assigned to",
+    "due": "Due",
+    "noDue": "No due date",
+    "overdue": "Overdue",
+    "status": {
+      "todo": "To do",
+      "doing": "Doing",
+      "done": "Done"
+    },
+    "empty": "No tasks here.",
+    "add": "Add task",
+    "delete": "Delete task",
+    "readyMade": "Ready-made lists",
+    "readyMadeHint": "Adds the steps below as separate tasks.",
+    "assignOthersOff": "You can give tasks to yourself. Giving tasks to others needs the Assign tasks permission.",
+    "about": "About",
+    "noSubject": "No profile or item",
+    "lists": {
+      "warmup": {
+        "name": "Warm up",
+        "step1": "Open the profile and log in",
+        "step2": "Browse a few normal sites for 10 minutes",
+        "step3": "Like or follow a few accounts",
+        "step4": "Come back tomorrow and repeat"
+      },
+      "verify": {
+        "name": "Verify account",
+        "step1": "Check the email inbox for the code",
+        "step2": "Enter the verification code",
+        "step3": "Add the phone number if asked",
+        "step4": "Confirm the account is active"
+      },
+      "appeal": {
+        "name": "Appeal",
+        "step1": "Open the notice and save a screenshot",
+        "step2": "Write a short, polite appeal",
+        "step3": "Send the appeal",
+        "step4": "Check for the answer in 48 hours"
+      },
+      "replaceProxy": {
+        "name": "Replace proxy",
+        "step1": "Pick a new proxy from the pool",
+        "step2": "Assign it to the profile",
+        "step3": "Run the launch check",
+        "step4": "Remove the old proxy if it is finished"
+      }
+    },
+    "doneToast": "Task done"
+  },
+  "announcements": {
+    "title": "Announcements",
+    "empty": "No announcements yet.",
+    "new": "New announcement",
+    "placeholder": "Write something everyone should read...",
+    "requireAck": "Ask everyone to confirm they read it",
+    "post": "Post to everyone",
+    "ack": "I have read this",
+    "acked": "You have read this",
+    "readers": "Who has read it",
+    "readCount": "{{count}} read",
+    "read": "Read",
+    "notRead": "Not yet",
+    "pinned": "Pinned",
+    "pin": "Pin",
+    "unpin": "Unpin",
+    "ownerOnly": "Only the Owner and Admins can post announcements."
+  },
+  "handoff": {
+    "leaveTitle": "Leave a handoff note",
+    "leaveBody": "Tell the next person what is open, what to watch, and which profiles it is about. They see it when they sign in.",
+    "placeholder": "For example: Shop A is warming up, don't launch it before 3 pm.",
+    "send": "Leave note and sign out",
+    "skip": "Sign out without a note",
+    "readTitle": "Handoff notes for you",
+    "readBody": "Notes left by the people who worked before you.",
+    "gotIt": "Got it",
+    "from": "From {{name}}"
+  },
+  "search": {
+    "placeholder": "Search messages, discussions and tasks",
+    "member": "From",
+    "anyone": "Anyone",
+    "channel": "In",
+    "anywhere": "Anywhere",
+    "from": "From date",
+    "to": "To date",
+    "hasLink": "Has a link",
+    "messages": "Messages",
+    "tasks": "Tasks",
+    "empty": "No results.",
+    "typeMore": "Type at least 2 letters, or choose a filter.",
+    "inChannel": "#{{name}}",
+    "inDirect": "Private message",
+    "inThread": "Discussion: {{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "Chat, discussion threads, tasks and handoff notes for your team.",
+    "enabled": "Team Hub is on",
+    "enabledHint": "Turn it off to hide chat for everyone. Nothing is deleted.",
+    "retention": "Keep messages",
+    "retentionForever": "Forever (default)",
+    "retention365": "365 days",
+    "retention90": "90 days",
+    "retention30": "30 days",
+    "retentionHint": "Older messages and their images are deleted. Pinned announcements stay.",
+    "creators": "Who can create channels",
+    "creatorsAdmins": "Owner and Admins",
+    "creatorsManagers": "Owner, Admins and Managers",
+    "editWindow": "Edit or delete own messages for (minutes)",
+    "editWindowHint": "Moderators can remove messages at any time. Their removals are logged without the text.",
+    "notifications": "Windows notification for new messages when SoftGlaze is in the background",
+    "ownerNotice": "Your workspace Owner can read private messages. This notice is shown on every private message screen and cannot be turned off.",
+    "readOnly": "Only the Owner, or an Admin who may change workspace settings, can change these.",
+    "saved": "Saved"
+  },
+  "errors": {
+    "load": "Could not load Team Hub.",
+    "send": "Could not send the message.",
+    "generic": "Something went wrong.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "NO_ACCESS": "You do not have access to this item.",
+    "NOT_FOUND": "That no longer exists.",
+    "EDIT_WINDOW": "The time to change this message has passed.",
+    "ARCHIVED": "This channel is archived.",
+    "RECIPIENT_INACTIVE": "This member cannot receive messages right now.",
+    "NO_APPROVER": "No Owner or Admin can share this profile. Ask the person who owns it.",
+    "TOO_LARGE": "That image is larger than 10 MB.",
+    "DUPLICATE": "A channel with this name already exists.",
+    "PLAN_REQUIRED": "Team Hub needs a plan with more than one seat."
+  },
+  "perm": {
+    "chatOff": "Team Hub chat is turned off for your account.",
+    "needsRole": "Needs the {{role}} role."
+  }
+}

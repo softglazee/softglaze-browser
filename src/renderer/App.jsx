@@ -30,6 +30,7 @@ const ProviderStatusPage = lazy(() => import('@/pages/ProviderStatusPage.jsx'));
 const AiPage = lazy(() => import('@/pages/AiPage.jsx'));
 const SocialPage = lazy(() => import('@/pages/SocialPage.jsx'));
 const AddonsPage = lazy(() => import('@/pages/AddonsPage.jsx'));
+const TeamPage = lazy(() => import('@/pages/TeamPage.jsx'));
 const ToolsHubPage = lazy(() => import('@/pages/tools/ToolsHubPage.jsx'));
 const ProfileTestPage = lazy(() => import('@/pages/tools/ProfileTestPage.jsx'));
 const ProxyConverterPage = lazy(() => import('@/pages/tools/ProxyConverterPage.jsx'));
@@ -83,6 +84,7 @@ export default function App() {
                   <Route path="/tools/username-builder" element={<UsernameBuilderPage />} />
                   <Route path="/tools/profile-csv" element={<ProfileCsvPage />} />
                   <Route path="/automation" element={<AutomationPage />} />
+                  <Route path="/team" element={<FeatureRoute feature="team"><TeamPage /></FeatureRoute>} />
                   <Route path="/members" element={<FeatureRoute feature="members"><MembersPage /></FeatureRoute>} />
                   <Route path="/account" element={<AccountSettingsPage />} />
                   <Route path="/billing" element={<BillingPage />} />

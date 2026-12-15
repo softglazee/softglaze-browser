@@ -24,7 +24,12 @@ export const ACTION_MIN_RANK = Object.freeze({
   'settings.manage': 3,
   'vault.manage': 4,
   'members.manage': 3,
-  'members.delete': 4
+  'members.delete': 4,
+  'chat.use': 1,
+  'chat.channels': 2,
+  'chat.announce': 3,
+  'chat.moderate': 3,
+  'tasks.assign': 2
 });
 const ROLE_OF_RANK = Object.freeze({ 1: 'OPERATOR', 2: 'MANAGER', 3: 'ADMIN', 4: 'OWNER' });
 

@@ -1,0 +1,366 @@
+{
+  "nav": {
+    "team": "團隊"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "團隊",
+    "description": "在工作所在的地方討論工作。其他成員在這台電腦上登入後即可看到訊息。",
+    "loading": "正在載入 Team Hub..."
+  },
+  "tabs": {
+    "inbox": "收件匣",
+    "channels": "頻道",
+    "direct": "私訊",
+    "tasks": "任務",
+    "announcements": "公告",
+    "search": "搜尋"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub 為團隊而設",
+      "body": "就在你正在處理的設定檔旁與團隊交流：針對設定檔、代理、群組和巨集的討論、私訊、頻道、任務，以及交接班備忘。你的方案只有一個席位。升級到 Pro 或 Enterprise 並新增成員即可使用。",
+      "action": "查看方案"
+    },
+    "no-member": {
+      "title": "新增成員以使用 Team Hub",
+      "body": "Team Hub 需要至少兩位登入此工作區的成員。請在「成員」頁面新增成員，然後返回。",
+      "action": "開啟成員頁面"
+    },
+    "super-admin": {
+      "title": "請以成員身分登入",
+      "body": "Team Hub 供工作區成員使用。請以成員身分登入以閱讀和傳送訊息。"
+    },
+    "off": {
+      "title": "Team Hub 已關閉",
+      "body": "工作區擁有者已關閉 Team Hub。擁有者（或有權變更設定的管理員）可在設定中重新開啟。"
+    },
+    "inactive": {
+      "title": "Team Hub 無法使用",
+      "body": "此帳戶目前無法使用 Team Hub。"
+    },
+    "no-permission": {
+      "title": "Team Hub 聊天已對你關閉",
+      "body": "管理員已關閉你帳戶的聊天功能。"
+    }
+  },
+  "unavailable": "此版本不提供 Team Hub。",
+  "common": {
+    "send": "傳送",
+    "cancel": "取消",
+    "save": "儲存",
+    "close": "關閉",
+    "back": "返回",
+    "retry": "重試",
+    "loadOlder": "載入較舊的訊息",
+    "loading": "載入中...",
+    "today": "今天",
+    "me": "你",
+    "former": "前成員",
+    "inactiveMember": "已停用",
+    "edited": "已編輯",
+    "markAllRead": "全部標為已讀",
+    "none": "無"
+  },
+  "roles": {
+    "OWNER": "擁有者",
+    "ADMIN": "管理員",
+    "MANAGER": "經理",
+    "OPERATOR": "操作員"
+  },
+  "channels": {
+    "title": "頻道",
+    "empty": "選擇一個頻道來閱讀。",
+    "new": "新增頻道",
+    "name": "頻道名稱",
+    "namePlaceholder": "例如：養號",
+    "create": "建立頻道",
+    "archive": "封存",
+    "restore": "還原",
+    "archived": "已封存",
+    "archivedNote": "此頻道已封存，只能閱讀。",
+    "noMessages": "還沒有訊息。打個招呼吧。",
+    "needsRole": "只有擁有者和管理員可以建立頻道。",
+    "mute": "靜音",
+    "unmute": "取消靜音"
+  },
+  "direct": {
+    "title": "私訊",
+    "start": "新訊息",
+    "pickMember": "選擇成員",
+    "empty": "選擇一個對話，或開始新的對話。",
+    "noMessages": "還沒有訊息。打個招呼吧。",
+    "ownerNotice": "你的工作區擁有者可以閱讀這些訊息",
+    "ownerNoticeSelf": "身為工作區擁有者，你可以閱讀所有私訊。每位成員都會看到說明這一點的提示。",
+    "ownerView": "唯讀。這是其他成員之間的對話。",
+    "othersTitle": "其他成員的對話（擁有者檢視）",
+    "suspended": "此成員已停用，無法接收訊息。"
+  },
+  "thread": {
+    "title": "討論",
+    "button": "討論",
+    "buttonCount": "討論，{{count}} 則留言",
+    "about": "關於此項目：{{type}}",
+    "pinnedNote": "置頂備註",
+    "pinnedNoteHint": "這是設定檔的備註欄位。",
+    "editNote": "編輯備註",
+    "saveNote": "儲存備註",
+    "emptyNote": "還沒有備註。",
+    "empty": "還沒有留言。開始討論吧。",
+    "noAccess": "你沒有此項目的存取權限，因此看不到它的討論。",
+    "openTasks": "任務",
+    "types": {
+      "profile": "設定檔",
+      "proxy": "代理",
+      "group": "群組",
+      "macro": "巨集"
+    }
+  },
+  "composer": {
+    "placeholder": "輸入訊息。輸入 @ 可提及某人。",
+    "placeholderThread": "對此項目（{{type}}）留言...",
+    "attach": "附加圖片",
+    "share": "分享",
+    "shareProfile": "分享設定檔...",
+    "shareProxy": "分享代理...",
+    "shareGroup": "分享群組...",
+    "shareMacro": "分享巨集...",
+    "shareStartLink": "分享起始連結...",
+    "shareUrl": "分享連結...",
+    "urlPlaceholder": "https://",
+    "add": "新增",
+    "searchItems": "搜尋...",
+    "noItems": "這裡沒有可分享的內容。",
+    "removeCard": "移除",
+    "imageOnly": "只能附加圖片（PNG、JPEG、GIF、WebP），大小不超過 10 MB。",
+    "tooLarge": "該圖片超過 10 MB。",
+    "readOnly": "你可以閱讀此對話，但不能在其中發言。",
+    "archived": "此頻道已封存。",
+    "sending": "傳送中...",
+    "mentionBlocked": "{{names}} 看不到此項目。對方會收到被提及的通知並可申請存取，但看不到你的訊息。",
+    "sendAnyway": "仍然傳送",
+    "hint": "Enter 傳送，Shift+Enter 換行"
+  },
+  "secret": {
+    "title": "此訊息似乎包含機密資訊",
+    "body": "隊友和擁有者都能閱讀訊息。請刪除機密資訊，或以遮罩取代。應用程式絕不會自行把儲存在 SoftGlaze 中的密碼和金鑰放進訊息。",
+    "kinds": {
+      "proxy": "附密碼的代理",
+      "password": "密碼",
+      "apiKey": "API 金鑰或權杖",
+      "twoFa": "2FA 金鑰",
+      "card": "信用卡號",
+      "stored": "儲存在 SoftGlaze 中的密碼或金鑰"
+    },
+    "mask": "遮蓋",
+    "remove": "刪除",
+    "edit": "編輯訊息"
+  },
+  "message": {
+    "edit": "編輯",
+    "delete": "刪除",
+    "hide": "隱藏",
+    "unhide": "取消隱藏",
+    "saveEdit": "儲存",
+    "confirmDelete": "要刪除這則訊息嗎？",
+    "removedSelf": "此訊息已被刪除。",
+    "removedModerator": "此訊息已被版主移除。",
+    "hiddenNote": "已被版主隱藏。只有版主看得到。",
+    "hiddenPlaceholder": "此訊息已被版主隱藏。",
+    "windowEnds": "你可以在 {{minutes}} 分鐘內編輯或刪除自己的訊息。",
+    "image": "圖片",
+    "moderator": "版主操作"
+  },
+  "card": {
+    "profile": "設定檔",
+    "proxy": "代理",
+    "group": "群組",
+    "macro": "巨集",
+    "startLink": "起始連結",
+    "url": "連結",
+    "noAccess": "你沒有此項目（{{type}}）的存取權限",
+    "missing": "此項目（{{type}}）已不存在",
+    "requestAccess": "申請存取",
+    "requested": "已送出申請",
+    "requestSent": "申請已送給擁有者和管理員。",
+    "askAdmin": "請詢問擁有者或管理員。",
+    "copy": "複製連結",
+    "copied": "已複製",
+    "open": "開啟"
+  },
+  "inbox": {
+    "title": "收件匣",
+    "empty": "這裡還沒有內容。提及、指派給你的任務、交接備忘、公告和存取申請都會出現在此清單中。",
+    "unreadOnly": "僅未讀",
+    "filters": {
+      "all": "全部",
+      "mention": "提及",
+      "task": "任務",
+      "handoff": "交接",
+      "announcement": "公告",
+      "access_request": "申請"
+    },
+    "mention": "{{name}} 提及了你",
+    "mentionBlocked": "{{name}} 在你看不到的項目（{{type}}）上提及了你",
+    "mentionBlockedHint": "你可以申請存取。你不會看到該訊息。",
+    "task": "{{name}} 指派了任務給你",
+    "handoff": "{{name}} 留下了交接備忘",
+    "announcement": "{{name}} 發布了公告",
+    "accessRequest": "{{name}} 申請使用一個設定檔",
+    "accessDecision": "你的申請已有回覆",
+    "approved": "已核准",
+    "denied": "已拒絕",
+    "pending": "等待中",
+    "approve": "核准",
+    "deny": "拒絕",
+    "levelUse": "可使用",
+    "levelEdit": "可編輯",
+    "removed": "此訊息已被移除。",
+    "open": "開啟",
+    "markRead": "標為已讀",
+    "profile": "設定檔：{{title}}"
+  },
+  "tasks": {
+    "title": "任務",
+    "mine": "我的任務",
+    "created": "我指派的",
+    "all": "我看得到的全部",
+    "new": "新任務",
+    "titlePlaceholder": "要做什麼？",
+    "assignee": "負責人",
+    "due": "截止",
+    "noDue": "無截止日期",
+    "overdue": "已逾期",
+    "status": {
+      "todo": "待辦",
+      "doing": "進行中",
+      "done": "已完成"
+    },
+    "empty": "這裡沒有任務。",
+    "add": "新增任務",
+    "delete": "刪除任務",
+    "readyMade": "現成清單",
+    "readyMadeHint": "把下方的步驟新增為個別任務。",
+    "assignOthersOff": "你可以指派任務給自己。指派給他人需要「指派任務」權限。",
+    "about": "關於",
+    "noSubject": "無設定檔或項目",
+    "lists": {
+      "warmup": {
+        "name": "養號",
+        "step1": "開啟設定檔並登入",
+        "step2": "瀏覽幾個一般網站 10 分鐘",
+        "step3": "對幾個帳號按讚或追蹤",
+        "step4": "明天再來並重複"
+      },
+      "verify": {
+        "name": "驗證帳號",
+        "step1": "到信箱查看驗證碼",
+        "step2": "輸入驗證碼",
+        "step3": "如被要求，新增手機號碼",
+        "step4": "確認帳號處於啟用狀態"
+      },
+      "appeal": {
+        "name": "申訴",
+        "step1": "開啟通知並儲存螢幕截圖",
+        "step2": "寫一份簡短、有禮貌的申訴",
+        "step3": "送出申訴",
+        "step4": "48 小時後查看回覆"
+      },
+      "replaceProxy": {
+        "name": "更換代理",
+        "step1": "從代理池中選一個新代理",
+        "step2": "把它指派給設定檔",
+        "step3": "執行啟動檢查",
+        "step4": "若不再使用，移除舊代理"
+      }
+    },
+    "doneToast": "任務已完成"
+  },
+  "announcements": {
+    "title": "公告",
+    "empty": "還沒有公告。",
+    "new": "新公告",
+    "placeholder": "寫點所有人都該讀的內容...",
+    "requireAck": "要求所有人確認已閱讀",
+    "post": "發布給所有人",
+    "ack": "我已閱讀",
+    "acked": "你已閱讀",
+    "readers": "誰已閱讀",
+    "readCount": "{{count}} 人已讀",
+    "read": "已讀",
+    "notRead": "未讀",
+    "pinned": "已置頂",
+    "pin": "置頂",
+    "unpin": "取消置頂",
+    "ownerOnly": "只有擁有者和管理員可以發布公告。"
+  },
+  "handoff": {
+    "leaveTitle": "留下交接備忘",
+    "leaveBody": "告訴下一位同事哪些事還沒完、要留意什麼、涉及哪些設定檔。對方登入時會看到。",
+    "placeholder": "例如：店鋪 A 正在養號，15 點前不要啟動。",
+    "send": "留言並登出",
+    "skip": "不留言直接登出",
+    "readTitle": "給你的交接備忘",
+    "readBody": "先前工作的同事留下的備忘。",
+    "gotIt": "知道了",
+    "from": "來自 {{name}}"
+  },
+  "search": {
+    "placeholder": "搜尋訊息、討論和任務",
+    "member": "傳送者",
+    "anyone": "任何人",
+    "channel": "位置",
+    "anywhere": "任何位置",
+    "from": "起始日期",
+    "to": "結束日期",
+    "hasLink": "含連結",
+    "messages": "訊息",
+    "tasks": "任務",
+    "empty": "沒有結果。",
+    "typeMore": "請至少輸入 2 個字元，或選擇篩選條件。",
+    "inChannel": "#{{name}}",
+    "inDirect": "私訊",
+    "inThread": "討論：{{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "為你的團隊提供聊天、討論、任務和交接備忘。",
+    "enabled": "Team Hub 已開啟",
+    "enabledHint": "關閉後所有人的聊天都會隱藏。不會刪除任何內容。",
+    "retention": "訊息保留時間",
+    "retentionForever": "永久（預設）",
+    "retention365": "365 天",
+    "retention90": "90 天",
+    "retention30": "30 天",
+    "retentionHint": "較舊的訊息及其圖片會被刪除。置頂公告會保留。",
+    "creators": "誰可以建立頻道",
+    "creatorsAdmins": "擁有者和管理員",
+    "creatorsManagers": "擁有者、管理員和經理",
+    "editWindow": "可編輯或刪除自己訊息的時間（分鐘）",
+    "editWindowHint": "版主可隨時移除訊息。移除操作會被記錄，但不含訊息內容。",
+    "notifications": "SoftGlaze 在背景時，為新訊息顯示 Windows 通知",
+    "ownerNotice": "你的工作區擁有者可以閱讀私訊。此提示顯示在每個私訊畫面，且無法關閉。",
+    "readOnly": "只有擁有者，或有權變更工作區設定的管理員，才能變更這些設定。",
+    "saved": "已儲存"
+  },
+  "errors": {
+    "load": "無法載入 Team Hub。",
+    "send": "無法傳送訊息。",
+    "generic": "發生了一點問題。",
+    "FORBIDDEN": "你無權執行此操作。",
+    "NO_ACCESS": "你沒有此項目的存取權限。",
+    "NOT_FOUND": "它已不存在。",
+    "EDIT_WINDOW": "修改此訊息的時間已過。",
+    "ARCHIVED": "此頻道已封存。",
+    "RECIPIENT_INACTIVE": "此成員目前無法接收訊息。",
+    "NO_APPROVER": "沒有擁有者或管理員可以分享此設定檔。請詢問它的所屬人。",
+    "TOO_LARGE": "該圖片超過 10 MB。",
+    "DUPLICATE": "已有同名頻道。",
+    "PLAN_REQUIRED": "Team Hub 需要席位多於一個的方案。"
+  },
+  "perm": {
+    "chatOff": "你的帳戶已關閉 Team Hub 聊天。",
+    "needsRole": "需要 {{role}} 角色。"
+  }
+}

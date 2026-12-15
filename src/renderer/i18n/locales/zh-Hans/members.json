@@ -31,7 +31,8 @@
     "Proxies": "代理",
     "Automation": "自动化",
     "Workspace": "工作区",
-    "Team": "团队"
+    "Team": "团队",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "启动配置文件",
@@ -48,7 +49,12 @@
     "settings_manage": "更改工作区设置",
     "vault_manage": "管理身份保险库",
     "members_manage": "管理团队成员",
-    "members_delete": "删除成员/更改角色"
+    "members_delete": "删除成员/更改角色",
+    "chat_use": "使用 Team Hub 聊天和讨论",
+    "chat_channels": "创建和归档频道",
+    "chat_announce": "发布公告",
+    "chat_moderate": "隐藏或删除其他成员的消息",
+    "tasks_assign": "给其他成员分配任务"
   },
   "features": {
     "dashboard": "仪表板（仅页面）",
@@ -61,7 +67,8 @@
     "trash": "回收站",
     "members": "成员",
     "settings": "设置",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "管理员",

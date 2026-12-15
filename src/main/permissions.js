@@ -17,7 +17,7 @@ const ROLES_BELOW = {
 // Toggleable feature areas the parent can hide from a child (maps to nav routes).
 const FEATURE_KEYS = [
   'dashboard', 'profiles', 'groups', 'proxies', 'extensions',
-  'browsers', 'batchImport', 'members', 'trash', 'settings', 'social', 'addons'
+  'browsers', 'batchImport', 'members', 'trash', 'settings', 'social', 'addons', 'team'
 ];
 
 function allFeaturesOn() {
@@ -48,7 +48,14 @@ const ACTION_CATALOG = [
   { key: 'settings.manage', label: 'Change workspace settings', category: 'Workspace', minRank: 3 },
   { key: 'vault.manage', label: 'Manage the Identity Vault', category: 'Workspace', minRank: 4 },
   { key: 'members.manage', label: 'Manage team members', category: 'Team', minRank: 3 },
-  { key: 'members.delete', label: 'Delete members / change roles', category: 'Team', minRank: 4 }
+  { key: 'members.delete', label: 'Delete members / change roles', category: 'Team', minRank: 4 },
+  // Team Hub (src/main/team). chat.channels is Manager and up; the workspace setting "who can create
+  // channels" decides whether Managers get it (team/policy.js). Operators assign tasks to themselves only.
+  { key: 'chat.use', label: 'Use Team Hub chat and threads', category: 'Team Hub', minRank: 1 },
+  { key: 'chat.channels', label: 'Create and archive channels', category: 'Team Hub', minRank: 2 },
+  { key: 'chat.announce', label: 'Post announcements', category: 'Team Hub', minRank: 3 },
+  { key: 'chat.moderate', label: 'Hide or delete other members\' messages', category: 'Team Hub', minRank: 3 },
+  { key: 'tasks.assign', label: 'Assign tasks to other members', category: 'Team Hub', minRank: 2 }
 ];
 const ACTION_MIN_RANK = ACTION_CATALOG.reduce((m, a) => { m[a.key] = a.minRank; return m; }, {});
 

@@ -31,7 +31,8 @@
     "Proxies": "Proxys",
     "Automation": "Automatisierung",
     "Workspace": "Arbeitsbereich",
-    "Team": "Team"
+    "Team": "Team",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "Profile starten",
@@ -48,7 +49,12 @@
     "settings_manage": "Einstellungen des Arbeitsbereichs ändern",
     "vault_manage": "Identitätstresor verwalten",
     "members_manage": "Teammitglieder verwalten",
-    "members_delete": "Mitglieder löschen / Rollen ändern"
+    "members_delete": "Mitglieder löschen / Rollen ändern",
+    "chat_use": "Chat und Diskussionen in Team Hub nutzen",
+    "chat_channels": "Kanäle erstellen und archivieren",
+    "chat_announce": "Ankündigungen veröffentlichen",
+    "chat_moderate": "Nachrichten anderer Mitglieder ausblenden oder löschen",
+    "tasks_assign": "Aufgaben an andere Mitglieder vergeben"
   },
   "features": {
     "dashboard": "Dashboard (nur Seite)",
@@ -61,7 +67,8 @@
     "trash": "Papierkorb",
     "members": "Mitglieder",
     "settings": "Einstellungen",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "Admins",

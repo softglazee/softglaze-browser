@@ -2,6 +2,7 @@ import Select from '@/components/ui/Select.jsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import DiscussButton from '@/components/team/DiscussPanel.jsx';
 import { Activity, Copy, Check, Edit, Loader2, Plus, RefreshCcw, Search, Trash2, Upload, ChevronDown, X, Globe, Wifi, ShieldCheck, ShieldOff, Server, Boxes, FolderPlus, Folder, Tag, FolderInput, AlertTriangle, Zap, Turtle } from 'lucide-react';
 
 const CHECK_LEVEL_COLOR = { INFO: 'text-sky-300', SUCCESS: 'text-emerald-400', WARN: 'text-amber-400', ERROR: 'text-red-400' };
@@ -1366,6 +1367,7 @@ export default function ProxyPoolPage() {
                                 </button>
                               </DenyTip>
                             )}
+                            <DiscussButton type="proxy" id={proxy.id} />
                             <button type="button" onClick={() => openHistory(proxy)} title={t('rowActions.healthHistory')} className="p-1 rounded hover:bg-card text-muted hover:text-foreground">
                               <History className="h-3.5 w-3.5" />
                             </button>

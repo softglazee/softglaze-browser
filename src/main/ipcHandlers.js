@@ -55,6 +55,7 @@ const browserDownloader = require('./browserDownloader');
 const firefoxEngine = require('./firefoxEngine');
 const localApi = require('./localApi');
 const aiActor = require('./ai/actor');
+const { createTeamHandlers } = require('./team/register');
 const ai = require('./ai');
 const { registerAiIpc, createWindowEmitter, canAnswerApproval } = require('./ai/ipc');
 const mobile = require('./mobile');
@@ -420,6 +421,8 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  TEAM_CALL: 'team:call', // Team Hub: { op, args } (src/main/team/register.js)
+  TEAM_EVENT: 'team:event', // main -> renderer push: something changed in Team Hub
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
   TEAM_SEAT_USAGE: 'team:seat-usage',
   TEAM_EXPORT_ACTIVITY: 'team:export-activity',
@@ -14590,6 +14593,59 @@ async function setMemberInstructions(payload) {
 
 // Workspace-wide activity feed: ActivityLog joined with member names and profile titles.
 // Per-install only; cross-machine metrics would need a central backend.
+// ---- Team Hub wiring (the chat itself is src/main/team) ----
+// A member who may share this profile with someone (Admin and up, edit access, the requester in their tree).
+async function teamCanGrantAccess(approver, profileId, requesterId) {
+  if (!approver || permissions.rankOf(approver.role) < permissions.ROLE_RANK.ADMIN) return false;
+  if (permissions.effectivePermissions(approver).actions['profiles.share'] === false) return false;
+  const db = getPrisma();
+  const all = await db.member.findMany();
+  const visible = permissions.visibleMemberIds(all, approver);
+  if (!visible.has(requesterId)) return false;
+  const p = await db.profile.findUnique({ where: { id: profileId }, select: PROFILE_ACCESS_SELECT });
+  return Boolean(p) && permissions.profileRowAccessible(visible, p, true);
+}
+
+// The same write as grantProfileAccess, on behalf of the approver who answered a Team Hub request.
+async function teamGrantAccess({ profileId, memberId, level, grantedBy }) {
+  const db = getPrisma();
+  const target = await db.member.findUnique({ where: { id: memberId } });
+  if (!target) throw new Error('Target member not found.');
+  await db.profileAccess.upsert({
+    where: { profileId_memberId: { profileId, memberId } },
+    update: { level, grantedByMemberId: grantedBy },
+    create: { profileId, memberId, level, grantedByMemberId: grantedBy }
+  });
+  await logAudit('profile.share', { profileId, detail: { member: target.name, level, via: 'team-hub-request' } });
+}
+
+function teamHubDeps() {
+  const { app, BrowserWindow, Notification } = require('electron');
+  return {
+    getPrisma, readSetting, writeSetting,
+    getActor: () => getActiveMember(),
+    isTokenCall: () => aiActor.current() != null,
+    audit: (action, opts) => logAudit(action, opts),
+    filesDir: () => require('node:path').join(app.getPath('userData'), 'team-files'),
+    canGrantAccess: teamCanGrantAccess,
+    grantAccess: teamGrantAccess,
+    // Plans with one seat see what Team Hub does instead of the chat (seats null = no cap).
+    planAllows: async () => { const l = await currentPlanLimits(); return l.seats == null || l.seats > 1; },
+    emit: (event) => {
+      try {
+        for (const w of BrowserWindow.getAllWindows()) { try { w.webContents.send(CHANNELS.TEAM_EVENT, event); } catch (e) { /* window gone */ } }
+        // A Windows notification when the app is in the background and the member turned them on. It says
+        // who wrote, never what.
+        if (event && event.kind === 'message' && Notification && Notification.isSupported() && !BrowserWindow.getAllWindows().some((w) => w.isFocused())) {
+          readSetting('teamHub', null).then((s) => {
+            if (s && s.osNotifications === true) new Notification({ title: 'SoftGlaze Team Hub', body: event.mentions && event.mentions.length ? 'You have a new mention.' : 'You have a new message.' }).show();
+          }).catch(() => {});
+        }
+      } catch (e) { /* no windows (tests) */ }
+    }
+  };
+}
+
 async function getTeamActivity(payload) {
   await requirePermission('members.manage');
   const input = (payload && typeof payload === 'object') ? payload : {};
@@ -18944,6 +19000,9 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.IP_PROVIDERS_UPDATE_CREDENTIALS, updateIpProviderCredentials);
   registerHandler(CHANNELS.IP_PROVIDERS_TOGGLE_STATUS, toggleIpProviderStatus);
   registerHandler(CHANNELS.TEAM_ACTIVITY, getTeamActivity);
+  // Team Hub (src/main/team): chat, threads, tasks, inbox. One request channel; the ops live in team/register.js.
+  const teamHub = createTeamHandlers(teamHubDeps());
+  registerHandler(CHANNELS.TEAM_CALL, teamHub.call);
   registerHandler(CHANNELS.TEAM_REASSIGN_PROFILES, reassignProfiles);
   registerHandler(CHANNELS.TEAM_SEAT_USAGE, getSeatUsage);
   registerHandler(CHANNELS.TEAM_EXPORT_ACTIVITY, exportTeamActivity);

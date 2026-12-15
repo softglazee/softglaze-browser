@@ -13,6 +13,7 @@ import WindowsSettings from '@/components/WindowsSettings.jsx';
 import PhonesSettings from '@/components/PhonesSettings.jsx';
 import VersionCard from '@/components/dashboard/VersionCard.jsx';
 import CloudSyncSettings from '@/components/CloudSyncSettings.jsx';
+import TeamHubSettings from '@/components/team/TeamHubSettings.jsx';
 import DbEncryptionSettings from '@/components/DbEncryptionSettings.jsx';
 import WorkspaceBackupSettings from '@/components/WorkspaceBackupSettings.jsx';
 import BrandingSettings from '@/components/BrandingSettings.jsx';
@@ -62,7 +63,7 @@ function CustomSelect({ value, onChange, className = '', children, disabled, id 
 
 // Section metadata from live translations, so nav labels, headings and search keywords stay in sync.
 // The nav and the content sections share these ids and keyword strings.
-function buildSections(t, tx) {
+function buildSections(t, tx, ttm) {
   const n = (s) => (s || '').toLowerCase();
   const map = {};
   const add = (id, group, label, desc, extra = '') => {
@@ -104,6 +105,7 @@ function buildSections(t, tx) {
   add('workspacebackup', 'account', tx('nav.workspaceBackup'), '', 'backup restore export');
   add('developerapi', 'account', tx('nav.developerApi'), '', 'developer api token local');
   add('phones', 'account', tx('nav.phones'), '', 'phone phones mobile pair qr companion approvals relay sync');
+  add('teamhub', 'account', ttm('nav'), ttm('description'), 'team hub chat messages channels tasks retention announcements handoff');
 
   // Sections whose every control is unapplied drop out of the nav, search and page here.
   const order = visibleSectionOrder([
@@ -111,7 +113,7 @@ function buildSections(t, tx) {
     'fingerprint', 'behaviour', 'website', 'ipsetting', 'autofill', 'captcha',
     'localruntime', 'performance', 'reliability', 'sessions', 'scheduler', 'datasync',
     'security', 'multidevice', 'audit', 'email',
-    'billing', 'monetization', 'migration', 'workspacesync', 'branding', 'dbencryption', 'workspacebackup', 'developerapi', 'phones'
+    'billing', 'monetization', 'migration', 'workspacesync', 'branding', 'dbencryption', 'workspacebackup', 'developerapi', 'phones', 'teamhub'
   ]);
   const groupLabels = {
     general: tx('groups.general'),
@@ -143,6 +145,7 @@ function getScrollParent(node) {
 export default function SettingsPage() {
   const { t, i18n: i18nInst } = useTranslation();
   const { t: tx } = useTranslation('settingsExtra');
+  const { t: tt } = useTranslation('team');
   const [systemInfo, setSystemInfo] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -178,7 +181,7 @@ export default function SettingsPage() {
   const denySchedule = perm.denyWorkspaceProxy();
   const denyEmail = perm.denyOwner(); // also cloud sync and workspace backup (Owner only in main)
 
-  const sections = useMemo(() => buildSections(t, tx), [t, tx, i18nInst.language]);
+  const sections = useMemo(() => buildSections(t, tx, (k) => tt('settings.' + k)), [t, tx, tt, i18nInst.language]);
   const q = query.trim().toLowerCase();
   const anyMatch = !q || sections.order.some((id) => sections.map[id].kw.includes(q));
 
@@ -367,6 +370,7 @@ export default function SettingsPage() {
               {/* Owner and Admins only (main refuses everyone else; the section renders nothing for them). */}
               <SearchGate sec={SEC.phones}><PhonesSettings /></SearchGate>
               <SearchGate sec={SEC.phones}><CloudSyncSettings /></SearchGate>
+              <SearchGate sec={SEC.teamhub}><TeamHubSettings /></SearchGate>
             </GroupBlock>
 
             {q && !anyMatch && (

@@ -1,0 +1,366 @@
+{
+  "nav": {
+    "team": "团队"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "团队",
+    "description": "在工作所在的地方讨论工作。其他成员在这台电脑上登录后即可看到消息。",
+    "loading": "正在加载 Team Hub..."
+  },
+  "tabs": {
+    "inbox": "收件箱",
+    "channels": "频道",
+    "direct": "私信",
+    "tasks": "任务",
+    "announcements": "公告",
+    "search": "搜索"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub 为团队而设",
+      "body": "就在你正在处理的配置文件旁与团队交流：针对配置文件、代理、分组和宏的讨论，私信，频道，任务，以及交接班备忘。你的套餐只有一个席位。升级到 Pro 或 Enterprise 并添加成员即可使用。",
+      "action": "查看套餐"
+    },
+    "no-member": {
+      "title": "添加成员以使用 Team Hub",
+      "body": "Team Hub 需要至少两名登录此工作区的成员。请在“成员”页面添加成员，然后返回。",
+      "action": "打开成员页面"
+    },
+    "super-admin": {
+      "title": "请以成员身份登录",
+      "body": "Team Hub 面向工作区成员。请以成员身份登录以阅读和发送消息。"
+    },
+    "off": {
+      "title": "Team Hub 已关闭",
+      "body": "工作区所有者已关闭 Team Hub。所有者（或有权更改设置的管理员）可以在设置中重新开启。"
+    },
+    "inactive": {
+      "title": "Team Hub 不可用",
+      "body": "此账户目前无法使用 Team Hub。"
+    },
+    "no-permission": {
+      "title": "Team Hub 聊天已对你关闭",
+      "body": "管理员已关闭你账户的聊天功能。"
+    }
+  },
+  "unavailable": "此版本不提供 Team Hub。",
+  "common": {
+    "send": "发送",
+    "cancel": "取消",
+    "save": "保存",
+    "close": "关闭",
+    "back": "返回",
+    "retry": "重试",
+    "loadOlder": "加载更早的消息",
+    "loading": "加载中...",
+    "today": "今天",
+    "me": "你",
+    "former": "前成员",
+    "inactiveMember": "已停用",
+    "edited": "已编辑",
+    "markAllRead": "全部标为已读",
+    "none": "无"
+  },
+  "roles": {
+    "OWNER": "所有者",
+    "ADMIN": "管理员",
+    "MANAGER": "经理",
+    "OPERATOR": "操作员"
+  },
+  "channels": {
+    "title": "频道",
+    "empty": "选择一个频道来阅读。",
+    "new": "新建频道",
+    "name": "频道名称",
+    "namePlaceholder": "例如：养号",
+    "create": "创建频道",
+    "archive": "归档",
+    "restore": "恢复",
+    "archived": "已归档",
+    "archivedNote": "此频道已归档，只能阅读。",
+    "noMessages": "还没有消息。打个招呼吧。",
+    "needsRole": "只有所有者和管理员可以创建频道。",
+    "mute": "静音",
+    "unmute": "取消静音"
+  },
+  "direct": {
+    "title": "私信",
+    "start": "新消息",
+    "pickMember": "选择成员",
+    "empty": "选择一个会话，或开始新的会话。",
+    "noMessages": "还没有消息。打个招呼吧。",
+    "ownerNotice": "你的工作区所有者可以阅读这些消息",
+    "ownerNoticeSelf": "作为工作区所有者，你可以阅读所有私信。每位成员都会看到说明这一点的提示。",
+    "ownerView": "只读。这是其他成员之间的会话。",
+    "othersTitle": "其他成员的会话（所有者视图）",
+    "suspended": "此成员已停用，无法接收消息。"
+  },
+  "thread": {
+    "title": "讨论",
+    "button": "讨论",
+    "buttonCount": "讨论，{{count}} 条评论",
+    "about": "关于此项目：{{type}}",
+    "pinnedNote": "置顶备注",
+    "pinnedNoteHint": "这是配置文件的备注字段。",
+    "editNote": "编辑备注",
+    "saveNote": "保存备注",
+    "emptyNote": "还没有备注。",
+    "empty": "还没有评论。开始讨论吧。",
+    "noAccess": "你没有此项目的访问权限，因此看不到它的讨论。",
+    "openTasks": "任务",
+    "types": {
+      "profile": "配置文件",
+      "proxy": "代理",
+      "group": "分组",
+      "macro": "宏"
+    }
+  },
+  "composer": {
+    "placeholder": "输入消息。输入 @ 可提及某人。",
+    "placeholderThread": "评论此项目（{{type}}）...",
+    "attach": "添加图片",
+    "share": "分享",
+    "shareProfile": "分享配置文件...",
+    "shareProxy": "分享代理...",
+    "shareGroup": "分享分组...",
+    "shareMacro": "分享宏...",
+    "shareStartLink": "分享起始链接...",
+    "shareUrl": "分享链接...",
+    "urlPlaceholder": "https://",
+    "add": "添加",
+    "searchItems": "搜索...",
+    "noItems": "这里没有可分享的内容。",
+    "removeCard": "移除",
+    "imageOnly": "只能添加图片（PNG、JPEG、GIF、WebP），大小不超过 10 MB。",
+    "tooLarge": "该图片超过 10 MB。",
+    "readOnly": "你可以阅读此会话，但不能在其中发言。",
+    "archived": "此频道已归档。",
+    "sending": "发送中...",
+    "mentionBlocked": "{{names}} 看不到此项目。对方会收到被提及的通知并可申请访问，但看不到你的消息。",
+    "sendAnyway": "仍然发送",
+    "hint": "Enter 发送，Shift+Enter 换行"
+  },
+  "secret": {
+    "title": "此消息似乎包含机密信息",
+    "body": "队友和所有者都能阅读消息。请删除机密信息，或用遮罩替换。应用自己绝不会把保存在 SoftGlaze 中的密码和密钥放进消息。",
+    "kinds": {
+      "proxy": "带密码的代理",
+      "password": "密码",
+      "apiKey": "API 密钥或令牌",
+      "twoFa": "2FA 密钥",
+      "card": "银行卡号",
+      "stored": "保存在 SoftGlaze 中的密码或密钥"
+    },
+    "mask": "遮盖",
+    "remove": "删除",
+    "edit": "编辑消息"
+  },
+  "message": {
+    "edit": "编辑",
+    "delete": "删除",
+    "hide": "隐藏",
+    "unhide": "取消隐藏",
+    "saveEdit": "保存",
+    "confirmDelete": "删除这条消息？",
+    "removedSelf": "此消息已被删除。",
+    "removedModerator": "此消息已被版主移除。",
+    "hiddenNote": "已被版主隐藏。只有版主能看到。",
+    "hiddenPlaceholder": "此消息已被版主隐藏。",
+    "windowEnds": "你可以在 {{minutes}} 分钟内编辑或删除自己的消息。",
+    "image": "图片",
+    "moderator": "版主操作"
+  },
+  "card": {
+    "profile": "配置文件",
+    "proxy": "代理",
+    "group": "分组",
+    "macro": "宏",
+    "startLink": "起始链接",
+    "url": "链接",
+    "noAccess": "你没有此项目（{{type}}）的访问权限",
+    "missing": "此项目（{{type}}）已不存在",
+    "requestAccess": "申请访问",
+    "requested": "已发送申请",
+    "requestSent": "申请已发送给所有者和管理员。",
+    "askAdmin": "请询问所有者或管理员。",
+    "copy": "复制链接",
+    "copied": "已复制",
+    "open": "打开"
+  },
+  "inbox": {
+    "title": "收件箱",
+    "empty": "这里还没有内容。提及、分配给你的任务、交接备忘、公告和访问申请都会出现在此列表中。",
+    "unreadOnly": "仅未读",
+    "filters": {
+      "all": "全部",
+      "mention": "提及",
+      "task": "任务",
+      "handoff": "交接",
+      "announcement": "公告",
+      "access_request": "申请"
+    },
+    "mention": "{{name}} 提及了你",
+    "mentionBlocked": "{{name}} 在你看不到的项目（{{type}}）上提及了你",
+    "mentionBlockedHint": "你可以申请访问。你不会看到该消息。",
+    "task": "{{name}} 给你分配了任务",
+    "handoff": "{{name}} 留下了交接备忘",
+    "announcement": "{{name}} 发布了公告",
+    "accessRequest": "{{name}} 申请使用一个配置文件",
+    "accessDecision": "你的申请已有回复",
+    "approved": "已批准",
+    "denied": "已拒绝",
+    "pending": "等待中",
+    "approve": "批准",
+    "deny": "拒绝",
+    "levelUse": "可使用",
+    "levelEdit": "可编辑",
+    "removed": "此消息已被移除。",
+    "open": "打开",
+    "markRead": "标为已读",
+    "profile": "配置文件：{{title}}"
+  },
+  "tasks": {
+    "title": "任务",
+    "mine": "我的任务",
+    "created": "我分配的",
+    "all": "我能看到的全部",
+    "new": "新任务",
+    "titlePlaceholder": "要做什么？",
+    "assignee": "负责人",
+    "due": "截止",
+    "noDue": "无截止日期",
+    "overdue": "已逾期",
+    "status": {
+      "todo": "待办",
+      "doing": "进行中",
+      "done": "已完成"
+    },
+    "empty": "这里没有任务。",
+    "add": "添加任务",
+    "delete": "删除任务",
+    "readyMade": "现成清单",
+    "readyMadeHint": "把下面的步骤添加为单独的任务。",
+    "assignOthersOff": "你可以给自己分配任务。给他人分配任务需要“分配任务”权限。",
+    "about": "关于",
+    "noSubject": "无配置文件或项目",
+    "lists": {
+      "warmup": {
+        "name": "养号",
+        "step1": "打开配置文件并登录",
+        "step2": "浏览几个普通网站 10 分钟",
+        "step3": "给几个账号点赞或关注",
+        "step4": "明天再来并重复"
+      },
+      "verify": {
+        "name": "验证账号",
+        "step1": "到邮箱查看验证码",
+        "step2": "输入验证码",
+        "step3": "如被要求，添加手机号码",
+        "step4": "确认账号处于活跃状态"
+      },
+      "appeal": {
+        "name": "申诉",
+        "step1": "打开通知并保存截图",
+        "step2": "写一份简短、礼貌的申诉",
+        "step3": "发送申诉",
+        "step4": "48 小时后查看回复"
+      },
+      "replaceProxy": {
+        "name": "更换代理",
+        "step1": "从代理池中选一个新代理",
+        "step2": "把它分配给配置文件",
+        "step3": "运行启动检查",
+        "step4": "如果不再使用，移除旧代理"
+      }
+    },
+    "doneToast": "任务已完成"
+  },
+  "announcements": {
+    "title": "公告",
+    "empty": "还没有公告。",
+    "new": "新公告",
+    "placeholder": "写点所有人都该读的内容...",
+    "requireAck": "要求所有人确认已阅读",
+    "post": "发布给所有人",
+    "ack": "我已阅读",
+    "acked": "你已阅读",
+    "readers": "谁已阅读",
+    "readCount": "{{count}} 人已读",
+    "read": "已读",
+    "notRead": "未读",
+    "pinned": "已置顶",
+    "pin": "置顶",
+    "unpin": "取消置顶",
+    "ownerOnly": "只有所有者和管理员可以发布公告。"
+  },
+  "handoff": {
+    "leaveTitle": "留下交接备忘",
+    "leaveBody": "告诉下一位同事哪些事还没完、要留意什么、涉及哪些配置文件。对方登录时会看到。",
+    "placeholder": "例如：店铺 A 正在养号，15 点前不要启动。",
+    "send": "留言并退出登录",
+    "skip": "不留言直接退出登录",
+    "readTitle": "给你的交接备忘",
+    "readBody": "之前工作的同事留下的备忘。",
+    "gotIt": "知道了",
+    "from": "来自 {{name}}"
+  },
+  "search": {
+    "placeholder": "搜索消息、讨论和任务",
+    "member": "发送者",
+    "anyone": "任何人",
+    "channel": "位置",
+    "anywhere": "任何位置",
+    "from": "起始日期",
+    "to": "结束日期",
+    "hasLink": "含链接",
+    "messages": "消息",
+    "tasks": "任务",
+    "empty": "没有结果。",
+    "typeMore": "请至少输入 2 个字符，或选择筛选条件。",
+    "inChannel": "#{{name}}",
+    "inDirect": "私信",
+    "inThread": "讨论：{{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "为你的团队提供聊天、讨论、任务和交接备忘。",
+    "enabled": "Team Hub 已开启",
+    "enabledHint": "关闭后所有人的聊天都会隐藏。不会删除任何内容。",
+    "retention": "消息保留时间",
+    "retentionForever": "永久（默认）",
+    "retention365": "365 天",
+    "retention90": "90 天",
+    "retention30": "30 天",
+    "retentionHint": "更早的消息及其图片会被删除。置顶公告会保留。",
+    "creators": "谁可以创建频道",
+    "creatorsAdmins": "所有者和管理员",
+    "creatorsManagers": "所有者、管理员和经理",
+    "editWindow": "可编辑或删除自己消息的时间（分钟）",
+    "editWindowHint": "版主可随时移除消息。移除操作会被记录，但不含消息内容。",
+    "notifications": "SoftGlaze 在后台时，为新消息显示 Windows 通知",
+    "ownerNotice": "你的工作区所有者可以阅读私信。此提示显示在每个私信界面，且无法关闭。",
+    "readOnly": "只有所有者，或有权更改工作区设置的管理员，才能更改这些设置。",
+    "saved": "已保存"
+  },
+  "errors": {
+    "load": "无法加载 Team Hub。",
+    "send": "无法发送消息。",
+    "generic": "出了点问题。",
+    "FORBIDDEN": "你无权执行此操作。",
+    "NO_ACCESS": "你没有此项目的访问权限。",
+    "NOT_FOUND": "它已不存在。",
+    "EDIT_WINDOW": "修改此消息的时间已过。",
+    "ARCHIVED": "此频道已归档。",
+    "RECIPIENT_INACTIVE": "此成员目前无法接收消息。",
+    "NO_APPROVER": "没有所有者或管理员可以分享此配置文件。请询问它的所属人。",
+    "TOO_LARGE": "该图片超过 10 MB。",
+    "DUPLICATE": "已存在同名频道。",
+    "PLAN_REQUIRED": "Team Hub 需要席位多于一个的套餐。"
+  },
+  "perm": {
+    "chatOff": "你的账户已关闭 Team Hub 聊天。",
+    "needsRole": "需要 {{role}} 角色。"
+  }
+}

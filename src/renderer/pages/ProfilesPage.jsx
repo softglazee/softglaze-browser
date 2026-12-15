@@ -29,6 +29,7 @@ import QuickGenerateModal from '@/components/QuickGenerateModal.jsx';
 import Pager from '@/components/ui/Pager.jsx';
 import CompareProfilesModal from '@/components/CompareProfilesModal.jsx';
 import ShareProfileModal from '@/components/ShareProfileModal.jsx';
+import DiscussButton from '@/components/team/DiscussPanel.jsx';
 import GuardedButton from '@/components/ui/GuardedButton.jsx';
 import { usePermissions } from '@/lib/usePermissions.js';
 import { optionLabel, osVersionLabel } from '@/lib/profileOptionLabels.mjs';
@@ -1683,6 +1684,7 @@ export default function ProfilesPage() {
           <div className="flex items-center gap-4">
             <button onClick={closeEditor} className="p-1.5 hover:bg-muted-dark rounded text-muted hover:text-foreground transition"><ArrowLeft className="h-5 w-5" /></button>
             <h1 className="text-lg font-bold text-foreground tracking-tight">{isEditing ? t('editor.titleEdit') : t('editor.titleNew')}</h1>
+            {isEditing && <DiscussButton type="profile" id={pd.id} variant="labeled" />}
           </div>
         </div>
 
@@ -3139,6 +3141,7 @@ export default function ProfilesPage() {
                             {!perm.deny('profiles.edit') && (
                               <button type="button" onClick={() => startRename(p)} aria-label={t('row.renameAction', { name: p.title })} title={t('row.renameAction', { name: p.title })} className="shrink-0 w-6 h-6 grid place-items-center rounded text-muted opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-secondary transition-opacity"><Pencil className="w-3 h-3" /></button>
                             )}
+                            <DiscussButton type="profile" id={p.id} className="shrink-0" />
                           </>
                         )}
                         {Array.isArray(p.tags) && p.tags.length > 0 && (() => {

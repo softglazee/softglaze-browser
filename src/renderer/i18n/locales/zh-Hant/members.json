@@ -31,7 +31,8 @@
     "Proxies": "代理",
     "Automation": "自動化",
     "Workspace": "工作區",
-    "Team": "團隊"
+    "Team": "團隊",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "啟動設定檔",
@@ -48,7 +49,12 @@
     "settings_manage": "更改工作區設定",
     "vault_manage": "管理身分保險庫",
     "members_manage": "管理團隊成員",
-    "members_delete": "刪除成員/更改角色"
+    "members_delete": "刪除成員/更改角色",
+    "chat_use": "使用 Team Hub 聊天和討論",
+    "chat_channels": "建立和封存頻道",
+    "chat_announce": "發布公告",
+    "chat_moderate": "隱藏或刪除其他成員的訊息",
+    "tasks_assign": "指派任務給其他成員"
   },
   "features": {
     "dashboard": "儀表板（僅頁面）",
@@ -61,7 +67,8 @@
     "trash": "垃圾桶",
     "members": "成員",
     "settings": "設定",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "管理員",

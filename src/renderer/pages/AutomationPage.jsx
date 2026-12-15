@@ -15,6 +15,7 @@ import NameDialog from '@/components/NameDialog.jsx';
 import NumberInput from '@/components/ui/NumberInput.jsx';
 import WarmAutopilotCard from '@/components/WarmAutopilotCard.jsx';
 import { fmtDateTime, fmtTime } from '@/lib/intl.mjs';
+import DiscussButton from '@/components/team/DiscussPanel.jsx';
 
 // The seeded English starter macros: a macro shows translated only while it is still as seeded.
 const EN_STARTERS = automationEn.starterMacros;
@@ -333,6 +334,7 @@ function MacrosPanel() {
                 <button onClick={() => setEditing(m)} title={t('macros.editSteps')} className="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-semibold bg-card border border-border text-foreground hover:border-primary">
                   <Pencil className="w-3.5 h-3.5" /> {t('macros.edit')}
                 </button>
+                <DiscussButton type="macro" id={m.id} />
                 <button onClick={() => remove(m)} title={t('macros.delete')}
  className="text-muted-foreground hover:text-red-400 transition-colors">
                   <Trash2 className="w-4 h-4" />

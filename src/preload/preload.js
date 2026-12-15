@@ -251,6 +251,8 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  TEAM_CALL: 'team:call',
+  TEAM_EVENT: 'team:event',
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
   TEAM_SEAT_USAGE: 'team:seat-usage',
   TEAM_EXPORT_ACTIVITY: 'team:export-activity',
@@ -748,6 +750,15 @@ const api = Object.freeze({
     seatUsage: () => invoke(CHANNELS.TEAM_SEAT_USAGE),
     exportActivity: (payload) => invoke(CHANNELS.TEAM_EXPORT_ACTIVITY, payload),
     permissionCatalog: () => invoke(CHANNELS.TEAM_PERMISSION_CATALOG)
+  }),
+  // Team Hub: chat, threads, tasks, inbox (one request channel; main/team/register.js lists the ops).
+  teamHub: Object.freeze({
+    call: (op, args) => invoke(CHANNELS.TEAM_CALL, { op, args }),
+    onEvent: (callback) => {
+      const listener = (_event, data) => callback(data);
+      ipcRenderer.on(CHANNELS.TEAM_EVENT, listener);
+      return () => ipcRenderer.removeListener(CHANNELS.TEAM_EVENT, listener);
+    }
   }),
   sync: Object.freeze({
     status: () => invoke(CHANNELS.SYNC_STATUS),

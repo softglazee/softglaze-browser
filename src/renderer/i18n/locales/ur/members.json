@@ -31,7 +31,8 @@
     "Proxies": "پراکسیز",
     "Automation": "آٹومیشن",
     "Workspace": "ورک اسپیس",
-    "Team": "ٹیم"
+    "Team": "ٹیم",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "پروفائلز لانچ کریں",
@@ -48,7 +49,12 @@
     "settings_manage": "ورک اسپیس سیٹنگز تبدیل کریں",
     "vault_manage": "پرسونا تجوری سنبھالیں",
     "members_manage": "ٹیم ممبرز سنبھالیں",
-    "members_delete": "ممبرز ڈیلیٹ کریں / رولز تبدیل کریں"
+    "members_delete": "ممبرز ڈیلیٹ کریں / رولز تبدیل کریں",
+    "chat_use": "Team Hub چیٹ اور بحث استعمال کرنا",
+    "chat_channels": "چینل بنانا اور آرکائیو کرنا",
+    "chat_announce": "اعلانات شائع کرنا",
+    "chat_moderate": "دوسرے ارکان کے پیغامات چھپانا یا حذف کرنا",
+    "tasks_assign": "دوسرے ارکان کو کام سونپنا"
   },
   "features": {
     "dashboard": "ڈیش بورڈ (صرف صفحہ)",
@@ -61,7 +67,8 @@
     "trash": "ٹریش",
     "members": "ممبرز",
     "settings": "سیٹنگز",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "ایڈمنز",

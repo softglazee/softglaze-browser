@@ -29,7 +29,8 @@
     "Proxies": "พร็อกซี",
     "Automation": "ระบบอัตโนมัติ",
     "Workspace": "พื้นที่ทำงาน",
-    "Team": "ทีม"
+    "Team": "ทีม",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "เปิดโปรไฟล์",
@@ -46,7 +47,12 @@
     "settings_manage": "เปลี่ยนการตั้งค่าพื้นที่ทำงาน",
     "vault_manage": "จัดการคลังข้อมูลตัวตน",
     "members_manage": "จัดการสมาชิกทีม",
-    "members_delete": "ลบสมาชิก / เปลี่ยนบทบาท"
+    "members_delete": "ลบสมาชิก / เปลี่ยนบทบาท",
+    "chat_use": "ใช้แชตและการสนทนาใน Team Hub",
+    "chat_channels": "สร้างและเก็บถาวรแชนเนล",
+    "chat_announce": "โพสต์ประกาศ",
+    "chat_moderate": "ซ่อนหรือลบข้อความของสมาชิกคนอื่น",
+    "tasks_assign": "มอบหมายงานให้สมาชิกคนอื่น"
   },
   "features": {
     "dashboard": "แดชบอร์ด (เฉพาะหน้า)",
@@ -59,7 +65,8 @@
     "trash": "ถังขยะ",
     "members": "สมาชิก",
     "settings": "การตั้งค่า",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "ผู้ดูแลระบบ",

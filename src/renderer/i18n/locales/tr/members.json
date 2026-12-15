@@ -31,7 +31,8 @@
     "Proxies": "Proxy'ler",
     "Automation": "Otomasyon",
     "Workspace": "Çalışma alanı",
-    "Team": "Ekip"
+    "Team": "Ekip",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "Profilleri başlatma",
@@ -48,7 +49,12 @@
     "settings_manage": "Çalışma alanı ayarlarını değiştirme",
     "vault_manage": "Kimlik Kasası'nı yönetme",
     "members_manage": "Ekip üyelerini yönetme",
-    "members_delete": "Üye silme / rol değiştirme"
+    "members_delete": "Üye silme / rol değiştirme",
+    "chat_use": "Team Hub sohbetini ve tartışmalarını kullan",
+    "chat_channels": "Kanal oluştur ve arşivle",
+    "chat_announce": "Duyuru yayınla",
+    "chat_moderate": "Diğer üyelerin mesajlarını gizle veya sil",
+    "tasks_assign": "Diğer üyelere görev ata"
   },
   "features": {
     "dashboard": "Pano (yalnızca sayfa)",
@@ -61,7 +67,8 @@
     "trash": "Çöp kutusu",
     "members": "Üyeler",
     "settings": "Ayarlar",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "Yöneticiler",

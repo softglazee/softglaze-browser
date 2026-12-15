@@ -1,0 +1,366 @@
+{
+  "nav": {
+    "team": "チーム"
+  },
+  "page": {
+    "eyebrow": "Team Hub",
+    "title": "チーム",
+    "description": "仕事の話は、仕事のある場所で。メッセージは、相手のメンバーがこのパソコンでサインインしたときに表示されます。",
+    "loading": "Team Hub を読み込み中..."
+  },
+  "tabs": {
+    "inbox": "受信トレイ",
+    "channels": "チャンネル",
+    "direct": "ダイレクトメッセージ",
+    "tasks": "タスク",
+    "announcements": "お知らせ",
+    "search": "検索"
+  },
+  "state": {
+    "one-seat": {
+      "title": "Team Hub はチーム向けです",
+      "body": "作業中のプロファイルのすぐそばでチームと話せます。プロファイル、プロキシ、グループ、マクロごとのディスカッション、プライベートメッセージ、チャンネル、タスク、シフト引き継ぎメモがあります。現在のプランは1席です。利用するには Pro または Enterprise に切り替えてメンバーを追加してください。",
+      "action": "プランを見る"
+    },
+    "no-member": {
+      "title": "Team Hub を使うにはメンバーを追加してください",
+      "body": "Team Hub には、このワークスペースにサインインする2人以上のメンバーが必要です。メンバーページでメンバーを追加してから戻ってください。",
+      "action": "メンバーを開く"
+    },
+    "super-admin": {
+      "title": "メンバーとしてサインインしてください",
+      "body": "Team Hub はワークスペースのメンバー用です。メッセージを読み書きするにはメンバーとしてサインインしてください。"
+    },
+    "off": {
+      "title": "Team Hub はオフです",
+      "body": "ワークスペースのオーナーが Team Hub をオフにしました。オーナー(または設定を変更できる管理者)が設定でオンにできます。"
+    },
+    "inactive": {
+      "title": "Team Hub は利用できません",
+      "body": "このアカウントは現在 Team Hub を利用できません。"
+    },
+    "no-permission": {
+      "title": "Team Hub のチャットはオフになっています",
+      "body": "管理者がこのアカウントのチャットをオフにしました。"
+    }
+  },
+  "unavailable": "このビルドでは Team Hub は利用できません。",
+  "common": {
+    "send": "送信",
+    "cancel": "キャンセル",
+    "save": "保存",
+    "close": "閉じる",
+    "back": "戻る",
+    "retry": "再試行",
+    "loadOlder": "古いメッセージを読み込む",
+    "loading": "読み込み中...",
+    "today": "今日",
+    "me": "あなた",
+    "former": "元メンバー",
+    "inactiveMember": "停止中",
+    "edited": "編集済み",
+    "markAllRead": "すべて既読にする",
+    "none": "なし"
+  },
+  "roles": {
+    "OWNER": "オーナー",
+    "ADMIN": "管理者",
+    "MANAGER": "マネージャー",
+    "OPERATOR": "オペレーター"
+  },
+  "channels": {
+    "title": "チャンネル",
+    "empty": "読むチャンネルを選んでください。",
+    "new": "新しいチャンネル",
+    "name": "チャンネル名",
+    "namePlaceholder": "例: ウォームアップ",
+    "create": "チャンネルを作成",
+    "archive": "アーカイブ",
+    "restore": "復元",
+    "archived": "アーカイブ済み",
+    "archivedNote": "このチャンネルはアーカイブされています。閲覧のみです。",
+    "noMessages": "まだメッセージはありません。あいさつしましょう。",
+    "needsRole": "チャンネルを作成できるのはオーナーと管理者だけです。",
+    "mute": "ミュート",
+    "unmute": "ミュート解除"
+  },
+  "direct": {
+    "title": "ダイレクトメッセージ",
+    "start": "新しいメッセージ",
+    "pickMember": "メンバーを選択",
+    "empty": "会話を選ぶか、新しく始めてください。",
+    "noMessages": "まだメッセージはありません。あいさつしましょう。",
+    "ownerNotice": "ワークスペースのオーナーはこれらのメッセージを読めます",
+    "ownerNoticeSelf": "ワークスペースのオーナーとして、すべてのプライベートメッセージを読めます。すべてのメンバーにその旨の通知が表示されます。",
+    "ownerView": "閲覧のみです。これは他のメンバー同士の会話です。",
+    "othersTitle": "他のメンバーの会話(オーナー表示)",
+    "suspended": "このメンバーは停止中のため、メッセージを受け取れません。"
+  },
+  "thread": {
+    "title": "ディスカッション",
+    "button": "ディスカッション",
+    "buttonCount": "ディスカッション、コメント{{count}}件",
+    "about": "この項目について: {{type}}",
+    "pinnedNote": "固定ノート",
+    "pinnedNoteHint": "プロファイルのメモ欄です。",
+    "editNote": "ノートを編集",
+    "saveNote": "ノートを保存",
+    "emptyNote": "まだノートはありません。",
+    "empty": "まだコメントはありません。話し合いを始めましょう。",
+    "noAccess": "この項目へのアクセス権がないため、ディスカッションを見られません。",
+    "openTasks": "タスク",
+    "types": {
+      "profile": "プロファイル",
+      "proxy": "プロキシ",
+      "group": "グループ",
+      "macro": "マクロ"
+    }
+  },
+  "composer": {
+    "placeholder": "メッセージを入力。@ で相手を指定できます。",
+    "placeholderThread": "この項目({{type}})にコメント...",
+    "attach": "画像を添付",
+    "share": "共有",
+    "shareProfile": "プロファイルを共有...",
+    "shareProxy": "プロキシを共有...",
+    "shareGroup": "グループを共有...",
+    "shareMacro": "マクロを共有...",
+    "shareStartLink": "スタートリンクを共有...",
+    "shareUrl": "リンクを共有...",
+    "urlPlaceholder": "https://",
+    "add": "追加",
+    "searchItems": "検索...",
+    "noItems": "共有できるものがありません。",
+    "removeCard": "削除",
+    "imageOnly": "添付できるのは画像(PNG、JPEG、GIF、WebP)のみ、10 MB までです。",
+    "tooLarge": "その画像は 10 MB を超えています。",
+    "readOnly": "この会話は読めますが、書き込めません。",
+    "archived": "このチャンネルはアーカイブされています。",
+    "sending": "送信中...",
+    "mentionBlocked": "{{names}} はこの項目を見られません。メンションされたことが通知され、アクセスを申請できますが、あなたのメッセージは見られません。",
+    "sendAnyway": "それでも送信",
+    "hint": "Enter で送信、Shift+Enter で改行"
+  },
+  "secret": {
+    "title": "このメッセージには機密情報が含まれているようです",
+    "body": "チームメイトとオーナーはメッセージを読めます。機密情報を削除するか、マスクに置き換えてください。SoftGlaze に保存されたパスワードやキーを、アプリが自分でメッセージに入れることはありません。",
+    "kinds": {
+      "proxy": "パスワード付きのプロキシ",
+      "password": "パスワード",
+      "apiKey": "API キーまたはトークン",
+      "twoFa": "2FA シード",
+      "card": "カード番号",
+      "stored": "SoftGlaze に保存されたパスワードまたはキー"
+    },
+    "mask": "マスクする",
+    "remove": "削除する",
+    "edit": "メッセージを編集"
+  },
+  "message": {
+    "edit": "編集",
+    "delete": "削除",
+    "hide": "非表示",
+    "unhide": "表示",
+    "saveEdit": "保存",
+    "confirmDelete": "このメッセージを削除しますか?",
+    "removedSelf": "このメッセージは削除されました。",
+    "removedModerator": "このメッセージはモデレーターが削除しました。",
+    "hiddenNote": "モデレーターが非表示にしました。モデレーターだけが見られます。",
+    "hiddenPlaceholder": "このメッセージはモデレーターが非表示にしました。",
+    "windowEnds": "自分のメッセージは {{minutes}} 分間、編集または削除できます。",
+    "image": "画像",
+    "moderator": "モデレーター操作"
+  },
+  "card": {
+    "profile": "プロファイル",
+    "proxy": "プロキシ",
+    "group": "グループ",
+    "macro": "マクロ",
+    "startLink": "スタートリンク",
+    "url": "リンク",
+    "noAccess": "この項目({{type}})へのアクセス権がありません",
+    "missing": "この項目({{type}})は存在しません",
+    "requestAccess": "アクセスを申請",
+    "requested": "申請を送信しました",
+    "requestSent": "オーナーと管理者に申請を送信しました。",
+    "askAdmin": "オーナーまたは管理者に聞いてください。",
+    "copy": "リンクをコピー",
+    "copied": "コピーしました",
+    "open": "開く"
+  },
+  "inbox": {
+    "title": "受信トレイ",
+    "empty": "何もありません。メンション、割り当てられたタスク、引き継ぎメモ、お知らせ、アクセス申請がこの一覧に表示されます。",
+    "unreadOnly": "未読のみ",
+    "filters": {
+      "all": "すべて",
+      "mention": "メンション",
+      "task": "タスク",
+      "handoff": "引き継ぎ",
+      "announcement": "お知らせ",
+      "access_request": "申請"
+    },
+    "mention": "{{name}} さんがあなたをメンションしました",
+    "mentionBlocked": "{{name}} さんが、あなたに見えない項目({{type}})であなたをメンションしました",
+    "mentionBlockedHint": "アクセスを申請できます。メッセージは見られません。",
+    "task": "{{name}} さんがタスクを割り当てました",
+    "handoff": "{{name}} さんが引き継ぎメモを残しました",
+    "announcement": "{{name}} さんがお知らせを投稿しました",
+    "accessRequest": "{{name}} さんがプロファイルの利用を申請しています",
+    "accessDecision": "申請に回答がありました",
+    "approved": "承認済み",
+    "denied": "拒否済み",
+    "pending": "待機中",
+    "approve": "承認",
+    "deny": "拒否",
+    "levelUse": "利用可",
+    "levelEdit": "編集可",
+    "removed": "このメッセージは削除されました。",
+    "open": "開く",
+    "markRead": "既読にする",
+    "profile": "プロファイル: {{title}}"
+  },
+  "tasks": {
+    "title": "タスク",
+    "mine": "自分のタスク",
+    "created": "自分が割り当てた",
+    "all": "見えるものすべて",
+    "new": "新しいタスク",
+    "titlePlaceholder": "何をしますか?",
+    "assignee": "担当者",
+    "due": "期限",
+    "noDue": "期限なし",
+    "overdue": "期限切れ",
+    "status": {
+      "todo": "未着手",
+      "doing": "作業中",
+      "done": "完了"
+    },
+    "empty": "タスクはありません。",
+    "add": "タスクを追加",
+    "delete": "タスクを削除",
+    "readyMade": "定型リスト",
+    "readyMadeHint": "下の手順を別々のタスクとして追加します。",
+    "assignOthersOff": "自分にはタスクを割り当てられます。他の人に割り当てるには「タスクの割り当て」権限が必要です。",
+    "about": "対象",
+    "noSubject": "プロファイルや項目なし",
+    "lists": {
+      "warmup": {
+        "name": "ウォームアップ",
+        "step1": "プロファイルを開いてログインする",
+        "step2": "普通のサイトを数件、10分間閲覧する",
+        "step3": "いくつかのアカウントにいいねまたはフォローする",
+        "step4": "明日また来て繰り返す"
+      },
+      "verify": {
+        "name": "アカウント確認",
+        "step1": "メールの受信トレイでコードを確認する",
+        "step2": "確認コードを入力する",
+        "step3": "求められたら電話番号を追加する",
+        "step4": "アカウントが有効であることを確認する"
+      },
+      "appeal": {
+        "name": "異議申し立て",
+        "step1": "通知を開いてスクリーンショットを保存する",
+        "step2": "短く丁寧な申し立てを書く",
+        "step3": "申し立てを送る",
+        "step4": "48時間後に返答を確認する"
+      },
+      "replaceProxy": {
+        "name": "プロキシの交換",
+        "step1": "プールから新しいプロキシを選ぶ",
+        "step2": "プロファイルに割り当てる",
+        "step3": "起動チェックを実行する",
+        "step4": "不要になった古いプロキシを削除する"
+      }
+    },
+    "doneToast": "タスク完了"
+  },
+  "announcements": {
+    "title": "お知らせ",
+    "empty": "お知らせはまだありません。",
+    "new": "新しいお知らせ",
+    "placeholder": "全員に読んでほしいことを書いてください...",
+    "requireAck": "全員に既読の確認を求める",
+    "post": "全員に投稿",
+    "ack": "読みました",
+    "acked": "読みました",
+    "readers": "既読の人",
+    "readCount": "{{count}} 人が既読",
+    "read": "既読",
+    "notRead": "未読",
+    "pinned": "固定済み",
+    "pin": "固定",
+    "unpin": "固定を解除",
+    "ownerOnly": "お知らせを投稿できるのはオーナーと管理者だけです。"
+  },
+  "handoff": {
+    "leaveTitle": "引き継ぎメモを残す",
+    "leaveBody": "次の人に、未完了のこと、注意点、対象のプロファイルを伝えましょう。サインイン時に表示されます。",
+    "placeholder": "例: ショップ A はウォームアップ中です。15時前に起動しないでください。",
+    "send": "メモを残してサインアウト",
+    "skip": "メモなしでサインアウト",
+    "readTitle": "あなた宛ての引き継ぎメモ",
+    "readBody": "前に作業した人が残したメモです。",
+    "gotIt": "了解",
+    "from": "{{name}} さんから"
+  },
+  "search": {
+    "placeholder": "メッセージ、ディスカッション、タスクを検索",
+    "member": "送信者",
+    "anyone": "だれでも",
+    "channel": "場所",
+    "anywhere": "すべての場所",
+    "from": "開始日",
+    "to": "終了日",
+    "hasLink": "リンクあり",
+    "messages": "メッセージ",
+    "tasks": "タスク",
+    "empty": "結果がありません。",
+    "typeMore": "2文字以上入力するか、絞り込みを選んでください。",
+    "inChannel": "#{{name}}",
+    "inDirect": "プライベートメッセージ",
+    "inThread": "ディスカッション: {{title}}"
+  },
+  "settings": {
+    "nav": "Team Hub",
+    "title": "Team Hub",
+    "description": "チームのためのチャット、ディスカッション、タスク、引き継ぎメモ。",
+    "enabled": "Team Hub はオンです",
+    "enabledHint": "オフにすると全員のチャットが非表示になります。何も削除されません。",
+    "retention": "メッセージの保存期間",
+    "retentionForever": "ずっと(既定)",
+    "retention365": "365日",
+    "retention90": "90日",
+    "retention30": "30日",
+    "retentionHint": "古いメッセージと画像は削除されます。固定したお知らせは残ります。",
+    "creators": "チャンネルを作成できる人",
+    "creatorsAdmins": "オーナーと管理者",
+    "creatorsManagers": "オーナー、管理者、マネージャー",
+    "editWindow": "自分のメッセージを編集・削除できる時間(分)",
+    "editWindowHint": "モデレーターはいつでもメッセージを削除できます。削除は本文なしで記録されます。",
+    "notifications": "SoftGlaze がバックグラウンドのときの新着メッセージの Windows 通知",
+    "ownerNotice": "ワークスペースのオーナーはプライベートメッセージを読めます。この通知はプライベートメッセージの全画面に表示され、オフにできません。",
+    "readOnly": "変更できるのはオーナー、またはワークスペース設定を変更できる管理者だけです。",
+    "saved": "保存しました"
+  },
+  "errors": {
+    "load": "Team Hub を読み込めませんでした。",
+    "send": "メッセージを送信できませんでした。",
+    "generic": "問題が発生しました。",
+    "FORBIDDEN": "この操作は許可されていません。",
+    "NO_ACCESS": "この項目へのアクセス権がありません。",
+    "NOT_FOUND": "それはもう存在しません。",
+    "EDIT_WINDOW": "このメッセージを変更できる時間は過ぎました。",
+    "ARCHIVED": "このチャンネルはアーカイブされています。",
+    "RECIPIENT_INACTIVE": "このメンバーは現在メッセージを受け取れません。",
+    "NO_APPROVER": "オーナーも管理者もこのプロファイルを共有できません。持ち主に聞いてください。",
+    "TOO_LARGE": "その画像は 10 MB を超えています。",
+    "DUPLICATE": "この名前のチャンネルは既にあります。",
+    "PLAN_REQUIRED": "Team Hub には2席以上のプランが必要です。"
+  },
+  "perm": {
+    "chatOff": "このアカウントでは Team Hub のチャットがオフです。",
+    "needsRole": "{{role}} のロールが必要です。"
+  }
+}

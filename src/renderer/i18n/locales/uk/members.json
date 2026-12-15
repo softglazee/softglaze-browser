@@ -35,7 +35,8 @@
     "Proxies": "Проксі",
     "Automation": "Автоматизація",
     "Workspace": "Робочий простір",
-    "Team": "Команда"
+    "Team": "Команда",
+    "Team Hub": "Team Hub"
   },
   "actionLabels": {
     "profiles_launch": "Запуск профілів",
@@ -52,7 +53,12 @@
     "settings_manage": "Зміна налаштувань простору",
     "vault_manage": "Керування сховищем осіб",
     "members_manage": "Керування учасниками команди",
-    "members_delete": "Видалення учасників, зміна ролей"
+    "members_delete": "Видалення учасників, зміна ролей",
+    "chat_use": "Користуватися чатом і обговореннями Team Hub",
+    "chat_channels": "Створювати канали й архівувати їх",
+    "chat_announce": "Публікувати оголошення",
+    "chat_moderate": "Приховувати й видаляти повідомлення інших учасників",
+    "tasks_assign": "Призначати завдання іншим учасникам"
   },
   "features": {
     "dashboard": "Головна (лише сторінка)",
@@ -65,7 +71,8 @@
     "trash": "Кошик",
     "members": "Учасники",
     "settings": "Налаштування",
-    "social": "Social Publisher"
+    "social": "Social Publisher",
+    "team": "Team Hub"
   },
   "caps": {
     "maxAdmins": "Адміни",

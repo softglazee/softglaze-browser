@@ -636,3 +636,136 @@ model SocialPostStat {
   @@index([targetId, capturedAt])
   @@index([capturedAt])
 }
+
+// ---- Team Hub (in-app team chat, threads, tasks, inbox) ----
+// Read and written with plain SQL by src/main/team/store.js, so every time here is epoch milliseconds
+// (BigInt). Each row has a uid so a later cloud stage can sync it without duplicates. A message keeps its
+// authorId after the member is deleted (the UI shows "Former member"), so no relation to Member.
+model Conversation {
+  id          Int     @id @default(autoincrement())
+  uid         String  @unique
+  kind        String // channel | direct | thread | announce | handoff
+  subjectType String  @default("none") // profile | proxy | group | macro | none
+  subjectId   Int?
+  title       String?
+  dmKey       String? @unique // "lowId:highId" for a private conversation
+  createdById Int?
+  archivedAt  BigInt?
+  createdAt   BigInt
+
+  @@unique([kind, subjectType, subjectId])
+  @@index([kind])
+}
+
+model ConversationMember {
+  conversationId Int
+  memberId       Int
+  lastReadAt     BigInt @default(0)
+  muted          Int    @default(0)
+  joinedAt       BigInt
+
+  @@id([conversationId, memberId])
+  @@index([memberId])
+}
+
+model Message {
+  id              Int     @id @default(autoincrement())
+  uid             String  @unique
+  conversationId  Int
+  authorId        Int?
+  kind            String  @default("text") // text | announcement | handoff
+  body            String  @default("")
+  bodyFold        String  @default("") // lower-cased copy for search
+  mentionsJson    String  @default("[]")
+  cardsJson       String  @default("[]") // share cards hold only type and id, never secrets
+  attachmentsJson String  @default("[]")
+  hasLink         Int     @default(0)
+  requireAck      Int     @default(0)
+  pinned          Int     @default(0)
+  editedAt        BigInt?
+  hiddenAt        BigInt?
+  hiddenById      Int?
+  deletedAt       BigInt?
+  deletedById     Int?
+  createdAt       BigInt
+
+  @@index([conversationId, id])
+  @@index([conversationId, createdAt])
+  @@index([authorId])
+  @@index([createdAt])
+}
+
+model MessageAck {
+  messageId Int
+  memberId  Int
+  ackAt     BigInt
+
+  @@id([messageId, memberId])
+}
+
+model Task {
+  id             Int     @id @default(autoincrement())
+  uid            String  @unique
+  subjectType    String  @default("none")
+  subjectId      Int?
+  title          String
+  status         String  @default("todo") // todo | doing | done
+  listKey        String? // warmup | verify | appeal | replaceProxy for a ready-made list
+  assigneeId     Int?
+  dueAt          BigInt?
+  createdById    Int?
+  doneAt         BigInt?
+  doneById       Int?
+  conversationId Int?
+  createdAt      BigInt
+  updatedAt      BigInt
+
+  @@index([assigneeId, status])
+  @@index([subjectType, subjectId])
+}
+
+model AccessRequest {
+  id          Int     @id @default(autoincrement())
+  uid         String  @unique
+  profileId   Int
+  memberId    Int
+  level       String  @default("use")
+  status      String  @default("pending") // pending | approved | denied
+  decidedById Int?
+  decidedAt   BigInt?
+  createdAt   BigInt
+
+  @@index([profileId, memberId])
+  @@index([status])
+}
+
+model InboxItem {
+  id             Int     @id @default(autoincrement())
+  uid            String  @unique
+  memberId       Int
+  kind           String // mention | mention_blocked | task | handoff | announcement | access_request | access_decision
+  messageId      Int?
+  taskId         Int?
+  requestId      Int?
+  conversationId Int?
+  subjectType    String?
+  subjectId      Int?
+  actorId        Int?
+  createdAt      BigInt
+  readAt         BigInt?
+
+  @@index([memberId, readAt])
+  @@index([memberId, createdAt])
+}
+
+model TeamFile {
+  uid        String  @id
+  uploaderId Int?
+  name       String
+  mime       String
+  size       Int
+  messageId  Int?
+  createdAt  BigInt
+
+  @@index([messageId])
+}
