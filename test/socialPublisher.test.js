@@ -565,3 +565,33 @@ test('every locale has every English social key with the same placeholders', () 
     for (const [k, v] of en) { assert.ok(loc.has(k), `${d}: ${k}`); assert.strictEqual(ph(loc.get(k)), ph(v), `${d}: ${k} placeholders`); }
   }
 });
+
+test('reconnect after Disconnect: the posts made with the removed account move to the new one (same person, same platform)', async () => {
+  const prisma = fakePrisma();
+  const calls = [];
+  prisma.socialPostTarget = { async updateMany(q) { calls.push(q); return { count: 2 }; } };
+  const t = build({ fetch: ytFetch(), prisma });
+  const first = await t.service.connect({ platform: 'youtube', profileId: 12 });
+  await t.service.disconnect({ id: first.id });
+  const again = await t.service.connect({ platform: 'youtube', profileId: 12 });
+  const last = calls[calls.length - 1];
+  assert.deepStrictEqual(last.data, { socialAccountId: again.id });
+  assert.strictEqual(last.where.platform, 'youtube');
+  assert.deepStrictEqual(last.where.post, { is: { profileId: 12 } });
+  assert.ok(last.where.socialAccountId.notIn.includes(again.id) && !last.where.socialAccountId.notIn.includes(first.id), 'only ids that no longer exist are moved');
+  // without a person nothing is moved, and a failing relink never blocks the connect
+  prisma.socialPostTarget.updateMany = async () => { throw new Error('db busy'); };
+  await t.service.disconnect({ id: again.id });
+  assert.ok(await t.service.connect({ platform: 'youtube', profileId: 12 }));
+});
+
+test('relinkAll at start moves orphaned posts to each connected account', async () => {
+  const prisma = fakePrisma();
+  const calls = [];
+  prisma.socialPostTarget = { async updateMany(q) { calls.push(q); return { count: 0 }; } };
+  const t = build({ fetch: ytFetch(), prisma });
+  const a = await t.service.connect({ platform: 'youtube', profileId: 12 });
+  calls.length = 0;
+  await t.service.relinkAll();
+  assert.deepStrictEqual(calls.map((c) => c.data), [{ socialAccountId: a.id }]);
+});

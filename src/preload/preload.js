@@ -214,6 +214,7 @@ const CHANNELS = Object.freeze({
   SOCIAL_LIBRARY_TOTALS: 'social:library-totals',
   SOCIAL_LIBRARY_HISTORY: 'social:library-history',
   SOCIAL_LIBRARY_EDIT: 'social:library-edit',
+  SOCIAL_LIBRARY_DELETE: 'social:library-delete',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
@@ -844,6 +845,7 @@ const api = Object.freeze({
     libraryTotals: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_TOTALS, payload),
     libraryHistory: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_HISTORY, payload),
     editPublished: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_EDIT, payload),
+    deletePublished: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_DELETE, payload),
     getLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, payload),
     setLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, payload),
     // Live progress of the queue: { type: 'target' | 'post', postId, targetId?, status, percent?, ... }.

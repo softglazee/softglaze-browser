@@ -419,3 +419,8 @@ select:not([multiple]):not([size]) {
 [dir="rtl"] select:not([multiple]):not([size]) { background-position: left 0.75rem center; }
 select:not([multiple]):not([size]):disabled { opacity: 0.55; }
 select option { background-color: var(--popover); color: var(--popover-foreground); }
+
+/* Native date and time pickers: draw their calendar icon and pop-up in the app's theme (the icon was black on the dark
+   theme and could not be seen). */
+:root input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) { color-scheme: dark; }
+.light input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) { color-scheme: light; }

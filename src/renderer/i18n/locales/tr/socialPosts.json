@@ -369,6 +369,21 @@
       "body": "Yayınlanan gönderiler burada bağlantısı, sayıları ve hâlâ düzenlenebilecekleriyle görünür."
     },
     "accountGone": "hesap kaldırıldı",
-    "close": "Kapat"
+    "close": "Kapat",
+    "remove": {
+      "button": "Sil",
+      "confirmTitle": "Bu gönderi {{platform}} üzerinden silinsin mi?",
+      "confirmBody": "{{platform}} üzerinde silinir ve bu listeden kaldırılır. Geri alınamaz.",
+      "done": "{{platform}} üzerinden silindi.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram, uygulamaların gönderi silmesine izin vermiyor. Instagram'da silin.",
+        "TIKTOK_NO_DELETE": "TikTok, uygulamaların gönderi silmesine izin vermiyor. TikTok'ta silin.",
+        "DELETE_NEEDS_RECONNECT": "Silmek için bu YouTube hesabını bir kez yeniden bağlayın.",
+        "ACCOUNT_GONE": "Bu hesap artık bağlı değil.",
+        "NO_DELETE": "Bu gönderi buradan silinemez.",
+        "AUTH": "Platform kayıtlı oturumu reddetti. Hesabı yeniden bağlayın.",
+        "FORBIDDEN": "Platform buna izin vermedi. Hesabın izinlerini kontrol edin."
+      }
+    }
   }
 }

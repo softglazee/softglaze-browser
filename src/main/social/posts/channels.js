@@ -30,6 +30,7 @@ const POST_CHANNELS = Object.freeze({
   SOCIAL_LIBRARY_TOTALS: 'social:library-totals',
   SOCIAL_LIBRARY_HISTORY: 'social:library-history',
   SOCIAL_LIBRARY_EDIT: 'social:library-edit',
+  SOCIAL_LIBRARY_DELETE: 'social:library-delete',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set'
 });
@@ -38,7 +39,7 @@ const POST_CHANNELS = Object.freeze({
 const POST_ACTION_CHANNELS = Object.freeze([
   'social:posts-create', 'social:posts-update', 'social:posts-cancel', 'social:posts-schedule', 'social:posts-retry', 'social:posts-remove',
   'social:tags-set', 'social:queue-set', 'social:plan-commit', 'social:background-set',
-  'social:library-refresh', 'social:library-edit', 'social:library-settings-set'
+  'social:library-refresh', 'social:library-edit', 'social:library-delete', 'social:library-settings-set'
 ]);
 
 module.exports = { POST_CHANNELS, POST_ACTION_CHANNELS };

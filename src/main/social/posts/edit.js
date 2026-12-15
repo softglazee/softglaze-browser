@@ -8,6 +8,15 @@
 //   Instagram  The API cannot change a caption after publishing (only comment_enabled can be updated): not offered.
 //   TikTok     No edit endpoint exists in the Content Posting or Display API: not offered.
 //   X          Posts cannot be edited through the API: not offered.
+//
+// Deleting a published post from the platform:
+//   YouTube    videos.delete (needs youtube.force-ssl or youtube, like the text edit).
+//   LinkedIn   DELETE /rest/posts/<urn> (204).
+//   X          DELETE /2/tweets/<id>.
+//   Facebook   DELETE /<video-id> with the Page token.
+//   Instagram  The API has no delete for posts: not offered.
+//   TikTok     No delete endpoint exists: not offered.
+// A 404 or 410 counts as done: the post is already gone from the platform.
 const { validateContent, normalizeTags } = require('./rules');
 const { PublishError, networkError, httpError, retryAfter } = require('../publishers/errors');
 const { mimeOf, nodeFiles } = require('../publishers/files');
@@ -15,6 +24,18 @@ const { LINKEDIN_VERSION } = require('../publishers/linkedin');
 
 const FORCE_SSL = 'https://www.googleapis.com/auth/youtube.force-ssl';
 const UNSUPPORTED = { instagram: 'INSTAGRAM_NO_EDIT', tiktok: 'TIKTOK_NO_EDIT', x: 'X_NO_EDIT' };
+const NO_DELETE = { instagram: 'INSTAGRAM_NO_DELETE', tiktok: 'TIKTOK_NO_DELETE' };
+const FB_GRAPH = 'https://graph.facebook.com/v27.0';
+
+// Can this target be deleted from the platform? -> { ok: true } | { ok: false, reason, reconnect? }
+function deletable(platform, account) {
+  if (platform === 'youtube') {
+    const scopes = Array.isArray(account && account.scopes) ? account.scopes : [];
+    return scopes.includes(FORCE_SSL) || scopes.includes('https://www.googleapis.com/auth/youtube') ? { ok: true } : { ok: false, reason: 'DELETE_NEEDS_RECONNECT', reconnect: true };
+  }
+  if (['linkedin', 'x', 'facebook'].includes(platform)) return { ok: true };
+  return { ok: false, reason: NO_DELETE[platform] || 'NO_DELETE' };
+}
 
 // What can be changed for this target. -> { fields: ['title','caption','tags','cover'], reconnect?: true, reason?: code }
 function capabilities(platform, account) {
@@ -103,7 +124,26 @@ function createEditor({ fetch: fetchFn, files = nodeFiles, linkedinVersion = LIN
     return editLinkedIn({ target, account, patch: clean, post, token });
   }
 
-  return { edit, capabilities };
+  // Deletes the post on the platform. -> { deleted: true, alreadyGone?: true }. Throws PublishError.
+  async function remove({ target, account, getAccessToken }) {
+    const can = deletable(target.platform, account);
+    if (!can.ok) throw new PublishError('This platform does not allow deleting a post through its API.', { code: can.reason });
+    if (!target.externalId || String(target.externalId).startsWith('publish:')) throw new PublishError('This post has no public id yet.', { code: 'NO_DELETE' });
+    const token = await getAccessToken(account.id);
+    const id = String(target.externalId);
+    let url; const headers = { authorization: `Bearer ${token}`, accept: 'application/json' }; let what;
+    if (target.platform === 'youtube') { url = `https://www.googleapis.com/youtube/v3/videos?${new URLSearchParams({ id }).toString()}`; what = 'YouTube'; }
+    else if (target.platform === 'linkedin') { url = `https://api.linkedin.com/rest/posts/${encodeURIComponent(id)}`; Object.assign(headers, { 'linkedin-version': linkedinVersion, 'x-restli-protocol-version': '2.0.0' }); what = 'LinkedIn'; }
+    else if (target.platform === 'x') { url = `https://api.x.com/2/tweets/${encodeURIComponent(id)}`; what = 'X'; }
+    else { url = `${FB_GRAPH}/${encodeURIComponent(id)}?${new URLSearchParams({ access_token: token }).toString()}`; delete headers.authorization; what = 'Facebook'; }
+    let res;
+    try { res = await fetchFn(url, { method: 'DELETE', headers }); } catch (_) { throw networkError(what); }
+    if (res.status === 404 || res.status === 410) return { deleted: true, alreadyGone: true };
+    if (res.status < 200 || res.status >= 300) throw httpError(res.status, { what, reason: await readReason(res), retryAfterMs: retryAfter(res) });
+    return { deleted: true };
+  }
+
+  return { edit, remove, capabilities, deletable };
 }
 
-module.exports = { createEditor, capabilities, FORCE_SSL };
+module.exports = { createEditor, capabilities, deletable, FORCE_SSL };

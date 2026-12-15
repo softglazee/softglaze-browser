@@ -369,6 +369,21 @@
       "body": "已发布的帖子会显示在这里，附带链接、数据以及仍可编辑的内容。"
     },
     "accountGone": "账号已移除",
-    "close": "关闭"
+    "close": "关闭",
+    "remove": {
+      "button": "删除",
+      "confirmTitle": "要从 {{platform}} 删除此帖子吗？",
+      "confirmBody": "帖子将在 {{platform}} 上删除，并从此列表中移除。此操作无法撤销。",
+      "done": "已从 {{platform}} 删除。",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram 不允许应用删除帖子。请在 Instagram 中删除。",
+        "TIKTOK_NO_DELETE": "TikTok 不允许应用删除帖子。请在 TikTok 中删除。",
+        "DELETE_NEEDS_RECONNECT": "要删除，请重新连接此 YouTube 账号一次。",
+        "ACCOUNT_GONE": "此账号已不再连接。",
+        "NO_DELETE": "无法在这里删除此帖子。",
+        "AUTH": "平台拒绝了已保存的登录。请重新连接账号。",
+        "FORBIDDEN": "平台不允许此操作。请检查账号的权限。"
+      }
+    }
   }
 }

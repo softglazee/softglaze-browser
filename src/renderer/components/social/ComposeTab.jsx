@@ -8,6 +8,12 @@ import TagPicker from './TagPicker.jsx';
 import PlanImport from './PlanImport.jsx';
 import { areaCls, dangerStyle, fieldCls, hintCls, issueText, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
+// The current minute as a datetime-local value: the picker then greys out times that are already past.
+function nowLocalInput() {
+  const d = new Date(); d.setSeconds(0, 0);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 const TIKTOK_PRIVACY_KEYS = { PUBLIC_TO_EVERYONE: 'public', MUTUAL_FOLLOW_FRIENDS: 'friends', FOLLOWER_OF_CREATOR: 'followers', SELF_ONLY: 'private' };
 
 function Counter({ used, max, t }) {
@@ -326,7 +332,7 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
             {form.mode === 'schedule' && (
               <div>
                 <label className={labelCls} htmlFor="c-when-in">{t('compose.when.label')}</label>
-                <input id="c-when-in" type="datetime-local" className={fieldCls} value={form.when} onChange={(e) => set({ when: e.target.value })} />
+                <input id="c-when-in" type="datetime-local" className={fieldCls} value={form.when} min={nowLocalInput()} onChange={(e) => set({ when: e.target.value })} />
                 <p className={`${hintCls} mt-1`}>{t('compose.when.hint')}</p>
               </div>
             )}

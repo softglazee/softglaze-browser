@@ -99,7 +99,17 @@ function xWeightedLength(text) {
 
 // ---- content resolution ---------------------------------------------------------------------------------
 
-function hashtagLine(tags) { return tags.map((t) => `#${t}`).join(' '); }
+// The hashtag line added after the text. A tag the text already has (#softglaze in the caption and "softglaze" picked as a
+// tag) is not added a second time. The match ignores case and stops at the end of the word (#soft does not match #softglaze).
+function hashtagsIn(text) {
+  const have = new Set();
+  for (const m of String(text || '').matchAll(/#([\p{L}\p{N}_]+)/gu)) have.add(m[1].toLowerCase());
+  return have;
+}
+function hashtagLine(tags, text = '') {
+  const have = hashtagsIn(text);
+  return tags.filter((t) => !have.has(String(t).toLowerCase())).map((t) => `#${t}`).join(' ');
+}
 
 // The text a platform will actually get. post: { title, caption, tags[] }; target: { title?, caption?, privacy?, options? }.
 function resolveContent(post, target) {
@@ -108,12 +118,12 @@ function resolveContent(post, target) {
   const caption = (target.caption != null && target.caption !== '') ? String(target.caption) : String(post.caption || '');
   const platform = target.platform;
   let text = caption;
-  if (platform === 'x') text = [caption.trim() || title.trim(), hashtagLine(tags)].filter(Boolean).join(' ').trim();
-  else if (platform === 'facebook') text = [caption.trim(), hashtagLine(tags)].filter(Boolean).join(caption.trim() ? '\n\n' : '').trim();
+  if (platform === 'x') text = [caption.trim() || title.trim(), hashtagLine(tags, caption.trim() || title.trim())].filter(Boolean).join(' ').trim();
+  else if (platform === 'facebook') text = [caption.trim(), hashtagLine(tags, caption)].filter(Boolean).join(caption.trim() ? '\n\n' : '').trim();
   else if (platform === 'instagram' || platform === 'linkedin' || platform === 'tiktok') {
     const base = platform === 'tiktok' ? (caption.trim() || title.trim()) : caption.trim();
-    text = [base, hashtagLine(tags)].filter(Boolean).join(base ? '\n\n' : '').trim();
-    if (platform === 'tiktok') text = [base, hashtagLine(tags)].filter(Boolean).join(' ').trim();
+    text = [base, hashtagLine(tags, base)].filter(Boolean).join(base ? '\n\n' : '').trim();
+    if (platform === 'tiktok') text = [base, hashtagLine(tags, base)].filter(Boolean).join(' ').trim();
   }
   return { title, caption, tags, text, privacy: target.privacy || null, options: target.options && typeof target.options === 'object' ? target.options : {} };
 }

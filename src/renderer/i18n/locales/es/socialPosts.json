@@ -369,6 +369,21 @@
       "body": "Las publicaciones que salieron aparecen aquí con su enlace, sus cifras y lo que todavía se puede editar."
     },
     "accountGone": "cuenta eliminada",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "remove": {
+      "button": "Eliminar",
+      "confirmTitle": "¿Eliminar esta publicación de {{platform}}?",
+      "confirmBody": "Se elimina en {{platform}} y se quita de esta lista. No se puede deshacer.",
+      "done": "Eliminada de {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram no permite que las apps eliminen publicaciones. Elimínala en Instagram.",
+        "TIKTOK_NO_DELETE": "TikTok no permite que las apps eliminen publicaciones. Elimínala en TikTok.",
+        "DELETE_NEEDS_RECONNECT": "Para eliminar, vuelve a conectar esta cuenta de YouTube una vez.",
+        "ACCOUNT_GONE": "Esta cuenta ya no está conectada.",
+        "NO_DELETE": "Esta publicación no se puede eliminar desde aquí.",
+        "AUTH": "La plataforma rechazó el inicio de sesión guardado. Vuelve a conectar la cuenta.",
+        "FORBIDDEN": "La plataforma no lo permitió. Revisa los permisos de la cuenta."
+      }
+    }
   }
 }

@@ -369,6 +369,21 @@
       "body": "Veröffentlichte Beiträge erscheinen hier mit Link, Zahlen und dem, was sich noch bearbeiten lässt."
     },
     "accountGone": "Konto entfernt",
-    "close": "Schließen"
+    "close": "Schließen",
+    "remove": {
+      "button": "Löschen",
+      "confirmTitle": "Diesen Beitrag auf {{platform}} löschen?",
+      "confirmBody": "Er wird auf {{platform}} gelöscht und aus dieser Liste entfernt. Das kann nicht rückgängig gemacht werden.",
+      "done": "Auf {{platform}} gelöscht.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram erlaubt Apps nicht, Beiträge zu löschen. Löschen Sie ihn in Instagram.",
+        "TIKTOK_NO_DELETE": "TikTok erlaubt Apps nicht, Beiträge zu löschen. Löschen Sie ihn in TikTok.",
+        "DELETE_NEEDS_RECONNECT": "Verbinden Sie dieses YouTube-Konto einmal neu, um zu löschen.",
+        "ACCOUNT_GONE": "Dieses Konto ist nicht mehr verbunden.",
+        "NO_DELETE": "Dieser Beitrag kann hier nicht gelöscht werden.",
+        "AUTH": "Die Plattform hat die gespeicherte Anmeldung abgelehnt. Verbinden Sie das Konto neu.",
+        "FORBIDDEN": "Die Plattform hat es nicht erlaubt. Prüfen Sie die Berechtigungen des Kontos."
+      }
+    }
   }
 }

@@ -11,7 +11,7 @@ const { createTikTokPublisher, chunkPlan, createGate } = require('../src/main/so
 const { createLinkedInPublisher, ownerUrn, LINKEDIN_VERSION } = require('../src/main/social/publishers/linkedin');
 const { createMediaHost, identityHeaders } = require('../src/main/social/mediaHost');
 const { readStats, StatsError } = require('../src/main/social/posts/stats');
-const { createEditor, capabilities } = require('../src/main/social/posts/edit');
+const { createEditor, capabilities, deletable } = require('../src/main/social/posts/edit');
 const links = require('../src/main/social/posts/links');
 const { createLibraryService, aggregate } = require('../src/main/social/posts/library');
 const { createPostStore } = require('../src/main/social/posts/store');
@@ -620,7 +620,7 @@ test('store: the latest numbers go on the target, snapshots are at most one an h
 test('wiring: library channels exist in the main map, the preload and the renderer api; changing ones are gated', () => {
   const read = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   const names = Object.keys(POST_CHANNELS).filter((k) => k.startsWith('SOCIAL_LIBRARY_'));
-  assert.strictEqual(names.length, 8);
+  assert.strictEqual(names.length, 9);
   for (const k of names) {
     const v = POST_CHANNELS[k];
     assert.ok(read('src/main/ipcHandlers.js').includes(`${k}: '${v}'`), `ipcHandlers ${k}`);
@@ -628,7 +628,7 @@ test('wiring: library channels exist in the main map, the preload and the render
     assert.ok(read('src/main/ipcHandlers.js').includes(`registerHandler(CHANNELS.${k},`), `registered ${k}`);
   }
   const { POST_ACTION_CHANNELS } = require('../src/main/social/posts/channels');
-  for (const c of ['social:library-refresh', 'social:library-edit', 'social:library-settings-set']) assert.ok(POST_ACTION_CHANNELS.includes(c), c);
+  for (const c of ['social:library-refresh', 'social:library-edit', 'social:library-delete', 'social:library-settings-set']) assert.ok(POST_ACTION_CHANNELS.includes(c), c);
   assert.ok(rules.OPTION_SCHEMAS.tiktok.fields.some((f) => f.key === 'aiGenerated'));
 });
 
@@ -667,4 +667,60 @@ test('renderer helpers: counts, sparkline path, copy text, chart data, stats sta
   assert.strictEqual(ui.copyText(row, 'label'), `${row.label}\nhttps://t/1`);
   assert.strictEqual(ui.copyText({ label: 'x', link: null }, 'label'), '');
   assert.deepStrictEqual(ui.tableRows({ a: { views: 1 }, b: { views: 9 } }).map((r) => r.name), ['b', 'a']);
+});
+
+// ---- delete from the platform (15 Dec 2026) ---------------------------------------------------------------------------
+
+const DEL = (s) => (url, init) => url.includes(s) && init.method === 'DELETE';
+test('delete: YouTube videos.delete, LinkedIn /rest/posts/<urn>, X /2/tweets/<id>, Facebook with the Page token; 404 counts as done', async () => {
+  const f = script([
+    [DEL('/youtube/v3/videos?id=yt1'), res(204, undefined)],
+    [DEL('/rest/posts/urn%3Ali%3AugcPost%3A5'), res(204, undefined)],
+    [DEL('/2/tweets/900'), res(200, { data: { deleted: true } })],
+    [DEL('graph.facebook.com/v27.0/fb1?access_token=T'), res(200, { success: true })],
+    [DEL('/2/tweets/404'), res(404, {})]
+  ]);
+  const ed = createEditor({ fetch: f });
+  const go = (platform, externalId, account = { id: 1, platform }) => ed.remove({ target: { platform, externalId }, account, getAccessToken: async () => 'T' });
+  assert.deepStrictEqual(await go('youtube', 'yt1', YT_ACCOUNT), { deleted: true });
+  assert.deepStrictEqual(await go('linkedin', 'urn:li:ugcPost:5'), { deleted: true });
+  assert.strictEqual(f.calls[1].init.headers['linkedin-version'], '202611');
+  assert.deepStrictEqual(await go('x', '900'), { deleted: true });
+  assert.deepStrictEqual(await go('facebook', 'fb1'), { deleted: true });
+  assert.strictEqual(f.calls[3].init.headers.authorization, undefined, 'the Facebook token goes in the query, not a header');
+  assert.deepStrictEqual(await go('x', '404'), { deleted: true, alreadyGone: true });
+});
+
+test('delete: Instagram and TikTok are refused with their own reason; YouTube without force-ssl asks for a reconnect; no public id is refused', async () => {
+  const ed = createEditor({ fetch: script([]) });
+  for (const [platform, code] of [['instagram', 'INSTAGRAM_NO_DELETE'], ['tiktok', 'TIKTOK_NO_DELETE']]) {
+    await assert.rejects(ed.remove({ target: { platform, externalId: '1' }, account: { id: 1, platform }, getAccessToken: async () => 'T' }), (e) => e.code === code, platform);
+    assert.deepStrictEqual(deletable(platform, {}), { ok: false, reason: code });
+  }
+  assert.deepStrictEqual(deletable('youtube', { scopes: ['https://www.googleapis.com/auth/youtube.upload'] }), { ok: false, reason: 'DELETE_NEEDS_RECONNECT', reconnect: true });
+  await assert.rejects(ed.remove({ target: { platform: 'x', externalId: 'publish:abc' }, account: { id: 1, platform: 'x' }, getAccessToken: async () => 'T' }), (e) => e.code === 'NO_DELETE');
+  await assert.rejects(createEditor({ fetch: script([[DEL('/2/tweets/1'), res(401, {})]]) }).remove({ target: { platform: 'x', externalId: '1' }, account: { id: 1, platform: 'x' }, getAccessToken: async () => 'T' }), (e) => e.code === 'AUTH' && e.auth);
+});
+
+test('library: remove deletes on the platform, then drops the target from the list; rows say whether Delete is offered', async () => {
+  const removed = [];
+  const { lib, store } = makeLibrary({ editor: { edit: async () => ({ updated: [] }), remove: async ({ target }) => { removed.push(target.id); return { deleted: true }; } } });
+  store.deleteTarget = async (id) => { const i = store.targets.findIndex((x) => x.id === id); store.targets.splice(i, 1); };
+  const before = await lib.list({ locale: 'en' });
+  const ig = before.find((r) => r.platform === 'instagram');
+  assert.deepStrictEqual(ig.remove, { ok: false, reason: 'INSTAGRAM_NO_DELETE' });
+  assert.deepStrictEqual(before.find((r) => r.platform === 'x').remove, { ok: true });
+  const xRow = before.find((r) => r.platform === 'x');
+  assert.deepStrictEqual(await lib.remove({ targetId: xRow.targetId }), { deleted: true, alreadyGone: false });
+  assert.deepStrictEqual(removed, [xRow.targetId]);
+  assert.ok(!(await lib.list({ locale: 'en' })).some((r) => r.targetId === xRow.targetId));
+  await assert.rejects(lib.remove({ targetId: 999 }), (e) => e.code === 'SOCIAL_POST_NOT_FOUND');
+});
+
+test('rules: a hashtag already in the text is not added again (case and whole word)', () => {
+  const c = (platform, caption, tags) => rules.resolveContent({ title: 'T', caption, tags }, { platform }).text;
+  assert.strictEqual(c('tiktok', 'Test post #SoftGlaze', ['softglaze', 'video']), 'Test post #SoftGlaze #video');
+  assert.strictEqual(c('tiktok', 'Test #soft', ['softglaze']), 'Test #soft #softglaze');
+  assert.strictEqual(c('instagram', 'Hi #a', ['a', 'b']), 'Hi #a\n\n#b');
+  assert.strictEqual(c('x', '', ['a']), 'T #a');
 });

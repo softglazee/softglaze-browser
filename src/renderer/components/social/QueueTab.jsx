@@ -5,6 +5,7 @@ import { AlertTriangle, Check, Copy, ExternalLink, Loader2, Pencil, RotateCcw, S
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { applyEvent, canCancel, canEdit, groupByDay, hasFailed } from '@/lib/socialPosts.mjs';
+import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
 import { dangerStyle, fieldCls, hintCls, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
 const TONE = { published: 'var(--success)', failed: 'var(--destructive)', uploading: 'var(--primary)', processing: 'var(--primary)', queued: 'var(--muted-foreground)', skipped: 'var(--muted-foreground)' };
@@ -27,9 +28,12 @@ function TargetRow({ target, live, post, lang, t, onRetry }) {
     : target.errorCode ? t(`errors.${target.errorCode}`, { defaultValue: target.error || target.errorCode }) : null;
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-t border-border first:border-t-0">
-      <span className="inline-flex items-center gap-2 w-40 shrink-0 text-[13px] text-foreground min-w-0">
+      <span className="inline-flex items-center gap-2 w-52 max-w-full shrink-0 text-[13px] text-foreground min-w-0">
         <PlatformIcon platform={target.platform} className="w-4 h-4 text-muted-foreground shrink-0" />
-        <span className="[overflow-wrap:anywhere]">{PLATFORM_NAMES[target.platform]}{target.handle ? <span className="text-muted-foreground"> {target.handle}</span> : null}</span>
+        <span className="min-w-0">
+          <span className="block">{PLATFORM_NAMES[target.platform]}</span>
+          {target.handle ? <span className="block truncate text-[12px] text-muted-foreground" title={target.handle}>{target.handle}</span> : null}
+        </span>
       </span>
       <span className="inline-flex items-center gap-1.5 text-[12.5px] text-foreground">
         <span className="h-2 w-2 rounded-full shrink-0" style={{ background: TONE[status] || TONE.queued }} aria-hidden="true" />
@@ -110,6 +114,7 @@ export default function QueueTab({ profiles, onEdit, refreshKey }) {
   const [live, setLive] = useState({});
   const [person, setPerson] = useState('');
   const [error, setError] = useState('');
+  const [removing, setRemoving] = useState(null); // the post waiting for "Remove?"
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
 
@@ -166,7 +171,7 @@ export default function QueueTab({ profiles, onEdit, refreshKey }) {
                     {canCancel(p) && <button type="button" className={secondaryBtn} onClick={() => act(() => softglazeApi.social.cancelPost({ id: p.id }))}><Undo2 className="w-4 h-4" aria-hidden="true" />{t('queue.cancel')}</button>}
                     {hasFailed(p) && p.targets.some((x) => x.status === 'failed' && x.errorCode !== 'NOT_CONNECTED_YET') && <button type="button" className={secondaryBtn} onClick={() => act(() => softglazeApi.social.retryPost({ id: p.id }))}><RotateCcw className="w-4 h-4" aria-hidden="true" />{t('queue.retryAll')}</button>}
                     {p.status === 'draft' && <button type="button" className={primaryBtn} onClick={() => act(() => softglazeApi.social.schedulePost({ id: p.id }).then((r) => { if (r && r.ok === false) throw new Error(t('queue.cannotSchedule')); }))}>{t('queue.schedule')}</button>}
-                    {p.status !== 'publishing' && <button type="button" className={secondaryBtn} aria-label={t('queue.remove')} onClick={() => { if (window.confirm(t('queue.confirmRemove'))) act(() => softglazeApi.social.removePost({ id: p.id })); }}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>}
+                    {p.status !== 'publishing' && <button type="button" className={secondaryBtn} aria-label={t('queue.remove')} onClick={() => setRemoving(p)}><Trash2 className="w-4 h-4" aria-hidden="true" /></button>}
                   </div>
                 </div>
                 <ul className="mt-3">{p.targets.map((tg) => <TargetRow key={tg.id} target={tg} live={live[tg.id]} post={p} lang={i18n.language} t={t} onRetry={(post, target) => act(() => softglazeApi.social.retryPost({ id: post.id, targetId: target.id }))} />)}</ul>
@@ -176,6 +181,8 @@ export default function QueueTab({ profiles, onEdit, refreshKey }) {
         </section>
       ))}
       <QueueSettings t={t} />
+      <ConfirmDialog open={Boolean(removing)} title={t('queue.remove')} description={t('queue.confirmRemove')} confirmLabel={t('queue.remove')}
+        onConfirm={() => { const p = removing; setRemoving(null); if (p) act(() => softglazeApi.social.removePost({ id: p.id })); }} onCancel={() => setRemoving(null)} />
     </div>
   );
 }

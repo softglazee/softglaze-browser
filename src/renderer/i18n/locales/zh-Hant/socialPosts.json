@@ -369,6 +369,21 @@
       "body": "已發布的貼文會顯示在這裡，附有連結、數據以及仍可編輯的內容。"
     },
     "accountGone": "帳號已移除",
-    "close": "關閉"
+    "close": "關閉",
+    "remove": {
+      "button": "刪除",
+      "confirmTitle": "要從 {{platform}} 刪除這則貼文嗎？",
+      "confirmBody": "貼文會在 {{platform}} 上刪除，並從此清單移除。此動作無法復原。",
+      "done": "已從 {{platform}} 刪除。",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram 不允許應用程式刪除貼文。請在 Instagram 中刪除。",
+        "TIKTOK_NO_DELETE": "TikTok 不允許應用程式刪除貼文。請在 TikTok 中刪除。",
+        "DELETE_NEEDS_RECONNECT": "若要刪除，請重新連結此 YouTube 帳號一次。",
+        "ACCOUNT_GONE": "此帳號已不再連結。",
+        "NO_DELETE": "無法在這裡刪除這則貼文。",
+        "AUTH": "平台拒絕了已儲存的登入。請重新連結帳號。",
+        "FORBIDDEN": "平台不允許此動作。請檢查帳號的權限。"
+      }
+    }
   }
 }

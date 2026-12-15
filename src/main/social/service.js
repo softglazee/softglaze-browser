@@ -168,13 +168,28 @@ function createSocialService(deps) {
       variant,
       ...(profileId != null ? { profileId: Number(profileId) } : {})
     };
-    if (existing) return db().update({ where: { id: existing.id }, data });
+    if (existing) return relinkPosts(await db().update({ where: { id: existing.id }, data }));
     // maxAccounts: null = unlimited. A reconnect (above) never counts as a new account.
     const used = await count();
     if (limits && limits.maxAccounts != null && used >= limits.maxAccounts) {
       throw planLimitError('socialAccounts', { limit: limits.maxAccounts, used });
     }
-    return db().create({ data: { platform, externalId: info.externalId, profileId: profileId != null ? Number(profileId) : null, ...data } });
+    return relinkPosts(await db().create({ data: { platform, externalId: info.externalId, profileId: profileId != null ? Number(profileId) : null, ...data } }));
+  }
+
+  // Disconnect deletes the account row, so posts made with it point at an id that no longer exists ("account removed" in
+  // the Posts tab, no numbers, no edit). When the same person connects that platform again, those posts belong to the new row.
+  async function relinkPosts(row) {
+    try {
+      const client = typeof prisma === 'function' ? prisma() : prisma;
+      if (!row || row.profileId == null || !client.socialPostTarget) return row;
+      const live = (await db().findMany({ select: { id: true } })).map((r) => r.id);
+      await client.socialPostTarget.updateMany({
+        where: { platform: row.platform, socialAccountId: { not: null, notIn: live }, post: { is: { profileId: row.profileId } } },
+        data: { socialAccountId: row.id }
+      });
+    } catch (_) { /* best effort: the account is saved either way */ }
+    return row;
   }
 
   async function reconnect({ id, profileId } = {}) {
@@ -325,13 +340,19 @@ function createSocialService(deps) {
     const run = () => { refreshDue().catch(() => {}); };
     timer = setInterval(run, SWEEP_MS);
     if (timer.unref) timer.unref();
-    const first = setTimeout(run, firstDelayMs);
+    const first = setTimeout(() => { run(); relinkAll().catch(() => {}); }, firstDelayMs);
     if (first.unref) first.unref();
+  }
+
+  // Once at start: posts left pointing at a removed account (disconnected before this fix) join the account that
+  // person has on that platform now.
+  async function relinkAll() {
+    for (const row of await db().findMany({ where: { status: 'connected' } })) await relinkPosts(row);
   }
 
   function stopScheduler() { if (timer) { clearInterval(timer); timer = null; } }
 
-  return { markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
+  return { relinkAll, markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
 }
 
 module.exports = { createSocialService, REFRESH_LEAD_MS, STATUSES };

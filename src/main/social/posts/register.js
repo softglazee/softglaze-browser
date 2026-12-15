@@ -157,6 +157,11 @@ function createPostHandlers(ctx) {
         return { ok: false, code: (e && e.code) || 'EDIT_FAILED', message: String((e && e.message) || e).slice(0, 300) };
       }
     }),
+    libraryDelete: gated(async (p) => {
+      try { return { ok: true, ...(await library.remove({ targetId: Number(p.targetId) })) }; } catch (e) {
+        return { ok: false, code: (e && e.code) || 'DELETE_FAILED', message: String((e && e.message) || e).slice(0, 300) };
+      }
+    }),
     librarySettingsGet: gated(async () => library.getSettings()),
     librarySettingsSet: gated(async (p) => library.setSettings(p), { manage: true }),
     backgroundSet: gated(async (p) => {

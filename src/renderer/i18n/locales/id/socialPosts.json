@@ -369,6 +369,21 @@
       "body": "Postingan yang sudah tayang muncul di sini dengan tautan, angka, dan apa yang masih bisa diedit."
     },
     "accountGone": "akun dihapus",
-    "close": "Tutup"
+    "close": "Tutup",
+    "remove": {
+      "button": "Hapus",
+      "confirmTitle": "Hapus postingan ini dari {{platform}}?",
+      "confirmBody": "Postingan dihapus di {{platform}} dan dari daftar ini. Tindakan ini tidak bisa dibatalkan.",
+      "done": "Dihapus dari {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram tidak mengizinkan aplikasi menghapus postingan. Hapus di Instagram.",
+        "TIKTOK_NO_DELETE": "TikTok tidak mengizinkan aplikasi menghapus postingan. Hapus di TikTok.",
+        "DELETE_NEEDS_RECONNECT": "Untuk menghapus, hubungkan ulang akun YouTube ini sekali.",
+        "ACCOUNT_GONE": "Akun ini tidak lagi terhubung.",
+        "NO_DELETE": "Postingan ini tidak bisa dihapus dari sini.",
+        "AUTH": "Platform menolak login yang tersimpan. Hubungkan ulang akun.",
+        "FORBIDDEN": "Platform tidak mengizinkannya. Periksa izin akun."
+      }
+    }
   }
 }

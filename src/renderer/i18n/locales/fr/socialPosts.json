@@ -369,6 +369,21 @@
       "body": "Les publications parties apparaissent ici avec leur lien, leurs chiffres et ce qui peut encore être modifié."
     },
     "accountGone": "compte supprimé",
-    "close": "Fermer"
+    "close": "Fermer",
+    "remove": {
+      "button": "Supprimer",
+      "confirmTitle": "Supprimer cette publication de {{platform}} ?",
+      "confirmBody": "Elle est supprimée sur {{platform}} et retirée de cette liste. Action irréversible.",
+      "done": "Supprimée de {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram ne permet pas aux applications de supprimer des publications. Supprimez-la dans Instagram.",
+        "TIKTOK_NO_DELETE": "TikTok ne permet pas aux applications de supprimer des publications. Supprimez-la dans TikTok.",
+        "DELETE_NEEDS_RECONNECT": "Pour supprimer, reconnectez une fois ce compte YouTube.",
+        "ACCOUNT_GONE": "Ce compte n'est plus connecté.",
+        "NO_DELETE": "Cette publication ne peut pas être supprimée d'ici.",
+        "AUTH": "La plateforme a refusé la connexion enregistrée. Reconnectez le compte.",
+        "FORBIDDEN": "La plateforme ne l'a pas autorisé. Vérifiez les autorisations du compte."
+      }
+    }
   }
 }
