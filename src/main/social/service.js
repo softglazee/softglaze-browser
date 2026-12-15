@@ -340,13 +340,19 @@ function createSocialService(deps) {
     const run = () => { refreshDue().catch(() => {}); };
     timer = setInterval(run, SWEEP_MS);
     if (timer.unref) timer.unref();
-    const first = setTimeout(run, firstDelayMs);
+    const first = setTimeout(() => { run(); relinkAll().catch(() => {}); }, firstDelayMs);
     if (first.unref) first.unref();
+  }
+
+  // Once at start: posts left pointing at a removed account (disconnected before this fix) join the account that
+  // person has on that platform now.
+  async function relinkAll() {
+    for (const row of await db().findMany({ where: { status: 'connected' } })) await relinkPosts(row);
   }
 
   function stopScheduler() { if (timer) { clearInterval(timer); timer = null; } }
 
-  return { markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
+  return { relinkAll, markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
 }
 
 module.exports = { createSocialService, REFRESH_LEAD_MS, STATUSES };
