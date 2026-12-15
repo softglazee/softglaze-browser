@@ -6,6 +6,7 @@
 //
 // port 0 = a random free port (Google accepts any loopback port); a fixed port is for X, which matches the
 // registered redirect URI exactly.
+const loopbackAllow = require('../loopbackAllow');
 const http = require('node:http');
 const { sameState } = require('../oneClickAuth');
 
@@ -51,9 +52,11 @@ function startLoopback({ expectState, path = '/callback', port = 0, timeoutMs = 
       finish();
       settle.resolve(err ? { error: String(err).slice(0, 64) } : { code });
     });
+    let listenPort = 0;
     function finish() {
       if (timer) clearTimeout(timer);
       timer = null;
+      if (listenPort) loopbackAllow.release(listenPort);
       server.close();
       if (typeof server.closeAllConnections === 'function') setImmediate(() => server.closeAllConnections());
     }
@@ -66,6 +69,8 @@ function startLoopback({ expectState, path = '/callback', port = 0, timeoutMs = 
     });
     server.listen(port, host, () => {
       const actual = server.address().port;
+      listenPort = actual;
+      loopbackAllow.allow(actual, path); // the profile's local-network block lets exactly this through
       timer = setTimeout(() => {
         if (done) return;
         done = true;

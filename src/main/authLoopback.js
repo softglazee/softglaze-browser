@@ -4,6 +4,7 @@
 // unpacked dev run) or did not open the app. It accepts only GET /auth with this sign-in's own state; anything
 // else gets 404 or 400 and the listener keeps waiting, so a stray local request cannot end the sign-in. It
 // closes after the result, on close(), or after timeoutMs.
+const loopbackAllow = require('./loopbackAllow');
 const http = require('node:http');
 const { readResult, sameState } = require('./oneClickAuth');
 
@@ -44,9 +45,11 @@ function startLoopback({ expectState, timeoutMs = 10 * 60000, host = '127.0.0.1'
       finish();
       settle.resolve(r);
     });
+    let listenPort = 0;
     function finish() {
       if (timer) clearTimeout(timer);
       timer = null;
+      if (listenPort) loopbackAllow.release(listenPort);
       server.close();
       // Keep-alive sockets would hold the port open after close().
       if (typeof server.closeAllConnections === 'function') setImmediate(() => server.closeAllConnections());
@@ -54,6 +57,8 @@ function startLoopback({ expectState, timeoutMs = 10 * 60000, host = '127.0.0.1'
     server.on('error', (e) => { if (!done) { done = true; rejectStart(e); } });
     server.listen(0, host, () => {
       const { port } = server.address();
+      listenPort = port;
+      loopbackAllow.allow(port, '/auth'); // the profile's local-network block lets exactly this through
       timer = setTimeout(() => {
         if (done) return;
         done = true;

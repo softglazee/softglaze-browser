@@ -1,4 +1,5 @@
 'use strict';
+const loopbackAllow = require('./loopbackAllow');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs'); // sync API for PID tracking
 const os = require('node:os');
@@ -2667,6 +2668,8 @@ const LOCAL_NETWORK_FETCH_PATTERNS = Object.freeze([
 
 // The decision for one paused request: true = block it (a local host), false = let it go.
 function isLocalNetworkUrl(url) {
+  // The app's own sign-in return address, open right now (loopbackAllow): never blocked.
+  if (loopbackAllow.isAllowed(url)) return false;
   let host = '';
   try { host = new URL(String(url || '')).hostname; } catch (e) { return false; }
   return isPrivateHost(host);
@@ -4517,7 +4520,7 @@ async function launchProfileSessionNow(options = {}) {
             let host = '';
             try { host = new URL(req.url()).hostname.toLowerCase(); } catch (e) { host = ''; }
             if (host) {
-              if (webRules.blockLocal && isPrivateHost(host)) return req.abort(); // also with the guard: harmless, same rule
+              if (webRules.blockLocal && isLocalNetworkUrl(req.url())) return req.abort(); // same rule as the guard, sign-in returns allowed
               if (webRules.accessEnabled) {
                 const listed = webRules.hostListed(host);
                 if (webRules.accessMode === 'blocklist' && listed) return req.abort();
