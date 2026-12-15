@@ -112,3 +112,30 @@ test('the launcher passes the setting, and page-wide interception is only the fa
   assert.match(SRC, /const localHere = webRules\.blockLocal && !cdpAutoAttach;/);
   assert.match(SRC, /const needFilter = browserSettings\.disableVideos \|\| localHere \|\| webRules\.accessEnabled;/);
 });
+
+test('the app\'s own sign-in return address is let through only while it is open, on its exact port and path', async () => {
+  const { startLoopback } = require('../src/main/social/loopback');
+  const auth = require('../src/main/authLoopback');
+  const lb = await startLoopback({ expectState: 'x'.repeat(24) });
+  const back = `http://127.0.0.1:${lb.port}/callback?code=abc&state=xyz`;
+  assert.equal(engine.isLocalNetworkUrl(back), false, 'open return address is allowed');
+  assert.equal(engine.isLocalNetworkUrl(`http://127.0.0.1:${lb.port}/other`), true, 'another path on that port stays blocked');
+  assert.equal(engine.isLocalNetworkUrl(`http://127.0.0.1:${lb.port + 1}/callback`), true, 'another port stays blocked');
+  assert.equal(engine.isLocalNetworkUrl(`https://127.0.0.1:${lb.port}/callback`), true, 'only plain http');
+  const s = fakeSession();
+  const g = engine.localNetworkGuard(s);
+  await s.emit('Fetch.requestPaused', { requestId: 'cb', request: { url: back } });
+  assert.deepEqual(s.sent, [['Fetch.continueRequest', { requestId: 'cb' }]]);
+  assert.ok(g);
+  lb.close();
+  assert.equal(engine.isLocalNetworkUrl(back), true, 'closed again: blocked');
+
+  const a = await auth.startLoopback({ expectState: 'y'.repeat(24) });
+  assert.equal(engine.isLocalNetworkUrl(`http://127.0.0.1:${a.port}/auth?code=1&state=2`), false);
+  a.close();
+  assert.equal(engine.isLocalNetworkUrl(`http://127.0.0.1:${a.port}/auth?code=1&state=2`), true);
+});
+
+test('the page-wide fallback filter uses the same rule (sign-in returns allowed)', () => {
+  assert.match(SRC, /if \(webRules\.blockLocal && isLocalNetworkUrl\(req\.url\(\)\)\) return req\.abort\(\);/);
+});
