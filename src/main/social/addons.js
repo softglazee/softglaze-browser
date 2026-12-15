@@ -1,7 +1,13 @@
 'use strict';
 // Paid add-ons carried by the signed licence lease (payload.addons):
-//   [{ key: 'social', maxAccounts: 25 | null, exp: <unix seconds> }]
+//   [{ key: 'social', maxAccounts: number | null, exp: <unix seconds>, platforms?: [{ id: 'tiktok', exp: <unix seconds> }, ...] }]
+// One entry per kind (the licensing server merges every active grant of the install). `platforms` lists the platforms
+// the install has bought, each with its own end date, so each expires on its own; an entry WITHOUT `platforms` (a
+// server from before per-platform add-ons) means all platforms until `exp`. `exp` is the latest platform date.
 // null maxAccounts = unlimited. Absent or [] = no add-ons. Pure: no Electron, DB or globals.
+
+// The platforms the Social Publisher knows, in the order the app lists them (same ids as the server's add-on catalogue).
+const SOCIAL_PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
 
 const KEY_RE = /^[a-z][a-z0-9_-]{0,31}$/;
 const MAX_ENTRIES = 16;
@@ -25,23 +31,52 @@ function normalizeAddons(raw, nowSec = Math.floor(Date.now() / 1000)) {
       if (typeof m !== 'number' || !Number.isInteger(m) || m <= 0 || m > MAX_ACCOUNTS_CEILING) continue;
       maxAccounts = m;
     }
+    const entry = { key, maxAccounts, exp };
+    if (item.platforms !== undefined && item.platforms !== null) {
+      // A platforms list that is not an array, or has no valid unexpired platform, grants nothing (never "all").
+      const seen = new Set();
+      const list = [];
+      for (const p of Array.isArray(item.platforms) ? item.platforms.slice(0, 32) : []) {
+        if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !KEY_RE.test(p.id) || seen.has(p.id)) continue;
+        if (typeof p.exp !== 'number' || !Number.isInteger(p.exp) || p.exp <= 0 || p.exp < nowSec) continue;
+        seen.add(p.id);
+        list.push({ id: p.id, exp: p.exp });
+      }
+      if (!list.length) continue;
+      entry.platforms = list;
+    }
     const prev = byKey.get(key);
-    if (!prev || exp > prev.exp) byKey.set(key, { key, maxAccounts, exp });
+    if (!prev || exp > prev.exp) byKey.set(key, entry);
   }
   return [...byKey.values()];
 }
 
-// limits.social for a licence view: { enabled, maxAccounts }.
-//   exempt (certified owner build)  -> enabled, unlimited
+// limits.social for a licence view: { enabled, maxAccounts, platforms: [ids], expires: { id: unix s } }.
+//   exempt (certified owner build)  -> enabled, unlimited, every platform, no end date
 //   Free                            -> off
-//   trial and paid                  -> on only with a valid 'social' add-on (the add-on is bought on top of Pro or Enterprise)
+//   trial and paid                  -> on only with a valid 'social' add-on (bought on top of Pro or Enterprise); platforms
+//                                      = the ones bought and not yet ended (all of them for an entry without `platforms`)
+// `enabled` means at least one platform is active. Use platformAllowed() for a single platform, with the live clock.
 function socialLimits(license, nowSec = Math.floor(Date.now() / 1000)) {
   const lic = (license && typeof license === 'object') ? license : {};
-  if (lic.isExempt === true) return { enabled: true, maxAccounts: null };
-  if (String(lic.type || '').toLowerCase() === 'free') return { enabled: false, maxAccounts: 0 };
+  if (lic.isExempt === true) return { enabled: true, maxAccounts: null, platforms: [...SOCIAL_PLATFORMS], expires: {} };
+  if (String(lic.type || '').toLowerCase() === 'free') return { enabled: false, maxAccounts: 0, platforms: [], expires: {} };
   const entry = normalizeAddons(lic.addons, nowSec).find((a) => a.key === 'social');
-  if (!entry) return { enabled: false, maxAccounts: 0 };
-  return { enabled: true, maxAccounts: entry.maxAccounts };
+  if (!entry) return { enabled: false, maxAccounts: 0, platforms: [], expires: {} };
+  const list = entry.platforms || SOCIAL_PLATFORMS.map((id) => ({ id, exp: entry.exp }));
+  const expires = {};
+  for (const p of list) expires[p.id] = p.exp;
+  return { enabled: list.length > 0, maxAccounts: entry.maxAccounts, platforms: list.map((p) => p.id), expires };
 }
 
-module.exports = { normalizeAddons, socialLimits };
+// Is this platform usable right now under limits.social? Checks the platform's own end date against the live clock, so a
+// platform that ends while the app is running stops without waiting for the next lease. Owner (no end dates) always passes.
+function platformAllowed(social, platform, nowMs = Date.now()) {
+  if (!social || social.enabled !== true) return false;
+  // A limits object without a platform list (older callers, tests) means every platform.
+  if (Array.isArray(social.platforms) && !social.platforms.includes(platform)) return false;
+  const exp = social.expires && social.expires[platform];
+  return exp == null || exp * 1000 > nowMs;
+}
+
+module.exports = { SOCIAL_PLATFORMS, normalizeAddons, socialLimits, platformAllowed };

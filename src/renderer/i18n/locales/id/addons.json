@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Add-on",
+  "title": "Add-on",
+  "subtitle": "Tambahan untuk paket Anda. Bayar hanya platform yang dipakai, atau ambil keenamnya dengan harga lebih murah.",
+  "loading": "Memuat add-on...",
+  "interval": {
+    "label": "Periode tagihan",
+    "month": "bulan",
+    "year": "tahun",
+    "monthToggle": "Bulanan",
+    "yearToggle": "Tahunan"
+  },
+  "card": {
+    "buy": "Beli",
+    "buyMore": "Beli waktu tambahan",
+    "noPrice": "Harga tidak tersedia",
+    "active": "Aktif",
+    "activeUntil": "Aktif hingga {{date}}",
+    "notActive": "Tidak aktif",
+    "ownerIncluded": "Termasuk (Pemilik)",
+    "yearSaving": "Itu {{amount}} lebih murah daripada dua belas kali bayar bulanan."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "Paling hemat",
+    "desc": "TikTok, Instagram, YouTube, Halaman Facebook, X, dan LinkedIn dalam satu add-on. Posting video di setiap platform untuk semua akun yang Anda hubungkan.",
+    "includes": "Platform yang termasuk",
+    "allActive": "Keenam platform aktif hingga {{date}}",
+    "someActive": "{{n}} dari {{total}} platform aktif",
+    "save": "Hemat {{amount}} ({{percent}}%) dibanding enam add-on terpisah"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Jadwalkan dan posting video ke setiap akun TikTok yang terhubung. Privasi, komentar, duet, dan stitch mengikuti aturan TikTok."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Posting Reels ke akun profesional Instagram (Bisnis atau Kreator) tepat pada waktu yang Anda tentukan."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "Unggah video ke kanal YouTube Anda dengan judul, deskripsi, tag, thumbnail, dan jadwal YouTube opsional."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Posting video ke Halaman Facebook yang Anda kelola, lengkap dengan judul, deskripsi, dan gambar sampul.",
+      "note": "Hanya Halaman. Meta tidak mengizinkan posting ke profil pribadi."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "Posting video ke akun X Anda. X menarik biaya untuk penggunaan API, jadi Anda menambahkan kunci pengembang X milik sendiri."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "Posting video ke LinkedIn sebagai anggota, atau sebagai Halaman Perusahaan setelah LinkedIn menyetujui akses halaman."
+    }
+  },
+  "pay": {
+    "payWith": "Bayar dengan",
+    "noMethods": "Saat ini tidak ada metode pembayaran yang tersedia.",
+    "unavailable": "Add-on dibeli di aplikasi desktop SoftGlaze. Versi ini tidak dapat menerima pembayaran.",
+    "waiting": "Menunggu pembayaran Anda di halaman browser yang terbuka.",
+    "reopen": "Buka halaman pembayaran lagi",
+    "cancel": "Batal",
+    "paid": "Pembayaran diterima. Add-on Anda aktif.",
+    "planNeeded": "Add-on memerlukan paket Pro atau Enterprise yang aktif. Beli paket terlebih dahulu.",
+    "seePlans": "Lihat paket"
+  },
+  "note": {
+    "plan": "Add-on berlaku di atas paket Pro atau Enterprise yang aktif.",
+    "stack": "Membeli add-on yang sama lagi menambah waktunya setelah tanggal berakhir saat ini."
+  },
+  "owner": {
+    "note": "Ini adalah versi pemilik. Semua platform sudah termasuk, tidak ada yang perlu dibeli."
+  },
+  "empty": {
+    "title": "Harga tidak tersedia",
+    "body": "SoftGlaze tidak dapat memuat harga add-on. Periksa koneksi internet Anda lalu coba lagi.",
+    "retry": "Coba lagi"
+  },
+  "link": {
+    "title": "Add-on",
+    "lockedBody": "Social Publisher dijual per platform. Pilih platform yang Anda perlukan, atau ambil keenamnya dengan harga lebih murah.",
+    "activeBody": "Platform yang Anda tambahkan tercantum di sini. Tambah lagi atau perpanjang di halaman Add-on.",
+    "from": "Mulai {{price}} per bulan untuk setiap platform.",
+    "bundle": "Keenamnya {{price}} per bulan.",
+    "saves": "Itu menghemat {{amount}}.",
+    "open": "Buka Add-on",
+    "cta": "Pilih add-on"
+  },
+  "platformLocked": {
+    "buy": "Beli",
+    "add": "Tambah {{name}} seharga {{price}} per bulan",
+    "addNoPrice": "Tambah {{name}}"
+  },
+  "errors": {
+    "generic": "Terjadi kesalahan. Coba lagi.",
+    "SOCIAL_UNAVAILABLE": "Membeli add-on tidak tersedia di versi ini.",
+    "SOCIAL_NO_METHOD": "Metode pembayaran itu tidak tersedia.",
+    "SOCIAL_OFFLINE": "Tidak dapat menjangkau server SoftGlaze. Periksa koneksi internet Anda.",
+    "SOCIAL_PAY_FAILED": "Halaman pembayaran tidak terbuka. Coba lagi.",
+    "SOCIAL_UNKNOWN_ADDON": "Add-on itu tidak dijual.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "Add-on {{platform}} tidak aktif. Tambahkan di halaman Add-on.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "Tidak ada Halaman Facebook yang diizinkan. Hubungkan lagi dan pilih Halaman yang akan dipakai.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "Anda tidak dapat posting di Halaman itu. Admin Halaman harus memberi Anda tugas Buat konten, lalu hubungkan lagi.",
+    "PLATFORM_NOT_BOUGHT": "Add-on {{platform}} tidak aktif. Tambahkan di halaman Add-on."
+  }
+}

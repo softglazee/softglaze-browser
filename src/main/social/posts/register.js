@@ -13,6 +13,7 @@ const { createLibraryService } = require('./library');
 const { createEditor } = require('./edit');
 const plan = require('./plan');
 const { VIDEO_EXT, IMAGE_EXT } = require('./rules');
+const { platformAllowed } = require('../addons');
 const { SETTING_KEY } = require('../background');
 
 const nodeFileExists = async (p) => { try { return (await fsp.stat(p)).isFile(); } catch (_) { return false; } };
@@ -34,17 +35,21 @@ function createPostHandlers(ctx) {
   const mediaHost = relay && typeof relay.who === 'function' ? createMediaHost({ fetch: fetchFn, who: () => relay.who(), baseUrl: connectBaseUrl }) : null;
   const publishers = createPublishers({ fetch: fetchFn, mediaHost });
   let svc = null;
+  // Per-platform add-ons: the platform's own end date against the live clock (owner build: all platforms, no end).
+  const allowsPlatform = async (platform) => { try { return platformAllowed((await currentPlanLimits()).social, platform); } catch (_) { return false; } };
   const scheduler = createScheduler({
     store, publishers, emit,
     getAccessToken: (id) => accounts.getAccessToken(id),
     markNeedsReconnect: (id) => accounts.markNeedsReconnect(id),
     isActive: async () => { try { return ((await currentPlanLimits()).social || {}).enabled === true; } catch (_) { return false; } },
+    platformActive: allowsPlatform,
     getSettings: () => svc.schedulerSettings(),
     accountOf: async (id) => (await accounts.list()).find((a) => a.id === id) || null
   });
   svc = createPostService({
     store, scheduler, emit, fileExists,
     listAccounts: () => accounts.list(),
+    platformAllowed: allowsPlatform,
     profileTitles: async (ids) => {
       const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
       return new Map(rows.map((r) => [r.id, r.title]));

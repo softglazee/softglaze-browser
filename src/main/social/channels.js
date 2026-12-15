@@ -22,8 +22,9 @@ const SOCIAL_CHANNELS = Object.freeze({
 // page turned off. Reads stay open so the page can show its locked state.
 const SOCIAL_ACTION_CHANNELS = Object.freeze([
   'social:connect', 'social:connect-cancel', 'social:reconnect', 'social:disconnect', 'social:credentials-set',
-  'social:addon-buy', 'social:addon-poll',
   ...POST_ACTION_CHANNELS
 ]);
+// Buying an add-on belongs to the Add-ons page (its own "Visible features" switch), not to the Social Publisher page.
+const ADDON_ACTION_CHANNELS = Object.freeze(['social:addon-buy', 'social:addon-poll']);
 
-module.exports = { SOCIAL_CHANNELS, SOCIAL_ACTION_CHANNELS };
+module.exports = { SOCIAL_CHANNELS, SOCIAL_ACTION_CHANNELS, ADDON_ACTION_CHANNELS };

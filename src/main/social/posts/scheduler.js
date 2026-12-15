@@ -67,7 +67,9 @@ function createScheduler(deps) {
   const {
     store, publishers, getAccessToken, markNeedsReconnect, isActive = () => true, getSettings = async () => ({}),
     emit = () => {}, now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (h) => clearTimeout(h),
-    accountOf, log = () => {}
+    accountOf, log = () => {},
+    // async (platform) => boolean: is the platform's add-on still active? A target whose platform ran out is failed, not started.
+    platformActive = null
   } = deps;
   if (!store || !publishers || !getAccessToken || !accountOf) throw new Error('createScheduler: missing dependency.');
 
@@ -99,6 +101,12 @@ function createScheduler(deps) {
   async function failTarget(target, err) {
     await store.updateTarget(target.id, { status: 'failed', error: String(err.message || err).slice(0, 500), errorCode: err.code || 'PUBLISH_FAILED', nextAttemptAt: null });
     emit({ type: 'target', postId: target.postId, targetId: target.id, status: 'failed', error: err.code || 'PUBLISH_FAILED' });
+  }
+
+  // The platform's add-on ended before this target could start: say so plainly. Retry works again once it is renewed.
+  async function failExpired(target) {
+    await failTarget(target, new PublishError(`The ${target.platform} add-on is not active. Renew it on the Add-ons page, then retry.`, { code: 'PLATFORM_NOT_BOUGHT' }));
+    await refreshPost(target.postId).catch(() => {});
   }
 
   async function runTarget(target, post) {
@@ -178,6 +186,7 @@ function createScheduler(deps) {
         ready.sort((a, b) => a.at - b.at || a.tg.id - b.tg.id);
         for (const { tg } of ready) {
           const acct = tg.socialAccountId;
+          if (platformActive && !(await platformActive(tg.platform))) { await failExpired(tg); continue; }
           if (running.size >= cfg.concurrency) { next = Math.min(next, t0 + 5000); break; } // a finishing upload re-ticks; this is a backstop
           if (accountsBusy.has(acct)) continue; // that account's own finish re-ticks
           const last = lastStart.get(acct);

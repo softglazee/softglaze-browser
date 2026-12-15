@@ -185,6 +185,8 @@ function requestJson(method, pathName, body, opts = {}) {
         if (typeof json.retryAt === 'string') err.retryAt = json.retryAt;
         // The connect service (src/main/social/relayClient.js) passes the platform's own OAuth error on.
         if (typeof json.oauthError === 'string') err.oauthError = json.oauthError.slice(0, 64);
+        // platform_not_bought says which platform's add-on the install is missing.
+        if (typeof json.platform === 'string' && /^[a-z]{1,20}$/.test(json.platform)) err.platform = json.platform;
         if (code === 'machine_mismatch') noteIssue('machine_mismatch');
         reject(err);
       });

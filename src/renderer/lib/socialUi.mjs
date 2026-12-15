@@ -2,7 +2,7 @@
 // A "person" is one SoftGlaze profile: that person's Instagram, TikTok, YouTube, X and LinkedIn accounts all
 // belong to it, so the Accounts page lists accounts by profile.
 
-export const PLATFORM_ORDER = ['instagram', 'tiktok', 'youtube', 'x', 'linkedin'];
+export const PLATFORM_ORDER = ['instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin'];
 
 // accounts: socialApi.listAccounts().accounts; profiles: [{ id, title }]; extraIds: profiles the person added
 // on the page but has not connected yet. -> [{ profileId, title, byPlatform: { youtube: [acct], ... }, count }]

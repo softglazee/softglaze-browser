@@ -7,21 +7,25 @@
 // Sources (checked 15 Dec 2026): YouTube videos.insert / thumbnails.set (developers.google.com/youtube/v3),
 // X docs "counting characters" (weights from twitter-text v3 config), TikTok Content Posting API
 // "Content Sharing Guidelines", Instagram Content Publishing (Reels caption 2200, 30 hashtags),
-// LinkedIn Posts API (commentary, visibility).
+// LinkedIn Posts API (commentary, visibility), Facebook Pages video publishing (Graph API Page videos edge; Pages only,
+// Meta has no API for personal profiles).
 
-const PLATFORMS = Object.freeze(['instagram', 'tiktok', 'youtube', 'x', 'linkedin']);
+const PLATFORMS = Object.freeze(['instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin']);
 
 const LIMITS = Object.freeze({
   youtube: { title: 100, description: 5000, tagsChars: 500 },
   x: { weighted: 280, urlWeight: 23 },
   instagram: { caption: 2200, hashtags: 30 },
   tiktok: { title: 2200 },
-  linkedin: { commentary: 3000 }
+  linkedin: { commentary: 3000 },
+  // Meta publishes no hard video-title limit; 255 is a conservative cap. The description shares the 63,206 character
+  // limit of a Page post.
+  facebook: { title: 255, description: 63206 }
 });
 
 // Posts per account per local day. YouTube: 100 for the whole SoftGlaze Google project (accounts connected with
 // SoftGlaze's own client share it); an account on the customer's own Google client has no cap here. X: none.
-const DAILY_CAPS = Object.freeze({ instagram: 50, tiktok: 15, youtube: 100, x: null, linkedin: 100 });
+const DAILY_CAPS = Object.freeze({ instagram: 50, tiktok: 15, youtube: 100, facebook: null, x: null, linkedin: 100 });
 
 // What the composer shows per platform and what is checked. `kind`: select | toggle | text | consent.
 // TikTok follows the Content Sharing Guidelines: the creator's nickname is shown, privacy has NO default and is
@@ -36,6 +40,8 @@ const OPTION_SCHEMAS = Object.freeze({
     ]
   },
   x: { privacy: null, fields: [] },
+  // A Page video is public as soon as it is published; the Page's own settings decide who sees it. No options.
+  facebook: { privacy: null, fields: [] },
   instagram: {
     privacy: null,
     fields: [{ key: 'shareToFeed', kind: 'toggle', default: true }, { key: 'coverFrameMs', kind: 'number', default: null }]
@@ -103,6 +109,7 @@ function resolveContent(post, target) {
   const platform = target.platform;
   let text = caption;
   if (platform === 'x') text = [caption.trim() || title.trim(), hashtagLine(tags)].filter(Boolean).join(' ').trim();
+  else if (platform === 'facebook') text = [caption.trim(), hashtagLine(tags)].filter(Boolean).join(caption.trim() ? '\n\n' : '').trim();
   else if (platform === 'instagram' || platform === 'linkedin' || platform === 'tiktok') {
     const base = platform === 'tiktok' ? (caption.trim() || title.trim()) : caption.trim();
     text = [base, hashtagLine(tags)].filter(Boolean).join(base ? '\n\n' : '').trim();
@@ -145,6 +152,9 @@ function validateContent(platform, content, post = {}) {
     if (o.musicConsent !== true) add('TIKTOK_CONSENT_REQUIRED', 'musicConsent');
     if (o.commercialContent === true && o.yourBrand !== true && o.brandedContent !== true) add('TIKTOK_COMMERCIAL_CHOICE', 'commercialContent');
     if (o.brandedContent === true && content.privacy === 'SELF_ONLY') add('TIKTOK_BRANDED_PRIVATE', 'privacy');
+  } else if (platform === 'facebook') {
+    if ([...content.title].length > LIMITS.facebook.title) add('TITLE_TOO_LONG', 'title', { max: LIMITS.facebook.title });
+    if ([...content.text].length > LIMITS.facebook.description) add('CAPTION_TOO_LONG', 'caption', { max: LIMITS.facebook.description });
   } else if (platform === 'linkedin') {
     if (!content.text) add('TEXT_REQUIRED', 'caption');
     if ([...content.text].length > LIMITS.linkedin.commentary) add('CAPTION_TOO_LONG', 'caption', { max: LIMITS.linkedin.commentary });

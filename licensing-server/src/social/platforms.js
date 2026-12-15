@@ -7,6 +7,8 @@
 //     SOCIAL_FACEBOOK_APP_ID / SOCIAL_FACEBOOK_APP_SECRET        (SOCIAL_META_GRAPH_VERSION, default v27.0)
 //   Instagram API with Instagram Login (variant "instagram", for accounts without a Facebook Page):
 //     SOCIAL_INSTAGRAM_APP_ID / SOCIAL_INSTAGRAM_APP_SECRET      (the Instagram app id/secret of the Meta app)
+//   Facebook Pages (platform "facebook"): the SAME Meta app as Instagram via Facebook Login for Business
+//     (SOCIAL_FACEBOOK_APP_ID / SOCIAL_FACEBOOK_APP_SECRET), its own redirect URI .../callback/facebook
 //   TikTok:   SOCIAL_TIKTOK_CLIENT_KEY / SOCIAL_TIKTOK_CLIENT_SECRET
 //   LinkedIn: SOCIAL_LINKEDIN_CLIENT_ID / SOCIAL_LINKEDIN_CLIENT_SECRET
 //             SOCIAL_LINKEDIN_ORGS=on adds Company Page scopes (Community Management API must be approved)
@@ -36,7 +38,7 @@
 //                     Linkedin-Version).
 const { liveEnv } = require('../env');
 
-const PLATFORMS = Object.freeze(['instagram', 'tiktok', 'linkedin']);
+const PLATFORMS = Object.freeze(['instagram', 'facebook', 'tiktok', 'linkedin']);
 const IG_VARIANTS = Object.freeze(['facebook', 'instagram']);
 const TIMEOUT_MS = 12000;
 
@@ -66,6 +68,7 @@ const linkedinOrgs = () => /^(on|1|true|yes)$/i.test(env('SOCIAL_LINKEDIN_ORGS')
 function credsFor(platform, variant) {
   const pair = (a, b) => { const id = env(a); const secret = env(b); return id && secret ? { id, secret } : null; };
   if (platform === 'instagram') return variant === 'instagram' ? pair('SOCIAL_INSTAGRAM_APP_ID', 'SOCIAL_INSTAGRAM_APP_SECRET') : pair('SOCIAL_FACEBOOK_APP_ID', 'SOCIAL_FACEBOOK_APP_SECRET');
+  if (platform === 'facebook') return pair('SOCIAL_FACEBOOK_APP_ID', 'SOCIAL_FACEBOOK_APP_SECRET');
   if (platform === 'tiktok') return pair('SOCIAL_TIKTOK_CLIENT_KEY', 'SOCIAL_TIKTOK_CLIENT_SECRET');
   if (platform === 'linkedin') return pair('SOCIAL_LINKEDIN_CLIENT_ID', 'SOCIAL_LINKEDIN_CLIENT_SECRET');
   return null;
@@ -74,16 +77,20 @@ function credsFor(platform, variant) {
 // Which callback path (appended to /v1/social/callback/) each connection uses. The Facebook and Instagram logins are
 // two different apps in Meta's console, so each registers its own redirect URI.
 const routeKey = (platform, variant) => (platform === 'instagram' && variant === 'instagram' ? 'instagram-login' : platform);
-const ROUTE_KEYS = Object.freeze(['instagram', 'instagram-login', 'tiktok', 'linkedin']);
+const ROUTE_KEYS = Object.freeze(['instagram', 'instagram-login', 'facebook', 'tiktok', 'linkedin']);
 function fromRouteKey(key) {
   if (key === 'instagram') return { platform: 'instagram', variant: 'facebook' };
   if (key === 'instagram-login') return { platform: 'instagram', variant: 'instagram' };
-  if (key === 'tiktok' || key === 'linkedin') return { platform: key, variant: null };
+  if (key === 'facebook' || key === 'tiktok' || key === 'linkedin') return { platform: key, variant: null };
   return null;
 }
 
 const SCOPES = Object.freeze({
   facebook: ['instagram_basic', 'instagram_content_publish', 'pages_read_engagement', 'pages_show_list', 'business_management', 'instagram_manage_insights'],
+  // Facebook Pages (Graph API, Pages: publish a video). pages_manage_posts + pages_read_engagement + pages_show_list is the
+  // documented set for POST /{page-id}/videos (developers.facebook.com/docs/graph-api/reference/page/videos, 15 Dec 2026);
+  // read_insights adds the video view counts. publish_video is NOT needed for Pages (it is the legacy user-profile permission).
+  facebookPages: ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement', 'read_insights'],
   instagram: ['instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_insights'],
   tiktok: ['user.info.basic', 'video.publish', 'video.list'],
   linkedin: ['openid', 'profile', 'w_member_social'],
@@ -95,6 +102,7 @@ const linkedinScopes = () => (linkedinOrgs() ? [...SCOPES.linkedin, ...SCOPES.li
 
 function scopesFor(platform, variant) {
   if (platform === 'instagram') return SCOPES[variant === 'instagram' ? 'instagram' : 'facebook'];
+  if (platform === 'facebook') return SCOPES.facebookPages;
   if (platform === 'linkedin') return linkedinScopes();
   return SCOPES.tiktok;
 }
@@ -147,6 +155,10 @@ function buildAuthUrl({ platform, variant, redirectUri, state }) {
     const q = new URLSearchParams({ client_id: c.id, redirect_uri: redirectUri, state, response_type: 'code', scope: SCOPES.facebook.join(',') });
     return `https://www.facebook.com/${graphVersion()}/dialog/oauth?${q.toString()}`;
   }
+  if (platform === 'facebook') {
+    const q = new URLSearchParams({ client_id: c.id, redirect_uri: redirectUri, state, response_type: 'code', scope: SCOPES.facebookPages.join(',') });
+    return `https://www.facebook.com/${graphVersion()}/dialog/oauth?${q.toString()}`;
+  }
   if (platform === 'tiktok') {
     const q = new URLSearchParams({ client_key: c.id, response_type: 'code', scope: SCOPES.tiktok.join(','), redirect_uri: redirectUri, state });
     return `https://www.tiktok.com/v2/auth/authorize/?${q.toString()}`;
@@ -163,6 +175,7 @@ async function exchange({ platform, variant, code, redirectUri }) {
   if (!c) throw new RelayError('platform_not_configured', 'This platform is not set up on the server yet.', { status: 503 });
   if (platform === 'instagram' && variant === 'instagram') return instagramLoginExchange(c, code, redirectUri);
   if (platform === 'instagram') return facebookExchange(c, code, redirectUri);
+  if (platform === 'facebook') return facebookPagesExchange(c, code, redirectUri);
   if (platform === 'tiktok') return tiktokExchange(c, code, redirectUri);
   return linkedinExchange(c, code, redirectUri);
 }
@@ -205,14 +218,42 @@ async function instagramLoginExchange(c, rawCode, redirectUri) {
   };
 }
 
-async function facebookExchange(c, code, redirectUri) {
+// Code -> short-lived -> long-lived user token (the Page tokens it yields do not expire). -> { base, token }
+async function facebookUserToken(c, code, redirectUri) {
   const base = `https://graph.facebook.com/${graphVersion()}`;
   const short = await http(`${base}/oauth/access_token?${new URLSearchParams({ client_id: c.id, client_secret: c.secret, redirect_uri: redirectUri, code }).toString()}`, { headers: { accept: 'application/json' } });
   if (!short.ok || !short.json.access_token) throw refused(short, 'The Facebook sign-in');
   const long = await http(`${base}/oauth/access_token?${new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: c.id, client_secret: c.secret, fb_exchange_token: short.json.access_token }).toString()}`, { headers: { accept: 'application/json' } });
   if (!long.ok || !long.json.access_token) throw refused(long, 'The Facebook long-lived token request');
+  return { base, token: long.json.access_token };
+}
+
+// Facebook Pages: every Page the person manages and may post to (task CREATE_CONTENT) becomes one account with its Page
+// access token. A personal profile cannot be connected: Meta has no API for posting to one. Personal ids are never read.
+async function facebookPagesExchange(c, code, redirectUri) {
+  const { base, token } = await facebookUserToken(c, code, redirectUri);
+  const pages = await http(`${base}/me/accounts?${new URLSearchParams({ fields: 'id,name,username,access_token,tasks,picture.type(large){url}', limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } });
+  if (!pages.ok) throw refused(pages, 'Reading the Facebook Pages');
+  const accounts = [];
+  let withoutRights = 0;
+  for (const p of Array.isArray(pages.json.data) ? pages.json.data : []) {
+    if (!p || !p.id || !p.access_token) continue;
+    // `tasks` is the person's role on that Page; without CREATE_CONTENT (or a full admin) a post is refused with (#200).
+    if (Array.isArray(p.tasks) && p.tasks.length && !p.tasks.includes('CREATE_CONTENT')) { withoutRights += 1; continue; }
+    const pic = p.picture && p.picture.data ? p.picture.data.url : (p.picture && p.picture.url);
+    accounts.push({
+      externalId: String(p.id), handle: p.username ? `@${p.username}` : null, displayName: p.name || null, avatarUrl: safeUrl(pic),
+      accessToken: p.access_token, refreshToken: null, expiresAt: null, refreshExpiresAt: null, scopes: SCOPES.facebookPages, kind: 'page'
+    });
+  }
+  if (!accounts.length) throw new RelayError(withoutRights ? 'facebook_page_no_rights' : 'no_facebook_page', withoutRights ? 'The person may not post to any of their Facebook Pages (the Page role needs to allow creating content).' : 'No Facebook Page was allowed. Choose the Pages to connect on the Facebook page.', { status: 400 });
+  return { accounts };
+}
+
+async function facebookExchange(c, code, redirectUri) {
+  const { base, token: userToken } = await facebookUserToken(c, code, redirectUri);
   const fields = 'id,name,access_token,instagram_business_account{id,username,name,profile_picture_url}';
-  const pages = await http(`${base}/me/accounts?${new URLSearchParams({ fields, limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${long.json.access_token}`, accept: 'application/json' } });
+  const pages = await http(`${base}/me/accounts?${new URLSearchParams({ fields, limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${userToken}`, accept: 'application/json' } });
   if (!pages.ok) throw refused(pages, 'Reading the Facebook Pages');
   const accounts = [];
   for (const p of Array.isArray(pages.json.data) ? pages.json.data : []) {

@@ -1,12 +1,13 @@
-# Social Publisher connect relay (Instagram, TikTok, LinkedIn)
+# Social Publisher connect relay (Instagram, Facebook Pages, TikTok, LinkedIn)
 
-YouTube and X connect straight from the app. Instagram, TikTok and LinkedIn need an HTTPS redirect address and a client
+YouTube and X connect straight from the app. Instagram, Facebook Pages, TikTok and LinkedIn need an HTTPS redirect address and a client
 secret that must not ship inside the app, so this server runs the OAuth leg and hands the result to the app once.
 
 ## Flow
 1. The app starts a loopback listener on `127.0.0.1:<random port>` and calls `POST /v1/social/connect/start` with
    `{ tenantId, installId, installSecret, platform, variant?, codeChallenge, appState, appRedirect }`. The install must hold an
-   active Social Publisher add-on (403 `addon_required`). If the platform has no keys here: 503 `platform_not_configured`
+   active Social Publisher add-on that unlocks the platform (403 `addon_required` when none, 403 `platform_not_bought` when it
+   is another platform's add-on; the all-in-one bundle unlocks all; see ADMIN-API.md "Add-ons in the licence lease"). If the platform has no keys here: 503 `platform_not_configured`
    (the app shows "Not set up yet"). Answer: `{ authUrl, state, variant }`.
 2. The app opens `authUrl` inside the person's SoftGlaze profile; the person allows access on the platform's own page.
 3. The platform redirects to `PUBLIC_BASE_URL/v1/social/callback/<route>`. The server checks the state, exchanges the code with
@@ -45,6 +46,7 @@ Replace the host with the real `PUBLIC_BASE_URL` (production: `https://api.softg
 | Console | Where | Redirect URI |
 |---|---|---|
 | Meta app, Facebook Login for Business | Facebook Login > Settings > Valid OAuth Redirect URIs | `https://api.softglaze.com/v1/social/callback/instagram` |
+| Meta app, Facebook Login for Business (Pages) | same screen, a second URI | `https://api.softglaze.com/v1/social/callback/facebook` |
 | Meta app, Instagram API with Instagram Login | Instagram > API setup with Instagram login > Business login settings > OAuth redirect URIs | `https://api.softglaze.com/v1/social/callback/instagram-login` |
 | TikTok for Developers, Login Kit | App > Login Kit > Redirect URI (https, no query or fragment) | `https://api.softglaze.com/v1/social/callback/tiktok` |
 | LinkedIn Developer Portal | App > Auth > Authorized redirect URLs for your app | `https://api.softglaze.com/v1/social/callback/linkedin` |
@@ -52,7 +54,7 @@ Replace the host with the real `PUBLIC_BASE_URL` (production: `https://api.softg
 ## Environment (config/.env, read live)
 | Variable | Purpose |
 |---|---|
-| `SOCIAL_FACEBOOK_APP_ID`, `SOCIAL_FACEBOOK_APP_SECRET` | Instagram via Facebook Login for Business (default type: Page token, direct upload from the PC) |
+| `SOCIAL_FACEBOOK_APP_ID`, `SOCIAL_FACEBOOK_APP_SECRET` | Instagram via Facebook Login for Business (default type: Page token, direct upload from the PC) and Facebook Pages (the same Meta app) |
 | `SOCIAL_INSTAGRAM_APP_ID`, `SOCIAL_INSTAGRAM_APP_SECRET` | Instagram via Instagram Login (the Instagram app id and secret of the Meta app, not the Facebook ones) |
 | `SOCIAL_TIKTOK_CLIENT_KEY`, `SOCIAL_TIKTOK_CLIENT_SECRET` | TikTok Login Kit |
 | `SOCIAL_LINKEDIN_CLIENT_ID`, `SOCIAL_LINKEDIN_CLIENT_SECRET` | LinkedIn app with "Share on LinkedIn" |
@@ -63,6 +65,7 @@ Replace the host with the real `PUBLIC_BASE_URL` (production: `https://api.softg
 They are separate from the sign-in keys (`FACEBOOK_APP_ID`, `LINKEDIN_CLIENT_ID`, ...); the same Meta app or LinkedIn app can be used by copying its values.
 
 ## Platform details (official docs, 15 Dec 2026)
+- Facebook Pages (`platform: facebook`, route `/callback/facebook`): scopes `pages_show_list, pages_manage_posts, pages_read_engagement, read_insights` (the documented set for `POST /{page-id}/videos`; `publish_video` is the legacy profile permission and is not asked). Same token exchange as Instagram, then `GET /me/accounts?fields=id,name,username,access_token,tasks,picture`; every Page where the person has the `CREATE_CONTENT` task becomes one account with its Page access token (does not expire). A person without that task on any Page gets `facebook_page_no_rights`, no Page at all `no_facebook_page`. Personal Facebook profiles cannot be posted to through Meta's API and are never read.
 - Instagram, Facebook Login for Business: scopes `instagram_basic, instagram_content_publish, pages_read_engagement, pages_show_list, business_management, instagram_manage_insights`. Code, then short to long-lived user token, then `GET /me/accounts?fields=id,name,access_token,instagram_business_account{...}`; each Page with a linked Instagram account becomes one account with the Page access token (does not expire). The `config_id` / business-integration-system-user token variant is not used.
 - Instagram Login: scopes `instagram_business_basic, instagram_business_content_publish, instagram_business_manage_insights`; `api.instagram.com/oauth/access_token`, then `graph.instagram.com/access_token?grant_type=ig_exchange_token` (secret), 60-day token, app renews at 30 days left. Personal accounts are refused (`instagram_not_professional`).
 - TikTok: scopes `user.info.basic, video.publish, video.list`; the web flow documents no PKCE, so none is sent (the hex SHA-256 challenge is only for the desktop flow). Access token 2 h, refresh token 180 days and it rotates: the app stores each new one. The username needs `user.info.profile`, which is not requested, so the display name is shown.

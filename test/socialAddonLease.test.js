@@ -10,7 +10,7 @@ process.env.SG_API_BASE_URL = 'http://localhost:8787';
 process.env.SG_TENANT_PUBLIC_KEY = publicKey.export({ type: 'spki', format: 'pem' }).toString();
 
 const { verifyLease } = require('../src/main/licenseClient');
-const { normalizeAddons, socialLimits } = require('../src/main/social/addons');
+const { normalizeAddons, socialLimits, platformAllowed } = require('../src/main/social/addons');
 const { limitsForLicense } = require('../src/main/tierPolicy');
 
 const b64url = (b) => Buffer.from(b).toString('base64url');
@@ -51,13 +51,18 @@ test('the later expiry wins when a key repeats', () => {
   assert.deepStrictEqual(normalizeAddons([{ key: 'social', maxAccounts: 5, exp: b }, { key: 'social', maxAccounts: 3, exp: a }]), [{ key: 'social', maxAccounts: 5, exp: b }]);
 });
 
+const ALL = ['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin'];
+const allExp = (exp) => Object.fromEntries(ALL.map((id) => [id, exp]));
+
 test('limits.social: locked without the add-on, on with it, exempt owner unlimited, Free off', () => {
   const exp = now() + 1000;
-  assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'pro' }).social, { enabled: false, maxAccounts: 0 });
-  assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'enterprise', addons: [{ key: 'social', maxAccounts: 100, exp }] }).social, { enabled: true, maxAccounts: 100 });
-  assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'pro', addons: [{ key: 'social', maxAccounts: null, exp }] }).social, { enabled: true, maxAccounts: null });
-  assert.deepStrictEqual(limitsForLicense({ type: 'source-owner', tier: 'enterprise', isExempt: true }).social, { enabled: true, maxAccounts: null });
-  assert.deepStrictEqual(limitsForLicense({ type: 'free', addons: [{ key: 'social', maxAccounts: 5, exp }] }).social, { enabled: false, maxAccounts: 0 });
+  const off = { enabled: false, maxAccounts: 0, platforms: [], expires: {} };
+  assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'pro' }).social, off);
+  // an entry without platforms (a server from before per-platform add-ons) = every platform until exp
+  assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'enterprise', addons: [{ key: 'social', maxAccounts: 100, exp }] }).social, { enabled: true, maxAccounts: 100, platforms: ALL, expires: allExp(exp) });
+  assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'pro', addons: [{ key: 'social', maxAccounts: null, exp }] }).social, { enabled: true, maxAccounts: null, platforms: ALL, expires: allExp(exp) });
+  assert.deepStrictEqual(limitsForLicense({ type: 'source-owner', tier: 'enterprise', isExempt: true }).social, { enabled: true, maxAccounts: null, platforms: ALL, expires: {} });
+  assert.deepStrictEqual(limitsForLicense({ type: 'free', addons: [{ key: 'social', maxAccounts: 5, exp }] }).social, off);
   // The trial follows the same rule: the add-on is a purchase, not a trial perk.
   assert.strictEqual(limitsForLicense({ type: 'trial', tier: 'enterprise' }).social.enabled, false);
   assert.strictEqual(limitsForLicense({ type: 'trial', tier: 'enterprise', addons: [{ key: 'social', maxAccounts: 5, exp }] }).social.enabled, true);
@@ -65,4 +70,32 @@ test('limits.social: locked without the add-on, on with it, exempt owner unlimit
   assert.strictEqual(socialLimits({ type: 'paid', addons: [{ key: 'social', maxAccounts: 5, exp: now() - 5 }] }).enabled, false);
   // the other limits are unchanged
   assert.strictEqual(limitsForLicense({ type: 'paid', tier: 'pro' }).seats, 3);
+});
+
+test('per-platform claim: each platform has its own end date and the add-on is on while any is active', () => {
+  const t1 = now() + 100; const t2 = now() + 9000;
+  const entry = { key: 'social', maxAccounts: null, exp: t2, platforms: [{ id: 'tiktok', exp: t1 }, { id: 'youtube', exp: t2 }] };
+  const r = verifyLease(lease([entry]));
+  assert.deepStrictEqual(r.addons, [entry], 'carried through the signed lease');
+  const l = limitsForLicense({ type: 'paid', tier: 'pro', addons: r.addons }).social;
+  assert.deepStrictEqual([l.enabled, l.platforms, l.expires], [true, ['tiktok', 'youtube'], { tiktok: t1, youtube: t2 }]);
+  const nowMs = Date.now();
+  assert.strictEqual(platformAllowed(l, 'tiktok', nowMs), true);
+  assert.strictEqual(platformAllowed(l, 'instagram', nowMs), false, 'not bought');
+  assert.strictEqual(platformAllowed(l, 'tiktok', (t1 + 1) * 1000), false, 'ended while the app keeps running');
+  assert.strictEqual(platformAllowed(l, 'youtube', (t1 + 1) * 1000), true, 'the other one is unaffected');
+  assert.strictEqual(platformAllowed(limitsForLicense({ type: 'x', isExempt: true }).social, 'facebook'), true, 'owner: all, no end date');
+  assert.strictEqual(platformAllowed(null, 'tiktok'), false);
+});
+
+test('per-platform claim: expired platforms are dropped, a list with nothing valid grants nothing (never "all")', () => {
+  const ok = now() + 500;
+  const n = (platforms) => normalizeAddons([{ key: 'social', maxAccounts: null, exp: ok, platforms }]);
+  assert.deepStrictEqual(n([{ id: 'x', exp: ok }, { id: 'tiktok', exp: now() - 1 }]), [{ key: 'social', maxAccounts: null, exp: ok, platforms: [{ id: 'x', exp: ok }] }]);
+  assert.deepStrictEqual(n([]), []);
+  assert.deepStrictEqual(n('all'), []);
+  assert.deepStrictEqual(n([{ id: 'X!', exp: ok }, { id: 'x' }, null, { id: 'x', exp: 'soon' }]), []);
+  assert.deepStrictEqual(n([{ id: 'x', exp: ok }, { id: 'x', exp: ok + 5 }]), [{ key: 'social', maxAccounts: null, exp: ok, platforms: [{ id: 'x', exp: ok }] }], 'a repeated id keeps the first');
+  const sixtyFour = Array.from({ length: 64 }, (_, i) => ({ id: `p${i}`, exp: ok }));
+  assert.strictEqual(n(sixtyFour)[0].platforms.length, 32, 'capped');
 });

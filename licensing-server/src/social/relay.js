@@ -26,10 +26,15 @@ const callbackUrl = (key) => `${String(publicBaseUrl).replace(/\/+$/, '')}/v1/so
 
 function fail(status, error, message) { return Object.assign(new Error(message || error), { status, relayError: error }); }
 
-// The install must hold an active, unexpired Social Publisher add-on.
-async function requireAddon(db, tenantId, installId, now) {
-  const list = await leaseAddons(db, tenantId, installId, now);
-  if (!list.some((a) => a.key === 'social')) throw fail(403, 'addon_required', 'Social Publisher is not active for this install.');
+// The install must hold an active, unexpired Social Publisher add-on, and, when a platform is named, the add-on
+// that unlocks that platform (the all-in-one bundle unlocks all). 403 addon_required (nothing bought) or
+// platform_not_bought (something bought, not this platform; `platform` says which).
+async function requireAddon(db, tenantId, installId, now, platform = null) {
+  const entry = (await leaseAddons(db, tenantId, installId, now)).find((a) => a.key === 'social');
+  if (!entry) throw fail(403, 'addon_required', 'Social Publisher is not active for this install.');
+  if (platform && !entry.platforms.some((p) => p.id === platform)) {
+    throw Object.assign(fail(403, 'platform_not_bought', `The ${platform} add-on is not active for this install.`), { platform });
+  }
 }
 
 function checkAppRedirect(v) {
@@ -57,7 +62,7 @@ async function start(db, { tenant, install, owner = false, body, now = Date.now(
   if (!isAppState(b.appState)) throw fail(400, 'bad_request', 'appState is required (16 to 128 URL-safe characters).');
   const appRedirect = checkAppRedirect(b.appRedirect);
   if (!appRedirect) throw fail(400, 'bad_request', 'appRedirect must be http://127.0.0.1:<port>/callback.');
-  if (!owner) await requireAddon(db, tenant.id, install.id, now);
+  if (!owner) await requireAddon(db, tenant.id, install.id, now, b.platform);
   const { platform, variant } = pickVariant(b.platform, b.variant);
   if (!P.credsFor(platform, variant)) throw fail(503, 'platform_not_configured', 'This platform is not set up on the server yet.');
 
@@ -121,7 +126,7 @@ async function claim(db, { tenant, install, owner = false, body, now = Date.now(
     throw fail(400, 'invalid_handoff', 'This connection expired or was already used. Connect again.');
   }
   if (!verifierMatches(b.codeVerifier, row.appChallenge)) throw fail(400, 'invalid_handoff', 'This connection expired or was already used. Connect again.');
-  if (!owner) await requireAddon(db, tenant.id, install.id, now);
+  if (!owner) await requireAddon(db, tenant.id, install.id, now, row.platform);
   const result = JSON.parse(open(row.resultSealed));
   await db.socialConnect.delete({ where: { id: row.id } });
   return result;
@@ -133,7 +138,7 @@ async function refresh(db, { tenant, install, owner = false, body, now = Date.no
   if (b.platform === 'instagram') throw fail(400, 'refresh_not_needed', 'Instagram tokens are renewed by the app itself (graph.instagram.com/refresh_access_token).');
   if (b.platform !== 'tiktok' && b.platform !== 'linkedin') throw fail(400, 'bad_request', 'platform must be tiktok or linkedin.');
   if (typeof b.refreshToken !== 'string' || !b.refreshToken || b.refreshToken.length > 4096) throw fail(400, 'bad_request', 'refreshToken is required.');
-  if (!owner) await requireAddon(db, tenant.id, install.id, now);
+  if (!owner) await requireAddon(db, tenant.id, install.id, now, b.platform);
   if (!P.credsFor(b.platform, null)) throw fail(503, 'platform_not_configured', 'This platform is not set up on the server yet.');
   return P.refresh({ platform: b.platform, variant: null, refreshToken: b.refreshToken });
 }
@@ -142,6 +147,7 @@ async function refresh(db, { tenant, install, owner = false, body, now = Date.no
 function availability() {
   return {
     instagram: { facebook: Boolean(P.credsFor('instagram', 'facebook')), instagram: Boolean(P.credsFor('instagram', 'instagram')) },
+    facebook: Boolean(P.credsFor('facebook', null)),
     tiktok: Boolean(P.credsFor('tiktok', null)),
     linkedin: Boolean(P.credsFor('linkedin', null))
   };

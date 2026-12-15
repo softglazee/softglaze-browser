@@ -6,6 +6,7 @@
 // renderer. A refresh that the platform refuses for good (invalid_grant and kin) marks the account
 // needs_reconnect; a network error or 5xx leaves it as it was and is retried on the next sweep.
 const { DIRECT_PLATFORMS, PLATFORMS, PROVIDERS, OAuthError } = require('./providers');
+const { platformAllowed } = require('./addons');
 const { RELAY_PLATFORMS, VARIANTS, refreshInstagramToken } = require('./relayClient');
 const { runRelayConnect } = require('./relayConnect');
 
@@ -64,9 +65,12 @@ function createSocialService(deps) {
 
   async function count() { return db().count(); }
 
-  async function assertEnabled() {
+  // The add-on must be active, and (when a platform is named) the add-on that unlocks that platform: a person with only
+  // the TikTok add-on cannot connect an Instagram account. The server checks the same on connect/start.
+  async function assertEnabled(platform = null) {
     const l = await getLimits();
     if (!l || l.enabled !== true) throw planLimitError('social');
+    if (platform && !platformAllowed(l, platform, now())) throw Object.assign(err(`The ${platform} add-on is not active. Add it on the Add-ons page.`, 'SOCIAL_PLATFORM_NOT_BOUGHT'), { platform });
     return l;
   }
 
@@ -79,7 +83,7 @@ function createSocialService(deps) {
     if (!PLATFORMS.includes(platform)) throw err('Choose a platform.', 'SOCIAL_BAD_PLATFORM');
     if (RELAY_PLATFORMS.includes(platform) && relay) return connectRelay({ platform, variant, profileId, expectExternalId });
     if (!DIRECT_PLATFORMS.includes(platform)) throw err('This platform needs the SoftGlaze connect service, which is coming soon.', 'SOCIAL_COMING_SOON');
-    const limits = await assertEnabled();
+    const limits = await assertEnabled(platform);
     if (active) throw err('Another account is being connected. Finish or cancel it first.', 'SOCIAL_BUSY');
     const resolved = await credentials.resolve(platform);
     if (!resolved) {
@@ -122,7 +126,7 @@ function createSocialService(deps) {
   // administer): all are saved, each counts against the add-on's limit. A reconnect saves only the matching one.
   async function connectRelay({ platform, variant, profileId, expectExternalId }) {
     if (variant && !VARIANTS.includes(variant)) throw err('Choose a connection type.', 'SOCIAL_BAD_PLATFORM');
-    const limits = await assertEnabled();
+    const limits = await assertEnabled(platform);
     if (active) throw err('Another account is being connected. Finish or cancel it first.', 'SOCIAL_BUSY');
     active = { cancel() {} };
     try {

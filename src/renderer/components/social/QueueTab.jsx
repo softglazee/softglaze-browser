@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import i18next from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, Copy, ExternalLink, Loader2, Pencil, RotateCcw, Settings2, Trash2, Undo2 } from 'lucide-react';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
@@ -22,7 +23,8 @@ function CopyLink({ target, post, lang, t }) {
 function TargetRow({ target, live, post, lang, t, onRetry }) {
   const status = (live && live.status) || target.status;
   const percent = live && live.percent != null ? live.percent : null;
-  const err = target.errorCode ? t(`errors.${target.errorCode}`, { defaultValue: target.error || target.errorCode }) : null;
+  const err = target.errorCode === 'PLATFORM_NOT_BOUGHT' ? i18next.t('addons:errors.PLATFORM_NOT_BOUGHT', { platform: PLATFORM_NAMES[target.platform] || target.platform })
+    : target.errorCode ? t(`errors.${target.errorCode}`, { defaultValue: target.error || target.errorCode }) : null;
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 border-t border-border first:border-t-0">
       <span className="inline-flex items-center gap-2 w-40 shrink-0 text-[13px] text-foreground min-w-0">

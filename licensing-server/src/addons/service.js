@@ -13,16 +13,34 @@ const ADDON_METHOD = 'addon'; // Payment.method of an add-on purchase
 const CACHE_MS = 60000;
 const cache = new Map();
 
-// Starting prices (US$ cents); yearly = 10 x monthly. The migration seeds the same rows for existing tenants,
-// provision-tenant.js calls ensureAddons for new ones. The owner changes them in the admin afterwards.
+// The platforms an add-on can unlock. Order = the order the app lists them.
+const PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
+
+// Starting prices (US$ cents), owner decision 15 Dec 2026: each platform $1.00 a month or $10.00 a year, unlimited
+// accounts for now (maxAccounts stays so size tiers can come back); the all-in-one bundle is the six minus $1:
+// $5.00 a month, $50.00 a year. The migration 20261215180000_social_platform_addons seeds the same rows for existing
+// tenants, provision-tenant.js calls ensureAddons for new ones. The owner changes them in the admin afterwards.
+const PLATFORM_OFFERS = [
+  ['tiktok', 'TikTok Auto Poster'], ['instagram', 'Instagram Auto Poster'], ['youtube', 'YouTube Uploader'],
+  ['facebook', 'Facebook Page Poster'], ['x', 'X Poster'], ['linkedin', 'LinkedIn Poster']
+];
 const DEFAULT_ADDONS = Object.freeze([
-  { key: 'social-25', name: 'Social Publisher 25', maxAccounts: 25, amount: 1900, interval: 'month', months: 1, sortOrder: 10 },
-  { key: 'social-25-yearly', name: 'Social Publisher 25 (yearly)', maxAccounts: 25, amount: 19000, interval: 'year', months: 12, sortOrder: 11 },
-  { key: 'social-100', name: 'Social Publisher 100', maxAccounts: 100, amount: 4900, interval: 'month', months: 1, sortOrder: 20 },
-  { key: 'social-100-yearly', name: 'Social Publisher 100 (yearly)', maxAccounts: 100, amount: 49000, interval: 'year', months: 12, sortOrder: 21 },
-  { key: 'social-unlimited', name: 'Social Publisher Unlimited', maxAccounts: null, amount: 9900, interval: 'month', months: 1, sortOrder: 30 },
-  { key: 'social-unlimited-yearly', name: 'Social Publisher Unlimited (yearly)', maxAccounts: null, amount: 99000, interval: 'year', months: 12, sortOrder: 31 }
+  { key: 'social-bundle', name: 'Social Publisher: all-in-one', platforms: [...PLATFORMS], maxAccounts: null, amount: 500, interval: 'month', months: 1, sortOrder: 10 },
+  { key: 'social-bundle-yearly', name: 'Social Publisher: all-in-one (yearly)', platforms: [...PLATFORMS], maxAccounts: null, amount: 5000, interval: 'year', months: 12, sortOrder: 11 },
+  ...PLATFORM_OFFERS.flatMap(([id, name], i) => [
+    { key: `social-${id}`, name, platforms: [id], maxAccounts: null, amount: 100, interval: 'month', months: 1, sortOrder: 20 + i * 10 },
+    { key: `social-${id}-yearly`, name: `${name} (yearly)`, platforms: [id], maxAccounts: null, amount: 1000, interval: 'year', months: 12, sortOrder: 21 + i * 10 }
+  ])
 ]);
+
+// A stored platforms value -> a clean array of known ids, or null (= all platforms). Old rows and grants have null.
+function cleanPlatforms(v) {
+  let a = v;
+  if (typeof a === 'string') { try { a = JSON.parse(a); } catch (_) { return null; } }
+  if (!Array.isArray(a)) return null;
+  const out = PLATFORMS.filter((p) => a.includes(p));
+  return out.length ? out : null;
+}
 
 async function ensureAddons(db, tenantId) {
   let created = 0;
@@ -40,6 +58,8 @@ const publicAddon = (a) => ({
   kind: a.kind,
   name: a.name,
   maxAccounts: a.maxAccounts == null ? null : a.maxAccounts,
+  platforms: cleanPlatforms(a.platforms) || [...PLATFORMS],
+  description: a.description || null,
   amount: a.amount,
   amountDecimal: (a.amount / 100).toFixed(2),
   currency: a.currency,
@@ -77,6 +97,11 @@ function validateAddon(b, { partial = false } = {}) {
   if (has('maxAccounts') || !partial) {
     const m = b.maxAccounts === undefined ? null : b.maxAccounts;
     if (m !== null && (!Number.isInteger(m) || m < 1 || m > 100000)) errors.maxAccounts = 'integer 1-100000, or null for unlimited'; else data.maxAccounts = m;
+  }
+  if (has('platforms') || !partial) {
+    const pl = b.platforms === undefined ? null : b.platforms;
+    if (pl !== null && (!Array.isArray(pl) || !pl.length || pl.length > PLATFORMS.length || pl.some((x) => !PLATFORMS.includes(x)) || new Set(pl).size !== pl.length)) errors.platforms = `non-empty array of ${PLATFORMS.join(' | ')}, or null for all`;
+    else data.platforms = pl === null ? null : PLATFORMS.filter((x) => pl.includes(x));
   }
   if (!partial || has('amount')) {
     if (!Number.isInteger(b.amount) || b.amount < 0 || b.amount > 100000000) errors.amount = 'integer minor units (cents), 0 to 100000000';
@@ -126,7 +151,7 @@ async function grantAddonTerm(tenantId, { installId, addon, providerRef }, db) {
   const live = existing && existing.status === 'active' && new Date(existing.currentPeriodEnd).getTime() > now;
   const base = live ? new Date(existing.currentPeriodEnd).getTime() : now;
   const currentPeriodEnd = new Date(base + termMs(addon.months || 1));
-  const data = { status: 'active', kind: addon.kind || 'social', maxAccounts: addon.maxAccounts == null ? null : addon.maxAccounts, currentPeriodEnd, providerRef: providerRef ? String(providerRef) : null };
+  const data = { status: 'active', kind: addon.kind || 'social', maxAccounts: addon.maxAccounts == null ? null : addon.maxAccounts, platforms: cleanPlatforms(addon.platforms), currentPeriodEnd, providerRef: providerRef ? String(providerRef) : null };
   if (existing) return db.addonGrant.update({ where: { id: existing.id }, data });
   return db.addonGrant.create({ data: { tenantId, installId: String(installId), addonKey: addon.key, ...data } });
 }
@@ -143,26 +168,42 @@ async function revokeAddonPayment(db, tenantId, payment, now = Date.now()) {
   return { changed: true };
 }
 
-// The lease claim: [{ key: <kind>, maxAccounts: number | null, exp: unix seconds }], one entry per kind, the
-// active grant with the most accounts (null = unlimited is the most). [] when the install has none.
+// The lease claim, one entry per kind:
+//   { key: 'social', maxAccounts: number | null, exp: unix s, platforms: [{ id: 'tiktok', exp: unix s }, ...] }
+// All the install's active grants of the kind are merged: platforms is the union of what they unlock, each with the
+// latest end date among the grants that cover it (so every platform expires on its own); maxAccounts is the most any
+// active grant allows (null = unlimited is the most); exp is the latest of all. A grant without platforms (made before
+// per-platform add-ons) covers every platform. An app that reads an entry without `platforms` treats it as all of
+// them (older servers), so the field is additive. [] when the install has no active grant.
 async function leaseAddons(db, tenantId, installId, now = Date.now()) {
   if (!installId || !db.addonGrant) return [];
   // A lease must never fail because of an add-on: if the grants cannot be read (migration not applied yet), the
   // install simply has none this time.
   const all = await db.addonGrant.findMany({ where: { tenantId, installId: String(installId) } }).catch((e) => { console.warn('[addons] grants not read:', e && e.message); return []; });
-  const rows = all
-    .filter((g) => g.status === 'active' && g.currentPeriodEnd && new Date(g.currentPeriodEnd).getTime() > now);
-  const cap = (g) => (g.maxAccounts == null ? Infinity : g.maxAccounts);
-  const best = new Map();
+  const rows = all.filter((g) => g.status === 'active' && g.currentPeriodEnd && new Date(g.currentPeriodEnd).getTime() > now);
+  const kinds = new Map();
   for (const g of rows) {
     const k = g.kind || 'social';
-    const cur = best.get(k);
-    if (!cur || cap(g) > cap(cur) || (cap(g) === cap(cur) && new Date(g.currentPeriodEnd) > new Date(cur.currentPeriodEnd))) best.set(k, g);
+    const cur = kinds.get(k) || { maxAccounts: 0, exp: 0, platforms: new Map() };
+    const exp = Math.floor(new Date(g.currentPeriodEnd).getTime() / 1000);
+    if (g.maxAccounts == null || cur.maxAccounts === null) cur.maxAccounts = null; else cur.maxAccounts = Math.max(cur.maxAccounts, g.maxAccounts);
+    cur.exp = Math.max(cur.exp, exp);
+    for (const p of cleanPlatforms(g.platforms) || PLATFORMS) cur.platforms.set(p, Math.max(cur.platforms.get(p) || 0, exp));
+    kinds.set(k, cur);
   }
-  return [...best.entries()].map(([key, g]) => ({ key, maxAccounts: g.maxAccounts == null ? null : g.maxAccounts, exp: Math.floor(new Date(g.currentPeriodEnd).getTime() / 1000) }));
+  return [...kinds.entries()].map(([key, v]) => ({
+    key, maxAccounts: v.maxAccounts, exp: v.exp,
+    platforms: PLATFORMS.filter((p) => v.platforms.has(p)).map((id) => ({ id, exp: v.platforms.get(id) }))
+  }));
+}
+
+// Does the install hold this platform right now? (relay checks; the app checks the same claim.)
+async function hasPlatform(db, tenantId, installId, platform, now = Date.now()) {
+  const entry = (await leaseAddons(db, tenantId, installId, now)).find((a) => a.key === 'social');
+  return Boolean(entry && (!platform || entry.platforms.some((p) => p.id === platform)));
 }
 
 module.exports = {
-  KINDS, INTERVALS, ADDON_METHOD, DEFAULT_ADDONS, ensureAddons, publicAddon, getPublicAddons, invalidatePublicAddons, validateAddon,
+  KINDS, INTERVALS, ADDON_METHOD, PLATFORMS, DEFAULT_ADDONS, cleanPlatforms, hasPlatform, ensureAddons, publicAddon, getPublicAddons, invalidatePublicAddons, validateAddon,
   asCheckoutPlan, isPurchasableAddon, paidLicenceFor, grantAddonTerm, revokeAddonPayment, leaseAddons
 };

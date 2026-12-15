@@ -2,7 +2,7 @@
 // the main process (social:posts-meta); only the character counting is repeated here, for live counters, and a
 // test keeps it equal to src/main/social/posts/rules.js.
 
-export const PLATFORM_ORDER = ['instagram', 'tiktok', 'youtube', 'x', 'linkedin'];
+export const PLATFORM_ORDER = ['instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin'];
 
 function xWeight(cp) {
   if (cp <= 4351 || (cp >= 8192 && cp <= 8205) || (cp >= 8208 && cp <= 8223) || (cp >= 8242 && cp <= 8247)) return 1;

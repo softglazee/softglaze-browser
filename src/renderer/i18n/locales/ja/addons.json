@@ -1,0 +1,115 @@
+{
+  "eyebrow": "アドオン",
+  "title": "アドオン",
+  "subtitle": "プランに追加する機能です。使うプラットフォームの分だけ支払うか、6つすべてをお得に利用できます。",
+  "loading": "アドオンを読み込み中...",
+  "interval": {
+    "label": "請求期間",
+    "month": "月",
+    "year": "年",
+    "monthToggle": "月払い",
+    "yearToggle": "年払い"
+  },
+  "card": {
+    "buy": "購入",
+    "buyMore": "期間を追加購入",
+    "noPrice": "価格なし",
+    "active": "有効",
+    "activeUntil": "{{date}} まで有効",
+    "notActive": "無効",
+    "ownerIncluded": "含まれています（オーナー）",
+    "yearSaving": "12回の月払いより {{amount}} お得です。"
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "一番お得",
+    "desc": "TikTok、Instagram、YouTube、Facebook ページ、X、LinkedIn が1つのアドオンに。接続したすべてのアカウントで各プラットフォームに動画を投稿できます。",
+    "includes": "含まれるプラットフォーム",
+    "allActive": "6つすべてのプラットフォームが {{date}} まで有効",
+    "someActive": "{{total}} 件中 {{n}} 件のプラットフォームが有効",
+    "save": "6つの個別アドオンより {{amount}}（{{percent}}%）お得"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "接続済みのすべての TikTok アカウントに動画を予約投稿します。プライバシー、コメント、デュエット、スティッチは TikTok のルールに従います。"
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Instagram のプロアカウント（ビジネスまたはクリエイター）に、指定した時刻ちょうどにリールを投稿します。"
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "タイトル、説明、タグ、サムネイル、任意の YouTube 予約設定つきで、YouTube チャンネルに動画をアップロードします。"
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "管理している Facebook ページに、タイトル、説明、カバー画像つきで動画を投稿します。",
+      "note": "ページ専用です。Meta は個人プロフィールへの投稿を許可していません。"
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "X アカウントに動画を投稿します。X は API の利用が有料のため、ご自身の X 開発者キーを追加します。"
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "LinkedIn にメンバーとして、または LinkedIn がページへのアクセスを承認した後は会社ページとして動画を投稿します。"
+    }
+  },
+  "pay": {
+    "payWith": "支払い方法",
+    "noMethods": "現在利用できる支払い方法がありません。",
+    "unavailable": "アドオンは SoftGlaze のデスクトップアプリで購入します。このビルドでは支払いを受け付けられません。",
+    "waiting": "開いたブラウザーのページでのお支払いを待っています。",
+    "reopen": "支払いページをもう一度開く",
+    "cancel": "キャンセル",
+    "paid": "お支払いを確認しました。アドオンが有効になりました。",
+    "planNeeded": "アドオンには有効な Pro または Enterprise プランが必要です。先にプランを購入してください。",
+    "seePlans": "プランを見る"
+  },
+  "note": {
+    "plan": "アドオンは有効な Pro または Enterprise プランに追加して使います。",
+    "stack": "同じアドオンをもう一度購入すると、現在の終了日の後に期間が追加されます。"
+  },
+  "owner": {
+    "note": "これはオーナー版です。すべてのプラットフォームが含まれており、購入するものはありません。"
+  },
+  "empty": {
+    "title": "価格を取得できません",
+    "body": "SoftGlaze はアドオンの価格を読み込めませんでした。インターネット接続を確認して、もう一度お試しください。",
+    "retry": "再試行"
+  },
+  "link": {
+    "title": "アドオン",
+    "lockedBody": "Social Publisher はプラットフォームごとに販売されます。必要なプラットフォームを選ぶか、6つすべてをお得に利用できます。",
+    "activeBody": "追加したプラットフォームがここに表示されます。アドオンのページで追加や更新ができます。",
+    "from": "1プラットフォームあたり月 {{price}} から。",
+    "bundle": "6つすべてで月 {{price}}。",
+    "saves": "{{amount}} お得になります。",
+    "open": "アドオンを開く",
+    "cta": "アドオンを選ぶ"
+  },
+  "platformLocked": {
+    "buy": "購入",
+    "add": "{{name}} を月 {{price}} で追加",
+    "addNoPrice": "{{name}} を追加"
+  },
+  "errors": {
+    "generic": "問題が発生しました。もう一度お試しください。",
+    "SOCIAL_UNAVAILABLE": "このビルドではアドオンを購入できません。",
+    "SOCIAL_NO_METHOD": "その支払い方法は利用できません。",
+    "SOCIAL_OFFLINE": "SoftGlaze サーバーに接続できませんでした。インターネット接続を確認してください。",
+    "SOCIAL_PAY_FAILED": "支払いページが開きませんでした。もう一度お試しください。",
+    "SOCIAL_UNKNOWN_ADDON": "そのアドオンは販売されていません。",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "{{platform}} のアドオンが有効ではありません。アドオンのページで追加してください。",
+    "SOCIAL_NO_FACEBOOK_PAGE": "許可された Facebook ページがありません。もう一度接続して、使うページを選んでください。",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "これらのページには投稿できません。ページ管理者から「コンテンツを作成」タスクを付与してもらい、もう一度接続してください。",
+    "PLATFORM_NOT_BOUGHT": "{{platform}} のアドオンが有効ではありません。アドオンのページで追加してください。"
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "eyebrow": "附加组件",
+  "title": "附加组件",
+  "subtitle": "为你的套餐增加功能。只为用到的平台付费，或以更低价格获得全部六个。",
+  "loading": "正在加载附加组件...",
+  "interval": {
+    "label": "计费周期",
+    "month": "月",
+    "year": "年",
+    "monthToggle": "按月",
+    "yearToggle": "按年"
+  },
+  "card": {
+    "buy": "购买",
+    "buyMore": "购买更多时长",
+    "noPrice": "暂无价格",
+    "active": "已启用",
+    "activeUntil": "有效期至 {{date}}",
+    "notActive": "未启用",
+    "ownerIncluded": "已包含（所有者）",
+    "yearSaving": "比十二个月的月付便宜 {{amount}}。"
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "最划算",
+    "desc": "TikTok、Instagram、YouTube、Facebook 主页、X 和 LinkedIn 合在一个附加组件里。为你连接的所有账号在每个平台发布视频。",
+    "includes": "包含的平台",
+    "allActive": "六个平台均有效至 {{date}}",
+    "someActive": "{{total}} 个平台中有 {{n}} 个已启用",
+    "save": "比单独购买六个附加组件节省 {{amount}}（{{percent}}%）"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "为每个已连接的 TikTok 账号定时发布视频。隐私、评论、合拍和拼接遵循 TikTok 自己的规则。"
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "在你设定的准确时间，将 Reels 发布到 Instagram 专业账号（商业或创作者）。"
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "将视频上传到你的 YouTube 频道，可设置标题、说明、标签、缩略图和可选的 YouTube 定时发布。"
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "将视频发布到你管理的 Facebook 主页，可设置标题、说明和封面图。",
+      "note": "仅限主页。Meta 不允许向个人主页发布内容。"
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "向你的 X 账号发布视频。X 对 API 使用收费，因此需要你添加自己的 X 开发者密钥。"
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "以成员身份向 LinkedIn 发布视频，或在 LinkedIn 批准主页访问后以公司主页身份发布。"
+    }
+  },
+  "pay": {
+    "payWith": "支付方式",
+    "noMethods": "目前没有可用的支付方式。",
+    "unavailable": "附加组件需在 SoftGlaze 桌面应用中购买。此版本无法收款。",
+    "waiting": "正在等待你在已打开的浏览器页面完成付款。",
+    "reopen": "重新打开付款页面",
+    "cancel": "取消",
+    "paid": "已收到付款。你的附加组件已启用。",
+    "planNeeded": "附加组件需要有效的 Pro 或 Enterprise 套餐。请先购买套餐。",
+    "seePlans": "查看套餐"
+  },
+  "note": {
+    "plan": "附加组件需在有效的 Pro 或 Enterprise 套餐之上使用。",
+    "stack": "再次购买同一附加组件，会在当前到期日之后追加时长。"
+  },
+  "owner": {
+    "note": "这是所有者版本。所有平台均已包含，无需购买。"
+  },
+  "empty": {
+    "title": "暂无价格信息",
+    "body": "SoftGlaze 无法加载附加组件价格。请检查网络连接后重试。",
+    "retry": "重试"
+  },
+  "link": {
+    "title": "附加组件",
+    "lockedBody": "Social Publisher 按平台销售。选择你需要的平台，或以更低价格获得全部六个。",
+    "activeBody": "你已添加的平台列在这里。请在“附加组件”页面添加更多或续期。",
+    "from": "每个平台每月 {{price}} 起。",
+    "bundle": "全部六个每月 {{price}}。",
+    "saves": "这样可节省 {{amount}}。",
+    "open": "打开附加组件",
+    "cta": "选择附加组件"
+  },
+  "platformLocked": {
+    "buy": "购买",
+    "add": "以每月 {{price}} 添加 {{name}}",
+    "addNoPrice": "添加 {{name}}"
+  },
+  "errors": {
+    "generic": "出了点问题，请重试。",
+    "SOCIAL_UNAVAILABLE": "此版本不支持购买附加组件。",
+    "SOCIAL_NO_METHOD": "该支付方式不可用。",
+    "SOCIAL_OFFLINE": "无法连接 SoftGlaze 服务器。请检查网络连接。",
+    "SOCIAL_PAY_FAILED": "付款页面没有打开，请重试。",
+    "SOCIAL_UNKNOWN_ADDON": "该附加组件未上架。",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "{{platform}} 附加组件未启用。请在“附加组件”页面添加。",
+    "SOCIAL_NO_FACEBOOK_PAGE": "没有授权任何 Facebook 主页。请重新连接并选择主页。",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "你无法在这些主页上发布。主页管理员需要授予你“创建内容”任务，然后重新连接。",
+    "PLATFORM_NOT_BOUGHT": "{{platform}} 附加组件未启用。请在“附加组件”页面添加。"
+  }
+}

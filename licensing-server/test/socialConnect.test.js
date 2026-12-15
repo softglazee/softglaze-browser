@@ -78,10 +78,10 @@ const claim = (handoff, verifier, over = {}) => call('POST', '/v1/social/connect
 
 test('platforms: booleans for what the server has set up, no secrets', async () => {
   let r = await call('GET', '/v1/social/platforms?tenantId=tenant1');
-  assert.deepEqual(r.json, { instagram: { facebook: true, instagram: true }, tiktok: true, linkedin: true });
+  assert.deepEqual(r.json, { instagram: { facebook: true, instagram: true }, facebook: true, tiktok: true, linkedin: true });
   clearEnv();
   r = await call('GET', '/v1/social/platforms?tenantId=tenant1');
-  assert.deepEqual(r.json, { instagram: { facebook: false, instagram: false }, tiktok: false, linkedin: false });
+  assert.deepEqual(r.json, { instagram: { facebook: false, instagram: false }, facebook: false, tiktok: false, linkedin: false });
   assert.equal((await call('GET', '/v1/social/platforms?tenantId=nope')).status, 404);
   setEnv();
 });
@@ -268,4 +268,76 @@ test('a platform that refuses the code is reported to the app, and the row is go
   assert.equal(back.searchParams.get('error'), 'platform_refused');
   assert.equal(back.searchParams.get('state'), appState);
   assert.equal((await comeBack('tiktok', r.json.authUrl)).status, 400);
+});
+
+// ---- per-platform add-ons ----
+async function installWith(name, keys) {
+  const i = await h.newInstall('tenant1', name);
+  await db.license.create({ data: { tenantId: 'tenant1', installId: i.installId, tier: 'pro', plan: 'pro', status: 'active', currentPeriodEnd: new Date(Date.now() + 30 * DAY) } });
+  for (const key of keys) await require('../src/addons/service').grantAddonTerm('tenant1', { installId: i.installId, addon: await db.addon.findUnique({ where: { tenantId_key: { tenantId: 'tenant1', key } } }), providerRef: 'admin:test' }, db);
+  return i;
+}
+const startFor = (i, platform) => {
+  const k = pkce();
+  return call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...i, platform, codeChallenge: k.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: `http://127.0.0.1:${40000 + (++seq)}/callback` } });
+};
+
+test('start and refresh refuse a platform the install has not bought; the bundle opens all', async () => {
+  const tt = await installWith('only-tiktok', ['social-tiktok']);
+  assert.equal((await startFor(tt, 'tiktok')).status, 200);
+  for (const p of ['instagram', 'facebook', 'linkedin']) {
+    const r = await startFor(tt, p);
+    assert.equal(r.status, 403, p);
+    assert.deepEqual([r.json.error, r.json.platform], ['platform_not_bought', p]);
+  }
+  const rf = await call('POST', '/v1/social/refresh', { body: { tenantId: 'tenant1', ...tt, platform: 'linkedin', refreshToken: 'x' } });
+  assert.equal(rf.json.error, 'platform_not_bought');
+  assert.equal((await call('POST', '/v1/social/refresh', { body: { tenantId: 'tenant1', ...tt, platform: 'tiktok', refreshToken: 'TTrefresh' } })).status, 200);
+  const all = await installWith('bundle', ['social-bundle']);
+  for (const p of ['tiktok', 'instagram', 'facebook', 'linkedin']) assert.equal((await startFor(all, p)).status, 200, p);
+  // a claim started while the platform was held is refused if it has run out by claim time
+  const li = await installWith('li-then-gone', ['social-linkedin']);
+  const k = pkce();
+  const st = await call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...li, platform: 'linkedin', codeChallenge: k.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: 'http://127.0.0.1:43999/callback' } });
+  const handoff = loc(await comeBack('linkedin', st.json.authUrl)).searchParams.get('code');
+  db.tables.addonGrant.find((g) => g.installId === li.installId).currentPeriodEnd = new Date(Date.now() - 1000);
+  assert.equal((await claim(handoff, k.verifier, li)).json.error, 'addon_required');
+});
+
+test('Facebook Pages: Page permissions, every Page the person may post to becomes an account with its Page token', async () => {
+  const fb = await installWith('fb-pages', ['social-facebook']);
+  const k = pkce();
+  const appState = b64(crypto.randomBytes(18));
+  const r = await call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...fb, platform: 'facebook', codeChallenge: k.challenge, appState, appRedirect: 'http://127.0.0.1:43998/callback' } });
+  assert.equal(r.status, 200, r.text);
+  const u = new URL(r.json.authUrl);
+  assert.equal(`${u.origin}${u.pathname}`, 'https://www.facebook.com/v27.0/dialog/oauth');
+  assert.equal(u.searchParams.get('scope'), 'pages_show_list,pages_manage_posts,pages_read_engagement,read_insights');
+  assert.equal(u.searchParams.get('redirect_uri'), 'https://api.test/v1/social/callback/facebook');
+  respond = (url) => {
+    if (url.host === 'graph.facebook.com' && url.pathname.endsWith('/me/accounts')) return json(200, { data: [
+      { id: '501', name: 'Ali Shop', username: 'alishop', access_token: 'PT501', tasks: ['CREATE_CONTENT', 'MANAGE'], picture: { data: { url: 'https://cdn.example/501.jpg' } } },
+      { id: '502', name: 'Analyst only', access_token: 'PT502', tasks: ['ANALYZE'] },
+      { id: '503', name: 'Old shape', access_token: 'PT503' }
+    ] });
+    return null;
+  };
+  try {
+    const handoff = loc(await comeBack('facebook', r.json.authUrl)).searchParams.get('code');
+    const ok = await claim(handoff, k.verifier, fb);
+    assert.equal(ok.status, 200, ok.text);
+    assert.equal(ok.json.platform, 'facebook');
+    assert.deepEqual(ok.json.accounts.map((a) => [a.externalId, a.handle, a.displayName, a.accessToken, a.expiresAt, a.kind]), [
+      ['501', '@alishop', 'Ali Shop', 'PT501', null, 'page'],
+      ['503', null, 'Old shape', 'PT503', null, 'page']
+    ], 'a Page where the person cannot create content is left out');
+    assert.deepEqual(ok.json.accounts[0].scopes, ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement', 'read_insights']);
+    // no Page at all, and Pages without rights, come back as their own errors
+    for (const [data, code] of [[[], 'no_facebook_page'], [[{ id: '9', name: 'x', access_token: 't', tasks: ['ANALYZE'] }], 'facebook_page_no_rights']]) {
+      respond = (url) => (url.host === 'graph.facebook.com' && url.pathname.endsWith('/me/accounts') ? json(200, { data }) : null);
+      const k2 = pkce();
+      const s2 = await call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...fb, platform: 'facebook', codeChallenge: k2.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: 'http://127.0.0.1:43997/callback' } });
+      assert.equal(loc(await comeBack('facebook', s2.json.authUrl)).searchParams.get('error'), code);
+    }
+  } finally { respond = null; }
 });

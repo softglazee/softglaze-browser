@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Add-ons",
+  "title": "Add-ons",
+  "subtitle": "Extras for your plan. Pay only for the platforms you use, or take all six for less.",
+  "loading": "Loading add-ons...",
+  "interval": {
+    "label": "Billing period",
+    "month": "month",
+    "year": "year",
+    "monthToggle": "Monthly",
+    "yearToggle": "Yearly"
+  },
+  "card": {
+    "buy": "Buy",
+    "buyMore": "Buy more time",
+    "noPrice": "No price available",
+    "active": "Active",
+    "activeUntil": "Active until {{date}}",
+    "notActive": "Not active",
+    "ownerIncluded": "Included (Owner)",
+    "yearSaving": "That is {{amount}} less than twelve monthly payments."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "Best value",
+    "desc": "TikTok, Instagram, YouTube, Facebook Pages, X and LinkedIn in one add-on. Post videos on every platform for all the accounts you connect.",
+    "includes": "Platforms included",
+    "allActive": "All six platforms active until {{date}}",
+    "someActive": "{{n}} of {{total}} platforms active",
+    "save": "Save {{amount}} ({{percent}}%) against six separate add-ons"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Schedule and post videos to every connected TikTok account. Privacy, comments, duet and stitch follow TikTok's own rules."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Post Reels to Instagram Professional accounts (Business or Creator) at the exact time you set."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "Upload videos to your YouTube channels with title, description, tags, thumbnail and an optional YouTube schedule."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Post videos to the Facebook Pages you manage, with title, description and cover image.",
+      "note": "Pages only. Meta does not allow posting to personal profiles."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "Post videos to your X accounts. X charges for API use, so you add your own X developer keys."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "Post videos to LinkedIn as a member, or as a Company Page once LinkedIn has approved page access."
+    }
+  },
+  "pay": {
+    "payWith": "Pay with",
+    "noMethods": "No payment method is available right now.",
+    "unavailable": "Add-ons are bought in the desktop app from SoftGlaze. This build cannot take the payment.",
+    "waiting": "Waiting for your payment in the browser page that opened.",
+    "reopen": "Open payment page again",
+    "cancel": "Cancel",
+    "paid": "Payment received. Your add-on is active.",
+    "planNeeded": "Add-ons need an active Pro or Enterprise plan. Buy a plan first.",
+    "seePlans": "See plans"
+  },
+  "note": {
+    "plan": "Add-ons work on top of an active Pro or Enterprise plan.",
+    "stack": "Buying the same add-on again adds its time after the current end date."
+  },
+  "owner": {
+    "note": "This is the owner build. Every platform is included, there is nothing to buy."
+  },
+  "empty": {
+    "title": "Prices are not available",
+    "body": "SoftGlaze could not load the add-on prices. Check your internet connection and try again.",
+    "retry": "Try again"
+  },
+  "link": {
+    "title": "Add-ons",
+    "lockedBody": "Social Publisher is sold per platform. Pick the platforms you need, or take all six for less.",
+    "activeBody": "The platforms you added are listed here. Add more or renew them on the Add-ons page.",
+    "from": "From {{price}} a month for each platform.",
+    "bundle": "All six for {{price}} a month.",
+    "saves": "That saves {{amount}}.",
+    "open": "Open Add-ons",
+    "cta": "Choose add-ons"
+  },
+  "platformLocked": {
+    "buy": "Buy",
+    "add": "Add {{name}} for {{price}} a month",
+    "addNoPrice": "Add {{name}}"
+  },
+  "errors": {
+    "generic": "Something went wrong. Try again.",
+    "SOCIAL_UNAVAILABLE": "Buying an add-on is not available in this build.",
+    "SOCIAL_NO_METHOD": "That payment method is not available.",
+    "SOCIAL_OFFLINE": "Could not reach the SoftGlaze server. Check your internet connection.",
+    "SOCIAL_PAY_FAILED": "The payment page did not open. Try again.",
+    "SOCIAL_UNKNOWN_ADDON": "That add-on is not on sale.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "The {{platform}} add-on is not active. Add it on the Add-ons page.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "No Facebook Page was allowed. Connect again and choose the Pages to use.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "You cannot post on those Pages. A Page admin must give you the Create content task, then connect again.",
+    "PLATFORM_NOT_BOUGHT": "The {{platform}} add-on is not active. Add it on the Add-ons page."
+  }
+}

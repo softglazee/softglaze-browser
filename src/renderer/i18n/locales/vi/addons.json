@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Tiện ích bổ sung",
+  "title": "Tiện ích bổ sung",
+  "subtitle": "Phần mở rộng cho gói của bạn. Chỉ trả tiền cho nền tảng bạn dùng, hoặc lấy cả sáu với giá rẻ hơn.",
+  "loading": "Đang tải tiện ích bổ sung...",
+  "interval": {
+    "label": "Chu kỳ thanh toán",
+    "month": "tháng",
+    "year": "năm",
+    "monthToggle": "Hàng tháng",
+    "yearToggle": "Hàng năm"
+  },
+  "card": {
+    "buy": "Mua",
+    "buyMore": "Mua thêm thời gian",
+    "noPrice": "Chưa có giá",
+    "active": "Đang hoạt động",
+    "activeUntil": "Hoạt động đến {{date}}",
+    "notActive": "Chưa hoạt động",
+    "ownerIncluded": "Đã bao gồm (Chủ sở hữu)",
+    "yearSaving": "Rẻ hơn mười hai lần thanh toán hàng tháng {{amount}}."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "Giá trị tốt nhất",
+    "desc": "TikTok, Instagram, YouTube, Trang Facebook, X và LinkedIn trong một tiện ích. Đăng video lên mọi nền tảng cho tất cả tài khoản bạn kết nối.",
+    "includes": "Nền tảng bao gồm",
+    "allActive": "Cả sáu nền tảng hoạt động đến {{date}}",
+    "someActive": "{{n}} trên {{total}} nền tảng đang hoạt động",
+    "save": "Tiết kiệm {{amount}} ({{percent}}%) so với sáu tiện ích riêng lẻ"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Lên lịch và đăng video lên mọi tài khoản TikTok đã kết nối. Quyền riêng tư, bình luận, duet và stitch theo quy định của TikTok."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Đăng Reels lên tài khoản chuyên nghiệp Instagram (Doanh nghiệp hoặc Người sáng tạo) đúng giờ bạn đặt."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "Tải video lên các kênh YouTube với tiêu đề, mô tả, thẻ, hình thu nhỏ và lịch YouTube tùy chọn."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Đăng video lên các Trang Facebook bạn quản lý, kèm tiêu đề, mô tả và ảnh bìa.",
+      "note": "Chỉ dành cho Trang. Meta không cho phép đăng lên trang cá nhân."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "Đăng video lên tài khoản X của bạn. X tính phí khi dùng API, nên bạn tự thêm khóa nhà phát triển X của mình."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "Đăng video lên LinkedIn với tư cách thành viên, hoặc Trang công ty sau khi LinkedIn duyệt quyền truy cập trang."
+    }
+  },
+  "pay": {
+    "payWith": "Thanh toán bằng",
+    "noMethods": "Hiện không có phương thức thanh toán nào.",
+    "unavailable": "Tiện ích bổ sung được mua trong ứng dụng máy tính SoftGlaze. Bản này không thể nhận thanh toán.",
+    "waiting": "Đang chờ thanh toán của bạn trên trang trình duyệt vừa mở.",
+    "reopen": "Mở lại trang thanh toán",
+    "cancel": "Hủy",
+    "paid": "Đã nhận thanh toán. Tiện ích của bạn đã hoạt động.",
+    "planNeeded": "Tiện ích bổ sung cần gói Pro hoặc Enterprise đang hoạt động. Hãy mua gói trước.",
+    "seePlans": "Xem các gói"
+  },
+  "note": {
+    "plan": "Tiện ích bổ sung hoạt động trên một gói Pro hoặc Enterprise đang hoạt động.",
+    "stack": "Mua lại cùng tiện ích sẽ cộng thời gian sau ngày hết hạn hiện tại."
+  },
+  "owner": {
+    "note": "Đây là bản dành cho chủ sở hữu. Tất cả nền tảng đã được bao gồm, không cần mua gì."
+  },
+  "empty": {
+    "title": "Chưa có giá",
+    "body": "SoftGlaze không tải được giá tiện ích. Hãy kiểm tra kết nối internet rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "link": {
+    "title": "Tiện ích bổ sung",
+    "lockedBody": "Social Publisher bán theo từng nền tảng. Chọn nền tảng bạn cần, hoặc lấy cả sáu với giá rẻ hơn.",
+    "activeBody": "Các nền tảng bạn đã thêm được liệt kê ở đây. Thêm hoặc gia hạn trên trang Tiện ích bổ sung.",
+    "from": "Từ {{price}} mỗi tháng cho mỗi nền tảng.",
+    "bundle": "Cả sáu chỉ {{price}} mỗi tháng.",
+    "saves": "Như vậy tiết kiệm {{amount}}.",
+    "open": "Mở Tiện ích bổ sung",
+    "cta": "Chọn tiện ích"
+  },
+  "platformLocked": {
+    "buy": "Mua",
+    "add": "Thêm {{name}} với {{price}} mỗi tháng",
+    "addNoPrice": "Thêm {{name}}"
+  },
+  "errors": {
+    "generic": "Đã xảy ra lỗi. Hãy thử lại.",
+    "SOCIAL_UNAVAILABLE": "Bản này không hỗ trợ mua tiện ích bổ sung.",
+    "SOCIAL_NO_METHOD": "Phương thức thanh toán đó không khả dụng.",
+    "SOCIAL_OFFLINE": "Không kết nối được máy chủ SoftGlaze. Hãy kiểm tra kết nối internet.",
+    "SOCIAL_PAY_FAILED": "Trang thanh toán không mở. Hãy thử lại.",
+    "SOCIAL_UNKNOWN_ADDON": "Tiện ích đó không được bán.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "Tiện ích {{platform}} chưa hoạt động. Hãy thêm ở trang Tiện ích bổ sung.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "Chưa cho phép Trang Facebook nào. Hãy kết nối lại và chọn các Trang.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "Bạn không thể đăng lên các Trang đó. Quản trị viên Trang phải cấp cho bạn tác vụ Tạo nội dung, rồi kết nối lại.",
+    "PLATFORM_NOT_BOUGHT": "Tiện ích {{platform}} chưa hoạt động. Hãy thêm ở trang Tiện ích bổ sung."
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Complementos",
+  "title": "Complementos",
+  "subtitle": "Extras para tu plan. Paga solo las plataformas que uses, o lleva las seis por menos.",
+  "loading": "Cargando complementos...",
+  "interval": {
+    "label": "Periodo de facturación",
+    "month": "mes",
+    "year": "año",
+    "monthToggle": "Mensual",
+    "yearToggle": "Anual"
+  },
+  "card": {
+    "buy": "Comprar",
+    "buyMore": "Comprar más tiempo",
+    "noPrice": "Sin precio disponible",
+    "active": "Activo",
+    "activeUntil": "Activo hasta el {{date}}",
+    "notActive": "No activo",
+    "ownerIncluded": "Incluido (Propietario)",
+    "yearSaving": "Son {{amount}} menos que doce pagos mensuales."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "Mejor valor",
+    "desc": "TikTok, Instagram, YouTube, páginas de Facebook, X y LinkedIn en un solo complemento. Publica vídeos en todas las plataformas para todas las cuentas que conectes.",
+    "includes": "Plataformas incluidas",
+    "allActive": "Las seis plataformas activas hasta el {{date}}",
+    "someActive": "{{n}} de {{total}} plataformas activas",
+    "save": "Ahorra {{amount}} ({{percent}} %) frente a seis complementos por separado"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Programa y publica vídeos en todas las cuentas de TikTok conectadas. La privacidad, los comentarios, el dúo y el stitch siguen las reglas de TikTok."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Publica Reels en cuentas profesionales de Instagram (Empresa o Creador) a la hora exacta que fijes."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "Sube vídeos a tus canales de YouTube con título, descripción, etiquetas, miniatura y programación opcional de YouTube."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Publica vídeos en las páginas de Facebook que administras, con título, descripción e imagen de portada.",
+      "note": "Solo páginas. Meta no permite publicar en perfiles personales."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "Publica vídeos en tus cuentas de X. X cobra por el uso de su API, así que añades tus propias claves de desarrollador de X."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "Publica vídeos en LinkedIn como miembro, o como página de empresa cuando LinkedIn apruebe el acceso a páginas."
+    }
+  },
+  "pay": {
+    "payWith": "Pagar con",
+    "noMethods": "Ahora no hay ningún método de pago disponible.",
+    "unavailable": "Los complementos se compran en la aplicación de escritorio de SoftGlaze. Esta versión no puede cobrar.",
+    "waiting": "Esperando tu pago en la página del navegador que se abrió.",
+    "reopen": "Abrir la página de pago otra vez",
+    "cancel": "Cancelar",
+    "paid": "Pago recibido. Tu complemento está activo.",
+    "planNeeded": "Los complementos necesitan un plan Pro o Enterprise activo. Compra antes un plan.",
+    "seePlans": "Ver planes"
+  },
+  "note": {
+    "plan": "Los complementos funcionan sobre un plan Pro o Enterprise activo.",
+    "stack": "Si compras el mismo complemento otra vez, su tiempo se añade tras la fecha de fin actual."
+  },
+  "owner": {
+    "note": "Esta es la versión del propietario. Todas las plataformas están incluidas, no hay nada que comprar."
+  },
+  "empty": {
+    "title": "No hay precios disponibles",
+    "body": "SoftGlaze no pudo cargar los precios de los complementos. Revisa tu conexión a internet e inténtalo de nuevo.",
+    "retry": "Reintentar"
+  },
+  "link": {
+    "title": "Complementos",
+    "lockedBody": "Social Publisher se vende por plataforma. Elige las plataformas que necesitas, o lleva las seis por menos.",
+    "activeBody": "Aquí aparecen las plataformas que añadiste. Añade más o renuévalas en la página de Complementos.",
+    "from": "Desde {{price}} al mes por plataforma.",
+    "bundle": "Las seis por {{price}} al mes.",
+    "saves": "Así ahorras {{amount}}.",
+    "open": "Abrir Complementos",
+    "cta": "Elegir complementos"
+  },
+  "platformLocked": {
+    "buy": "Comprar",
+    "add": "Añadir {{name}} por {{price}} al mes",
+    "addNoPrice": "Añadir {{name}}"
+  },
+  "errors": {
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "SOCIAL_UNAVAILABLE": "Comprar un complemento no está disponible en esta versión.",
+    "SOCIAL_NO_METHOD": "Ese método de pago no está disponible.",
+    "SOCIAL_OFFLINE": "No se pudo contactar con el servidor de SoftGlaze. Revisa tu conexión a internet.",
+    "SOCIAL_PAY_FAILED": "La página de pago no se abrió. Inténtalo de nuevo.",
+    "SOCIAL_UNKNOWN_ADDON": "Ese complemento no está a la venta.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "El complemento de {{platform}} no está activo. Añádelo en la página de Complementos.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "No se permitió ninguna página de Facebook. Conecta de nuevo y elige las páginas.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "No puedes publicar en esas páginas. Un administrador de la página debe darte la tarea Crear contenido; luego conecta de nuevo.",
+    "PLATFORM_NOT_BOUGHT": "El complemento de {{platform}} no está activo. Añádelo en la página de Complementos."
+  }
+}

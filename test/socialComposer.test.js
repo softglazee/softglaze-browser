@@ -314,9 +314,9 @@ test('X: over 280 is refused up front; failed media processing is final; a lost 
   await assert.rejects(createXPublisher({ fetch: lost, files }).publish({ platform: 'x' }, { title: '', caption: 'hi', tags: [], videoPath: 'v.mp4' }, { id: 2 }, { getAccessToken: async () => 't' }), (e) => e.code === 'UNCERTAIN' && !e.retryable);
 });
 
-test('all five platforms have a real publisher; Instagram Login without the connect service says so', async () => {
+test('all six platforms have a real publisher; Instagram Login without the connect service says so', async () => {
   const p = createPublishers({ fetch: async () => res(200, {}), files: { size: async () => 10, read: async () => Buffer.alloc(10) } });
-  assert.deepStrictEqual(Object.keys(p).sort(), ['instagram', 'linkedin', 'tiktok', 'x', 'youtube']);
+  assert.deepStrictEqual(Object.keys(p).sort(), ['facebook', 'instagram', 'linkedin', 'tiktok', 'x', 'youtube']);
   for (const name of Object.keys(p)) assert.strictEqual(typeof p[name].publish, 'function');
   await assert.rejects(p.instagram.publish({}, { title: '', caption: 'c', tags: [], videoPath: 'v.mp4' }, { id: 1, variant: 'instagram', externalId: '1' }, { getAccessToken: async () => 't' }), (e) => e.code === 'NOT_CONNECTED_YET' && e.retryable === false);
 });

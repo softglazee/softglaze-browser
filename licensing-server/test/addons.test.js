@@ -35,37 +35,44 @@ async function pay(ref) {
 test('offers: active add-ons with price, accounts and interval; the admin price change shows at once', async () => {
   const r = await call('GET', '/v1/addons/public?tenantId=tenant1');
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json.map((a) => a.key), ['social-25', 'social-25-yearly', 'social-100', 'social-100-yearly', 'social-unlimited', 'social-unlimited-yearly']);
-  const s25 = r.json[0]; const y25 = r.json[1]; const un = r.json[4];
-  assert.deepEqual([s25.maxAccounts, s25.amount, s25.currency, s25.interval, s25.amountDecimal], [25, 1900, 'USD', 'month', '19.00']);
-  assert.deepEqual([y25.amount, y25.interval, y25.months], [19000, 'year', 12]);
-  assert.equal(un.maxAccounts, null);
+  assert.deepEqual(r.json.map((a) => a.key), [
+    'social-bundle', 'social-bundle-yearly', 'social-tiktok', 'social-tiktok-yearly', 'social-instagram', 'social-instagram-yearly', 'social-youtube', 'social-youtube-yearly',
+    'social-facebook', 'social-facebook-yearly', 'social-x', 'social-x-yearly', 'social-linkedin', 'social-linkedin-yearly']);
+  const bundle = r.json[0]; const tt = r.json[2]; const ttY = r.json[3];
+  assert.deepEqual([tt.maxAccounts, tt.amount, tt.currency, tt.interval, tt.amountDecimal, tt.platforms], [null, 100, 'USD', 'month', '1.00', ['tiktok']]);
+  assert.deepEqual([ttY.amount, ttY.interval, ttY.months, ttY.amountDecimal], [1000, 'year', 12, '10.00']);
+  assert.deepEqual([bundle.amount, bundle.amountDecimal, bundle.platforms], [500, '5.00', ['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']]);
+  assert.equal(r.json[1].amount, 5000);
+  const sixPlatforms = r.json.filter((a) => a.interval === 'month' && a.platforms.length === 1).reduce((n, a) => n + a.amount, 0);
+  assert.equal(bundle.amount, sixPlatforms - 100, 'the bundle is the six minus one dollar');
   assert.equal((await call('GET', '/v1/addons/public')).status, 400);
   assert.equal((await call('GET', '/v1/addons/public?tenantId=nope')).status, 404);
 
-  const p = await admin('PATCH', '/addons/social-25', { body: { amount: 2500 } });
+  const p = await admin('PATCH', '/addons/social-bundle', { body: { amount: 2500 } });
   assert.equal(p.status, 200);
   assert.deepEqual(p.json.changed, ['amount']);
   assert.equal((await call('GET', '/v1/addons/public?tenantId=tenant1')).json[0].amount, 2500);
-  await admin('PATCH', '/addons/social-25', { body: { amount: 1900 } });
-  await admin('PATCH', '/addons/social-100', { body: { active: false } });
-  assert.ok(!(await call('GET', '/v1/addons/public?tenantId=tenant1')).json.some((a) => a.key === 'social-100'));
-  await admin('PATCH', '/addons/social-100', { body: { active: true } });
-  assert.equal((await admin('PATCH', '/addons/social-25', { body: { amount: -1 } })).status, 400);
-  assert.equal((await admin('GET', '/addons')).json.items.length, 6);
+  await admin('PATCH', '/addons/social-bundle', { body: { amount: 500 } });
+  await admin('PATCH', '/addons/social-x', { body: { active: false } });
+  assert.ok(!(await call('GET', '/v1/addons/public?tenantId=tenant1')).json.some((a) => a.key === 'social-x'));
+  await admin('PATCH', '/addons/social-x', { body: { active: true } });
+  assert.equal((await admin('PATCH', '/addons/social-tiktok', { body: { amount: -1 } })).status, 400);
+  assert.equal((await admin('PATCH', '/addons/social-tiktok', { body: { platforms: ['myspace'] } })).status, 400);
+  assert.equal((await admin('PATCH', '/addons/social-tiktok', { body: { platforms: [] } })).status, 400);
+  assert.equal((await admin('GET', '/addons')).json.items.length, 14);
 });
 
 test('checkout is refused without a paid plan, for a trial or unknown add-on, and without an install', async () => {
   const free = await install('free', { paid: false });
-  let r = await checkout({ addonKey: 'social-25', installId: free.installId });
+  let r = await checkout({ addonKey: 'social-tiktok', installId: free.installId });
   assert.equal(r.status, 409);
   assert.equal(r.json.error, 'paid_plan_required');
   const lapsed = await install('lapsed', { days: -1 });
-  assert.equal((await checkout({ addonKey: 'social-25', installId: lapsed.installId })).json.error, 'paid_plan_required');
+  assert.equal((await checkout({ addonKey: 'social-tiktok', installId: lapsed.installId })).json.error, 'paid_plan_required');
   const paid = await install('paid1');
   assert.equal((await checkout({ addonKey: 'nope', installId: paid.installId })).json.error, 'unknown_addon');
-  assert.equal((await checkout({ addonKey: 'social-25' })).json.error, 'install_required');
-  assert.equal((await checkout({ addonKey: 'social-25', installId: 'ghost' })).json.error, 'unknown_install');
+  assert.equal((await checkout({ addonKey: 'social-tiktok' })).json.error, 'install_required');
+  assert.equal((await checkout({ addonKey: 'social-tiktok', installId: 'ghost' })).json.error, 'unknown_install');
   assert.equal(db.tables.payment.length, 0);
   assert.equal(stripeCalls.length, 0);
 });
@@ -76,12 +83,12 @@ test('checkout + Stripe webhook activate the add-on; the lease and the response 
   assert.deepEqual(l.json.addons, []);
   assert.equal(decodeLease(l.json.lease).payload.addons, undefined, 'no add-ons: claim omitted');
 
-  const r = await checkout({ addonKey: 'social-25', installId: inst.installId });
+  const r = await checkout({ addonKey: 'social-tiktok', installId: inst.installId });
   assert.equal(r.status, 200);
-  assert.equal(stripeCalls.at(-1).plan.key, 'social-25');
+  assert.equal(stripeCalls.at(-1).plan.key, 'social-tiktok');
   assert.equal(stripeCalls.at(-1).plan.addon, true);
   const pending = db.tables.payment.at(-1);
-  assert.deepEqual([pending.method, pending.plan, pending.amount, pending.status], ['addon', 'social-25', 1900, 'pending']);
+  assert.deepEqual([pending.method, pending.plan, pending.amount, pending.status], ['addon', 'social-tiktok', 100, 'pending']);
   l = await lease(inst);
   assert.deepEqual(l.json.addons, [], 'not active before the payment');
 
@@ -92,7 +99,9 @@ test('checkout + Stripe webhook activate the add-on; the lease and the response 
   assert.equal(l.json.addons.length, 1);
   const a = l.json.addons[0];
   assert.equal(a.key, 'social');
-  assert.equal(a.maxAccounts, 25);
+  assert.equal(a.maxAccounts, null, 'unlimited accounts for now');
+  assert.deepEqual(a.platforms.map((x) => x.id), ['tiktok']);
+  assert.equal(a.platforms[0].exp, a.exp);
   assert.ok(Math.abs(a.exp - Math.floor((Date.now() + 30 * DAY) / 1000)) < 10);
   assert.ok(leaseVerifies(l.json.lease, tenant.publicKeyPem));
   assert.deepEqual(decodeLease(l.json.lease).payload.addons, l.json.addons);
@@ -100,29 +109,59 @@ test('checkout + Stripe webhook activate the add-on; the lease and the response 
   // The same webhook again changes nothing; buying again stacks one more term.
   await pay(r.json.ref);
   assert.equal(db.tables.addonGrant.length, 1);
-  const r2 = await checkout({ addonKey: 'social-25', installId: inst.installId });
+  const r2 = await checkout({ addonKey: 'social-tiktok', installId: inst.installId });
   await pay(r2.json.ref);
   assert.equal(db.tables.addonGrant.length, 1);
   assert.ok(Math.abs((await lease(inst)).json.addons[0].exp - Math.floor((Date.now() + 60 * DAY) / 1000)) < 10);
 });
 
-test('a bigger add-on wins; an unlimited one reports maxAccounts null; yearly lasts 365 days', async () => {
-  const inst = await install('big');
-  for (const key of ['social-25', 'social-unlimited-yearly']) {
+test('add-ons merge into one claim: each platform expires on its own, yearly lasts 365 days, the bundle covers all six', async () => {
+  const inst = await install('merge');
+  for (const key of ['social-tiktok', 'social-youtube-yearly']) {
     const r = await checkout({ addonKey: key, installId: inst.installId });
     await pay(r.json.ref);
   }
-  const a = (await lease(inst)).json.addons;
-  assert.equal(a.length, 1);
+  let a = (await lease(inst)).json.addons;
+  assert.equal(a.length, 1, 'one entry for the kind');
+  assert.deepEqual(a[0].platforms.map((x) => x.id), ['tiktok', 'youtube'], 'union, in the catalogue order');
+  const exp = (id) => a[0].platforms.find((x) => x.id === id).exp;
+  assert.ok(Math.abs(exp('tiktok') - Math.floor((Date.now() + 30 * DAY) / 1000)) < 10);
+  assert.ok(Math.abs(exp('youtube') - Math.floor((Date.now() + 365 * DAY) / 1000)) < 10);
+  assert.equal(a[0].exp, exp('youtube'), 'the entry ends with the latest platform');
   assert.equal(a[0].maxAccounts, null);
-  assert.ok(Math.abs(a[0].exp - Math.floor((Date.now() + 365 * DAY) / 1000)) < 10);
+
+  // The bundle adds the other four and extends the two already held (its term is the latest that covers each platform).
+  const b = await checkout({ addonKey: 'social-bundle', installId: inst.installId });
+  await pay(b.json.ref);
+  a = (await lease(inst)).json.addons;
+  assert.deepEqual(a[0].platforms.map((x) => x.id), ['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
+  assert.ok(Math.abs(exp('tiktok') - Math.floor((Date.now() + 30 * DAY) / 1000)) < 10, 'covered by both: the later end');
+  assert.ok(Math.abs(exp('youtube') - Math.floor((Date.now() + 365 * DAY) / 1000)) < 10, 'the longer yearly term stays');
+  assert.ok(Math.abs(exp('x') - Math.floor((Date.now() + 30 * DAY) / 1000)) < 10);
+  assert.deepEqual(decodeLease((await lease(inst)).json.lease).payload.addons, a, 'the signed claim is the same');
+});
+
+test('a platform that ran out leaves the claim on its own; a grant made before per-platform add-ons covers all six', async () => {
+  const inst = await install('partial');
+  for (const key of ['social-tiktok', 'social-x']) await pay((await checkout({ addonKey: key, installId: inst.installId })).json.ref);
+  db.tables.addonGrant.find((g) => g.installId === inst.installId && g.addonKey === 'social-tiktok').currentPeriodEnd = new Date(Date.now() - 1000);
+  assert.deepEqual((await lease(inst)).json.addons[0].platforms.map((x) => x.id), ['x']);
+  const old = await install('old-tier');
+  await db.addonGrant.create({ data: { tenantId: 'tenant1', installId: old.installId, addonKey: 'social-tiktok', kind: 'social', maxAccounts: 25, status: 'active', currentPeriodEnd: new Date(Date.now() + 10 * DAY) } });
+  const e = (await lease(old)).json.addons[0];
+  assert.equal(e.maxAccounts, 25);
+  assert.deepEqual(e.platforms.map((x) => x.id), ['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
+  const { hasPlatform } = require('../src/addons/service');
+  assert.equal(await hasPlatform(db, 'tenant1', old.installId, 'facebook'), true);
+  assert.equal(await hasPlatform(db, 'tenant1', inst.installId, 'tiktok'), false);
+  assert.equal(await hasPlatform(db, 'tenant1', inst.installId, 'x'), true);
 });
 
 test('an expired add-on is dropped from the lease and the response', async () => {
   const inst = await install('expired');
-  const r = await checkout({ addonKey: 'social-100', installId: inst.installId });
+  const r = await checkout({ addonKey: 'social-linkedin', installId: inst.installId });
   await pay(r.json.ref);
-  assert.equal((await lease(inst)).json.addons[0].maxAccounts, 100);
+  assert.equal((await lease(inst)).json.addons[0].platforms[0].id, 'linkedin');
   db.tables.addonGrant.find((g) => g.installId === inst.installId).currentPeriodEnd = new Date(Date.now() - 1000);
   const l = await lease(inst);
   assert.deepEqual(l.json.addons, []);
@@ -131,7 +170,7 @@ test('an expired add-on is dropped from the lease and the response', async () =>
 
 test('an add-on does not follow a lapsed plan: no paid lease, no add-on', async () => {
   const inst = await install('lapse2');
-  const r = await checkout({ addonKey: 'social-25', installId: inst.installId });
+  const r = await checkout({ addonKey: 'social-tiktok', installId: inst.installId });
   await pay(r.json.ref);
   db.tables.license.find((x) => x.installId === inst.installId).currentPeriodEnd = new Date(Date.now() - 1000);
   const l = await lease(inst);
@@ -141,7 +180,7 @@ test('an add-on does not follow a lapsed plan: no paid lease, no add-on', async 
 
 test('a refund takes the add-on term back', async () => {
   const inst = await install('refund');
-  const r = await checkout({ addonKey: 'social-25', installId: inst.installId });
+  const r = await checkout({ addonKey: 'social-tiktok', installId: inst.installId });
   await pay(r.json.ref);
   const { revokeForRefund } = require('../src/licensing');
   await revokeForRefund({ id: 'tenant1' }, { provider: 'stripe', sessionRef: r.json.ref }, db);
@@ -149,13 +188,16 @@ test('a refund takes the add-on term back', async () => {
   assert.equal(db.tables.license.find((x) => x.installId === inst.installId).status, 'active', 'the plan is untouched');
 });
 
-test('Stripe lookup keys exist for every default add-on, and the migration seeds the same rows', async () => {
+test('Stripe lookup keys follow social_<platform>_monthly / _yearly, and the new migration seeds the same rows', async () => {
   const real = require('../src/providers/stripe');
-  assert.ok(real.lookupKeyFor({ key: 'social-25' }) === 'social_25_monthly');
-  assert.ok(real.lookupKeyFor({ key: 'social-unlimited-yearly' }) === 'social_unlimited_yearly');
-  const sql = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'prisma', 'migrations', '20261215120000_social_addons', 'migration.sql'), 'utf8');
+  assert.equal(real.lookupKeyFor({ key: 'social-tiktok' }), 'social_tiktok_monthly');
+  assert.equal(real.lookupKeyFor({ key: 'social-linkedin-yearly' }), 'social_linkedin_yearly');
+  assert.equal(real.lookupKeyFor({ key: 'social-bundle' }), 'social_bundle_monthly');
+  const sql = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'prisma', 'migrations', '20261215180000_social_platform_addons', 'migration.sql'), 'utf8');
   for (const d of require('../src/addons/service').DEFAULT_ADDONS) {
     assert.ok(real.lookupKeyFor({ key: d.key }), d.key);
-    assert.ok(sql.includes(`SELECT '${d.key}'`) || sql.includes(`UNION ALL SELECT '${d.key}', '${d.name}', ${d.maxAccounts === null ? 'NULL' : d.maxAccounts}, ${d.amount}, '${d.interval}', ${d.months}, ${d.sortOrder}`), `${d.key} seeded as in DEFAULT_ADDONS`);
+    const p = d.platforms.length > 1 ? 'all' : d.platforms[0];
+    assert.ok(sql.includes(`SELECT '${d.key}', '${d.name}', '${p}', ${d.amount}, '${d.interval}', ${d.months}, ${d.sortOrder}`) || sql.includes(`SELECT '${d.key}' AS \`k\`, '${d.name}' AS \`n\`, '${p}' AS \`p\`, ${d.amount} AS \`a\`, '${d.interval}' AS \`i\`, ${d.months} AS \`mo\`, ${d.sortOrder} AS \`s\``), `${d.key} seeded as in DEFAULT_ADDONS`);
   }
+  assert.ok(sql.includes("IN ('social-25', 'social-25-yearly'"), 'the old size tiers are switched off');
 });

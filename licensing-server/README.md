@@ -216,9 +216,9 @@ Legitimate PC change, two ways:
 | POST | `/v1/account/status` | install secret | does this install have a customer whose email we verified? (app 1.0.23 asks on every start) |
 | POST | `/v1/trial/start` | install secret + machine hash | server-side trial: signed trial lease or 409 `trial_used` |
 | GET | `/v1/plans/public?tenantId=` | none (CORS open, 60 s cache) | active plans and prices (cents) |
-| GET | `/v1/addons/public?tenantId=` | none (CORS open, 60 s cache) | active add-on offers (Social Publisher tiers) and prices (cents) |
+| GET | `/v1/addons/public?tenantId=` | none (CORS open, 60 s cache) | active add-on offers (Social Publisher: one per platform, plus the all-in-one bundle) with `platforms` and prices (cents) |
 | GET | `/v1/social/platforms?tenantId=` | none | which Social Publisher platforms this server has keys for (booleans, no secrets); see docs/SOCIAL-CONNECT.md |
-| POST | `/v1/social/connect/start` | installId + installSecret, active social add-on | OAuth relay for Instagram, TikTok, LinkedIn: returns `{ authUrl, state }`; 403 `addon_required`, 503 `platform_not_configured` |
+| POST | `/v1/social/connect/start` | installId + installSecret, active social add-on | OAuth relay for Instagram, Facebook Pages, TikTok, LinkedIn: returns `{ authUrl, state }`; 403 `addon_required` / `platform_not_bought`, 503 `platform_not_configured` |
 | GET | `/v1/social/callback/:route` | none (the platform's HTTPS redirect) | `instagram`, `instagram-login`, `tiktok`, `linkedin`: checks state, exchanges the code with the secret, 302 to the app's 127.0.0.1 listener with a one-time handoff code |
 | POST | `/v1/social/connect/claim` | installId + installSecret + PKCE verifier | the app collects the tokens once (handoff lives at most 5 minutes, then it is deleted) |
 | POST | `/v1/social/refresh` | installId + installSecret, active social add-on | refresh that needs the secret (TikTok, LinkedIn partners); Instagram renews from the app |

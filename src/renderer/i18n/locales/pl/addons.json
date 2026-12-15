@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Dodatki",
+  "title": "Dodatki",
+  "subtitle": "Dodatki do Twojego planu. Płać tylko za platformy, z których korzystasz, albo weź wszystkie sześć taniej.",
+  "loading": "Wczytywanie dodatków...",
+  "interval": {
+    "label": "Okres rozliczeniowy",
+    "month": "miesiąc",
+    "year": "rok",
+    "monthToggle": "Miesięcznie",
+    "yearToggle": "Rocznie"
+  },
+  "card": {
+    "buy": "Kup",
+    "buyMore": "Kup więcej czasu",
+    "noPrice": "Brak ceny",
+    "active": "Aktywny",
+    "activeUntil": "Aktywny do {{date}}",
+    "notActive": "Nieaktywny",
+    "ownerIncluded": "W zestawie (Właściciel)",
+    "yearSaving": "To o {{amount}} mniej niż dwanaście płatności miesięcznych."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "Najlepsza cena",
+    "desc": "TikTok, Instagram, YouTube, strony Facebook, X i LinkedIn w jednym dodatku. Publikuj filmy na każdej platformie dla wszystkich połączonych kont.",
+    "includes": "Uwzględnione platformy",
+    "allActive": "Wszystkie sześć platform aktywnych do {{date}}",
+    "someActive": "Aktywne platformy: {{n}} z {{total}}",
+    "save": "Oszczędź {{amount}} ({{percent}}%) w porównaniu z sześcioma osobnymi dodatkami"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Planuj i publikuj filmy na każdym połączonym koncie TikTok. Prywatność, komentarze, duet i stitch podlegają zasadom TikToka."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Publikuj Reelsy na kontach profesjonalnych Instagrama (firmowych lub twórcy) dokładnie o ustawionej godzinie."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "Przesyłaj filmy na swoje kanały YouTube z tytułem, opisem, tagami, miniaturą i opcjonalnym harmonogramem YouTube."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Publikuj filmy na stronach Facebooka, którymi zarządzasz, z tytułem, opisem i obrazem okładki.",
+      "note": "Tylko strony. Meta nie pozwala publikować na profilach osobistych."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "Publikuj filmy na swoich kontach X. X pobiera opłaty za użycie API, więc dodajesz własne klucze deweloperskie X."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "Publikuj filmy na LinkedIn jako członek albo jako strona firmowa, gdy LinkedIn zatwierdzi dostęp do stron."
+    }
+  },
+  "pay": {
+    "payWith": "Zapłać przez",
+    "noMethods": "Obecnie nie ma dostępnej metody płatności.",
+    "unavailable": "Dodatki kupuje się w aplikacji desktopowej SoftGlaze. Ta wersja nie przyjmie płatności.",
+    "waiting": "Czekamy na Twoją płatność na otwartej stronie przeglądarki.",
+    "reopen": "Otwórz stronę płatności ponownie",
+    "cancel": "Anuluj",
+    "paid": "Płatność otrzymana. Twój dodatek jest aktywny.",
+    "planNeeded": "Dodatki wymagają aktywnego planu Pro lub Enterprise. Najpierw kup plan.",
+    "seePlans": "Zobacz plany"
+  },
+  "note": {
+    "plan": "Dodatki działają na aktywnym planie Pro lub Enterprise.",
+    "stack": "Ponowny zakup tego samego dodatku dodaje czas po bieżącej dacie zakończenia."
+  },
+  "owner": {
+    "note": "To wersja właściciela. Wszystkie platformy są w zestawie, nie ma czego kupować."
+  },
+  "empty": {
+    "title": "Ceny niedostępne",
+    "body": "SoftGlaze nie mógł wczytać cen dodatków. Sprawdź połączenie z internetem i spróbuj ponownie.",
+    "retry": "Spróbuj ponownie"
+  },
+  "link": {
+    "title": "Dodatki",
+    "lockedBody": "Social Publisher jest sprzedawany według platform. Wybierz potrzebne platformy albo weź wszystkie sześć taniej.",
+    "activeBody": "Tu widać dodane platformy. Dodaj kolejne lub odnów je na stronie Dodatki.",
+    "from": "Od {{price}} miesięcznie za platformę.",
+    "bundle": "Wszystkie sześć za {{price}} miesięcznie.",
+    "saves": "To oszczędność {{amount}}.",
+    "open": "Otwórz Dodatki",
+    "cta": "Wybierz dodatki"
+  },
+  "platformLocked": {
+    "buy": "Kup",
+    "add": "Dodaj {{name}} za {{price}} miesięcznie",
+    "addNoPrice": "Dodaj {{name}}"
+  },
+  "errors": {
+    "generic": "Coś poszło nie tak. Spróbuj ponownie.",
+    "SOCIAL_UNAVAILABLE": "Zakup dodatku nie jest dostępny w tej wersji.",
+    "SOCIAL_NO_METHOD": "Ta metoda płatności jest niedostępna.",
+    "SOCIAL_OFFLINE": "Nie można połączyć się z serwerem SoftGlaze. Sprawdź połączenie z internetem.",
+    "SOCIAL_PAY_FAILED": "Strona płatności się nie otworzyła. Spróbuj ponownie.",
+    "SOCIAL_UNKNOWN_ADDON": "Ten dodatek nie jest w sprzedaży.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "Dodatek {{platform}} nie jest aktywny. Dodaj go na stronie Dodatki.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "Nie zezwolono na żadną stronę Facebooka. Połącz ponownie i wybierz strony.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "Nie możesz publikować na tych stronach. Administrator strony musi nadać Ci zadanie Tworzenie treści, a potem połącz ponownie.",
+    "PLATFORM_NOT_BOUGHT": "Dodatek {{platform}} nie jest aktywny. Dodaj go na stronie Dodatki."
+  }
+}

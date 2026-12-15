@@ -315,7 +315,7 @@ test('gate: every social data channel refuses without the add-on; status and off
   assert.strictEqual(status.enabled, false);
   assert.strictEqual(status.used, 0);
   const offers = await h.handlers.offers();
-  assert.deepStrictEqual(offers.offers, [{ key: 'social-25', label: 'Up to 25', maxAccounts: 25, amount: 1900, currency: 'USD', interval: 'month' }]);
+  assert.deepStrictEqual(offers.offers, [{ key: 'social-25', label: 'Up to 25', maxAccounts: 25, platforms: ['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin'], description: null, months: null, amount: 1900, currency: 'USD', interval: 'month' }]);
   h.service.stopScheduler();
 });
 
@@ -544,7 +544,7 @@ test('accounts are grouped by profile: one person row with their platforms', asy
 test('every key the page asks for exists in the English social namespace, with matching placeholders', () => {
   const en = JSON.parse(SRC('src/renderer/i18n/locales/en/social.json'));
   const get = (k) => k.split('.').reduce((o, p) => (o == null ? o : o[p]), en);
-  const own = [...SRC('src/renderer/pages/SocialPage.jsx').matchAll(/\bt\('([a-zA-Z_.]+)'/g), ...SRC('src/renderer/components/SocialAddonCard.jsx').matchAll(/\bt\('([a-zA-Z_.]+)'/g)].map((m) => m[1]);
+  const own = [...SRC('src/renderer/pages/SocialPage.jsx').matchAll(/\bt\('([a-zA-Z_.]+)'/g)].map((m) => m[1]);
   for (const k of own) assert.strictEqual(typeof get(k), 'string', `social:${k}`);
   assert.match(get('locked.upTo'), /\{\{max\}\}/);
   assert.match(get('people.count'), /\{\{n\}\}/);

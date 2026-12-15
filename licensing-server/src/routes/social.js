@@ -2,12 +2,12 @@
 // Social Publisher connect relay (docs/SOCIAL-CONNECT.md, src/social/relay.js). Instagram, TikTok and LinkedIn need an
 // HTTPS redirect and a client secret that must not ship in the app, so the server runs the OAuth leg and hands the
 // result to the app once. Tokens are never stored here beyond a single-use record of at most 5 minutes.
-//   GET  /v1/social/platforms?tenantId=                       -> { instagram: { facebook, instagram }, tiktok, linkedin } (booleans: set up on the server)
+//   GET  /v1/social/platforms?tenantId=                       -> { instagram: { facebook, instagram }, facebook, tiktok, linkedin } (booleans: set up on the server)
 //   Owner access: connect/start, connect/claim and refresh also take { ownerCert, machineHash } in place of tenantId/installId/
 //   installSecret (403 owner_cert_invalid, 503 owner_tenant_not_configured); see docs/SOCIAL-CONNECT.md.
 //   POST /v1/social/connect/start   { tenantId, installId, installSecret, platform, codeChallenge, appState, appRedirect, variant? }
 //                                   -> { authUrl, state, variant }   403 addon_required, 503 platform_not_configured
-//   GET  /v1/social/callback/:route (instagram | instagram-login | tiktok | linkedin)  the platform's redirect target (HTML/302)
+//   GET  /v1/social/callback/:route (instagram | instagram-login | facebook | tiktok | linkedin)  the platform's redirect target (HTML/302)
 //   POST /v1/social/connect/claim   { tenantId, installId, installSecret, handoff, codeVerifier } -> { platform, variant, accounts: [...] }, once
 //   POST /v1/social/refresh         { tenantId, installId, installSecret, platform: tiktok | linkedin, refreshToken } -> { accessToken, refreshToken, expiresAt, ... }
 const express = require('express');
@@ -35,7 +35,7 @@ const PAGE = (title, body) => `<!doctype html><html lang="en"><head><meta charse
 const SECURE = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" };
 
 function sendError(res, e) {
-  if (e && e.relayError) return res.status(e.status || 400).json({ error: e.relayError, message: e.message });
+  if (e && e.relayError) return res.status(e.status || 400).json({ error: e.relayError, message: e.message, ...(e.platform ? { platform: e.platform } : {}) });
   if (e instanceof P.RelayError) return res.status(e.status || 502).json({ error: e.code, message: e.message, ...(e.oauthError ? { oauthError: e.oauthError } : {}) });
   throw e;
 }

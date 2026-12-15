@@ -1,0 +1,115 @@
+{
+  "eyebrow": "Modules",
+  "title": "Modules",
+  "subtitle": "Des extras pour votre forfait. Ne payez que les plateformes que vous utilisez, ou prenez les six à moindre prix.",
+  "loading": "Chargement des modules...",
+  "interval": {
+    "label": "Période de facturation",
+    "month": "mois",
+    "year": "an",
+    "monthToggle": "Mensuel",
+    "yearToggle": "Annuel"
+  },
+  "card": {
+    "buy": "Acheter",
+    "buyMore": "Acheter plus de temps",
+    "noPrice": "Aucun prix disponible",
+    "active": "Actif",
+    "activeUntil": "Actif jusqu’au {{date}}",
+    "notActive": "Inactif",
+    "ownerIncluded": "Inclus (Propriétaire)",
+    "yearSaving": "Soit {{amount}} de moins que douze paiements mensuels."
+  },
+  "bundle": {
+    "name": "Social Publisher: all-in-one",
+    "badge": "Meilleure offre",
+    "desc": "TikTok, Instagram, YouTube, pages Facebook, X et LinkedIn dans un seul module. Publiez des vidéos sur chaque plateforme pour tous les comptes connectés.",
+    "includes": "Plateformes incluses",
+    "allActive": "Les six plateformes sont actives jusqu’au {{date}}",
+    "someActive": "{{n}} plateformes sur {{total}} actives",
+    "save": "Économisez {{amount}} ({{percent}} %) par rapport à six modules séparés"
+  },
+  "platform": {
+    "tiktok": {
+      "name": "TikTok Auto Poster",
+      "short": "TikTok",
+      "desc": "Planifiez et publiez des vidéos sur chaque compte TikTok connecté. La confidentialité, les commentaires, le duo et le stitch suivent les règles de TikTok."
+    },
+    "instagram": {
+      "name": "Instagram Auto Poster",
+      "short": "Instagram",
+      "desc": "Publiez des Reels sur les comptes Instagram professionnels (Entreprise ou Créateur) à l’heure exacte choisie."
+    },
+    "youtube": {
+      "name": "YouTube Uploader",
+      "short": "YouTube",
+      "desc": "Importez des vidéos sur vos chaînes YouTube avec titre, description, tags, miniature et planification YouTube facultative."
+    },
+    "facebook": {
+      "name": "Facebook Page Poster",
+      "short": "Facebook",
+      "desc": "Publiez des vidéos sur les pages Facebook que vous gérez, avec titre, description et image de couverture.",
+      "note": "Pages uniquement. Meta n’autorise pas la publication sur les profils personnels."
+    },
+    "x": {
+      "name": "X Poster",
+      "short": "X",
+      "desc": "Publiez des vidéos sur vos comptes X. X facture l’usage de son API : vous ajoutez donc vos propres clés de développeur X."
+    },
+    "linkedin": {
+      "name": "LinkedIn Poster",
+      "short": "LinkedIn",
+      "desc": "Publiez des vidéos sur LinkedIn en tant que membre, ou en tant que page entreprise une fois l’accès aux pages approuvé par LinkedIn."
+    }
+  },
+  "pay": {
+    "payWith": "Payer avec",
+    "noMethods": "Aucun moyen de paiement n’est disponible pour le moment.",
+    "unavailable": "Les modules s’achètent dans l’application de bureau SoftGlaze. Cette version ne peut pas encaisser le paiement.",
+    "waiting": "En attente de votre paiement dans la page du navigateur qui s’est ouverte.",
+    "reopen": "Rouvrir la page de paiement",
+    "cancel": "Annuler",
+    "paid": "Paiement reçu. Votre module est actif.",
+    "planNeeded": "Les modules nécessitent un forfait Pro ou Enterprise actif. Achetez d’abord un forfait.",
+    "seePlans": "Voir les forfaits"
+  },
+  "note": {
+    "plan": "Les modules s’ajoutent à un forfait Pro ou Enterprise actif.",
+    "stack": "Acheter à nouveau le même module ajoute sa durée après la date de fin actuelle."
+  },
+  "owner": {
+    "note": "Ceci est la version propriétaire. Toutes les plateformes sont incluses, il n’y a rien à acheter."
+  },
+  "empty": {
+    "title": "Prix indisponibles",
+    "body": "SoftGlaze n’a pas pu charger les prix des modules. Vérifiez votre connexion internet et réessayez.",
+    "retry": "Réessayer"
+  },
+  "link": {
+    "title": "Modules",
+    "lockedBody": "Social Publisher se vend par plateforme. Choisissez les plateformes dont vous avez besoin, ou prenez les six à moindre prix.",
+    "activeBody": "Les plateformes ajoutées apparaissent ici. Ajoutez-en d’autres ou renouvelez-les dans la page Modules.",
+    "from": "À partir de {{price}} par mois et par plateforme.",
+    "bundle": "Les six pour {{price}} par mois.",
+    "saves": "Cela fait économiser {{amount}}.",
+    "open": "Ouvrir les modules",
+    "cta": "Choisir des modules"
+  },
+  "platformLocked": {
+    "buy": "Acheter",
+    "add": "Ajouter {{name}} pour {{price}} par mois",
+    "addNoPrice": "Ajouter {{name}}"
+  },
+  "errors": {
+    "generic": "Une erreur s’est produite. Réessayez.",
+    "SOCIAL_UNAVAILABLE": "L’achat d’un module n’est pas disponible dans cette version.",
+    "SOCIAL_NO_METHOD": "Ce moyen de paiement n’est pas disponible.",
+    "SOCIAL_OFFLINE": "Impossible de joindre le serveur SoftGlaze. Vérifiez votre connexion internet.",
+    "SOCIAL_PAY_FAILED": "La page de paiement ne s’est pas ouverte. Réessayez.",
+    "SOCIAL_UNKNOWN_ADDON": "Ce module n’est pas en vente.",
+    "SOCIAL_PLATFORM_NOT_BOUGHT": "Le module {{platform}} n’est pas actif. Ajoutez-le dans la page Modules.",
+    "SOCIAL_NO_FACEBOOK_PAGE": "Aucune page Facebook n’a été autorisée. Reconnectez-vous et choisissez les pages.",
+    "SOCIAL_FACEBOOK_NO_RIGHTS": "Vous ne pouvez pas publier sur ces pages. Un administrateur de la page doit vous donner la tâche « Créer du contenu », puis reconnectez-vous.",
+    "PLATFORM_NOT_BOUGHT": "Le module {{platform}} n’est pas actif. Ajoutez-le dans la page Modules."
+  }
+}
