@@ -48,7 +48,7 @@ const ENV = {
   SOCIAL_TIKTOK_CLIENT_KEY: 'tkkey', SOCIAL_TIKTOK_CLIENT_SECRET: 'tksecret', SOCIAL_LINKEDIN_CLIENT_ID: 'liid', SOCIAL_LINKEDIN_CLIENT_SECRET: 'lisecret'
 };
 const setEnv = () => Object.assign(process.env, ENV);
-const clearEnv = () => { for (const k of Object.keys(ENV)) delete process.env[k]; delete process.env.SOCIAL_LINKEDIN_ORGS; };
+const clearEnv = () => { for (const k of Object.keys(ENV)) delete process.env[k]; delete process.env.SOCIAL_LINKEDIN_ORGS; delete process.env.SOCIAL_FACEBOOK_CONFIG_ID; delete process.env.SOCIAL_FACEBOOK_PAGES_CONFIG_ID; };
 
 test.before(async () => {
   await h.start();
@@ -340,4 +340,35 @@ test('Facebook Pages: Page permissions, every Page the person may post to become
       assert.equal(loc(await comeBack('facebook', s2.json.authUrl)).searchParams.get('error'), code);
     }
   } finally { respond = null; }
+});
+
+test('Unified login: a configuration id replaces the scope list for Instagram and Facebook Pages', async () => {
+  try {
+    process.env.SOCIAL_FACEBOOK_CONFIG_ID = '2378798336218338';
+    const { r } = await begin('instagram');
+    let u = new URL(r.json.authUrl);
+    assert.equal(`${u.origin}${u.pathname}`, 'https://www.facebook.com/v27.0/dialog/oauth');
+    assert.equal(u.searchParams.get('config_id'), '2378798336218338');
+    assert.equal(u.searchParams.get('override_default_response_type'), 'true');
+    assert.equal(u.searchParams.get('response_type'), 'code');
+    assert.equal(u.searchParams.get('scope'), null);
+    assert.equal(u.searchParams.get('redirect_uri'), 'https://api.test/v1/social/callback/instagram');
+    const fb = await installWith('fb-config', ['social-facebook']);
+    const k = pkce();
+    const start = () => call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...fb, platform: 'facebook', codeChallenge: k.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: 'http://127.0.0.1:43996/callback' } });
+    u = new URL((await start()).json.authUrl);
+    assert.equal(u.searchParams.get('config_id'), '2378798336218338', 'Pages fall back to the Instagram configuration');
+    assert.equal(u.searchParams.get('redirect_uri'), 'https://api.test/v1/social/callback/facebook');
+    process.env.SOCIAL_FACEBOOK_PAGES_CONFIG_ID = '9990001112223';
+    u = new URL((await start()).json.authUrl);
+    assert.equal(u.searchParams.get('config_id'), '9990001112223');
+    process.env.SOCIAL_FACEBOOK_CONFIG_ID = 'not-a-number';
+    delete process.env.SOCIAL_FACEBOOK_PAGES_CONFIG_ID;
+    u = new URL((await begin('instagram')).r.json.authUrl);
+    assert.equal(u.searchParams.get('config_id'), null, 'a malformed id is not sent');
+    assert.ok(u.searchParams.get('scope'));
+  } finally {
+    delete process.env.SOCIAL_FACEBOOK_CONFIG_ID;
+    delete process.env.SOCIAL_FACEBOOK_PAGES_CONFIG_ID;
+  }
 });

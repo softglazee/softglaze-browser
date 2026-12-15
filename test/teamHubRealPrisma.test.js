@@ -39,7 +39,7 @@ test.after(() => {
 });
 
 async function open(name, upTo) {
-  const url = `file:${path.join(DB_DIR, name).replace(/\\/g, '/')}`;
+  const url = `file:${path.join(DB_DIR, name).replace(/\\/g, '/')}?connection_limit=1`; // one connection, as the app's migrator (one transaction) uses: schema changes split over pooled connections flake
   const client = new Client({ datasources: { db: { url } } });
   const folders = fs.readdirSync(MIGRATIONS, { withFileTypes: true }).filter((d) => d.isDirectory() && /^\d{14}_/.test(d.name)).map((d) => d.name).sort();
   for (const f of folders) {
