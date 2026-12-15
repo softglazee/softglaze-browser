@@ -369,6 +369,21 @@
       "body": "As publicações que saíram aparecem aqui com o link, os números e o que ainda pode ser editado."
     },
     "accountGone": "conta removida",
-    "close": "Fechar"
+    "close": "Fechar",
+    "remove": {
+      "button": "Excluir",
+      "confirmTitle": "Excluir esta publicação do {{platform}}?",
+      "confirmBody": "Ela é excluída no {{platform}} e removida desta lista. Não é possível desfazer.",
+      "done": "Excluída do {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "O Instagram não permite que apps excluam publicações. Exclua no Instagram.",
+        "TIKTOK_NO_DELETE": "O TikTok não permite que apps excluam publicações. Exclua no TikTok.",
+        "DELETE_NEEDS_RECONNECT": "Para excluir, reconecte esta conta do YouTube uma vez.",
+        "ACCOUNT_GONE": "Esta conta não está mais conectada.",
+        "NO_DELETE": "Esta publicação não pode ser excluída por aqui.",
+        "AUTH": "A plataforma recusou o login salvo. Reconecte a conta.",
+        "FORBIDDEN": "A plataforma não permitiu. Verifique as permissões da conta."
+      }
+    }
   }
 }

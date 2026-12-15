@@ -369,6 +369,21 @@
       "body": "Các bài đã đăng hiện ở đây cùng liên kết, số liệu và những gì vẫn có thể chỉnh sửa."
     },
     "accountGone": "đã xóa tài khoản",
-    "close": "Đóng"
+    "close": "Đóng",
+    "remove": {
+      "button": "Xóa",
+      "confirmTitle": "Xóa bài đăng này khỏi {{platform}}?",
+      "confirmBody": "Bài đăng sẽ bị xóa trên {{platform}} và khỏi danh sách này. Không thể hoàn tác.",
+      "done": "Đã xóa khỏi {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram không cho ứng dụng xóa bài đăng. Hãy xóa trong Instagram.",
+        "TIKTOK_NO_DELETE": "TikTok không cho ứng dụng xóa bài đăng. Hãy xóa trong TikTok.",
+        "DELETE_NEEDS_RECONNECT": "Để xóa, hãy kết nối lại tài khoản YouTube này một lần.",
+        "ACCOUNT_GONE": "Tài khoản này không còn được kết nối.",
+        "NO_DELETE": "Không thể xóa bài đăng này từ đây.",
+        "AUTH": "Nền tảng đã từ chối đăng nhập đã lưu. Hãy kết nối lại tài khoản.",
+        "FORBIDDEN": "Nền tảng không cho phép. Hãy kiểm tra quyền của tài khoản."
+      }
+    }
   }
 }

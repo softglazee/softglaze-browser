@@ -3,7 +3,7 @@
 // Everything it touches is injected (store, accounts, token source, fetch), so node:test drives it without Electron.
 const { permalinkFor, labelFor, labelledList, toCsv } = require('./links');
 const { readStats, StatsError } = require('./stats');
-const { capabilities } = require('./edit');
+const { capabilities, deletable } = require('./edit');
 const { PublishError } = require('../publishers/errors');
 
 const SETTINGS_KEY = 'socialStatsSettings';
@@ -87,7 +87,8 @@ function createLibraryService(deps) {
       label: labelFor({ platform: t.platform, handle, caption, title, when: t.publishedAt }, { locale }),
       thumb: mediaUrl(post.coverPath || post.videoPath), thumbIsImage: Boolean(post.coverPath),
       stats: { views: t.statViews ?? null, likes: t.statLikes ?? null, comments: t.statComments ?? null, shares: t.statShares ?? null, saves: t.statSaves ?? null, reach: t.statReach ?? null, at: iso(t.statsAt), error: t.statsError || null, any: [t.statViews, t.statLikes, t.statComments, t.statShares, t.statSaves, t.statReach].some(has) },
-      edit: a ? capabilities(t.platform, a) : { fields: [], reason: 'ACCOUNT_GONE' }
+      edit: a ? capabilities(t.platform, a) : { fields: [], reason: 'ACCOUNT_GONE' },
+      remove: a ? deletable(t.platform, a) : { ok: false, reason: 'ACCOUNT_GONE' }
     };
   }
 
@@ -205,6 +206,23 @@ function createLibraryService(deps) {
     return { updated: r.updated };
   }
 
+  // Deletes a published post on the platform, then drops it from the library (and the post, when nothing is left of it).
+  async function remove({ targetId }) {
+    const t = await store.getTargetWithPost(targetId);
+    if (!t || t.status !== 'published') throw Object.assign(new Error('That post is not published.'), { code: 'SOCIAL_POST_NOT_FOUND' });
+    const account = (await listAccounts()).find((a) => a.id === t.socialAccountId);
+    if (!account) throw Object.assign(new Error('The account of this post is no longer connected.'), { code: 'ACCOUNT_GONE' });
+    if (!editor.remove) throw Object.assign(new Error('Deleting is not available.'), { code: 'NO_DELETE' });
+    let r;
+    try { r = await editor.remove({ target: t, account, getAccessToken }); } catch (e) {
+      if (e instanceof PublishError && e.auth) { try { await markNeedsReconnect(account.id); } catch (_) { /* best effort */ } }
+      throw e;
+    }
+    await store.deleteTarget(t.id);
+    emit({ type: 'deleted', targetId: t.id, postId: t.postId });
+    return { deleted: true, alreadyGone: Boolean(r && r.alreadyGone) };
+  }
+
   // ---- background refresher -------------------------------------------------------------------------------------
   let timer = null;
   let running = false;
@@ -233,7 +251,7 @@ function createLibraryService(deps) {
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
 
-  return { list, links, refresh, totals, history, edit, getSettings, setSettings, start, stop, sweep };
+  return { list, links, refresh, totals, history, edit, remove, getSettings, setSettings, start, stop, sweep };
 }
 
 module.exports = { createLibraryService, aggregate, SETTINGS_KEY, METRICS };

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Copy, Download, ExternalLink, History, ImageUp, Loader2, Pencil, RefreshCw, Settings2, X as XIcon } from 'lucide-react';
+import { Check, Copy, Download, ExternalLink, History, ImageUp, Loader2, Pencil, RefreshCw, Settings2, Trash2, X as XIcon } from 'lucide-react';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { AreaChart } from '@/components/charts/Charts.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { chartData, copyText, formatCount, shownMetrics, sparkPath, statsState, tableRows } from '@/lib/socialLibrary.mjs';
+import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
 import { areaCls, dangerStyle, fieldCls, hintCls, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
 const HISTORY_KEYS = ['views', 'likes', 'comments', 'shares', 'saves', 'reach'];
@@ -140,7 +141,7 @@ function TotalsTable({ title, map, locale, t, platforms }) {
           <tbody>
             {tableRows(map).map((r) => (
               <tr key={r.name} className="border-t border-border">
-                <th scope="row" className="py-1.5 pe-3 text-start text-[13px] font-medium text-foreground whitespace-nowrap">
+                <th scope="row" className="py-1.5 pe-3 text-start text-[13px] font-medium text-foreground whitespace-nowrap max-w-[11rem] sm:max-w-none truncate" title={platforms ? undefined : r.name || undefined}>
                   {platforms ? <span className="inline-flex items-center gap-1.5"><PlatformIcon platform={r.name} className="w-3.5 h-3.5 text-muted-foreground" />{PLATFORM_NAMES[r.name] || r.name}</span> : (r.name || t('library.totals.noPerson'))}
                 </th>
                 {['views', 'likes', 'comments', 'shares'].map((k) => <td key={k} className={`${cell} ${k === 'comments' || k === 'shares' ? 'hidden sm:table-cell' : ''}`}>{formatCount(r[k], locale)}</td>)}
@@ -222,6 +223,7 @@ export default function PostsTab({ profiles, refreshKey }) {
   const [toast, setToast] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(null); // { row, busy } while "Delete from <platform>?" is open
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
   const days = 30;
@@ -270,6 +272,20 @@ export default function PostsTab({ profiles, refreshKey }) {
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
 
+  async function deleteNow() {
+    const row = deleting && deleting.row;
+    if (!row) return;
+    setDeleting({ row, busy: true }); setError('');
+    try {
+      const r = await softglazeApi.social.deletePublished({ targetId: row.targetId });
+      if (r && r.ok) {
+        setToast(t('library.remove.done', { platform: PLATFORM_NAMES[row.platform] }));
+        setPicked((s) => { const n = new Set(s); n.delete(row.targetId); return n; });
+        await load();
+      } else setError(t(`library.remove.reasons.${r && r.code}`, { defaultValue: (r && r.message) || t('library.remove.reasons.NO_DELETE') }));
+    } catch (e) { setError(e.message); } finally { if (mounted.current) setDeleting(null); }
+  }
+
   const list = rows || [];
   const allOn = list.length > 0 && list.every((r) => picked.has(r.targetId));
   const toggle = (id) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -302,7 +318,8 @@ export default function PostsTab({ profiles, refreshKey }) {
         <button type="button" className={secondaryBtn} disabled={!picked.size} onClick={exportCsv}><Download className="w-4 h-4" aria-hidden="true" />{t('library.bulk.csv')}</button>
       </div>
 
-      <p role="status" className="min-h-5 text-[13px] text-foreground [overflow-wrap:anywhere]">{toast}</p>
+      {/* Always in the page (a live region must exist before its text changes) but takes no space while empty. */}
+      <p role="status" className={toast ? 'text-[13px] text-foreground [overflow-wrap:anywhere]' : 'sr-only'}>{toast}</p>
       {error && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{error}</p>}
 
       {rows && rows.length === 0 && (
@@ -343,6 +360,9 @@ export default function PostsTab({ profiles, refreshKey }) {
               <button type="button" className={smallBtn} aria-expanded={open[r.targetId] === 'edit'} onClick={() => setMode(r.targetId, 'edit')}><Pencil className="w-3.5 h-3.5" aria-hidden="true" />{t('queue.edit')}</button>
               <button type="button" className={smallBtn} aria-expanded={open[r.targetId] === 'history'} onClick={() => setMode(r.targetId, 'history')}><History className="w-3.5 h-3.5" aria-hidden="true" />{t('library.history.title')}</button>
               <button type="button" className={smallBtn} disabled={busy} onClick={() => refresh([r.targetId])}><RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />{t('library.refreshOne')}</button>
+              {r.remove && r.remove.ok
+                ? <button type="button" className={`${smallBtn} !text-[var(--destructive)] hover:!bg-[color-mix(in_srgb,var(--destructive)_12%,transparent)]`} onClick={() => setDeleting({ row: r, busy: false })}><Trash2 className="w-3.5 h-3.5" aria-hidden="true" />{t('library.remove.button')}</button>
+                : <span className={`${hintCls} ms-2.5`}>{t(`library.remove.reasons.${(r.remove && r.remove.reason) || 'NO_DELETE'}`, { defaultValue: t('library.remove.reasons.NO_DELETE') })}</span>}
             </div>
             {!r.link && <p className={hintCls}>{t('library.copy.noLink')}</p>}
             {open[r.targetId] === 'edit' && <div className="mt-3"><EditPanel row={r} t={t} onClose={() => setMode(r.targetId, 'edit')} onSaved={load} /></div>}
@@ -351,6 +371,10 @@ export default function PostsTab({ profiles, refreshKey }) {
         ))}
       </ul>
       <LibrarySettings t={t} />
+      <ConfirmDialog open={Boolean(deleting)} busy={Boolean(deleting && deleting.busy)}
+        title={deleting ? t('library.remove.confirmTitle', { platform: PLATFORM_NAMES[deleting.row.platform] }) : ''}
+        description={deleting ? t('library.remove.confirmBody', { platform: PLATFORM_NAMES[deleting.row.platform] }) : ''}
+        confirmLabel={t('library.remove.button')} onConfirm={deleteNow} onCancel={() => setDeleting(null)} />
     </div>
   );
 }

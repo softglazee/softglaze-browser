@@ -77,6 +77,14 @@ function createPostStore(prisma) {
       if ('options' in d) d.options = d.options && Object.keys(d.options).length ? JSON.stringify(d.options) : null;
       return targetRow(await targets().update({ where: { id: Number(id) }, data: d }));
     },
+    // Removes one target (its stats go with it); the post goes too when it has no target left.
+    async deleteTarget(id) {
+      const row = await targets().findUnique({ where: { id: Number(id) } });
+      if (!row) return;
+      await targets().delete({ where: { id: row.id } });
+      const left = await targets().count({ where: { postId: row.postId } });
+      if (!left) await posts().delete({ where: { id: row.postId } }).catch(() => {});
+    },
     async getTarget(id) { return targetRow(await targets().findUnique({ where: { id: Number(id) } })); },
     // Queued targets of posts that are waiting to go out, each with its post.
     async pendingTargets() {

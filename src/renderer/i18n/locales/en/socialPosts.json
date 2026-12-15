@@ -369,6 +369,21 @@
       "body": "Posts that went out appear here with their link, numbers and what can still be edited."
     },
     "accountGone": "account removed",
-    "close": "Close"
+    "close": "Close",
+    "remove": {
+      "button": "Delete",
+      "confirmTitle": "Delete this post from {{platform}}?",
+      "confirmBody": "It is deleted on {{platform}} and removed from this list. This cannot be undone.",
+      "done": "Deleted from {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram doesn't let apps delete posts. Delete it in Instagram.",
+        "TIKTOK_NO_DELETE": "TikTok doesn't let apps delete posts. Delete it in TikTok.",
+        "DELETE_NEEDS_RECONNECT": "To delete, reconnect this YouTube account once.",
+        "ACCOUNT_GONE": "This account is no longer connected.",
+        "NO_DELETE": "This post cannot be deleted from here.",
+        "AUTH": "The platform refused the saved sign-in. Reconnect the account.",
+        "FORBIDDEN": "The platform did not allow it. Check the account's permissions."
+      }
+    }
   }
 }

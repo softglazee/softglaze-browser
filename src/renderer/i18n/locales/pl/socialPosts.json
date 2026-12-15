@@ -369,6 +369,21 @@
       "body": "Opublikowane posty pojawiają się tu z linkiem, liczbami i tym, co można jeszcze edytować."
     },
     "accountGone": "konto usunięte",
-    "close": "Zamknij"
+    "close": "Zamknij",
+    "remove": {
+      "button": "Usuń",
+      "confirmTitle": "Usunąć ten post z {{platform}}?",
+      "confirmBody": "Zostanie usunięty z {{platform}} i z tej listy. Tego nie można cofnąć.",
+      "done": "Usunięto z {{platform}}.",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram nie pozwala aplikacjom usuwać postów. Usuń go w Instagramie.",
+        "TIKTOK_NO_DELETE": "TikTok nie pozwala aplikacjom usuwać postów. Usuń go w TikToku.",
+        "DELETE_NEEDS_RECONNECT": "Aby usunąć, połącz ponownie to konto YouTube.",
+        "ACCOUNT_GONE": "To konto nie jest już połączone.",
+        "NO_DELETE": "Tego posta nie można usunąć stąd.",
+        "AUTH": "Platforma odrzuciła zapisane logowanie. Połącz konto ponownie.",
+        "FORBIDDEN": "Platforma na to nie pozwoliła. Sprawdź uprawnienia konta."
+      }
+    }
   }
 }

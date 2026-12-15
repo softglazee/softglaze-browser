@@ -13,6 +13,7 @@ import ComposeTab from '@/components/social/ComposeTab.jsx';
 import QueueTab from '@/components/social/QueueTab.jsx';
 import PostsTab from '@/components/social/PostsTab.jsx';
 import { ConnectAddressField, OwnerAccessCard } from '@/components/SocialOwnerAccess.jsx';
+import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
 const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
@@ -94,18 +95,19 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
   );
 }
 
-function PersonCard({ person, status, offers, busy, full, onConnect, onReconnect, onDisconnect, t }) {
+function PersonCard({ person, status, offers, busy, full, wide = false, onConnect, onReconnect, onDisconnect, t }) {
   const unlinked = person.profileId == null;
   return (
     <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-label={unlinked ? t('people.unlinkedTitle') : person.title}>
       <header className="flex items-start gap-3 mb-1">
         <span className="h-9 w-9 rounded-full bg-primary/10 text-primary grid place-items-center shrink-0" aria-hidden="true"><UserRound className="w-4 h-4" /></span>
-        <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold text-foreground [overflow-wrap:anywhere]">{unlinked ? t('people.unlinkedTitle') : person.title}</h3>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-[15px] font-semibold text-foreground truncate" title={unlinked ? undefined : person.title}>{unlinked ? t('people.unlinkedTitle') : person.title}</h3>
           <p className="text-[12px] text-muted-foreground">{unlinked ? t('people.unlinkedHint') : t('people.count', { n: person.count })}</p>
         </div>
       </header>
-      <ul className="mt-2">
+      {/* One person: the card fills the page width, with the platforms in two columns from lg up (no empty half page). */}
+      <ul className={`mt-2 ${wide ? 'lg:grid lg:grid-cols-2 lg:gap-x-10 lg:[&>li:nth-child(2)]:border-t-0' : ''}`}>
         {PLATFORM_ORDER.map((platform) => (
           <PlatformSlot key={platform} platform={platform} accounts={person.byPlatform[platform] || []} mode={connectMode(platform, status)} busy={busy} full={full} bought={!status.access || (status.access[platform] || {}).active !== false} offers={offers}
             onConnect={(p, variant) => onConnect(person.profileId, p, variant)} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
@@ -232,6 +234,7 @@ export default function SocialPage() {
   const [tab, setTab] = useState('accounts');
   const [editing, setEditing] = useState(null);
   const [queueKey, setQueueKey] = useState(0);
+  const [confirmAcc, setConfirmAcc] = useState(null); // the account waiting for "Disconnect?"
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
@@ -279,9 +282,12 @@ export default function SocialPage() {
     setNotice(n > 1 ? t('actions.connectedMany', { n, platform: PLATFORM_NAMES[platform] }) : t('actions.connected', { platform: PLATFORM_NAMES[platform] }));
   });
   const onReconnect = (a) => run(a.platform, () => softglazeApi.social.reconnect({ id: a.id }));
-  const onDisconnect = (a) => {
-    if (!window.confirm(t('actions.confirmDisconnect', { name: a.handle || a.displayName || PLATFORM_NAMES[a.platform] }))) return;
-    run('disconnect', () => softglazeApi.social.disconnect({ id: a.id }));
+  // Asked in the app's own dialog: a native window.confirm blocks the whole window (and any automation driving it).
+  const onDisconnect = (a) => setConfirmAcc(a);
+  const doDisconnect = () => {
+    const a = confirmAcc;
+    setConfirmAcc(null);
+    if (a) run('disconnect', () => softglazeApi.social.disconnect({ id: a.id }));
   };
   const cancel = () => { softglazeApi.social.cancelConnect().catch(() => {}); };
 
@@ -332,9 +338,9 @@ export default function SocialPage() {
               <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('people.emptyBody')}</p>
             </div>
           ) : (
-            <div className="columns-[34rem] gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid">
+            <div className={people.length === 1 ? '' : 'columns-[34rem] gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid'}>
               {people.map((p) => (
-                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} status={status} offers={offers} busy={Boolean(busy)} full={usage.full}
+                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} status={status} offers={offers} busy={Boolean(busy)} full={usage.full} wide={people.length === 1}
                   onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
               ))}
             </div>
@@ -344,6 +350,8 @@ export default function SocialPage() {
             <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
           </div>
           </div>
+          <ConfirmDialog open={Boolean(confirmAcc)} title={confirmAcc ? t('actions.confirmDisconnect', { name: confirmAcc.handle || confirmAcc.displayName || PLATFORM_NAMES[confirmAcc.platform] }) : ''}
+            confirmLabel={t('actions.disconnect')} onConfirm={doDisconnect} onCancel={() => setConfirmAcc(null)} />
         </div>
       )}
     </div>

@@ -71,11 +71,13 @@ export function hasFailed(post) { return post.targets.some((t) => t.status === '
 
 // Per-platform "what will be posted" text, used by the previews (X counter, TikTok preview).
 export function previewText(post, platform, override = {}) {
-  const tags = (post.tags || []).map((t) => `#${t}`).join(' ');
   const caption = (override.caption || post.caption || '').trim();
   const title = (override.title || post.title || '').trim();
   if (platform === 'youtube') return title;
   const base = platform === 'x' || platform === 'tiktok' ? (caption || title) : caption;
+  // Same rule as the main process (rules.js hashtagLine): a tag already in the text is not added twice.
+  const have = new Set([...base.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => m[1].toLowerCase()));
+  const tags = (post.tags || []).filter((t) => !have.has(String(t).toLowerCase())).map((t) => `#${t}`).join(' ');
   return [base, tags].filter(Boolean).join(platform === 'x' || platform === 'tiktok' ? ' ' : '\n\n');
 }
 

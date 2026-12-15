@@ -369,6 +369,21 @@
       "body": "公開された投稿が、リンク、数値、まだ編集できる内容とともにここに表示されます。"
     },
     "accountGone": "アカウント削除済み",
-    "close": "閉じる"
+    "close": "閉じる",
+    "remove": {
+      "button": "削除",
+      "confirmTitle": "この投稿を{{platform}}から削除しますか？",
+      "confirmBody": "{{platform}}上で削除され、この一覧からも消えます。元に戻せません。",
+      "done": "{{platform}}から削除しました。",
+      "reasons": {
+        "INSTAGRAM_NO_DELETE": "Instagram はアプリによる投稿の削除を許可していません。Instagram で削除してください。",
+        "TIKTOK_NO_DELETE": "TikTok はアプリによる投稿の削除を許可していません。TikTok で削除してください。",
+        "DELETE_NEEDS_RECONNECT": "削除するには、この YouTube アカウントを一度再接続してください。",
+        "ACCOUNT_GONE": "このアカウントは接続されていません。",
+        "NO_DELETE": "この投稿はここから削除できません。",
+        "AUTH": "プラットフォームが保存済みのログインを拒否しました。アカウントを再接続してください。",
+        "FORBIDDEN": "プラットフォームが許可しませんでした。アカウントの権限を確認してください。"
+      }
+    }
   }
 }
