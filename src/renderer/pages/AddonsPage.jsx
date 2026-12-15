@@ -90,7 +90,7 @@ export default function AddonsPage() {
 
         <PurchaseNotices purchase={purchase} t={t} onPlans={() => navigate('/billing')} />
 
-        {priceless ? (
+        {priceless && !owner ? (
           <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center">
             <h2 className="text-[15px] font-semibold text-foreground">{t('empty.title')}</h2>
             <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('empty.body')}</p>
