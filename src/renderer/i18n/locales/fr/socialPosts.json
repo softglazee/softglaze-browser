@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "L'afficher aussi dans la grille du profil",
-      "coverNote": "Instagram utilise une image de la vidéo comme couverture. Une image de couverture ne peut pas être envoyée depuis cet ordinateur."
+      "coverNote": "Instagram utilise une image de la vidéo comme couverture. Une image de couverture ne peut pas être envoyée depuis cet ordinateur.",
+      "trialReel": "Publier comme reel d'essai",
+      "trialReelHint": "Instagram le montre d'abord aux personnes qui ne vous suivent pas, et il n'apparaît pas dans la grille de votre profil.",
+      "trialAutoShare": "Le partager avec les abonnés s'il fonctionne bien",
+      "aiGenerated": "Créé avec l'IA (ajoute l'étiquette d'info IA d'Instagram)",
+      "paidPartnership": "Étiquette de partenariat rémunéré",
+      "paidPartnershipHint": "Uniquement pour les comptes connectés via Facebook."
     },
     "tiktok": {
       "posting": "Publication sur le compte TikTok {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "La publication est en ligne. TikTok ne donne pas de lien public pour les publications privées ou en cours d'examen.",
     "LINK_SCOPE": "La publication est en ligne, mais le lien n'a pas pu être lu. Reconnectez le compte pour l'autoriser.",
     "COVER_NOT_SUPPORTED": "LinkedIn n'accepte pas d'image de couverture depuis ici.",
-    "THUMBNAIL_FAILED": "La publication est en ligne, mais la miniature n'a pas été définie."
+    "THUMBNAIL_FAILED": "La publication est en ligne, mais la miniature n'a pas été définie.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram n'a pas ajouté l'étiquette de partenariat rémunéré : ce compte est connecté sans Facebook."
   },
   "library": {
     "totals": {

@@ -81,7 +81,19 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
         </div>
       )}
       {platform === 'instagram' && form.coverPath && <p className={hintCls}>{t('compose.instagram.coverNote')}</p>}
-      {platform === 'instagram' && <Toggle id={`${uid}-feed`} checked={opts.shareToFeed !== false} onChange={(c) => setOpt('shareToFeed', c)} label={t('compose.instagram.feed')} />}
+      {platform === 'instagram' && (
+        <div className="space-y-1">
+          {opts.trialReel !== true && <Toggle id={`${uid}-feed`} checked={opts.shareToFeed !== false} onChange={(c) => setOpt('shareToFeed', c)} label={t('compose.instagram.feed')} />}
+          <Toggle id={`${uid}-trial`} checked={opts.trialReel === true} onChange={(c) => setOpt('trialReel', c)} label={t('compose.instagram.trialReel')} hint={t('compose.instagram.trialReelHint')} />
+          {opts.trialReel === true && (
+            <div className="ps-7">
+              <Toggle id={`${uid}-trialauto`} checked={opts.trialAutoShare === true} onChange={(c) => setOpt('trialAutoShare', c)} label={t('compose.instagram.trialAutoShare')} />
+            </div>
+          )}
+          <Toggle id={`${uid}-igai`} checked={opts.aiGenerated === true} onChange={(c) => setOpt('aiGenerated', c)} label={t('compose.instagram.aiGenerated')} />
+          <Toggle id={`${uid}-paid`} checked={opts.paidPartnership === true} onChange={(c) => setOpt('paidPartnership', c)} label={t('compose.instagram.paidPartnership')} hint={t('compose.instagram.paidPartnershipHint')} />
+        </div>
+      )}
       {platform === 'tiktok' && (
         <div className="space-y-1">
           <p className="text-[12px] font-semibold text-foreground">{t('compose.tiktok.allow')}</p>

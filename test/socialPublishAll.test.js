@@ -104,6 +104,32 @@ test('Instagram (Instagram Login): hosts the file on the connect service, publis
   assert.deepStrictEqual(hostCalls, [['upload', 'v.mp4', 800], ['remove', 'H1']]);
 });
 
+test('Instagram: AI label, trial reel and paid partnership options; the partnership label needs a Facebook-connected account', async () => {
+  const mk = () => script([
+    [GET('/content_publishing_limit'), res(200, { data: [{ quota_usage: 0, config: { quota_total: 100 } }] })],
+    [POST('/media_publish'), res(200, { id: 'M9' })],
+    [POST('/media'), res(200, { id: 'C9' })],
+    [POST('rupload.facebook.com'), res(200, { success: true })],
+    [GET('/C9'), res(200, { status_code: 'FINISHED' })],
+    [GET('/M9'), res(200, { permalink: 'https://www.instagram.com/reel/n/' })]
+  ]);
+  const mediaHost = { upload: async () => ({ id: 'H', url: 'https://api.test/v1/social/media/H' }), remove: async () => {} };
+  let f = mk();
+  let r = await run(createInstagramPublisher({ fetch: f, files: files(), ...noSleep }), { platform: 'instagram', options: { aiGenerated: true, trialReel: true, trialAutoShare: true, paidPartnership: true } }, POST_BASE, { id: 9, externalId: 'IG9', variant: 'facebook' });
+  let c = form(f.calls[1].init);
+  assert.deepStrictEqual([c.is_ai_generated, JSON.parse(c.trial_params), c.is_paid_partnership, c.share_to_feed], ['true', { graduation_strategy: 'SS_PERFORMANCE' }, 'true', undefined], 'a trial reel is not put on the grid');
+  assert.deepStrictEqual(r.warnings, []);
+  f = mk();
+  r = await run(createInstagramPublisher({ fetch: f, files: files(), mediaHost, ...noSleep }), { platform: 'instagram', options: { trialReel: true, paidPartnership: true } }, POST_BASE, { id: 9, externalId: 'IG9', variant: 'instagram' });
+  c = form(f.calls[1].init);
+  assert.deepStrictEqual([c.is_ai_generated, JSON.parse(c.trial_params), c.is_paid_partnership], [undefined, { graduation_strategy: 'MANUAL' }, undefined]);
+  assert.deepStrictEqual(r.warnings, ['PARTNERSHIP_LABEL_IGNORED'], 'graph.instagram.com refuses the partnership parameter, so it is left out and said');
+  f = mk();
+  await run(createInstagramPublisher({ fetch: f, files: files(), ...noSleep }), { platform: 'instagram', options: {} }, POST_BASE, { id: 9, externalId: 'IG9', variant: 'facebook', kind: 'business' });
+  c = form(f.calls[1].init);
+  assert.deepStrictEqual([c.is_ai_generated, c.trial_params, c.is_paid_partnership, c.share_to_feed, c.upload_type], [undefined, undefined, undefined, 'true', 'resumable'], 'nothing extra by default; a Unified Login account publishes like Facebook Login');
+});
+
 test('Instagram: the hosted file is deleted even when processing fails; ERROR, EXPIRED and a daily limit stop the post', async () => {
   const removed = [];
   const mediaHost = { upload: async () => ({ id: 'H', url: 'https://api.test/v1/social/media/H' }), remove: async (id) => { removed.push(id); } };
@@ -379,6 +405,11 @@ test('stats: Instagram insights use the current metric names and fall back to co
   const q = new URL(f.calls[0].url);
   assert.strictEqual(q.searchParams.get('metric'), 'views,reach,likes,comments,shares,saved');
   assert.ok(!/impressions|plays/.test(q.search), 'deprecated metric names are not requested');
+  // Facebook Login: the totals (Facebook cross-posts and boosts included) win when they are higher
+  const tot = script([[GET('/M3/insights'), res(200, { data: [{ name: 'views', values: [{ value: 100 }] }, { name: 'likes', values: [{ value: 9 }] }, { name: 'comments', values: [{ value: 2 }] }] })],
+    [GET('/M3?'), res(200, { total_views_count: 150, total_like_count: 8 })]]);
+  ok({ views: 150, likes: 9, comments: 2, shares: null, saves: null, reach: null })((await readStats('instagram', { fetch: tot, token: 't', ids: ['M3'], account: { variant: 'facebook' } })).get('M3'));
+  assert.strictEqual(new URL(tot.calls[1].url).searchParams.get('fields'), 'total_views_count,total_like_count,total_comments_count');
   const fb = script([[GET('/M2/insights'), res(400, { error: { code: 100, message: 'unknown' } })], [GET('/M2?'), res(200, { like_count: 4, comments_count: 1 })]]);
   ok({ views: null, likes: 4, comments: 1, shares: null, saves: null, reach: null })((await readStats('instagram', { fetch: fb, token: 't', ids: ['M2'], account: { variant: 'instagram' } })).get('M2'));
   assert.ok(fb.calls[0].url.startsWith('https://graph.instagram.com/'));

@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Hiển thị cả trên lưới hồ sơ",
-      "coverNote": "Instagram dùng một khung hình của video làm ảnh bìa. Không thể gửi ảnh bìa từ máy tính này."
+      "coverNote": "Instagram dùng một khung hình của video làm ảnh bìa. Không thể gửi ảnh bìa từ máy tính này.",
+      "trialReel": "Đăng dưới dạng thước phim thử nghiệm",
+      "trialReelHint": "Instagram hiển thị trước cho những người không theo dõi bạn và nó không xuất hiện trên lưới trang cá nhân.",
+      "trialAutoShare": "Chia sẻ với người theo dõi khi hiệu quả tốt",
+      "aiGenerated": "Tạo bằng AI (thêm nhãn thông tin AI của Instagram)",
+      "paidPartnership": "Nhãn quan hệ đối tác có trả phí",
+      "paidPartnershipHint": "Chỉ dành cho tài khoản kết nối qua Facebook."
     },
     "tiktok": {
       "posting": "Đăng lên tài khoản TikTok {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "Bài đã đăng. TikTok không cung cấp liên kết công khai cho bài riêng tư hoặc bài đang được xét duyệt.",
     "LINK_SCOPE": "Bài đã đăng nhưng không đọc được liên kết. Hãy kết nối lại tài khoản để cho phép.",
     "COVER_NOT_SUPPORTED": "LinkedIn không nhận ảnh bìa từ đây.",
-    "THUMBNAIL_FAILED": "Bài đã đăng nhưng ảnh thu nhỏ chưa được đặt."
+    "THUMBNAIL_FAILED": "Bài đã đăng nhưng ảnh thu nhỏ chưa được đặt.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram không thêm nhãn quan hệ đối tác có trả phí: tài khoản này được kết nối không qua Facebook."
   },
   "library": {
     "totals": {

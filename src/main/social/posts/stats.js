@@ -74,7 +74,18 @@ async function instagram({ fetch: f, token, ids, account }) {
     if (r.status === 200 && Array.isArray(r.json.data)) {
       const m = {};
       for (const d of r.json.data) { const v = d.values && d.values[0] ? d.values[0].value : (d.total_value ? d.total_value.value : null); m[d.name] = v; }
-      out.set(id, { ...blank(), views: num(m.views), reach: num(m.reach), likes: num(m.likes), comments: num(m.comments), shares: num(m.shares), saves: num(m.saved) });
+      const row = { ...blank(), views: num(m.views), reach: num(m.reach), likes: num(m.likes), comments: num(m.comments), shares: num(m.shares), saves: num(m.saved) };
+      // Facebook Login / Unified Login: the totals across Instagram, Facebook cross-posts and boosts, as the Instagram
+      // app's own Insights shows them (IG Media total_*_count, changelog 22 Apr 2026). Best effort: the insights stay.
+      if (account.variant !== 'instagram') {
+        const t = await http(f, `${base}/${GRAPH_VERSION}/${encodeURIComponent(id)}?${new URLSearchParams({ fields: 'total_views_count,total_like_count,total_comments_count', access_token: token }).toString()}`, { method: 'GET', headers: { accept: 'application/json' } }, 'Instagram').catch(() => null);
+        const j = t && t.status === 200 ? t.json : {};
+        const most = (a, b) => (b === null || b === undefined ? a : (a === null || a === undefined ? b : Math.max(a, b)));
+        row.views = most(row.views, num(j.total_views_count));
+        row.likes = most(row.likes, num(j.total_like_count));
+        row.comments = most(row.comments, num(j.total_comments_count));
+      }
+      out.set(id, row);
       continue;
     }
     const code = r.json && r.json.error && Number(r.json.error.code);

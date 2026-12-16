@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Mostrarlo también en la cuadrícula del perfil",
-      "coverNote": "Instagram usa un fotograma del vídeo como portada. Desde este ordenador no se puede enviar una imagen de portada."
+      "coverNote": "Instagram usa un fotograma del vídeo como portada. Desde este ordenador no se puede enviar una imagen de portada.",
+      "trialReel": "Publicar como reel de prueba",
+      "trialReelHint": "Instagram lo muestra primero a personas que no te siguen y no aparece en la cuadrícula de tu perfil.",
+      "trialAutoShare": "Compartirlo con los seguidores cuando funcione bien",
+      "aiGenerated": "Hecho con IA (añade la etiqueta de información de IA de Instagram)",
+      "paidPartnership": "Etiqueta de colaboración pagada",
+      "paidPartnershipHint": "Solo para cuentas conectadas a través de Facebook."
     },
     "tiktok": {
       "posting": "Publicando en la cuenta de TikTok {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "La publicación salió. TikTok no da enlace público para publicaciones privadas o en revisión.",
     "LINK_SCOPE": "La publicación salió, pero no se pudo leer el enlace. Vuelve a conectar la cuenta para permitirlo.",
     "COVER_NOT_SUPPORTED": "LinkedIn no acepta una imagen de portada desde aquí.",
-    "THUMBNAIL_FAILED": "La publicación salió, pero no se puso la miniatura."
+    "THUMBNAIL_FAILED": "La publicación salió, pero no se puso la miniatura.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram no añadió la etiqueta de colaboración pagada: esta cuenta está conectada sin Facebook."
   },
   "library": {
     "totals": {

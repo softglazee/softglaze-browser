@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Profil ızgarasında da göster",
-      "coverNote": "Instagram kapak olarak videodan bir kare kullanır. Bu bilgisayardan kapak görseli gönderilemez."
+      "coverNote": "Instagram kapak olarak videodan bir kare kullanır. Bu bilgisayardan kapak görseli gönderilemez.",
+      "trialReel": "Deneme reels'i olarak paylaş",
+      "trialReelHint": "Instagram önce sizi takip etmeyen kişilere gösterir ve profil ızgaranızda görünmez.",
+      "trialAutoShare": "İyi performans gösterirse takipçilerle paylaş",
+      "aiGenerated": "Yapay zekâ ile yapıldı (Instagram'ın yapay zekâ bilgi etiketini ekler)",
+      "paidPartnership": "Ücretli ortaklık etiketi",
+      "paidPartnershipHint": "Yalnızca Facebook üzerinden bağlanan hesaplar için."
     },
     "tiktok": {
       "posting": "{{name}} TikTok hesabına paylaşılıyor",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "Gönderi yayınlandı. TikTok, özel veya incelemedeki gönderiler için herkese açık bağlantı vermez.",
     "LINK_SCOPE": "Gönderi yayınlandı ama bağlantı okunamadı. İzin vermek için hesabı yeniden bağlayın.",
     "COVER_NOT_SUPPORTED": "LinkedIn buradan kapak görseli almaz.",
-    "THUMBNAIL_FAILED": "Gönderi yayınlandı ama küçük resim ayarlanmadı."
+    "THUMBNAIL_FAILED": "Gönderi yayınlandı ama küçük resim ayarlanmadı.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram ücretli ortaklık etiketini eklemedi: bu hesap Facebook olmadan bağlı."
   },
   "library": {
     "totals": {

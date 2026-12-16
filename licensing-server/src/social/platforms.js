@@ -13,13 +13,14 @@
 //   a configuration made in the App Dashboard, and the login dialog takes config_id instead of scope.
 //     SOCIAL_FACEBOOK_CONFIG_ID        used for Instagram (variant "facebook") and, unless the next one is set, Pages
 //     SOCIAL_FACEBOOK_PAGES_CONFIG_ID  optional, a separate configuration for Facebook Pages
-//   With neither set the dialog asks with scope as before.
+//   With neither set the dialog asks with scope as before. A System-user token configuration (the Instagram API with Unified
+//   Login) is recognised after the code exchange and handled by unifiedInstagramAccounts.
 //   TikTok:   SOCIAL_TIKTOK_CLIENT_KEY / SOCIAL_TIKTOK_CLIENT_SECRET
 //   LinkedIn: SOCIAL_LINKEDIN_CLIENT_ID / SOCIAL_LINKEDIN_CLIENT_SECRET
 //             SOCIAL_LINKEDIN_ORGS=on adds Company Page scopes (Community Management API must be approved)
 //             SOCIAL_LINKEDIN_VERSION (YYYYMM, default 202611) for the /rest calls
 //
-// Sources (checked 15 Dec 2026):
+// Sources (checked 15 Dec 2026; Unified Login 16 Dec 2026):
 //   Instagram Login   developers.facebook.com/docs/instagram-platform/instagram-api-with-instagram-login/business-login
 //                     authorize https://www.instagram.com/oauth/authorize (scope comma separated), POST
 //                     https://api.instagram.com/oauth/access_token (answer { data: [{ access_token, user_id, permissions }] },
@@ -97,6 +98,8 @@ const SCOPES = Object.freeze({
   // read_insights adds the video view counts. publish_video is NOT needed for Pages (it is the legacy user-profile permission).
   facebookPages: ['pages_show_list', 'pages_manage_posts', 'pages_read_engagement', 'read_insights'],
   instagram: ['instagram_business_basic', 'instagram_business_content_publish', 'instagram_business_manage_insights'],
+  // Instagram API with Unified Login: the permissions come from the configuration; these are the ones publishing uses.
+  unified: ['instagram_basic', 'instagram_content_publish', 'instagram_manage_insights'],
   tiktok: ['user.info.basic', 'video.publish', 'video.list'],
   linkedin: ['openid', 'profile', 'w_member_social'],
   // The Company Page scopes. r_organization_admin is what the Organization Access Control page lists for finding the
@@ -231,12 +234,27 @@ async function instagramLoginExchange(c, rawCode, redirectUri) {
   };
 }
 
-// Code -> short-lived -> long-lived user token (the Page tokens it yields do not expire). -> { base, token }
-async function facebookUserToken(c, code, redirectUri) {
+// Code -> the token Meta gives for it. -> { base, token, expiresIn }
+async function facebookCodeToken(c, code, redirectUri) {
   const base = `https://graph.facebook.com/${graphVersion()}`;
   const short = await http(`${base}/oauth/access_token?${new URLSearchParams({ client_id: c.id, client_secret: c.secret, redirect_uri: redirectUri, code }).toString()}`, { headers: { accept: 'application/json' } });
   if (!short.ok || !short.json.access_token) throw refused(short, 'The Facebook sign-in');
-  const long = await http(`${base}/oauth/access_token?${new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: c.id, client_secret: c.secret, fb_exchange_token: short.json.access_token }).toString()}`, { headers: { accept: 'application/json' } });
+  return { base, token: short.json.access_token, expiresIn: short.json.expires_in };
+}
+
+// A configuration with a System-user access token (the Instagram API with Unified Login) answers the code with a Business
+// Integration System User token: /me is then that system user and carries client_business_id. A User access token
+// configuration has no such field. Docs (checked 16 Dec 2026): developers.facebook.com/documentation/instagram-platform/
+// instagram-api-with-unified-login/get-started (step 6) and .../authentication. -> the client business id, or null.
+async function clientBusinessId(base, token) {
+  const r = await http(`${base}/me?${new URLSearchParams({ fields: 'client_business_id' }).toString()}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } });
+  return r.ok && r.json.client_business_id ? String(r.json.client_business_id) : null;
+}
+
+// Code -> short-lived -> long-lived user token (the Page tokens it yields do not expire). -> { base, token }
+async function facebookUserToken(c, code, redirectUri, first = null) {
+  const { base, token: shortToken } = first || await facebookCodeToken(c, code, redirectUri);
+  const long = await http(`${base}/oauth/access_token?${new URLSearchParams({ grant_type: 'fb_exchange_token', client_id: c.id, client_secret: c.secret, fb_exchange_token: shortToken }).toString()}`, { headers: { accept: 'application/json' } });
   if (!long.ok || !long.json.access_token) throw refused(long, 'The Facebook long-lived token request');
   return { base, token: long.json.access_token };
 }
@@ -263,8 +281,27 @@ async function facebookPagesExchange(c, code, redirectUri) {
   return { accounts };
 }
 
+// Instagram API with Unified Login: the system-user token itself publishes (graph.facebook.com, the Instagram account id
+// in the path) and covers every Instagram account the client shared; the dashboard sets whether it expires.
+async function unifiedInstagramAccounts(base, token, expiresIn) {
+  const r = await http(`${base}/me/assigned_instagram_accounts?${new URLSearchParams({ fields: 'id,username,name,profile_picture_url', limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } });
+  if (!r.ok) throw refused(r, 'Reading the shared Instagram accounts');
+  const accounts = [];
+  for (const ig of Array.isArray(r.json.data) ? r.json.data : []) {
+    if (!ig || !ig.id) continue;
+    accounts.push({
+      externalId: String(ig.id), handle: ig.username ? `@${ig.username}` : null, displayName: ig.name || null, avatarUrl: safeUrl(ig.profile_picture_url),
+      accessToken: token, refreshToken: null, expiresAt: expiryFrom(expiresIn), refreshExpiresAt: null, scopes: SCOPES.unified, kind: 'business'
+    });
+  }
+  if (!accounts.length) throw new RelayError('no_instagram_account', 'No Instagram professional account was shared. Choose the Instagram account on the Meta page.', { status: 400 });
+  return { accounts };
+}
+
 async function facebookExchange(c, code, redirectUri) {
-  const { base, token: userToken } = await facebookUserToken(c, code, redirectUri);
+  const first = await facebookCodeToken(c, code, redirectUri);
+  if (await clientBusinessId(first.base, first.token)) return unifiedInstagramAccounts(first.base, first.token, first.expiresIn);
+  const { base, token: userToken } = await facebookUserToken(c, code, redirectUri, first);
   const fields = 'id,name,access_token,instagram_business_account{id,username,name,profile_picture_url}';
   const pages = await http(`${base}/me/accounts?${new URLSearchParams({ fields, limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${userToken}`, accept: 'application/json' } });
   if (!pages.ok) throw refused(pages, 'Reading the Facebook Pages');
