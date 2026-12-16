@@ -18938,6 +18938,13 @@ function registerIpcHandlers() {
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
     newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
     licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser,
+    focusApp: () => {
+      const w = BrowserWindow.getAllWindows().find((x) => x && !x.isDestroyed() && !x.getParentWindow());
+      if (!w) return;
+      if (w.isMinimized()) w.restore();
+      w.show();
+      w.focus();
+    },
     ownerRelayAuth
   });
   const social = socialApp.handlers;

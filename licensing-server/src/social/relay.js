@@ -44,15 +44,15 @@ function checkAppRedirect(v) {
   return port >= 1024 && port <= 65535 ? v : null;
 }
 
-// Instagram: the default is Facebook Login for Business; with no variant asked for and only the Instagram Login app
-// configured, that one is used. -> { platform, variant }
+// Instagram: the default is Instagram Login (the person signs in with Instagram itself, no Facebook Page needed); with
+// only the Facebook Login for Business app configured, that one is used. -> { platform, variant }
 function pickVariant(platform, variant) {
   if (platform !== 'instagram') return { platform, variant: null };
   if (variant !== undefined && variant !== null && variant !== '') {
     if (!P.IG_VARIANTS.includes(variant)) throw fail(400, 'bad_request', 'variant must be facebook or instagram.');
     return { platform, variant };
   }
-  return { platform, variant: !P.credsFor('instagram', 'facebook') && P.credsFor('instagram', 'instagram') ? 'instagram' : 'facebook' };
+  return { platform, variant: P.credsFor('instagram', 'instagram') ? 'instagram' : 'facebook' };
 }
 
 async function start(db, { tenant, install, owner = false, body, now = Date.now() }) {
