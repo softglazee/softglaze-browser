@@ -256,6 +256,36 @@ test('Instagram, Unified Login: a system-user token reads the shared Instagram a
   } finally { respond = null; }
 });
 
+test('Instagram and Facebook Pages: a business-owned Page missing from /me/accounts is found through the grant (debug_token)', async () => {
+  respond = (u) => {
+    if (u.host !== 'graph.facebook.com') return null;
+    if (u.pathname.endsWith('/me/accounts')) return json(200, { data: [] });
+    if (u.pathname.endsWith('/debug_token')) {
+      assert.equal(u.searchParams.get('access_token'), 'fbid|fbsecret', 'the app token reads the grant');
+      return json(200, { data: { is_valid: true, granular_scopes: [{ scope: 'pages_show_list', target_ids: ['103872068895748'] }, { scope: 'instagram_basic', target_ids: ['17841411951652982'] }, { scope: 'pages_manage_posts', target_ids: ['103872068895748', 'x; drop'] }] } });
+    }
+    if (u.pathname.endsWith('/103872068895748')) {
+      assert.ok(!/tasks/.test(u.searchParams.get('fields')), 'a Page node has no tasks field');
+      return json(200, { id: '103872068895748', name: 'SoftGlaze', username: 'softglaze', access_token: 'PAGE_T', instagram_business_account: { id: '17841411951652982', username: 'icompiles', name: 'iCompiles' } });
+    }
+    return null;
+  };
+  try {
+    seen.length = 0;
+    const { r, k } = await begin('instagram');
+    const ok = await claim(loc(await comeBack('instagram', r.json.authUrl)).searchParams.get('code'), k.verifier);
+    assert.equal(ok.status, 200, ok.text);
+    assert.deepEqual(ok.json.accounts.map((a) => [a.externalId, a.handle, a.accessToken, a.kind]), [['17841411951652982', '@icompiles', 'PAGE_T', 'page']]);
+    assert.equal(seen.filter((x) => /\/103872068895748\?/.test(x.url)).length, 1, 'each granted Page is read once; a bad id is ignored');
+    const fb = await installWith('fb-granted', ['social-facebook']);
+    const k2 = pkce();
+    const st = await call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...fb, platform: 'facebook', codeChallenge: k2.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: 'http://127.0.0.1:43995/callback' } });
+    const ok2 = await claim(loc(await comeBack('facebook', st.json.authUrl)).searchParams.get('code'), k2.verifier, fb);
+    assert.equal(ok2.status, 200, ok2.text);
+    assert.deepEqual(ok2.json.accounts.map((a) => [a.externalId, a.handle, a.accessToken, a.kind]), [['103872068895748', '@softglaze', 'PAGE_T', 'page']]);
+  } finally { respond = null; }
+});
+
 test('LinkedIn: member account by default, Company Pages only when the tenant config turns them on', async () => {
   let { r, k } = await begin('linkedin');
   const u = new URL(r.json.authUrl);
