@@ -175,11 +175,29 @@ async function revokeAddonPayment(db, tenantId, payment, now = Date.now()) {
 // active grant allows (null = unlimited is the most); exp is the latest of all. A grant without platforms (made before
 // per-platform add-ons) covers every platform. An app that reads an entry without `platforms` treats it as all of
 // them (older servers), so the field is additive. [] when the install has no active grant.
+// Account add-ons: a grant whose installId is "account:<customerId>" belongs to the account, not to one PC. It rides on
+// every install that is signed in to that account right now (a live desktop session, the same test as the account
+// licence in licensing.js accountLicencesFor). Used for complimentary access (store reviewers, staff).
+const ACCOUNT_GRANT_PREFIX = 'account:';
+const accountGrantId = (customerId) => `${ACCOUNT_GRANT_PREFIX}${customerId}`;
+async function grantOwnerIds(db, tenantId, installId, now) {
+  const ids = [String(installId)];
+  try {
+    if (!db.install || !db.authSession) return ids;
+    const inst = await db.install.findUnique({ where: { id: String(installId) }, select: { customerId: true, tenantId: true } });
+    if (!inst || !inst.customerId || (inst.tenantId && inst.tenantId !== tenantId)) return ids;
+    const live = await require('../licensing').liveDesktopInstallIds(db, tenantId, inst.customerId, now);
+    if (live.has(String(installId))) ids.push(accountGrantId(inst.customerId));
+  } catch (e) { console.warn('[addons] account grants not read:', e && e.message); }
+  return ids;
+}
+
 async function leaseAddons(db, tenantId, installId, now = Date.now()) {
   if (!installId || !db.addonGrant) return [];
+  const owners = await grantOwnerIds(db, tenantId, installId, now);
   // A lease must never fail because of an add-on: if the grants cannot be read (migration not applied yet), the
   // install simply has none this time.
-  const all = await db.addonGrant.findMany({ where: { tenantId, installId: String(installId) } }).catch((e) => { console.warn('[addons] grants not read:', e && e.message); return []; });
+  const all = await db.addonGrant.findMany({ where: { tenantId, installId: owners.length > 1 ? { in: owners } : owners[0] } }).catch((e) => { console.warn('[addons] grants not read:', e && e.message); return []; });
   const rows = all.filter((g) => g.status === 'active' && g.currentPeriodEnd && new Date(g.currentPeriodEnd).getTime() > now);
   const kinds = new Map();
   for (const g of rows) {
@@ -203,7 +221,7 @@ async function hasPlatform(db, tenantId, installId, platform, now = Date.now()) 
   return Boolean(entry && (!platform || entry.platforms.some((p) => p.id === platform)));
 }
 
-module.exports = {
+module.exports = { ACCOUNT_GRANT_PREFIX, accountGrantId,
   KINDS, INTERVALS, ADDON_METHOD, PLATFORMS, DEFAULT_ADDONS, cleanPlatforms, hasPlatform, ensureAddons, publicAddon, getPublicAddons, invalidatePublicAddons, validateAddon,
   asCheckoutPlan, isPurchasableAddon, paidLicenceFor, grantAddonTerm, revokeAddonPayment, leaseAddons
 };

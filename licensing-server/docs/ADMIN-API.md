@@ -316,6 +316,8 @@ Params: `status` (`active,canceled,expired`), `tier`, `customerId`, `installId`,
 - Without an install the licence is **unbound**: it attaches automatically to the first install where the
   customer verifies their email, or use `/assign`.
 - `complimentary: true` = free licence (partners, press): never counted as revenue, MRR or a paying customer.
+- `account: true` (with `customerId`, without `installId`) = an **account licence**: every PC signed in to that account gets it
+  (up to the plan's number of computers), like a plan bought on app.softglaze.com. For store reviewers and staff.
 
 → `201 { "license": License, "bound": true }`.
 Errors: `400 validation_failed`, `404 not_found`, `409 license_exists` (`licenseId`: extend it instead),
@@ -501,7 +503,8 @@ deleted; a grant that still points at one covers every platform.
 | Endpoint | Does |
 |---|---|
 | `POST /v1/admin/addons/grants` | `{ installId, addonKey, months (1-120), note? (<=120) }` → `201 { grant }`; `400 validation_failed`, `404` unknown install or add-on. The term stacks on a live grant of the same add-on. The grant takes the add-on's `maxAccounts` and `platforms`; any key works (`social-tiktok`, `social-bundle`, ...) |
-| `GET /v1/admin/addons/grants?installId=<id>` | `{ items: [grant] }`, newest first |
+| `POST /v1/admin/addons/grants` with `customerId` instead of `installId` | an **account add-on**: rides on every PC signed in to that account (`installId` of the grant = `account:<customerId>`) |
+| `GET /v1/admin/addons/grants?installId=<id>` or `?customerId=<id>` | `{ items: [grant] }`, newest first |
 | `DELETE /v1/admin/addons/grants/:id` | ends the grant now (`status: canceled`) → `{ grant }`; `404` |
 
 `grant` = `{ id, installId, addonKey, kind, maxAccounts, platforms, status, currentPeriodEnd, complimentary, note, createdAt, updatedAt }`

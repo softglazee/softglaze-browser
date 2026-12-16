@@ -3,6 +3,7 @@
 // install. A month is 30 days and 12 months are 365 days (util/time termDays), as for activation codes
 // and one-time payments.
 const express = require('express');
+const { ACCOUNT_SOURCE } = require('../../licensing');
 const prisma = require('../../db');
 const asyncHandler = require('../../middleware/asyncHandler');
 const { fail, invalid, notFound, settingsFor, own, pageParams, dateRange, csvList } = require('../http');
@@ -68,6 +69,10 @@ router.post('/', asyncHandler(async (req, res) => {
   const tenantId = req.tenant.id;
   const errors = {};
   if (!b.customerId && !b.installId) errors.customerId = 'customerId or installId is required';
+  // account: true = an ACCOUNT licence (no install): every PC signed in to the account gets it, up to the plan's
+  // number of computers (licensing.js accountLicencesFor). Needs customerId and no installId.
+  if (b.account !== undefined && typeof b.account !== 'boolean') errors.account = 'boolean';
+  if (b.account === true && (!b.customerId || b.installId)) errors.account = 'an account licence needs customerId and no installId';
   if (!['pro', 'enterprise'].includes(b.tier)) errors.tier = 'pro or enterprise';
   if (b.complimentary !== undefined && typeof b.complimentary !== 'boolean') errors.complimentary = 'boolean';
   const reason = reasonOf(b);
@@ -101,7 +106,7 @@ router.post('/', asyncHandler(async (req, res) => {
     data: {
       tenantId, installId: install ? install.id : null, customerId: customer ? customer.id : null,
       account: customer ? customer.email : (install ? install.account : null), tier: b.tier, plan: b.plan || null,
-      status: 'active', currentPeriodEnd: t.end, source: 'manual', complimentary: b.complimentary === true, note: reason
+      status: 'active', currentPeriodEnd: t.end, source: b.account === true ? ACCOUNT_SOURCE : 'manual', complimentary: b.complimentary === true, note: reason
     }
   });
   if (customer) {
