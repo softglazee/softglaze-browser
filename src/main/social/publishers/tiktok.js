@@ -187,7 +187,32 @@ function createTikTokPublisher({ fetch: fetchFn, files = nodeFiles, sleep = (ms)
     return { externalId: postId || `publish:${init.publish_id}`, permalink, warnings };
   }
 
-  return { platform: 'tiktok', publish };
+  // The composer asks this when it shows a TikTok account (Content Sharing Guidelines: the Post to TikTok page uses
+  // the latest creator info). -> { nickname, username, avatarUrl, privacyLevels, commentDisabled, duetDisabled,
+  // stitchDisabled, maxDurationSec, canPost, reason }. A refusal that means "no more posts now" comes back as
+  // canPost: false instead of an error, so the page can say so and block the post.
+  async function creatorInfo(account, { getAccessToken, signal } = {}) {
+    const token = await getAccessToken(account.id);
+    let c;
+    try {
+      c = await api('/v2/post/publish/creator_info/query/', token, {}, { signal, gate: creatorGate, key: String(account.id) });
+    } catch (e) {
+      if (e && /^TIKTOK_(DAILY_LIMIT|BANNED|APP_CAP)$/.test(String(e.code || ''))) {
+        return { canPost: false, reason: String(e.message || '').slice(0, 200), privacyLevels: [] };
+      }
+      throw e;
+    }
+    const max = Number(c.max_video_post_duration_sec);
+    return {
+      nickname: c.creator_nickname || null, username: c.creator_username || null,
+      avatarUrl: typeof c.creator_avatar_url === 'string' && c.creator_avatar_url.startsWith('https://') ? c.creator_avatar_url : null,
+      privacyLevels: Array.isArray(c.privacy_level_options) ? c.privacy_level_options.map(String) : [],
+      commentDisabled: c.comment_disabled === true, duetDisabled: c.duet_disabled === true, stitchDisabled: c.stitch_disabled === true,
+      maxDurationSec: Number.isFinite(max) && max > 0 ? max : null, canPost: true, reason: null
+    };
+  }
+
+  return { platform: 'tiktok', publish, creatorInfo };
 }
 
 module.exports = { createTikTokPublisher, chunkPlan, createGate, apiError, BASE, CHUNK };

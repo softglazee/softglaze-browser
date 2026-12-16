@@ -96,10 +96,21 @@
       "commercialHint": "Bật nếu bạn được trả tiền hoặc quảng bá việc kinh doanh của chính mình.",
       "yourBrand": "Thương hiệu của chính bạn",
       "brandedContent": "Thương hiệu của bên thứ ba (nội dung thương hiệu)",
-      "music": "Tôi đồng ý với Xác nhận sử dụng nhạc của TikTok.",
+      "music": "Khi đăng, bạn đồng ý với Xác nhận sử dụng âm nhạc của TikTok.",
       "preview": "Xem trước văn bản TikTok",
       "previewEmpty": "Chưa có gì để hiển thị.",
-      "aiGenerated": "Video này do AI tạo (TikTok sẽ thêm nhãn)"
+      "aiGenerated": "Video này do AI tạo (TikTok sẽ thêm nhãn)",
+      "loadingCreator": "Đang đọc cài đặt hiện tại của tài khoản TikTok…",
+      "creatorFailed": "Không đọc được cài đặt của tài khoản TikTok ({{reason}}). Hãy kết nối lại tài khoản nếu lỗi tiếp diễn.",
+      "cannotPostNow": "Tài khoản TikTok này hiện không thể đăng thêm. Hãy thử lại sau.",
+      "tooLong": "Tài khoản TikTok này có thể đăng video tối đa {{max}} giây. Video này dài {{length}} giây.",
+      "brandedNoPrivate": "Không thể đặt chế độ hiển thị riêng tư cho nội dung có thương hiệu.",
+      "offInAccount": "Đã tắt trong cài đặt của tài khoản TikTok này",
+      "chooseCommercial": "Bạn cần cho biết nội dung quảng bá cho chính bạn, cho bên thứ ba hay cả hai.",
+      "labelPaid": "Video của bạn sẽ được gắn nhãn 'Hợp tác có trả phí'",
+      "labelPromotional": "Video của bạn sẽ được gắn nhãn 'Nội dung quảng cáo'",
+      "musicBranded": "Khi đăng, bạn đồng ý với Chính sách nội dung có thương hiệu và Xác nhận sử dụng âm nhạc của TikTok.",
+      "processing": "Sau khi đăng, video có thể mất vài phút để xử lý và hiển thị trên hồ sơ TikTok của bạn."
     },
     "when": {
       "title": "Khi nào",

@@ -31,6 +31,7 @@ const POST_CHANNELS = Object.freeze({
   SOCIAL_LIBRARY_HISTORY: 'social:library-history',
   SOCIAL_LIBRARY_EDIT: 'social:library-edit',
   SOCIAL_LIBRARY_DELETE: 'social:library-delete',
+  SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set'
 });

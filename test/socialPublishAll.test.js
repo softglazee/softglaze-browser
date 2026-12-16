@@ -755,3 +755,16 @@ test('rules: a hashtag already in the text is not added again (case and whole wo
   assert.strictEqual(c('instagram', 'Hi #a', ['a', 'b']), 'Hi #a\n\n#b');
   assert.strictEqual(c('x', '', ['a']), 'T #a');
 });
+
+test('TikTok creatorInfo: the composer gets nickname, allowed privacy levels, switched-off interactions and max length; a posting cap is canPost false', async () => {
+  const { createTikTokPublisher } = require('../src/main/social/publishers/tiktok');
+  const ok = script([[POST('/v2/post/publish/creator_info/query/'), res(200, { data: { creator_nickname: 'Ali', creator_username: 'ali', creator_avatar_url: 'https://p.tiktok/a.jpg', privacy_level_options: ['SELF_ONLY', 'FOLLOWER_OF_CREATOR'], comment_disabled: false, duet_disabled: true, stitch_disabled: true, max_video_post_duration_sec: 600 }, error: { code: 'ok' } })]]);
+  const c = await createTikTokPublisher({ fetch: ok, ...noSleep }).creatorInfo({ id: 6 }, { getAccessToken: async () => 'TT' });
+  assert.deepStrictEqual(c, { nickname: 'Ali', username: 'ali', avatarUrl: 'https://p.tiktok/a.jpg', privacyLevels: ['SELF_ONLY', 'FOLLOWER_OF_CREATOR'], commentDisabled: false, duetDisabled: true, stitchDisabled: true, maxDurationSec: 600, canPost: true, reason: null });
+  assert.strictEqual(ok.calls[0].init.headers.authorization, 'Bearer TT');
+  const capped = script([[POST('/v2/post/publish/creator_info/query/'), res(200, { data: {}, error: { code: 'spam_risk_too_many_posts', message: 'too many' } })]]);
+  const c2 = await createTikTokPublisher({ fetch: capped, ...noSleep }).creatorInfo({ id: 6 }, { getAccessToken: async () => 'TT' });
+  assert.strictEqual(c2.canPost, false);
+  const dead = script([[POST('/v2/post/publish/creator_info/query/'), res(401, { error: { code: 'access_token_invalid' } })]]);
+  await assert.rejects(createTikTokPublisher({ fetch: dead, ...noSleep }).creatorInfo({ id: 6 }, { getAccessToken: async () => 'TT' }), (e) => e.code === 'AUTH' && e.auth);
+});

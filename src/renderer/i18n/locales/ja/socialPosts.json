@@ -96,10 +96,21 @@
       "commercialHint": "報酬を受け取る場合や、自分のビジネスを宣伝する場合はオンにしてください。",
       "yourBrand": "自分のブランド",
       "brandedContent": "第三者のブランド（ブランドコンテンツ）",
-      "music": "TikTok の音楽使用の確認に同意します。",
+      "music": "投稿すると、TikTok の音楽使用の確認に同意したことになります。",
       "preview": "TikTok テキストのプレビュー",
       "previewEmpty": "表示できるものはまだありません。",
-      "aiGenerated": "この動画はAI生成です（TikTokがラベルを付けます）"
+      "aiGenerated": "この動画はAI生成です（TikTokがラベルを付けます）",
+      "loadingCreator": "TikTok アカウントの最新の設定を読み込んでいます…",
+      "creatorFailed": "TikTok アカウントの設定を読み込めませんでした（{{reason}}）。続く場合はアカウントを再接続してください。",
+      "cannotPostNow": "この TikTok アカウントは現在これ以上投稿できません。後でもう一度お試しください。",
+      "tooLong": "この TikTok アカウントは最長 {{max}} 秒の動画を投稿できます。この動画は {{length}} 秒です。",
+      "brandedNoPrivate": "ブランドコンテンツの公開範囲を非公開にすることはできません。",
+      "offInAccount": "この TikTok アカウントの設定でオフになっています",
+      "chooseCommercial": "コンテンツが自分自身、第三者、またはその両方を宣伝しているかを示す必要があります。",
+      "labelPaid": "動画に「タイアップ投稿」のラベルが付きます",
+      "labelPromotional": "動画に「プロモーションコンテンツ」のラベルが付きます",
+      "musicBranded": "投稿すると、TikTok のブランドコンテンツポリシーと音楽使用の確認に同意したことになります。",
+      "processing": "公開後、動画が処理されて TikTok プロフィールに表示されるまで数分かかることがあります。"
     },
     "when": {
       "title": "日時",

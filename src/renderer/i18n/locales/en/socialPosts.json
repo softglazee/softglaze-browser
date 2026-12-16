@@ -96,10 +96,21 @@
       "commercialHint": "Turn this on if you are paid or promote your own business.",
       "yourBrand": "Your own brand",
       "brandedContent": "A third party's brand (branded content)",
-      "music": "I agree to TikTok's Music Usage Confirmation.",
+      "music": "By posting, you agree to TikTok's Music Usage Confirmation.",
       "preview": "Preview of the TikTok text",
       "previewEmpty": "Nothing to show yet.",
-      "aiGenerated": "This video is AI-generated (TikTok adds a label)"
+      "aiGenerated": "This video is AI-generated (TikTok adds a label)",
+      "loadingCreator": "Reading the TikTok account's current settings…",
+      "creatorFailed": "Could not read the TikTok account's settings ({{reason}}). Connect the account again if this keeps happening.",
+      "cannotPostNow": "This TikTok account can't make more posts right now. Try again later.",
+      "tooLong": "This TikTok account can post videos up to {{max}} seconds. This video is {{length}} seconds.",
+      "brandedNoPrivate": "Branded content visibility cannot be set to private.",
+      "offInAccount": "Turned off in this TikTok account's settings",
+      "chooseCommercial": "You need to indicate if your content promotes yourself, a third party, or both.",
+      "labelPaid": "Your video will be labeled as 'Paid partnership'",
+      "labelPromotional": "Your video will be labeled as 'Promotional content'",
+      "musicBranded": "By posting, you agree to TikTok's Branded Content Policy and Music Usage Confirmation.",
+      "processing": "After publishing, it may take a few minutes for the video to process and appear on your TikTok profile."
     },
     "when": {
       "title": "When",

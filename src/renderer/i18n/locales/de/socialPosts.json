@@ -96,10 +96,21 @@
       "commercialHint": "Aktivieren Sie dies, wenn Sie bezahlt werden oder Ihr eigenes Geschäft bewerben.",
       "yourBrand": "Ihre eigene Marke",
       "brandedContent": "Die Marke eines Dritten (Markeninhalt)",
-      "music": "Ich stimme der Musiknutzungsbestätigung von TikTok zu.",
+      "music": "Mit dem Posten stimmst du der Bestätigung zur Musiknutzung von TikTok zu.",
       "preview": "Vorschau des TikTok-Textes",
       "previewEmpty": "Noch nichts anzuzeigen.",
-      "aiGenerated": "Dieses Video ist KI-generiert (TikTok fügt eine Kennzeichnung hinzu)"
+      "aiGenerated": "Dieses Video ist KI-generiert (TikTok fügt eine Kennzeichnung hinzu)",
+      "loadingCreator": "Aktuelle Einstellungen des TikTok-Kontos werden gelesen…",
+      "creatorFailed": "Die Einstellungen des TikTok-Kontos konnten nicht gelesen werden ({{reason}}). Verbinde das Konto neu, wenn das öfter passiert.",
+      "cannotPostNow": "Dieses TikTok-Konto kann gerade keine weiteren Beiträge posten. Versuche es später erneut.",
+      "tooLong": "Dieses TikTok-Konto kann Videos bis {{max}} Sekunden posten. Dieses Video ist {{length}} Sekunden lang.",
+      "brandedNoPrivate": "Markeninhalte können nicht auf privat gestellt werden.",
+      "offInAccount": "In den Einstellungen dieses TikTok-Kontos ausgeschaltet",
+      "chooseCommercial": "Gib an, ob dein Inhalt für dich selbst, für Dritte oder für beide wirbt.",
+      "labelPaid": "Dein Video wird als 'Bezahlte Partnerschaft' gekennzeichnet",
+      "labelPromotional": "Dein Video wird als 'Werbeinhalt' gekennzeichnet",
+      "musicBranded": "Mit dem Posten stimmst du der Richtlinie für Markeninhalte und der Bestätigung zur Musiknutzung von TikTok zu.",
+      "processing": "Nach dem Veröffentlichen kann es einige Minuten dauern, bis das Video verarbeitet ist und in deinem TikTok-Profil erscheint."
     },
     "when": {
       "title": "Wann",

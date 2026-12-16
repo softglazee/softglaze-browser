@@ -21,18 +21,33 @@ function Counter({ used, max, t }) {
   return <span className={hintCls} style={over ? dangerStyle : undefined} aria-live="polite">{t('compose.counter', { used, max })}</span>;
 }
 
-function Toggle({ id, checked, onChange, label, hint }) {
+function Toggle({ id, checked, onChange, label, hint, disabled = false, title }) {
   return (
-    <div className="flex items-start gap-3 min-h-10">
-      <input id={id} type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--primary)]" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+    <div className={`flex items-start gap-3 min-h-10 ${disabled ? 'opacity-50' : ''}`} title={title}>
+      <input id={id} type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-[var(--primary)] disabled:cursor-not-allowed" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <label htmlFor={id} className="text-[13px] text-foreground leading-snug">{label}{hint ? <span className={`block ${hintCls}`}>{hint}</span> : null}</label>
     </div>
   );
 }
 
 // Per-platform panel: overrides and the platform's own controls. TikTok follows its Content Sharing Guidelines.
-function PlatformPanel({ account, meta, form, value, onChange, t }) {
+// TikTok: the latest creator info, asked when the panel shows (Content Sharing Guidelines). -> { creator, error }
+function useTikTokCreator(account) {
+  const [state, setState] = useState({ creator: null, error: '' });
+  useEffect(() => {
+    if (account.platform !== 'tiktok') return undefined;
+    let live = true;
+    softglazeApi.social.tiktokCreator({ accountId: account.id })
+      .then((r) => { if (live) setState(r && r.ok ? { creator: r.creator, error: '' } : { creator: null, error: (r && r.message) || 'error' }); })
+      .catch((e) => { if (live) setState({ creator: null, error: e.message }); });
+    return () => { live = false; };
+  }, [account.id, account.platform]);
+  return state;
+}
+
+function PlatformPanel({ account, meta, form, value, onChange, videoDurationSec = 0, t }) {
   const platform = account.platform;
+  const { creator, error: creatorError } = useTikTokCreator(account);
   const schema = meta.schemas[platform] || { fields: [], privacy: null };
   const v = value;
   const set = (patch) => onChange({ ...v, ...patch });
@@ -47,7 +62,13 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
         <span className="font-normal text-muted-foreground [overflow-wrap:anywhere]">{account.handle || account.displayName || ''}</span>
       </legend>
       {platform === 'tiktok' && (
-        <p className="text-[13px] text-foreground">{t('compose.tiktok.posting', { name: account.displayName || account.handle || '' })}</p>
+        <div className="space-y-1">
+          <p className="text-[13px] text-foreground">{t('compose.tiktok.posting', { name: (creator && (creator.nickname || creator.username)) || account.displayName || account.handle || '' })}</p>
+          {!creator && !creatorError && <p className={hintCls}>{t('compose.tiktok.loadingCreator')}</p>}
+          {creatorError && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{t('compose.tiktok.creatorFailed', { reason: creatorError })}</p>}
+          {creator && creator.canPost === false && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{t('compose.tiktok.cannotPostNow')}</p>}
+          {creator && creator.maxDurationSec && videoDurationSec > creator.maxDurationSec && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{t('compose.tiktok.tooLong', { max: creator.maxDurationSec, length: Math.round(videoDurationSec) })}</p>}
+        </div>
       )}
       {(platform === 'youtube' || platform === 'tiktok' || platform === 'x' || platform === 'instagram' || platform === 'linkedin' || platform === 'facebook') && (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -70,7 +91,12 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
           <label className={labelCls} htmlFor={`${uid}-priv`}>{t(platform === 'linkedin' ? 'compose.visibility' : 'compose.privacy')}</label>
           <select id={`${uid}-priv`} className={fieldCls} value={v.privacy || ''} onChange={(e) => set({ privacy: e.target.value })}>
             {platform === 'tiktok' && <option value="">{t('compose.tiktok.choosePrivacy')}</option>}
-            {schema.privacy.values.map((val) => <option key={val} value={val}>{t(`compose.privacyValues.${platform === 'tiktok' ? TIKTOK_PRIVACY_KEYS[val] : val}`)}</option>)}
+            {schema.privacy.values
+              .filter((val) => platform !== 'tiktok' || (creator && creator.privacyLevels.includes(val)))
+              .map((val) => {
+                const brandedLock = platform === 'tiktok' && val === 'SELF_ONLY' && opts.brandedContent === true;
+                return <option key={val} value={val} disabled={brandedLock} title={brandedLock ? t('compose.tiktok.brandedNoPrivate') : undefined}>{t(`compose.privacyValues.${platform === 'tiktok' ? TIKTOK_PRIVACY_KEYS[val] : val}`)}{brandedLock ? ` (${t('compose.tiktok.brandedNoPrivate')})` : ''}</option>;
+              })}
           </select>
         </div>
       )}
@@ -97,29 +123,33 @@ function PlatformPanel({ account, meta, form, value, onChange, t }) {
       {platform === 'tiktok' && (
         <div className="space-y-1">
           <p className="text-[12px] font-semibold text-foreground">{t('compose.tiktok.allow')}</p>
-          <Toggle id={`${uid}-com`} checked={opts.allowComment === true} onChange={(c) => setOpt('allowComment', c)} label={t('compose.tiktok.comment')} />
-          <Toggle id={`${uid}-duet`} checked={opts.allowDuet === true} onChange={(c) => setOpt('allowDuet', c)} label={t('compose.tiktok.duet')} />
-          <Toggle id={`${uid}-stitch`} checked={opts.allowStitch === true} onChange={(c) => setOpt('allowStitch', c)} label={t('compose.tiktok.stitch')} />
+          <Toggle id={`${uid}-com`} checked={opts.allowComment === true && !(creator && creator.commentDisabled)} disabled={!creator || creator.commentDisabled} title={creator && creator.commentDisabled ? t('compose.tiktok.offInAccount') : undefined} onChange={(c) => setOpt('allowComment', c)} label={t('compose.tiktok.comment')} hint={creator && creator.commentDisabled ? t('compose.tiktok.offInAccount') : undefined} />
+          <Toggle id={`${uid}-duet`} checked={opts.allowDuet === true && !(creator && creator.duetDisabled)} disabled={!creator || creator.duetDisabled} title={creator && creator.duetDisabled ? t('compose.tiktok.offInAccount') : undefined} onChange={(c) => setOpt('allowDuet', c)} label={t('compose.tiktok.duet')} hint={creator && creator.duetDisabled ? t('compose.tiktok.offInAccount') : undefined} />
+          <Toggle id={`${uid}-stitch`} checked={opts.allowStitch === true && !(creator && creator.stitchDisabled)} disabled={!creator || creator.stitchDisabled} title={creator && creator.stitchDisabled ? t('compose.tiktok.offInAccount') : undefined} onChange={(c) => setOpt('allowStitch', c)} label={t('compose.tiktok.stitch')} hint={creator && creator.stitchDisabled ? t('compose.tiktok.offInAccount') : undefined} />
           <Toggle id={`${uid}-cc`} checked={opts.commercialContent === true} onChange={(c) => setOpt('commercialContent', c)} label={t('compose.tiktok.commercial')} hint={t('compose.tiktok.commercialHint')} />
           {opts.commercialContent === true && (
             <div className="ps-7 space-y-1">
               <Toggle id={`${uid}-brand`} checked={opts.yourBrand === true} onChange={(c) => setOpt('yourBrand', c)} label={t('compose.tiktok.yourBrand')} />
-              <Toggle id={`${uid}-branded`} checked={opts.brandedContent === true} onChange={(c) => setOpt('brandedContent', c)} label={t('compose.tiktok.brandedContent')} />
+              <Toggle id={`${uid}-branded`} checked={opts.brandedContent === true} disabled={v.privacy === 'SELF_ONLY'} title={v.privacy === 'SELF_ONLY' ? t('compose.tiktok.brandedNoPrivate') : undefined} onChange={(c) => setOpt('brandedContent', c)} label={t('compose.tiktok.brandedContent')} hint={v.privacy === 'SELF_ONLY' ? t('compose.tiktok.brandedNoPrivate') : undefined} />
+              {opts.yourBrand !== true && opts.brandedContent !== true && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{t('compose.tiktok.chooseCommercial')}</p>}
+              {opts.brandedContent === true && <p className={hintCls}>{t('compose.tiktok.labelPaid')}</p>}
+              {opts.yourBrand === true && opts.brandedContent !== true && <p className={hintCls}>{t('compose.tiktok.labelPromotional')}</p>}
             </div>
           )}
           <Toggle id={`${uid}-aigc`} checked={opts.aiGenerated === true} onChange={(c) => setOpt('aiGenerated', c)} label={t('compose.tiktok.aiGenerated')} />
-          <Toggle id={`${uid}-music`} checked={opts.musicConsent === true} onChange={(c) => setOpt('musicConsent', c)} label={t('compose.tiktok.music')} />
+          <Toggle id={`${uid}-music`} checked={opts.musicConsent === true} onChange={(c) => setOpt('musicConsent', c)} label={opts.commercialContent === true && opts.brandedContent === true ? t('compose.tiktok.musicBranded') : t('compose.tiktok.music')} />
           <div className="rounded-lg bg-secondary/60 p-3 mt-2">
             <p className="text-[12px] font-semibold text-foreground">{t('compose.tiktok.preview')}</p>
             <p className="mt-1 text-[13px] text-foreground whitespace-pre-wrap [overflow-wrap:anywhere]">{preview || t('compose.tiktok.previewEmpty')}</p>
           </div>
+          <p className={hintCls}>{t('compose.tiktok.processing')}</p>
         </div>
       )}
     </fieldset>
   );
 }
 
-function VideoPreview({ url, frameMs, onFrame, mode, t }) {
+function VideoPreview({ url, frameMs, onFrame, onDuration = () => {}, mode, t }) {
   const ref = useRef(null);
   const [duration, setDuration] = useState(0);
   useEffect(() => { const v = ref.current; if (v && mode === 'frame' && Number.isFinite(v.duration)) v.currentTime = Math.min(v.duration, (frameMs || 0) / 1000); }, [frameMs, mode, duration]);
@@ -127,7 +157,7 @@ function VideoPreview({ url, frameMs, onFrame, mode, t }) {
   return (
     <div className="space-y-2">
       <video ref={ref} src={url} className="w-full max-h-72 rounded-lg bg-black" controls={mode !== 'frame'} muted playsInline preload="metadata"
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || 0)} />
+        onLoadedMetadata={(e) => { setDuration(e.currentTarget.duration || 0); onDuration(e.currentTarget.duration || 0); }} />
       {mode === 'frame' && duration > 0 && (
         <div>
           <label className={labelCls} htmlFor="cover-frame">{t('compose.cover.frameLabel', { s: ((frameMs || 0) / 1000).toFixed(1) })}</label>
@@ -147,6 +177,7 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [section, setSection] = useState('single');
+  const [videoDuration, setVideoDuration] = useState(0);
   const timer = useRef(null);
   const seq = useRef(0);
 
@@ -215,7 +246,10 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
   }
 
   if (!meta) return <p className="text-sm text-muted-foreground">{t('loading')}</p>;
-  const canQueue = Object.values(form.platforms).some((p) => p && p.on) && form.videoPath && form.profileId;
+  // TikTok: promotion switched on but neither "your brand" nor "branded content" chosen -> the post button stays off.
+  const tiktokChoiceMissing = Object.entries(form.platforms).some(([id, p]) => p && p.on && (accountsById.get(Number(id)) || {}).platform === 'tiktok'
+    && p.options && p.options.commercialContent === true && p.options.yourBrand !== true && p.options.brandedContent !== true);
+  const canQueue = Object.values(form.platforms).some((p) => p && p.on) && form.videoPath && form.profileId && !tiktokChoiceMissing;
   const general = issues.filter((i) => !i.platform);
   const byPlatform = (p) => issues.filter((i) => i.platform === p);
   const xUsed = xWeightedLength(previewText(form, 'x'));
@@ -282,7 +316,7 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
                 <button type="button" className={secondaryBtn} onClick={() => pick('video')}><FileVideo className="w-4 h-4" aria-hidden="true" />{form.videoPath ? t('compose.video.change') : t('compose.video.choose')}</button>
                 <span className="text-[13px] text-foreground [overflow-wrap:anywhere] min-w-0">{form.videoName || <span className={hintCls}>{t('compose.video.none')}</span>}</span>
               </div>
-              <VideoPreview url={form.videoUrl} frameMs={form.coverFrameMs} onFrame={(ms) => set({ coverFrameMs: ms })} mode={form.coverMode} t={t} />
+              <VideoPreview url={form.videoUrl} frameMs={form.coverFrameMs} onFrame={(ms) => set({ coverFrameMs: ms })} onDuration={setVideoDuration} mode={form.coverMode} t={t} />
               <fieldset>
                 <legend className={labelCls}>{t('compose.cover.title')}</legend>
                 <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -324,7 +358,7 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
               const pi = byPlatform(a.platform);
               return (
                 <div key={id} className="space-y-2">
-                  <PlatformPanel account={a} meta={meta} form={form} value={p} onChange={(v) => setPlatform(id, v)} t={t} />
+                  <PlatformPanel account={a} meta={meta} form={form} value={p} onChange={(v) => setPlatform(id, v)} videoDurationSec={form.videoUrl ? videoDuration : 0} t={t} />
                   {pi.length > 0 && <ul className="space-y-1" aria-label={PLATFORM_NAMES[a.platform]}>{pi.map((i, n) => <li key={`${i.code}${n}`} className="flex items-start gap-2 text-[12.5px]" style={dangerStyle}><AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />{issueText(t, i)}</li>)}</ul>}
                 </div>
               );
@@ -354,7 +388,7 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
             {error && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{error}</p>}
             {notice && <p role="status" className="text-[12.5px] text-foreground">{notice}</p>}
             <div className="flex flex-col gap-2">
-              <button type="submit" className={primaryBtn} disabled={busy || !canQueue}>{busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}{form.mode === 'now' ? t('compose.postNow') : t('compose.schedule')}</button>
+              <button type="submit" className={primaryBtn} disabled={busy || !canQueue} title={tiktokChoiceMissing ? t('compose.tiktok.chooseCommercial') : undefined}>{busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}{form.mode === 'now' ? t('compose.postNow') : t('compose.schedule')}</button>
               <button type="button" className={secondaryBtn} disabled={busy || !form.videoPath || !form.profileId} onClick={() => submit('draft')}><Save className="w-4 h-4" aria-hidden="true" />{t('compose.saveDraft')}</button>
             </div>
             <p className={hintCls}>{t('compose.pcOn')}</p>
