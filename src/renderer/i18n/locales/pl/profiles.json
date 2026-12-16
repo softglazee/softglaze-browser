@@ -446,7 +446,9 @@
     "searchEngineHint": "Używana przez pasek adresu. Wpisane słowa są wyszukiwane w tej wyszukiwarce, a wpisane domeny otwierają się jako strony.",
     "engineVersion": "Wersja silnika",
     "engineVersionAuto": "Auto (zalecane)",
-    "engineVersionHint": "Auto używa najnowszego silnika; profile z włączonym szumem canvas używają 148, ponieważ szum canvas w 150 zawiesza strony."
+    "engineVersionHint": "Auto używa najnowszego silnika; profile z włączonym szumem canvas używają 148, ponieważ szum canvas w 150 zawiesza strony.",
+    "startupAuto": "Tak jak w Ustawieniach (Przy uruchomieniu)",
+    "startupDetection": "Pokaż stronę startową (sprawdzenie proxy i odcisku)"
   },
   "opt": {
     "forward": "Forward",

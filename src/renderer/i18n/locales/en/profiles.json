@@ -434,7 +434,9 @@
     "searchEngineHint": "Used by the address bar. Typed words are searched with this engine; typed domains open as sites.",
     "engineVersion": "Engine version",
     "engineVersionAuto": "Auto (recommended)",
-    "engineVersionHint": "Auto uses the newest engine; profiles with canvas noise on use 148, because 150's canvas noise freezes pages."
+    "engineVersionHint": "Auto uses the newest engine; profiles with canvas noise on use 148, because 150's canvas noise freezes pages.",
+    "startupAuto": "Same as Settings (On Startup)",
+    "startupDetection": "Show the start page (proxy and fingerprint check)"
   },
   "opt": {
     "forward": "Forward",

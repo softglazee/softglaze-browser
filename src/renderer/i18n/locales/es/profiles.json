@@ -434,7 +434,9 @@
     "searchEngineHint": "Lo usa la barra de direcciones. Las palabras escritas se buscan con este motor y los dominios escritos se abren como sitios.",
     "engineVersion": "Versión del motor",
     "engineVersionAuto": "Auto (recomendado)",
-    "engineVersionHint": "Auto usa el motor más reciente; los perfiles con ruido de canvas activado usan 148, porque el ruido de canvas de 150 congela las páginas."
+    "engineVersionHint": "Auto usa el motor más reciente; los perfiles con ruido de canvas activado usan 148, porque el ruido de canvas de 150 congela las páginas.",
+    "startupAuto": "Igual que en Configuración (Al iniciar)",
+    "startupDetection": "Mostrar la página de inicio (comprobación de proxy y huella)"
   },
   "opt": {
     "forward": "Reenviar",

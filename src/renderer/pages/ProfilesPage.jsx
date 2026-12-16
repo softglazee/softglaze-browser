@@ -400,7 +400,7 @@ const initialProfileData = {
     searchEngine: 'default',
     engineVersion: 'auto',
     matchTimezone: true, allowChromeSignIn: false, offerTranslate: false, disableDevTools: false, disableExtInstall: false,
-    enableVirtualCamera: false, enableMobileSim: false, startupAction: 'lastPage', onlyOpenWithProxy: false,
+    enableVirtualCamera: false, enableMobileSim: false, startPage: 'auto', onlyOpenWithProxy: false,
     onlyOpenExtLoaded: false, checkCountryMatch: false, secureAccess: false, disableVideos: false, disableImagesLimit: '0',
     loadExtensions: false
   },
@@ -2567,6 +2567,16 @@ export default function ProfilesPage() {
                     </CustomSelect>
                   </FpRow>
 
+                  {/* What this profile opens first; "Same as Settings" follows Settings > On Startup (src/main/startupMode.js). */}
+                  <FpRow label={t('advanced.onStartup')}>
+                    <CustomSelect value={['detection', 'last', 'blank'].includes(pd.browserSettings.startPage) ? pd.browserSettings.startPage : 'auto'} onChange={e => updateNestedPd('browserSettings', 'startPage', e.target.value)} className="w-full sm:w-[320px]" aria-label={t('advanced.onStartup')}>
+                      <option value="auto">{t('advanced.startupAuto')}</option>
+                      <option value="detection">{t('advanced.startupDetection')}</option>
+                      <option value="last">{t('advanced.startupLastPage')}</option>
+                      <option value="blank">{t('advanced.startupBlank')}</option>
+                    </CustomSelect>
+                  </FpRow>
+
                   <FpRow label={t('advanced.browserSettings')} description={SHOW_UNAPPLIED_SETTINGS ? t('advanced.browserSettingsDesc') : undefined}>
                     <div className="space-y-4">
                       {/* launchProfile reads loadExtensions whatever the Global/Customize choice, so it
@@ -2586,11 +2596,6 @@ export default function ProfilesPage() {
                               <CustomCheckbox label={t('advanced.enableMobileSim')} checked={pd.browserSettings.enableMobileSim} onChange={v => updateNestedPd('browserSettings', 'enableMobileSim', v)} />
 
                               <div className="border-t border-border my-6 pt-6">
-                                <label className="text-muted text-xs uppercase tracking-wider font-semibold block mb-3">{t('advanced.onStartup')}</label>
-                                <CustomSelect value={pd.browserSettings.startupAction} onChange={e => updateNestedPd('browserSettings', 'startupAction', e.target.value)} className="w-full sm:w-[320px] mb-5">
-                                  <option value="lastPage">{t('advanced.startupLastPage')}</option>
-                                  <option value="blank">{t('advanced.startupBlank')}</option>
-                                </CustomSelect>
 
                                 <div className="space-y-4">
                                   <CustomCheckbox label={t('advanced.onlyOpenWithProxy')} checked={pd.browserSettings.onlyOpenWithProxy} onChange={v => updateNestedPd('browserSettings', 'onlyOpenWithProxy', v)} />

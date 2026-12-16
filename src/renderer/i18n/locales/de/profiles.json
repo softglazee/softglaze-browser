@@ -434,7 +434,9 @@
     "searchEngineHint": "Wird von der Adressleiste verwendet. Eingegebene Wörter werden mit dieser Suchmaschine gesucht, eingegebene Domains als Websites geöffnet.",
     "engineVersion": "Engine-Version",
     "engineVersionAuto": "Auto (empfohlen)",
-    "engineVersionHint": "Auto nutzt die neueste Engine; Profile mit aktivem Canvas-Rauschen nutzen 148, weil das Canvas-Rauschen von 150 Seiten einfrieren lässt."
+    "engineVersionHint": "Auto nutzt die neueste Engine; Profile mit aktivem Canvas-Rauschen nutzen 148, weil das Canvas-Rauschen von 150 Seiten einfrieren lässt.",
+    "startupAuto": "Wie in den Einstellungen (Beim Start)",
+    "startupDetection": "Startseite anzeigen (Proxy- und Fingerprint-Prüfung)"
   },
   "opt": {
     "forward": "Weiterleiten",
