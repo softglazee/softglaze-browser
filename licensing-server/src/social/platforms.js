@@ -259,15 +259,36 @@ async function facebookUserToken(c, code, redirectUri, first = null) {
   return { base, token: long.json.access_token };
 }
 
+// The Pages the person granted. /me/accounts lists only Pages the person holds a role on directly; a Page owned by a
+// business portfolio and granted through Facebook Login for Business can be missing there (it came back empty for a
+// granted Page on 16 Dec 2026). The grant itself names the Pages: debug_token -> granular_scopes[].target_ids for the
+// pages_* permissions (developers.facebook.com/docs/facebook-login/guides/access-tokens/debugging). Those are read one
+// by one with the same fields. `fields` must not ask for `tasks`, which a Page node does not have. -> [page]
+async function grantedPages(c, base, token, fields) {
+  const auth = { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } };
+  const listed = await http(`${base}/me/accounts?${new URLSearchParams({ fields: `${fields},tasks`, limit: '100' }).toString()}`, auth);
+  if (!listed.ok) throw refused(listed, 'Reading the Facebook Pages');
+  const pages = (Array.isArray(listed.json.data) ? listed.json.data : []).filter((p) => p && p.id);
+  const have = new Set(pages.map((p) => String(p.id)));
+  const dbg = await http(`${base}/debug_token?${new URLSearchParams({ input_token: token, access_token: `${c.id}|${c.secret}` }).toString()}`, { headers: { accept: 'application/json' } });
+  const scopes = dbg.ok && dbg.json.data && Array.isArray(dbg.json.data.granular_scopes) ? dbg.json.data.granular_scopes : [];
+  const ids = new Set();
+  for (const g of scopes) if (g && /^pages_/.test(String(g.scope)) && Array.isArray(g.target_ids)) for (const id of g.target_ids) if (/^\d{1,25}$/.test(String(id)) && !have.has(String(id))) ids.add(String(id));
+  for (const id of [...ids].slice(0, 100)) {
+    const r = await http(`${base}/${id}?${new URLSearchParams({ fields }).toString()}`, auth);
+    if (r.ok && r.json && r.json.id) pages.push(r.json);
+  }
+  return pages;
+}
+
 // Facebook Pages: every Page the person manages and may post to (task CREATE_CONTENT) becomes one account with its Page
 // access token. A personal profile cannot be connected: Meta has no API for posting to one. Personal ids are never read.
 async function facebookPagesExchange(c, code, redirectUri) {
   const { base, token } = await facebookUserToken(c, code, redirectUri);
-  const pages = await http(`${base}/me/accounts?${new URLSearchParams({ fields: 'id,name,username,access_token,tasks,picture.type(large){url}', limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${token}`, accept: 'application/json' } });
-  if (!pages.ok) throw refused(pages, 'Reading the Facebook Pages');
+  const pages = await grantedPages(c, base, token, 'id,name,username,access_token,picture.type(large){url}');
   const accounts = [];
   let withoutRights = 0;
-  for (const p of Array.isArray(pages.json.data) ? pages.json.data : []) {
+  for (const p of pages) {
     if (!p || !p.id || !p.access_token) continue;
     // `tasks` is the person's role on that Page; without CREATE_CONTENT (or a full admin) a post is refused with (#200).
     if (Array.isArray(p.tasks) && p.tasks.length && !p.tasks.includes('CREATE_CONTENT')) { withoutRights += 1; continue; }
@@ -302,11 +323,9 @@ async function facebookExchange(c, code, redirectUri) {
   const first = await facebookCodeToken(c, code, redirectUri);
   if (await clientBusinessId(first.base, first.token)) return unifiedInstagramAccounts(first.base, first.token, first.expiresIn);
   const { base, token: userToken } = await facebookUserToken(c, code, redirectUri, first);
-  const fields = 'id,name,access_token,instagram_business_account{id,username,name,profile_picture_url}';
-  const pages = await http(`${base}/me/accounts?${new URLSearchParams({ fields, limit: '100' }).toString()}`, { headers: { authorization: `Bearer ${userToken}`, accept: 'application/json' } });
-  if (!pages.ok) throw refused(pages, 'Reading the Facebook Pages');
+  const pages = await grantedPages(c, base, userToken, 'id,name,access_token,instagram_business_account{id,username,name,profile_picture_url}');
   const accounts = [];
-  for (const p of Array.isArray(pages.json.data) ? pages.json.data : []) {
+  for (const p of pages) {
     const ig = p && p.instagram_business_account;
     if (!ig || !ig.id || !p.access_token) continue;
     accounts.push({
