@@ -30,7 +30,7 @@ function sanitizeOffers(list) {
 function createSocialHandlers(ctx) {
   const {
     getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows,
-    requirePermission, ensureProfileSession, openUrlInSession, openExternal, planLimitError, tenantConfig,
+    requirePermission, ensureProfileSession, openUrlInSession, openExternal, planLimitError, tenantConfig, focusApp = () => {},
     fetchOffers, newPkce, newState, startLoopback,
     // The connect service and in-app purchase of the add-on (all optional: a build without them shows "coming soon").
     licenseClient = null, ensureBackendInstall = null, refreshBackendLease = null, getBackendEntitlement = null, listPaymentMethods = null, requirePurchaser = async () => {},
@@ -196,9 +196,10 @@ function createSocialHandlers(ctx) {
     addonMethods, addonBuy, addonPoll,
     offers: async () => ({ offers: sanitizeOffers(await fetchOffers()) }),
     accountsList: gated(async () => ({ accounts: await service.list() })),
-    connect: gated(async (p) => ({ account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }), { manage: true }),
+    // When the platform page is done (connected or not), the SoftGlaze window comes back to the front.
+    connect: gated(async (p) => { try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { manage: true }),
     connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { manage: true }),
-    reconnect: gated(async (p) => ({ account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }), { manage: true }),
+    reconnect: gated(async (p) => { try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { manage: true }),
     disconnect: gated(async (p) => service.disconnect({ id: idOf(p) }), { manage: true }),
     credentialsGet: gated(async () => ({ ...(await credentials.view()), ...(await connectView()) })),
     credentialsSet: gated(async (p) => {

@@ -49,9 +49,10 @@ function connectMode(platform, status) {
   if (info.direct) return { kind: 'direct' };
   if (!info.relay) return { kind: 'soon' };
   const av = status.relayAvailable;
-  if (!av) return { kind: 'relay', variants: platform === 'instagram' ? ['facebook', 'instagram'] : [null] };
+  if (!av) return { kind: 'relay', variants: platform === 'instagram' ? ['instagram', 'facebook'] : [null] };
   if (platform === 'instagram') {
-    const variants = ['facebook', 'instagram'].filter((v) => av.instagram && av.instagram[v]);
+    // Instagram Login first: the person signs in with Instagram directly. Through a Facebook Page only when that is all there is.
+    const variants = ['instagram', 'facebook'].filter((v) => av.instagram && av.instagram[v]);
     return variants.length ? { kind: 'relay', variants } : { kind: 'notSetUp' };
   }
   return av[platform] ? { kind: 'relay', variants: [null] } : { kind: 'notSetUp' };

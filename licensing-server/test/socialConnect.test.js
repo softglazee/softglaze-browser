@@ -184,8 +184,8 @@ test('TikTok refresh with the secret; a dead refresh token is a 400 with the pla
   assert.equal((await call('POST', '/v1/social/refresh', { body: { ...body, ...other } })).status, 403);
 });
 
-test('Instagram via Facebook Login for Business (default): Page token, no expiry, the Page with an IG account', async () => {
-  const { r, k } = await begin('instagram');
+test('Instagram via Facebook Login for Business: Page token, no expiry, the Page with an IG account', async () => {
+  const { r, k } = await begin('instagram', { variant: 'facebook' });
   assert.equal(r.json.variant, 'facebook');
   const u = new URL(r.json.authUrl);
   assert.equal(`${u.origin}${u.pathname}`, 'https://www.facebook.com/v27.0/dialog/oauth');
@@ -225,7 +225,7 @@ test('Instagram via Instagram Login: short to long-lived exchange with the secre
 
 test('Instagram: a Facebook login with no linked Instagram account says so', async () => {
   respond = (u) => (u.host === 'graph.facebook.com' && u.pathname.endsWith('/me/accounts') ? json(200, { data: [{ id: 'p1', name: 'x', access_token: 't' }] }) : null);
-  const { r } = await begin('instagram');
+  const { r } = await begin('instagram', { variant: 'facebook' });
   const back = loc(await comeBack('instagram', r.json.authUrl));
   respond = null;
   assert.equal(back.searchParams.get('error'), 'no_instagram_account');
@@ -241,7 +241,7 @@ test('Instagram, Unified Login: a system-user token reads the shared Instagram a
   };
   try {
     seen.length = 0;
-    const { r, k } = await begin('instagram');
+    const { r, k } = await begin('instagram', { variant: 'facebook' });
     const handoff = loc(await comeBack('instagram', r.json.authUrl)).searchParams.get('code');
     const ok = await claim(handoff, k.verifier);
     assert.equal(ok.status, 200, ok.text);
@@ -251,7 +251,7 @@ test('Instagram, Unified Login: a system-user token reads the shared Instagram a
     assert.ok(!seen.some((x) => x.url.includes('/me/accounts?') && x.url.includes('SUAT')), 'no Page lookup with a system-user token');
     // nothing shared -> its own error
     respond = ((prev) => (u) => (u.host === 'graph.facebook.com' && u.pathname.endsWith('/me/assigned_instagram_accounts') ? json(200, { data: [] }) : prev(u)))(respond);
-    const p2 = await begin('instagram');
+    const p2 = await begin('instagram', { variant: 'facebook' });
     assert.equal(loc(await comeBack('instagram', p2.r.json.authUrl)).searchParams.get('error'), 'no_instagram_account');
   } finally { respond = null; }
 });
@@ -272,7 +272,7 @@ test('Instagram and Facebook Pages: a business-owned Page missing from /me/accou
   };
   try {
     seen.length = 0;
-    const { r, k } = await begin('instagram');
+    const { r, k } = await begin('instagram', { variant: 'facebook' });
     const ok = await claim(loc(await comeBack('instagram', r.json.authUrl)).searchParams.get('code'), k.verifier);
     assert.equal(ok.status, 200, ok.text);
     assert.deepEqual(ok.json.accounts.map((a) => [a.externalId, a.handle, a.accessToken, a.kind]), [['17841411951652982', '@icompiles', 'PAGE_T', 'page']]);
@@ -284,6 +284,19 @@ test('Instagram and Facebook Pages: a business-owned Page missing from /me/accou
     assert.equal(ok2.status, 200, ok2.text);
     assert.deepEqual(ok2.json.accounts.map((a) => [a.externalId, a.handle, a.accessToken, a.kind]), [['103872068895748', '@softglaze', 'PAGE_T', 'page']]);
   } finally { respond = null; }
+});
+
+test('Instagram: with both apps set up, the default is Instagram Login (sign in with Instagram, no Page); Facebook only when asked', async () => {
+  let u = new URL((await begin('instagram')).r.json.authUrl);
+  assert.equal(`${u.origin}${u.pathname}`, 'https://www.instagram.com/oauth/authorize');
+  u = new URL((await begin('instagram', { variant: 'facebook' })).r.json.authUrl);
+  assert.equal(u.host, 'www.facebook.com');
+  const saved = [process.env.SOCIAL_INSTAGRAM_APP_ID, process.env.SOCIAL_INSTAGRAM_APP_SECRET];
+  try {
+    delete process.env.SOCIAL_INSTAGRAM_APP_ID; delete process.env.SOCIAL_INSTAGRAM_APP_SECRET;
+    u = new URL((await begin('instagram')).r.json.authUrl);
+    assert.equal(u.host, 'www.facebook.com', 'only the Facebook Login app set up: that one');
+  } finally { process.env.SOCIAL_INSTAGRAM_APP_ID = saved[0]; process.env.SOCIAL_INSTAGRAM_APP_SECRET = saved[1]; }
 });
 
 test('LinkedIn: member account by default, Company Pages only when the tenant config turns them on', async () => {
@@ -400,7 +413,7 @@ test('Facebook Pages: Page permissions, every Page the person may post to become
 test('Unified login: a configuration id replaces the scope list for Instagram and Facebook Pages', async () => {
   try {
     process.env.SOCIAL_FACEBOOK_CONFIG_ID = '2378798336218338';
-    const { r } = await begin('instagram');
+    const { r } = await begin('instagram', { variant: 'facebook' });
     let u = new URL(r.json.authUrl);
     assert.equal(`${u.origin}${u.pathname}`, 'https://www.facebook.com/v27.0/dialog/oauth');
     assert.equal(u.searchParams.get('config_id'), '2378798336218338');
@@ -419,7 +432,7 @@ test('Unified login: a configuration id replaces the scope list for Instagram an
     assert.equal(u.searchParams.get('config_id'), '9990001112223');
     process.env.SOCIAL_FACEBOOK_CONFIG_ID = 'not-a-number';
     delete process.env.SOCIAL_FACEBOOK_PAGES_CONFIG_ID;
-    u = new URL((await begin('instagram')).r.json.authUrl);
+    u = new URL((await begin('instagram', { variant: 'facebook' })).r.json.authUrl);
     assert.equal(u.searchParams.get('config_id'), null, 'a malformed id is not sent');
     assert.ok(u.searchParams.get('scope'));
   } finally {
