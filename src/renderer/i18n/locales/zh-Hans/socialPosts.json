@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "同时显示在个人主页网格中",
-      "coverNote": "Instagram 使用视频中的一帧作为封面。无法从这台电脑发送封面图片。"
+      "coverNote": "Instagram 使用视频中的一帧作为封面。无法从这台电脑发送封面图片。",
+      "trialReel": "作为试播 Reels 发布",
+      "trialReelHint": "Instagram 会先向未关注你的人展示，且不会出现在你的主页网格中。",
+      "trialAutoShare": "表现好时分享给粉丝",
+      "aiGenerated": "使用 AI 制作（添加 Instagram 的 AI 信息标签）",
+      "paidPartnership": "付费合作标签",
+      "paidPartnershipHint": "仅适用于通过 Facebook 连接的账号。"
     },
     "tiktok": {
       "posting": "正在发布到 TikTok 账号 {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "帖子已发布。对于私密帖子或仍在审核中的帖子，TikTok 不提供公开链接。",
     "LINK_SCOPE": "帖子已发布，但无法读取链接。请重新连接账号以允许读取。",
     "COVER_NOT_SUPPORTED": "LinkedIn 不接受从这里发送封面图片。",
-    "THUMBNAIL_FAILED": "帖子已发布，但未能设置缩略图。"
+    "THUMBNAIL_FAILED": "帖子已发布，但未能设置缩略图。",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram 未添加付费合作标签：此账号未通过 Facebook 连接。"
   },
   "library": {
     "totals": {

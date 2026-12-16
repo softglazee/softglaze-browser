@@ -44,7 +44,17 @@ const OPTION_SCHEMAS = Object.freeze({
   facebook: { privacy: null, fields: [] },
   instagram: {
     privacy: null,
-    fields: [{ key: 'shareToFeed', kind: 'toggle', default: true }, { key: 'coverFrameMs', kind: 'number', default: null }]
+    // aiGenerated -> is_ai_generated (the "AI info" label), trialReel -> trial_params (shown to non-followers first;
+    // trialAutoShare lets Instagram share it with followers when it does well), paidPartnership -> is_paid_partnership
+    // (Facebook Login and Unified Login only; graph.instagram.com refuses it). Instagram changelog, checked 16 Dec 2026.
+    fields: [
+      { key: 'shareToFeed', kind: 'toggle', default: true },
+      { key: 'coverFrameMs', kind: 'number', default: null },
+      { key: 'aiGenerated', kind: 'toggle', default: false },
+      { key: 'trialReel', kind: 'toggle', default: false },
+      { key: 'trialAutoShare', kind: 'toggle', default: false },
+      { key: 'paidPartnership', kind: 'toggle', default: false }
+    ]
   },
   tiktok: {
     privacy: { required: true, default: null, noDefault: true, values: ['PUBLIC_TO_EVERYONE', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'SELF_ONLY'], source: 'creator_info.privacy_level_options' },

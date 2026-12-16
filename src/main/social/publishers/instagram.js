@@ -11,6 +11,8 @@
 //   then both:  GET /<container>?fields=status_code  until FINISHED (EXPIRED / ERROR end it)   -- docs: poll once a minute, at most 5 minutes;
 //               we poll every 30 s for up to 10 minutes because large files take longer
 //               POST /<ig-id>/media_publish  creation_id=<container>  -> { id }      GET /<media-id>?fields=permalink
+// Options: is_ai_generated, trial_params { graduation_strategy MANUAL | SS_PERFORMANCE }, is_paid_partnership (not on
+// graph.instagram.com: the post goes out without it and carries the warning PARTNERSHIP_LABEL_IGNORED).
 // Before anything is sent: GET /<ig-id>/content_publishing_limit?fields=quota_usage,config (100 posts per 24 h).
 // Cover: cover_url needs a public image URL, which a local file does not have, so a chosen image cannot be used; the
 // cover is a frame of the video (thumb_offset, milliseconds). The post still goes out and carries the warning COVER_IMAGE_IGNORED.
@@ -87,6 +89,11 @@ function createInstagramPublisher({ fetch: fetchFn, files = nodeFiles, mediaHost
 
     const params = { media_type: 'REELS', caption: content.text, share_to_feed: o.shareToFeed === false ? 'false' : 'true' };
     if (offset != null && Number.isFinite(offset)) params.thumb_offset = String(Math.max(0, Math.round(offset)));
+    // Labels and trial reels (Instagram changelog: AI info label 22 Jun 2026, partnership label 22 Apr 2026, trial reels
+    // 3 Dec 2025). A trial reel is shown to non-followers only, so it is not put on the profile grid.
+    if (o.aiGenerated === true) params.is_ai_generated = 'true';
+    if (o.trialReel === true) { params.trial_params = JSON.stringify({ graduation_strategy: o.trialAutoShare === true ? 'SS_PERFORMANCE' : 'MANUAL' }); delete params.share_to_feed; }
+    if (o.paidPartnership === true) { if (variant === 'instagram') warnings.push('PARTNERSHIP_LABEL_IGNORED'); else params.is_paid_partnership = 'true'; }
     let hosted = null;
     try {
       let container;

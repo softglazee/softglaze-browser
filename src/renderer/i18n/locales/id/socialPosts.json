@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Tampilkan juga di grid profil",
-      "coverNote": "Instagram memakai satu bingkai video sebagai sampul. Gambar sampul tidak bisa dikirim dari komputer ini."
+      "coverNote": "Instagram memakai satu bingkai video sebagai sampul. Gambar sampul tidak bisa dikirim dari komputer ini.",
+      "trialReel": "Posting sebagai reel uji coba",
+      "trialReelHint": "Instagram menampilkannya dulu kepada orang yang tidak mengikuti Anda, dan tidak muncul di grid profil Anda.",
+      "trialAutoShare": "Bagikan ke pengikut jika performanya bagus",
+      "aiGenerated": "Dibuat dengan AI (menambahkan label info AI Instagram)",
+      "paidPartnership": "Label kemitraan berbayar",
+      "paidPartnershipHint": "Hanya untuk akun yang terhubung melalui Facebook."
     },
     "tiktok": {
       "posting": "Memposting ke akun TikTok {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "Postingan sudah tayang. TikTok tidak memberi tautan publik untuk postingan privat atau yang masih ditinjau.",
     "LINK_SCOPE": "Postingan sudah tayang, tetapi tautannya tidak bisa dibaca. Hubungkan ulang akun untuk mengizinkannya.",
     "COVER_NOT_SUPPORTED": "LinkedIn tidak menerima gambar sampul dari sini.",
-    "THUMBNAIL_FAILED": "Postingan sudah tayang, tetapi gambar mini tidak terpasang."
+    "THUMBNAIL_FAILED": "Postingan sudah tayang, tetapi gambar mini tidak terpasang.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram tidak menambahkan label kemitraan berbayar: akun ini terhubung tanpa Facebook."
   },
   "library": {
     "totals": {

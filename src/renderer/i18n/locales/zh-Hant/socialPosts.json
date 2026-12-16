@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "同時顯示在個人檔案格狀版面中",
-      "coverNote": "Instagram 會使用影片中的一格畫面作為封面。無法從這台電腦傳送封面圖片。"
+      "coverNote": "Instagram 會使用影片中的一格畫面作為封面。無法從這台電腦傳送封面圖片。",
+      "trialReel": "以試播 Reels 發佈",
+      "trialReelHint": "Instagram 會先向沒有追蹤你的人顯示，且不會出現在你的個人檔案格狀版面中。",
+      "trialAutoShare": "表現好時分享給粉絲",
+      "aiGenerated": "使用 AI 製作（加上 Instagram 的 AI 資訊標籤）",
+      "paidPartnership": "付費合作標籤",
+      "paidPartnershipHint": "僅適用於透過 Facebook 連結的帳號。"
     },
     "tiktok": {
       "posting": "正在發佈到 TikTok 帳號 {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "貼文已發布。對於私人貼文或仍在審核中的貼文，TikTok 不提供公開連結。",
     "LINK_SCOPE": "貼文已發布，但無法讀取連結。請重新連接帳號以允許讀取。",
     "COVER_NOT_SUPPORTED": "LinkedIn 不接受從這裡傳送封面圖片。",
-    "THUMBNAIL_FAILED": "貼文已發布，但未能設定縮圖。"
+    "THUMBNAIL_FAILED": "貼文已發布，但未能設定縮圖。",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram 未加上付費合作標籤：此帳號未透過 Facebook 連結。"
   },
   "library": {
     "totals": {

@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Pokaż też w siatce profilu",
-      "coverNote": "Instagram używa klatki z filmu jako okładki. Obrazu okładki nie można wysłać z tego komputera."
+      "coverNote": "Instagram używa klatki z filmu jako okładki. Obrazu okładki nie można wysłać z tego komputera.",
+      "trialReel": "Opublikuj jako próbną rolkę",
+      "trialReelHint": "Instagram najpierw pokazuje ją osobom, które Cię nie obserwują, i nie pojawia się ona w siatce profilu.",
+      "trialAutoShare": "Udostępnij obserwującym, gdy dobrze sobie radzi",
+      "aiGenerated": "Utworzone przez AI (dodaje etykietę informacji o AI na Instagramie)",
+      "paidPartnership": "Etykieta płatnego partnerstwa",
+      "paidPartnershipHint": "Tylko dla kont połączonych przez Facebooka."
     },
     "tiktok": {
       "posting": "Publikowanie na koncie TikTok {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "Post został opublikowany. TikTok nie podaje publicznego linku do postów prywatnych lub będących w weryfikacji.",
     "LINK_SCOPE": "Post został opublikowany, ale nie udało się odczytać linku. Połącz konto ponownie, aby na to zezwolić.",
     "COVER_NOT_SUPPORTED": "LinkedIn nie przyjmuje stąd obrazu okładki.",
-    "THUMBNAIL_FAILED": "Post został opublikowany, ale miniatura nie została ustawiona."
+    "THUMBNAIL_FAILED": "Post został opublikowany, ale miniatura nie została ustawiona.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram nie dodał etykiety płatnego partnerstwa: to konto jest połączone bez Facebooka."
   },
   "library": {
     "totals": {

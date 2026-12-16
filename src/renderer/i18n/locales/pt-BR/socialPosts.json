@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Mostrar também na grade do perfil",
-      "coverNote": "O Instagram usa um quadro do vídeo como capa. Uma imagem de capa não pode ser enviada deste computador."
+      "coverNote": "O Instagram usa um quadro do vídeo como capa. Uma imagem de capa não pode ser enviada deste computador.",
+      "trialReel": "Publicar como reel de teste",
+      "trialReelHint": "O Instagram mostra primeiro para quem não segue você, e ele não aparece na grade do seu perfil.",
+      "trialAutoShare": "Compartilhar com os seguidores quando for bem",
+      "aiGenerated": "Feito com IA (adiciona o rótulo de informações de IA do Instagram)",
+      "paidPartnership": "Rótulo de parceria paga",
+      "paidPartnershipHint": "Somente para contas conectadas pelo Facebook."
     },
     "tiktok": {
       "posting": "Publicando na conta do TikTok {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "A publicação saiu. O TikTok não dá link público para publicações privadas ou em análise.",
     "LINK_SCOPE": "A publicação saiu, mas o link não pôde ser lido. Reconecte a conta para permitir.",
     "COVER_NOT_SUPPORTED": "O LinkedIn não aceita imagem de capa a partir daqui.",
-    "THUMBNAIL_FAILED": "A publicação saiu, mas a miniatura não foi definida."
+    "THUMBNAIL_FAILED": "A publicação saiu, mas a miniatura não foi definida.",
+    "PARTNERSHIP_LABEL_IGNORED": "O Instagram não adicionou o rótulo de parceria paga: esta conta está conectada sem o Facebook."
   },
   "library": {
     "totals": {

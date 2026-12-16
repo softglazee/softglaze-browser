@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Also show it on the profile grid",
-      "coverNote": "Instagram uses a frame of the video as the cover. A cover image cannot be sent from this computer."
+      "coverNote": "Instagram uses a frame of the video as the cover. A cover image cannot be sent from this computer.",
+      "trialReel": "Post as a trial reel",
+      "trialReelHint": "Instagram shows it to people who don't follow you first, and it doesn't appear on your profile grid.",
+      "trialAutoShare": "Share it with followers when it does well",
+      "aiGenerated": "Made with AI (adds Instagram's AI info label)",
+      "paidPartnership": "Paid partnership label",
+      "paidPartnershipHint": "Only for accounts connected through Facebook."
     },
     "tiktok": {
       "posting": "Posting to the TikTok account {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "The post went out. TikTok gives no public link for private posts or posts still in review.",
     "LINK_SCOPE": "The post went out, but the link could not be read. Reconnect the account to allow it.",
     "COVER_NOT_SUPPORTED": "LinkedIn does not take a cover image from here.",
-    "THUMBNAIL_FAILED": "The post went out, but the thumbnail was not set."
+    "THUMBNAIL_FAILED": "The post went out, but the thumbnail was not set.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram did not add the paid partnership label: this account is connected without Facebook."
   },
   "library": {
     "totals": {

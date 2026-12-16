@@ -231,6 +231,31 @@ test('Instagram: a Facebook login with no linked Instagram account says so', asy
   assert.equal(back.searchParams.get('error'), 'no_instagram_account');
 });
 
+test('Instagram, Unified Login: a system-user token reads the shared Instagram accounts and publishes with that token', async () => {
+  respond = (u) => {
+    if (u.host !== 'graph.facebook.com') return null;
+    if (u.pathname.endsWith('/oauth/access_token')) return u.searchParams.get('fb_exchange_token') ? json(500, {}) : json(200, { access_token: 'SUAT', token_type: 'bearer' });
+    if (u.pathname.endsWith('/me') && u.searchParams.get('fields') === 'client_business_id') return json(200, { client_business_id: '9001', id: '42' });
+    if (u.pathname.endsWith('/me/assigned_instagram_accounts')) return json(200, { data: [{ id: '17841', username: 'shop.ig', name: 'Shop', profile_picture_url: 'https://cdn.example/s.jpg' }, { username: 'no id' }] });
+    return null;
+  };
+  try {
+    seen.length = 0;
+    const { r, k } = await begin('instagram');
+    const handoff = loc(await comeBack('instagram', r.json.authUrl)).searchParams.get('code');
+    const ok = await claim(handoff, k.verifier);
+    assert.equal(ok.status, 200, ok.text);
+    assert.deepEqual(ok.json.accounts.map((a) => [a.externalId, a.handle, a.accessToken, a.expiresAt, a.kind]), [['17841', '@shop.ig', 'SUAT', null, 'business']]);
+    assert.deepEqual(ok.json.accounts[0].scopes, ['instagram_basic', 'instagram_content_publish', 'instagram_manage_insights']);
+    assert.ok(!seen.some((x) => x.url.includes('fb_exchange_token')), 'a system-user token is not exchanged for a long-lived user token');
+    assert.ok(!seen.some((x) => x.url.includes('/me/accounts?') && x.url.includes('SUAT')), 'no Page lookup with a system-user token');
+    // nothing shared -> its own error
+    respond = ((prev) => (u) => (u.host === 'graph.facebook.com' && u.pathname.endsWith('/me/assigned_instagram_accounts') ? json(200, { data: [] }) : prev(u)))(respond);
+    const p2 = await begin('instagram');
+    assert.equal(loc(await comeBack('instagram', p2.r.json.authUrl)).searchParams.get('error'), 'no_instagram_account');
+  } finally { respond = null; }
+});
+
 test('LinkedIn: member account by default, Company Pages only when the tenant config turns them on', async () => {
   let { r, k } = await begin('linkedin');
   const u = new URL(r.json.authUrl);

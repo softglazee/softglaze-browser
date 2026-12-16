@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "プロフィールのグリッドにも表示する",
-      "coverNote": "Instagramは動画の1フレームをカバーにします。このパソコンからカバー画像は送れません。"
+      "coverNote": "Instagramは動画の1フレームをカバーにします。このパソコンからカバー画像は送れません。",
+      "trialReel": "トライアルリールとして投稿",
+      "trialReelHint": "Instagram はまずフォロワー以外の人に表示し、プロフィールのグリッドには表示されません。",
+      "trialAutoShare": "反応が良ければフォロワーにも公開する",
+      "aiGenerated": "AI で作成（Instagram の AI 情報ラベルを付けます）",
+      "paidPartnership": "タイアップ投稿ラベル",
+      "paidPartnershipHint": "Facebook 経由で接続したアカウントのみ。"
     },
     "tiktok": {
       "posting": "TikTok アカウント {{name}} に投稿します",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "投稿は公開されました。TikTokは非公開の投稿や審査中の投稿には公開リンクを出しません。",
     "LINK_SCOPE": "投稿は公開されましたが、リンクを読み取れませんでした。許可するにはアカウントをもう一度接続してください。",
     "COVER_NOT_SUPPORTED": "LinkedInはここからカバー画像を受け付けません。",
-    "THUMBNAIL_FAILED": "投稿は公開されましたが、サムネイルは設定されませんでした。"
+    "THUMBNAIL_FAILED": "投稿は公開されましたが、サムネイルは設定されませんでした。",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram はタイアップ投稿ラベルを付けませんでした。このアカウントは Facebook なしで接続されています。"
   },
   "library": {
     "totals": {

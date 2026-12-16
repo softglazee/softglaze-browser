@@ -77,7 +77,13 @@
     },
     "instagram": {
       "feed": "Auch im Profilraster anzeigen",
-      "coverNote": "Instagram nimmt ein Bild aus dem Video als Cover. Ein Coverbild kann von diesem Computer nicht gesendet werden."
+      "coverNote": "Instagram nimmt ein Bild aus dem Video als Cover. Ein Coverbild kann von diesem Computer nicht gesendet werden.",
+      "trialReel": "Als Test-Reel posten",
+      "trialReelHint": "Instagram zeigt es zuerst Personen, die dir nicht folgen, und es erscheint nicht in deinem Profilraster.",
+      "trialAutoShare": "Mit Followern teilen, wenn es gut läuft",
+      "aiGenerated": "Mit KI erstellt (fügt das KI-Info-Label von Instagram hinzu)",
+      "paidPartnership": "Label für bezahlte Partnerschaft",
+      "paidPartnershipHint": "Nur für Konten, die über Facebook verbunden sind."
     },
     "tiktok": {
       "posting": "Posten im TikTok-Konto {{name}}",
@@ -263,7 +269,8 @@
     "NO_PUBLIC_ID": "Der Beitrag ist online. TikTok gibt für private Beiträge oder Beiträge in Prüfung keinen öffentlichen Link.",
     "LINK_SCOPE": "Der Beitrag ist online, aber der Link konnte nicht gelesen werden. Verbinde das Konto neu, um das zu erlauben.",
     "COVER_NOT_SUPPORTED": "LinkedIn übernimmt von hier kein Coverbild.",
-    "THUMBNAIL_FAILED": "Der Beitrag ist online, aber das Vorschaubild wurde nicht gesetzt."
+    "THUMBNAIL_FAILED": "Der Beitrag ist online, aber das Vorschaubild wurde nicht gesetzt.",
+    "PARTNERSHIP_LABEL_IGNORED": "Instagram hat das Label für bezahlte Partnerschaft nicht hinzugefügt: Dieses Konto ist ohne Facebook verbunden."
   },
   "library": {
     "totals": {
