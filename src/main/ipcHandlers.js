@@ -9600,6 +9600,8 @@ async function launchProfileNow(payload) {
     browserSettings.profileEngineMode = perProfileBrowser.engineMode;
     // Stacked windows: this profile's choice (auto follows Settings > Windows) decides if it opens in the deck.
     browserSettings.windowStacked = windowLayout.resolveWindowMode(Boolean(globalSettings.windows && globalSettings.windows.stacked), perProfileBrowser);
+    // What opens first: this profile's own choice (editor Advanced > On startup) or Settings > On Startup.
+    browserSettings.mode = require('./startupMode').resolveStartupMode(globalSettings.onStartup && globalSettings.onStartup.mode, perProfileBrowser);
     const globalExtensionDirs = loadExtensions ? await extensionManager.resolveGlobalExtensionDirs() : [];
 
     undoLauncher = recordSessionLauncher(profile.id, launchedBy);

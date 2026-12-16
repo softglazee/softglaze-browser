@@ -138,10 +138,17 @@ test('Profile editor: Data Sync and the unread browser switches are gated', () =
     // editor's own fields. Proxy tab: the IP checker choice is not even saved.
     "updatePd('advancedExt'", "updatePd('randomFingerprint'", "updatePd('ipChecker'",
     ...['matchTimezone', 'allowChromeSignIn', 'offerTranslate', 'disableDevTools', 'disableExtInstall',
-      'enableVirtualCamera', 'enableMobileSim', 'startupAction', 'onlyOpenWithProxy', 'onlyOpenExtLoaded',
+      'enableVirtualCamera', 'enableMobileSim', 'onlyOpenWithProxy', 'onlyOpenExtLoaded',
       'secureAccess', 'disableVideos', 'disableImagesLimit'].map((k) => `updateNestedPd('browserSettings', '${k}'`)
   ];
   for (const n of needles) assertOnlyInside(PROFILES, n, gates, 'ProfilesPage');
+});
+
+test('Profile editor: the per-profile start page choice works (startupMode.js), so it is on screen ungated', () => {
+  const hits = indexesOf(PROFILES, "updateNestedPd('browserSettings', 'startPage'");
+  assert.equal(hits.length, 1);
+  const gates = gateRanges(PROFILES);
+  assert.ok(!gates.some(([a, b]) => hits[0] > a && hits[0] < b), 'startPage is not behind the gate');
 });
 
 test('Profile editor: "Load SoftGlaze extensions" stays on screen on its own', () => {

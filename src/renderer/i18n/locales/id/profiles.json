@@ -428,7 +428,9 @@
     "searchEngineHint": "Dipakai oleh bilah alamat. Kata yang diketik dicari dengan mesin ini, domain yang diketik dibuka sebagai situs.",
     "engineVersion": "Versi mesin",
     "engineVersionAuto": "Otomatis (disarankan)",
-    "engineVersionHint": "Otomatis memakai mesin terbaru; profil dengan noise canvas aktif memakai 148, karena noise canvas pada 150 membuat halaman macet."
+    "engineVersionHint": "Otomatis memakai mesin terbaru; profil dengan noise canvas aktif memakai 148, karena noise canvas pada 150 membuat halaman macet.",
+    "startupAuto": "Sama seperti Pengaturan (Saat Mulai)",
+    "startupDetection": "Tampilkan halaman awal (pemeriksaan proxy dan sidik jari)"
   },
   "opt": {
     "forward": "Teruskan",

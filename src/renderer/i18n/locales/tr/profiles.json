@@ -434,7 +434,9 @@
     "searchEngineHint": "Adres çubuğu tarafından kullanılır. Yazılan sözcükler bu motorla aranır, yazılan alan adları site olarak açılır.",
     "engineVersion": "Motor sürümü",
     "engineVersionAuto": "Otomatik (önerilen)",
-    "engineVersionHint": "Otomatik en yeni motoru kullanır; canvas gürültüsü açık profiller 148 kullanır, çünkü 150'nin canvas gürültüsü sayfaları dondurur."
+    "engineVersionHint": "Otomatik en yeni motoru kullanır; canvas gürültüsü açık profiller 148 kullanır, çünkü 150'nin canvas gürültüsü sayfaları dondurur.",
+    "startupAuto": "Ayarlar ile aynı (Başlangıçta)",
+    "startupDetection": "Başlangıç sayfasını göster (proxy ve parmak izi kontrolü)"
   },
   "opt": {
     "forward": "Forward",
