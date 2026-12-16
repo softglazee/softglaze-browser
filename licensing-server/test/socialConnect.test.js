@@ -421,12 +421,14 @@ test('Unified login: a configuration id replaces the scope list for Instagram an
     assert.equal(u.searchParams.get('response_type'), 'code');
     assert.equal(u.searchParams.get('scope'), null);
     assert.equal(u.searchParams.get('redirect_uri'), 'https://api.test/v1/social/callback/instagram');
+    assert.equal(u.searchParams.get('prompt'), 'login', 'the Instagram button always offers Continue with Instagram');
     const fb = await installWith('fb-config', ['social-facebook']);
     const k = pkce();
     const start = () => call('POST', '/v1/social/connect/start', { body: { tenantId: 'tenant1', ...fb, platform: 'facebook', codeChallenge: k.challenge, appState: b64(crypto.randomBytes(18)), appRedirect: 'http://127.0.0.1:43996/callback' } });
     u = new URL((await start()).json.authUrl);
     assert.equal(u.searchParams.get('config_id'), '2378798336218338', 'Pages fall back to the Instagram configuration');
     assert.equal(u.searchParams.get('redirect_uri'), 'https://api.test/v1/social/callback/facebook');
+    assert.equal(u.searchParams.get('prompt'), null, 'the Facebook Pages button does not ask Instagram or Facebook');
     process.env.SOCIAL_FACEBOOK_PAGES_CONFIG_ID = '9990001112223';
     u = new URL((await start()).json.authUrl);
     assert.equal(u.searchParams.get('config_id'), '9990001112223');

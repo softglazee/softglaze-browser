@@ -154,8 +154,12 @@ const scopeList = (s, fallback) => (typeof s === 'string' && s ? s.split(/[\s,]+
 // Meta's login dialog. With a configuration id (Facebook Login for Business, "Unified login") the permissions come from the
 // configuration, so config_id replaces scope and override_default_response_type keeps the answer a code, as the
 // dashboard's own login URL does. A malformed id is ignored rather than sent.
-function metaDialogUrl(c, redirectUri, state, configId, scopes) {
+// prompt=login on the Instagram button: with a Unified Login configuration Meta then always offers "Continue with
+// Instagram" next to Facebook (instagram-api-with-unified-login/get-started, step 4), so the person signs in with Instagram
+// directly instead of continuing as whoever is logged in to Facebook.
+function metaDialogUrl(c, redirectUri, state, configId, scopes, { instagramChoice = false } = {}) {
   const q = new URLSearchParams({ client_id: c.id, redirect_uri: redirectUri, state, response_type: 'code' });
+  if (instagramChoice) q.set('prompt', 'login');
   if (/^\d{5,25}$/.test(configId)) { q.set('config_id', configId); q.set('override_default_response_type', 'true'); }
   else q.set('scope', scopes.join(','));
   return `https://www.facebook.com/${graphVersion()}/dialog/oauth?${q.toString()}`;
@@ -170,7 +174,8 @@ function buildAuthUrl({ platform, variant, redirectUri, state }) {
     return `https://www.instagram.com/oauth/authorize?${q.toString()}`;
   }
   if (platform === 'instagram') {
-    return metaDialogUrl(c, redirectUri, state, env('SOCIAL_FACEBOOK_CONFIG_ID'), SCOPES.facebook);
+    const configId = env('SOCIAL_FACEBOOK_CONFIG_ID');
+    return metaDialogUrl(c, redirectUri, state, configId, SCOPES.facebook, { instagramChoice: /^\d{5,25}$/.test(configId) });
   }
   if (platform === 'facebook') {
     return metaDialogUrl(c, redirectUri, state, env('SOCIAL_FACEBOOK_PAGES_CONFIG_ID') || env('SOCIAL_FACEBOOK_CONFIG_ID'), SCOPES.facebookPages);
