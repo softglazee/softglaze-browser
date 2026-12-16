@@ -315,4 +315,4 @@ async function accountLicencesFor(db, tenantId, install, now = Date.now(), limit
   return recent.some((i) => i.id === install.id) ? rows : [];
 }
 
-module.exports = { accountLicencesFor, ACCOUNT_SOURCE, accountLicenceWhere, pickLeaseLicence, grantMonths, flagLifetimeConflict, claimPendingPayment, provisionFromPaymentRef, setSubscriptionPeriod, cancelSubscription, revokeForRefund };
+module.exports = { liveDesktopInstallIds, accountLicencesFor, ACCOUNT_SOURCE, accountLicenceWhere, pickLeaseLicence, grantMonths, flagLifetimeConflict, claimPendingPayment, provisionFromPaymentRef, setSubscriptionPeriod, cancelSubscription, revokeForRefund };

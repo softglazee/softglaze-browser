@@ -7,7 +7,7 @@ const prisma = require('../../db');
 const asyncHandler = require('../../middleware/asyncHandler');
 const { fail, invalid, notFound } = require('../http');
 const { audit } = require('../audit');
-const { validateAddon, invalidatePublicAddons, grantAddonTerm, cleanPlatforms } = require('../../addons/service');
+const { validateAddon, invalidatePublicAddons, grantAddonTerm, cleanPlatforms, accountGrantId } = require('../../addons/service');
 
 const router = express.Router();
 const where = (req, key) => ({ tenantId_key: { tenantId: req.tenant.id, key } });
@@ -19,7 +19,8 @@ router.get('/', asyncHandler(async (req, res) => {
 
 // ---- Complimentary grants: give an install an add-on without a payment (staff, testers, partners) ----
 // POST   /grants { installId, addonKey (any add-on key, e.g. social-tiktok or social-bundle), months (1-120), note? } -> 201 { grant }; the term stacks on a live grant of the same add-on
-// GET    /grants?installId=<id>                                 -> { items: [grant] } (newest first)
+// POST   /grants { customerId, addonKey, months, note? }       -> an ACCOUNT add-on: on every PC signed in to that account
+// GET    /grants?installId=<id> | ?customerId=<id>             -> { items: [grant] } (newest first)
 // DELETE /grants/:id                                            -> { grant } (ended now; the lease drops it at its next renewal)
 // Must come before /:key. providerRef = "admin:<note>" marks it as complimentary (payments set a payment reference).
 const publicGrant = (g) => ({
@@ -31,23 +32,34 @@ const publicGrant = (g) => ({
 router.post('/grants', asyncHandler(async (req, res) => {
   const b = req.body || {};
   const errors = {};
-  if (typeof b.installId !== 'string' || !b.installId.trim() || b.installId.length > 64) errors.installId = 'required, an install id';
+  // customerId instead of installId: an account add-on, on every PC signed in to that account (addons/service.js).
+  const byAccount = typeof b.customerId === 'string' && b.customerId.trim() && b.installId === undefined;
+  if (!byAccount && (typeof b.installId !== 'string' || !b.installId.trim() || b.installId.length > 64)) errors.installId = 'required, an install id (or customerId for an account add-on)';
+  if (byAccount && b.customerId.length > 64) errors.customerId = 'a customer id';
   if (typeof b.addonKey !== 'string' || !b.addonKey) errors.addonKey = 'required, an add-on key';
   if (!Number.isInteger(b.months) || b.months < 1 || b.months > 120) errors.months = 'integer 1-120';
   if (b.note !== undefined && b.note !== null && (typeof b.note !== 'string' || b.note.length > 120)) errors.note = 'string, at most 120 characters';
   if (Object.keys(errors).length) return invalid(res, errors);
-  const install = await prisma.install.findUnique({ where: { id: b.installId.trim() } });
-  if (!install || install.tenantId !== req.tenant.id) return notFound(res, 'Install');
+  let ownerId;
+  if (byAccount) {
+    const customer = await prisma.customer.findUnique({ where: { id: b.customerId.trim() } });
+    if (!customer || customer.tenantId !== req.tenant.id) return notFound(res, 'Customer');
+    ownerId = accountGrantId(customer.id);
+  } else {
+    const install = await prisma.install.findUnique({ where: { id: b.installId.trim() } });
+    if (!install || install.tenantId !== req.tenant.id) return notFound(res, 'Install');
+    ownerId = install.id;
+  }
   const addon = await prisma.addon.findUnique({ where: where(req, b.addonKey) });
   if (!addon) return notFound(res, 'Add-on');
   const note = typeof b.note === 'string' ? b.note.trim() : '';
-  const grant = await grantAddonTerm(req.tenant.id, { installId: install.id, addon: { ...addon, months: b.months }, providerRef: `admin:${note}` }, prisma);
-  await audit(prisma, req, 'addon.grant', { targetType: 'addon_grant', targetId: grant.id, detail: { installId: install.id, addonKey: addon.key, months: b.months, note } });
+  const grant = await grantAddonTerm(req.tenant.id, { installId: ownerId, addon: { ...addon, months: b.months }, providerRef: `admin:${note}` }, prisma);
+  await audit(prisma, req, 'addon.grant', { targetType: 'addon_grant', targetId: grant.id, detail: { installId: ownerId, addonKey: addon.key, months: b.months, note } });
   res.status(201).json({ grant: publicGrant(grant) });
 }));
 
 router.get('/grants', asyncHandler(async (req, res) => {
-  const installId = typeof req.query.installId === 'string' ? req.query.installId.trim() : '';
+  const installId = typeof req.query.customerId === 'string' && req.query.customerId.trim() ? accountGrantId(req.query.customerId.trim()) : (typeof req.query.installId === 'string' ? req.query.installId.trim() : '');
   if (!installId || installId.length > 64) return invalid(res, { installId: 'required' });
   const rows = await prisma.addonGrant.findMany({ where: { tenantId: req.tenant.id, installId } });
   rows.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
