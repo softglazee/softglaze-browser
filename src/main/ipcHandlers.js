@@ -385,6 +385,7 @@ const CHANNELS = Object.freeze({
   SOCIAL_LIBRARY_HISTORY: 'social:library-history',
   SOCIAL_LIBRARY_EDIT: 'social:library-edit',
   SOCIAL_LIBRARY_DELETE: 'social:library-delete',
+  SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
   PARTNER_DEALS_LIST: 'partner-deals:list',
@@ -18999,6 +19000,7 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_LIBRARY_HISTORY, socialPosts.handlers.libraryHistory);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_EDIT, socialPosts.handlers.libraryEdit);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_DELETE, socialPosts.handlers.libraryDelete);
+  registerHandler(CHANNELS.SOCIAL_TIKTOK_CREATOR, socialPosts.handlers.tiktokCreator);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, socialPosts.handlers.librarySettingsGet);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, socialPosts.handlers.librarySettingsSet);
   socialBackgroundReady = socialPosts.applyBackgroundAtStart().catch(() => null);

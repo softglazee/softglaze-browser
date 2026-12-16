@@ -157,6 +157,15 @@ function createPostHandlers(ctx) {
         return { ok: false, code: (e && e.code) || 'EDIT_FAILED', message: String((e && e.message) || e).slice(0, 300) };
       }
     }),
+    // The latest TikTok creator info for the composer (nickname, allowed privacy levels, interactions, max length).
+    tiktokCreator: gated(async (p) => {
+      const account = (await accounts.list()).find((a) => a.id === Number(p.accountId));
+      if (!account || account.platform !== 'tiktok') return { ok: false, code: 'ACCOUNT_GONE' };
+      try { return { ok: true, creator: await publishers.tiktok.creatorInfo(account, { getAccessToken: (id) => accounts.getAccessToken(id) }) }; } catch (e) {
+        if (e && e.auth) { try { await accounts.markNeedsReconnect(account.id); } catch (_) { /* best effort */ } }
+        return { ok: false, code: (e && e.code) || 'CREATOR_INFO_FAILED', message: String((e && e.message) || e).slice(0, 300) };
+      }
+    }),
     libraryDelete: gated(async (p) => {
       try { return { ok: true, ...(await library.remove({ targetId: Number(p.targetId) })) }; } catch (e) {
         return { ok: false, code: (e && e.code) || 'DELETE_FAILED', message: String((e && e.message) || e).slice(0, 300) };

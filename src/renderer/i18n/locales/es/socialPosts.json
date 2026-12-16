@@ -96,10 +96,21 @@
       "commercialHint": "Actívalo si te pagan o promocionas tu propio negocio.",
       "yourBrand": "Tu propia marca",
       "brandedContent": "La marca de un tercero (contenido de marca)",
-      "music": "Acepto la Confirmación de uso de música de TikTok.",
+      "music": "Al publicar, aceptas la Confirmación de uso de música de TikTok.",
       "preview": "Vista previa del texto de TikTok",
       "previewEmpty": "Aún no hay nada que mostrar.",
-      "aiGenerated": "Este vídeo está generado por IA (TikTok añade una etiqueta)"
+      "aiGenerated": "Este vídeo está generado por IA (TikTok añade una etiqueta)",
+      "loadingCreator": "Leyendo la configuración actual de la cuenta de TikTok…",
+      "creatorFailed": "No se pudo leer la configuración de la cuenta de TikTok ({{reason}}). Vuelve a conectar la cuenta si sigue pasando.",
+      "cannotPostNow": "Esta cuenta de TikTok no puede publicar más ahora. Inténtalo más tarde.",
+      "tooLong": "Esta cuenta de TikTok puede publicar videos de hasta {{max}} segundos. Este video dura {{length}} segundos.",
+      "brandedNoPrivate": "El contenido de marca no puede tener visibilidad privada.",
+      "offInAccount": "Desactivado en la configuración de esta cuenta de TikTok",
+      "chooseCommercial": "Debes indicar si tu contenido te promociona a ti, a un tercero o a ambos.",
+      "labelPaid": "Tu video se etiquetará como 'Colaboración pagada'",
+      "labelPromotional": "Tu video se etiquetará como 'Contenido promocional'",
+      "musicBranded": "Al publicar, aceptas la Política de contenido de marca y la Confirmación de uso de música de TikTok.",
+      "processing": "Después de publicar, el video puede tardar unos minutos en procesarse y aparecer en tu perfil de TikTok."
     },
     "when": {
       "title": "Cuándo",

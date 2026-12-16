@@ -365,6 +365,7 @@ export const softglazeApi = {
     libraryHistory: (payload) => socialCall((m) => m.libraryHistory(payload)),
     editPublished: (payload) => socialCall((m) => m.editPublished(payload)),
     deletePublished: (payload) => socialCall((m) => m.deletePublished(payload)),
+    tiktokCreator: (payload) => socialCall((m) => m.tiktokCreator(payload)),
     getLibrarySettings: (payload) => socialCall((m) => m.getLibrarySettings(payload)),
     setLibrarySettings: (payload) => socialCall((m) => m.setLibrarySettings(payload)),
     onPostEvent: (callback) => {

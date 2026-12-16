@@ -96,10 +96,21 @@
       "commercialHint": "如果你获得报酬或推广自己的业务，请开启。",
       "yourBrand": "你自己的品牌",
       "brandedContent": "第三方品牌（品牌内容）",
-      "music": "我同意 TikTok 的音乐使用确认。",
+      "music": "发布即表示你同意 TikTok 的音乐使用确认。",
       "preview": "TikTok 文字预览",
       "previewEmpty": "暂无可显示的内容。",
-      "aiGenerated": "此视频由 AI 生成（TikTok 会添加标签）"
+      "aiGenerated": "此视频由 AI 生成（TikTok 会添加标签）",
+      "loadingCreator": "正在读取 TikTok 账号的当前设置…",
+      "creatorFailed": "无法读取 TikTok 账号的设置（{{reason}}）。如果持续出现，请重新连接账号。",
+      "cannotPostNow": "此 TikTok 账号目前无法再发布。请稍后再试。",
+      "tooLong": "此 TikTok 账号可发布最长 {{max}} 秒的视频。此视频为 {{length}} 秒。",
+      "brandedNoPrivate": "品牌内容的可见范围不能设为私密。",
+      "offInAccount": "已在此 TikTok 账号的设置中关闭",
+      "chooseCommercial": "你需要说明内容是在推广你自己、第三方，还是两者。",
+      "labelPaid": "你的视频将被标记为“付费合作”",
+      "labelPromotional": "你的视频将被标记为“推广内容”",
+      "musicBranded": "发布即表示你同意 TikTok 的品牌内容政策和音乐使用确认。",
+      "processing": "发布后，视频可能需要几分钟处理才会显示在你的 TikTok 主页上。"
     },
     "when": {
       "title": "时间",

@@ -96,10 +96,21 @@
       "commercialHint": "Aktifkan jika Anda dibayar atau mempromosikan bisnis Anda sendiri.",
       "yourBrand": "Merek Anda sendiri",
       "brandedContent": "Merek pihak ketiga (konten bermerek)",
-      "music": "Saya menyetujui Konfirmasi Penggunaan Musik TikTok.",
+      "music": "Dengan memposting, Anda menyetujui Konfirmasi Penggunaan Musik TikTok.",
       "preview": "Pratinjau teks TikTok",
       "previewEmpty": "Belum ada yang ditampilkan.",
-      "aiGenerated": "Video ini dibuat oleh AI (TikTok menambahkan label)"
+      "aiGenerated": "Video ini dibuat oleh AI (TikTok menambahkan label)",
+      "loadingCreator": "Membaca pengaturan terbaru akun TikTok…",
+      "creatorFailed": "Pengaturan akun TikTok tidak dapat dibaca ({{reason}}). Hubungkan ulang akun jika ini terus terjadi.",
+      "cannotPostNow": "Akun TikTok ini tidak dapat memposting lagi saat ini. Coba lagi nanti.",
+      "tooLong": "Akun TikTok ini dapat memposting video hingga {{max}} detik. Video ini berdurasi {{length}} detik.",
+      "brandedNoPrivate": "Visibilitas konten bermerek tidak dapat diatur ke pribadi.",
+      "offInAccount": "Dimatikan di pengaturan akun TikTok ini",
+      "chooseCommercial": "Anda perlu menunjukkan apakah konten Anda mempromosikan diri sendiri, pihak ketiga, atau keduanya.",
+      "labelPaid": "Video Anda akan diberi label 'Kemitraan berbayar'",
+      "labelPromotional": "Video Anda akan diberi label 'Konten promosi'",
+      "musicBranded": "Dengan memposting, Anda menyetujui Kebijakan Konten Bermerek dan Konfirmasi Penggunaan Musik TikTok.",
+      "processing": "Setelah dipublikasikan, video mungkin perlu beberapa menit untuk diproses dan muncul di profil TikTok Anda."
     },
     "when": {
       "title": "Kapan",

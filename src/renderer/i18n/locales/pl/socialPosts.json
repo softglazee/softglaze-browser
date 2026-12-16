@@ -96,10 +96,21 @@
       "commercialHint": "Włącz, jeśli dostajesz zapłatę lub promujesz własną firmę.",
       "yourBrand": "Twoja własna marka",
       "brandedContent": "Marka osoby trzeciej (treści marki)",
-      "music": "Zgadzam się na Potwierdzenie użycia muzyki TikTok.",
+      "music": "Publikując, akceptujesz Potwierdzenie użycia muzyki TikTok.",
       "preview": "Podgląd tekstu TikTok",
       "previewEmpty": "Na razie nic do pokazania.",
-      "aiGenerated": "Ten film jest wygenerowany przez AI (TikTok dodaje oznaczenie)"
+      "aiGenerated": "Ten film jest wygenerowany przez AI (TikTok dodaje oznaczenie)",
+      "loadingCreator": "Odczytywanie bieżących ustawień konta TikTok…",
+      "creatorFailed": "Nie udało się odczytać ustawień konta TikTok ({{reason}}). Połącz konto ponownie, jeśli to się powtarza.",
+      "cannotPostNow": "To konto TikTok nie może teraz publikować więcej. Spróbuj później.",
+      "tooLong": "To konto TikTok może publikować filmy do {{max}} sekund. Ten film ma {{length}} sekund.",
+      "brandedNoPrivate": "Treści sponsorowanych nie można ustawić jako prywatnych.",
+      "offInAccount": "Wyłączone w ustawieniach tego konta TikTok",
+      "chooseCommercial": "Musisz wskazać, czy treść promuje ciebie, stronę trzecią, czy jedno i drugie.",
+      "labelPaid": "Twój film zostanie oznaczony jako 'Płatne partnerstwo'",
+      "labelPromotional": "Twój film zostanie oznaczony jako 'Treść promocyjna'",
+      "musicBranded": "Publikując, akceptujesz Zasady dotyczące treści sponsorowanych i Potwierdzenie użycia muzyki TikTok.",
+      "processing": "Po opublikowaniu przetworzenie filmu i jego pojawienie się na profilu TikTok może potrwać kilka minut."
     },
     "when": {
       "title": "Kiedy",

@@ -96,10 +96,21 @@
       "commercialHint": "Ücret alıyorsanız veya kendi işinizi tanıtıyorsanız açın.",
       "yourBrand": "Kendi markanız",
       "brandedContent": "Üçüncü tarafın markası (markalı içerik)",
-      "music": "TikTok'un Müzik Kullanımı Onayı'nı kabul ediyorum.",
+      "music": "Paylaşarak TikTok'un Müzik Kullanım Onayını kabul etmiş olursunuz.",
       "preview": "TikTok metninin önizlemesi",
       "previewEmpty": "Henüz gösterilecek bir şey yok.",
-      "aiGenerated": "Bu video yapay zekâ ile üretildi (TikTok etiket ekler)"
+      "aiGenerated": "Bu video yapay zekâ ile üretildi (TikTok etiket ekler)",
+      "loadingCreator": "TikTok hesabının güncel ayarları okunuyor…",
+      "creatorFailed": "TikTok hesabının ayarları okunamadı ({{reason}}). Bu sürerse hesabı yeniden bağlayın.",
+      "cannotPostNow": "Bu TikTok hesabı şu anda daha fazla paylaşım yapamaz. Daha sonra tekrar deneyin.",
+      "tooLong": "Bu TikTok hesabı en fazla {{max}} saniyelik video paylaşabilir. Bu video {{length}} saniye.",
+      "brandedNoPrivate": "Markalı içeriğin görünürlüğü gizli yapılamaz.",
+      "offInAccount": "Bu TikTok hesabının ayarlarında kapalı",
+      "chooseCommercial": "İçeriğinizin sizi, üçüncü bir tarafı veya her ikisini tanıtıp tanıtmadığını belirtmelisiniz.",
+      "labelPaid": "Videonuz 'Ücretli ortaklık' olarak etiketlenecek",
+      "labelPromotional": "Videonuz 'Tanıtım içeriği' olarak etiketlenecek",
+      "musicBranded": "Paylaşarak TikTok'un Markalı İçerik Politikasını ve Müzik Kullanım Onayını kabul etmiş olursunuz.",
+      "processing": "Yayımladıktan sonra videonun işlenmesi ve TikTok profilinizde görünmesi birkaç dakika sürebilir."
     },
     "when": {
       "title": "Ne zaman",

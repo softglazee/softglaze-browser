@@ -96,10 +96,21 @@
       "commercialHint": "Activez cette option si vous êtes payé ou si vous promouvez votre propre activité.",
       "yourBrand": "Votre propre marque",
       "brandedContent": "La marque d'un tiers (contenu de marque)",
-      "music": "J'accepte la Confirmation d'utilisation de la musique de TikTok.",
+      "music": "En publiant, vous acceptez la Confirmation d'utilisation de la musique de TikTok.",
       "preview": "Aperçu du texte TikTok",
       "previewEmpty": "Rien à afficher pour l'instant.",
-      "aiGenerated": "Cette vidéo est générée par IA (TikTok ajoute une mention)"
+      "aiGenerated": "Cette vidéo est générée par IA (TikTok ajoute une mention)",
+      "loadingCreator": "Lecture des réglages actuels du compte TikTok…",
+      "creatorFailed": "Impossible de lire les réglages du compte TikTok ({{reason}}). Reconnectez le compte si cela continue.",
+      "cannotPostNow": "Ce compte TikTok ne peut pas publier davantage pour le moment. Réessayez plus tard.",
+      "tooLong": "Ce compte TikTok peut publier des vidéos de {{max}} secondes maximum. Cette vidéo dure {{length}} secondes.",
+      "brandedNoPrivate": "La visibilité d'un contenu de marque ne peut pas être privée.",
+      "offInAccount": "Désactivé dans les réglages de ce compte TikTok",
+      "chooseCommercial": "Vous devez indiquer si votre contenu fait votre promotion, celle d'un tiers, ou les deux.",
+      "labelPaid": "Votre vidéo sera indiquée comme 'Partenariat rémunéré'",
+      "labelPromotional": "Votre vidéo sera indiquée comme 'Contenu promotionnel'",
+      "musicBranded": "En publiant, vous acceptez la Politique relative au contenu de marque et la Confirmation d'utilisation de la musique de TikTok.",
+      "processing": "Après la publication, le traitement de la vidéo et son affichage sur votre profil TikTok peuvent prendre quelques minutes."
     },
     "when": {
       "title": "Quand",
