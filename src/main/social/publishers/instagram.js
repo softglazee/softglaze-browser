@@ -17,7 +17,7 @@
 // Cover: cover_url needs a public image URL, which a local file does not have, so a chosen image cannot be used; the
 // cover is a frame of the video (thumb_offset, milliseconds). The post still goes out and carries the warning COVER_IMAGE_IGNORED.
 const { resolveContent, validateContent } = require('../posts/rules');
-const { PublishError, networkError, retryAfter } = require('./errors');
+const { PublishError, networkError, retryAfter, graphDetail } = require('./errors');
 const { mimeOf, nodeFiles } = require('./files');
 
 const GRAPH_VERSION = 'v27.0';
@@ -26,7 +26,13 @@ const POLL_EVERY_MS = 30 * 1000;
 const POLL_MAX_MS = 10 * 60 * 1000;
 
 // Graph API error -> PublishError. `e` = the body's error object.
-function graphError(status, e = {}, retryAfterMs = null) {
+function graphError(status, e = {}, retryAfterMs = null, step = null) {
+  const detail = graphDetail({ platform: 'instagram', step, httpStatus: status, error: e });
+  const err = graphErrorCore(status, e, retryAfterMs);
+  err.detail = detail;
+  return err;
+}
+function graphErrorCore(status, e = {}, retryAfterMs = null) {
   const code = Number(e.code);
   const sub = Number(e.error_subcode);
   const msg = String(e.error_user_msg || e.message || '').slice(0, 160);
@@ -41,7 +47,7 @@ function graphError(status, e = {}, retryAfterMs = null) {
 function createInstagramPublisher({ fetch: fetchFn, files = nodeFiles, mediaHost = null, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), now = () => Date.now() } = {}) {
   if (!fetchFn) throw new Error('createInstagramPublisher: fetch is required.');
 
-  async function call(url, init, { uncertainOnNetwork = false } = {}) {
+  async function call(url, init, { uncertainOnNetwork = false, step = null } = {}) {
     let res;
     try { res = await fetchFn(url, init); } catch (_) {
       if (init && init.signal && init.signal.aborted) throw new PublishError('Cancelled.', { code: 'CANCELLED' });
@@ -50,17 +56,17 @@ function createInstagramPublisher({ fetch: fetchFn, files = nodeFiles, mediaHost
     }
     let json = {};
     try { json = await res.json(); } catch (_) { json = {}; }
-    if (res.status < 200 || res.status >= 300 || (json && json.error)) throw graphError(res.status, (json && json.error) || {}, retryAfter(res));
+    if (res.status < 200 || res.status >= 300 || (json && json.error)) throw graphError(res.status, (json && json.error) || {}, retryAfter(res), step);
     return json;
   }
   const form = (token, params) => ({ 'content-type': 'application/x-www-form-urlencoded', body: new URLSearchParams({ ...params, access_token: token }).toString() });
   const post = (url, token, params, signal, opts) => { const f = form(token, params); return call(url, { method: 'POST', signal, headers: { 'content-type': f['content-type'] }, body: f.body }, opts); };
-  const get = (url, token, params, signal) => call(`${url}?${new URLSearchParams({ ...params, access_token: token }).toString()}`, { method: 'GET', signal, headers: { accept: 'application/json' } });
+  const get = (url, token, params, signal, opts) => call(`${url}?${new URLSearchParams({ ...params, access_token: token }).toString()}`, { method: 'GET', signal, headers: { accept: 'application/json' } }, opts);
 
   // Posts left in the 24 h window. Never blocks posting when the answer cannot be read.
   async function checkQuota({ base, igId, token, signal }) {
     let json;
-    try { json = await get(`${base}/${GRAPH_VERSION}/${igId}/content_publishing_limit`, token, { fields: 'quota_usage,config' }, signal); } catch (e) { if (e && (e.auth || e.code === 'CANCELLED')) throw e; return; }
+    try { json = await get(`${base}/${GRAPH_VERSION}/${igId}/content_publishing_limit`, token, { fields: 'quota_usage,config' }, signal, { step: 'quota' }); } catch (e) { if (e && (e.auth || e.code === 'CANCELLED')) throw e; return; }
     const row = Array.isArray(json.data) ? json.data[0] : null;
     const used = Number(row && row.quota_usage);
     const total = Number(row && row.config && row.config.quota_total);
@@ -99,37 +105,37 @@ function createInstagramPublisher({ fetch: fetchFn, files = nodeFiles, mediaHost
       let container;
       if (variant === 'instagram') {
         hosted = await mediaHost.upload({ filePath: post_.videoPath, size, signal, onProgress: (percent) => onProgress({ phase: 'uploading', percent }) });
-        container = (await post(`${base}/${GRAPH_VERSION}/${igId}/media`, token, { ...params, video_url: hosted.url }, signal)).id;
+        container = (await post(`${base}/${GRAPH_VERSION}/${igId}/media`, token, { ...params, video_url: hosted.url }, signal, { step: 'container_create' })).id;
       } else {
-        const created = await post(`${base}/${GRAPH_VERSION}/${igId}/media`, token, { ...params, upload_type: 'resumable' }, signal);
+        const created = await post(`${base}/${GRAPH_VERSION}/${igId}/media`, token, { ...params, upload_type: 'resumable' }, signal, { step: 'container_create' });
         container = created.id;
-        if (!container) throw new PublishError('Instagram did not start the upload.', { code: 'REJECTED' });
+        if (!container) throw new PublishError('Instagram did not start the upload.', { code: 'REJECTED', detail: graphDetail({ step: 'container_create' }) });
         const uri = typeof created.uri === 'string' && /^https:\/\/rupload\.facebook\.com\//.test(created.uri) ? created.uri : `https://rupload.facebook.com/ig-api-upload/${GRAPH_VERSION}/${container}`;
         const up = await call(uri, {
           method: 'POST', signal, duplex: 'half',
           headers: { authorization: `OAuth ${token}`, offset: '0', file_size: String(size), 'content-type': mimeOf(post_.videoPath), 'content-length': String(size) },
           body: files.stream(post_.videoPath)
-        });
-        if (up && up.success === false) throw new PublishError('Instagram did not accept the video.', { code: 'REJECTED' });
+        }, { step: 'upload' });
+        if (up && up.success === false) throw new PublishError('Instagram did not accept the video.', { code: 'REJECTED', detail: graphDetail({ step: 'upload' }) });
       }
-      if (!container) throw new PublishError('Instagram did not return a media container.', { code: 'REJECTED' });
+      if (!container) throw new PublishError('Instagram did not return a media container.', { code: 'REJECTED', detail: graphDetail({ step: 'container_create' }) });
       onProgress({ phase: 'processing', percent: 100 });
 
       const started = now();
       for (;;) {
-        const st = await get(`${base}/${GRAPH_VERSION}/${container}`, token, { fields: 'status_code,status' }, signal);
+        const st = await get(`${base}/${GRAPH_VERSION}/${container}`, token, { fields: 'status_code,status' }, signal, { step: 'status_poll' });
         const code = String(st.status_code || '');
         if (code === 'FINISHED') break;
-        if (code === 'ERROR') throw new PublishError(`Instagram could not process the video${st.status ? ` (${String(st.status).slice(0, 120)})` : ''}.`, { code: 'MEDIA_FAILED' });
-        if (code === 'EXPIRED') throw new PublishError('The Instagram upload expired before it was published.', { code: 'MEDIA_FAILED', retryable: true });
+        if (code === 'ERROR') throw new PublishError(`Instagram could not process the video${st.status ? ` (${String(st.status).slice(0, 120)})` : ''}.`, { code: 'MEDIA_FAILED', detail: graphDetail({ step: 'status_poll', extra: { statusCode: code, status: st.status } }) });
+        if (code === 'EXPIRED') throw new PublishError('The Instagram upload expired before it was published.', { code: 'MEDIA_FAILED', retryable: true, detail: graphDetail({ step: 'status_poll', extra: { statusCode: code, status: st.status } }) });
         if (now() - started > POLL_MAX_MS) throw new PublishError('Instagram is taking too long to process the video.', { code: 'PROCESSING_TIMEOUT' });
         if (signal && signal.aborted) throw new PublishError('Cancelled.', { code: 'CANCELLED' });
         await sleep(POLL_EVERY_MS);
       }
-      const pub = await post(`${base}/${GRAPH_VERSION}/${igId}/media_publish`, token, { creation_id: container }, signal, { uncertainOnNetwork: true });
-      if (!pub.id) throw new PublishError('Instagram did not return the post id.', { code: 'UNCERTAIN' });
+      const pub = await post(`${base}/${GRAPH_VERSION}/${igId}/media_publish`, token, { creation_id: container }, signal, { uncertainOnNetwork: true, step: 'media_publish' });
+      if (!pub.id) throw new PublishError('Instagram did not return the post id.', { code: 'UNCERTAIN', detail: graphDetail({ step: 'media_publish' }) });
       let permalink = null;
-      try { permalink = (await get(`${base}/${GRAPH_VERSION}/${pub.id}`, token, { fields: 'permalink' }, signal)).permalink || null; } catch (_) { warnings.push('PERMALINK_MISSING'); }
+      try { permalink = (await get(`${base}/${GRAPH_VERSION}/${pub.id}`, token, { fields: 'permalink' }, signal, { step: 'permalink' })).permalink || null; } catch (_) { warnings.push('PERMALINK_MISSING'); }
       return { externalId: String(pub.id), permalink, warnings };
     } finally {
       if (hosted) { try { await mediaHost.remove(hosted.id); } catch (_) { /* the server removes it after 24 h anyway */ } }

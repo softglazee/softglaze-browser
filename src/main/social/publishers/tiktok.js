@@ -10,7 +10,7 @@
 // comment/duet/stitch disabled, maximum duration). An app that has not passed TikTok's audit can only post privately
 // (SELF_ONLY): the platform answers unaudited_client_can_only_post_to_private_accounts, mapped to TIKTOK_UNAUDITED.
 const { resolveContent, validateContent } = require('../posts/rules');
-const { PublishError, networkError, retryAfter } = require('./errors');
+const { PublishError, networkError, retryAfter, redact } = require('./errors');
 const { mimeOf, nodeFiles } = require('./files');
 
 const BASE = 'https://open.tiktokapis.com';
@@ -54,7 +54,14 @@ const ERROR_CODES = {
   rate_limit_exceeded: ['RATE_LIMITED', true]
 };
 
-function apiError(status, err = {}, retryAfterMs = null) {
+// TikTok's error object (code, message, log_id) kept on the post record; `step`: init | status_poll | creator_info.
+function apiError(status, err = {}, retryAfterMs = null, step = null) {
+  const e = apiErrorCore(status, err, retryAfterMs);
+  const clip = (v, n) => { const t = redact(v).trim(); return t ? t.slice(0, n) : undefined; };
+  e.detail = Object.fromEntries(Object.entries({ platform: 'tiktok', step: step || undefined, httpStatus: status || undefined, apiCode: clip(err.code, 80), message: clip(err.message, 500), logId: clip(err.log_id, 80) }).filter(([, v]) => v !== undefined));
+  return e;
+}
+function apiErrorCore(status, err = {}, retryAfterMs = null) {
   const key = String(err.code || '');
   const m = ERROR_CODES[key];
   const text = String(err.message || '').slice(0, 120);
@@ -71,7 +78,7 @@ function createTikTokPublisher({ fetch: fetchFn, files = nodeFiles, sleep = (ms)
   const initGate = createGate({ max: 6, perMs: 60000, now, sleep });
   const creatorGate = createGate({ max: 20, perMs: 60000, now, sleep });
 
-  async function api(path, token, body, { signal, gate = null, key = '' } = {}) {
+  async function api(path, token, body, { signal, gate = null, key = '', step = null } = {}) {
     if (gate) await gate(key);
     let res;
     try {
@@ -83,7 +90,7 @@ function createTikTokPublisher({ fetch: fetchFn, files = nodeFiles, sleep = (ms)
     let json = {};
     try { json = await res.json(); } catch (_) { json = {}; }
     const err = json && json.error;
-    if (res.status < 200 || res.status >= 300 || (err && err.code && err.code !== 'ok')) throw apiError(res.status, err || {}, retryAfter(res));
+    if (res.status < 200 || res.status >= 300 || (err && err.code && err.code !== 'ok')) throw apiError(res.status, err || {}, retryAfter(res), step);
     return json.data || {};
   }
 
@@ -153,7 +160,7 @@ function createTikTokPublisher({ fetch: fetchFn, files = nodeFiles, sleep = (ms)
     onProgress({ phase: 'uploading', percent: 0 });
     const init = await api('/v2/post/publish/video/init/', token, {
       post_info: postInfo, source_info: { source: 'FILE_UPLOAD', video_size: size, chunk_size: plan.chunkSize, total_chunk_count: plan.count }
-    }, { signal, gate: initGate, key });
+    }, { signal, gate: initGate, key, step: 'init' });
     if (!init.publish_id || !init.upload_url) throw new PublishError('TikTok did not return an upload address.', { code: 'REJECTED', retryable: true });
     await putChunks({ url: init.upload_url, path: post.videoPath, size, plan, mime, signal, onProgress });
 
@@ -161,13 +168,14 @@ function createTikTokPublisher({ fetch: fetchFn, files = nodeFiles, sleep = (ms)
     const started = now();
     let ids = [];
     for (;;) {
-      const st = await api('/v2/post/publish/status/fetch/', token, { publish_id: init.publish_id }, { signal });
+      const st = await api('/v2/post/publish/status/fetch/', token, { publish_id: init.publish_id }, { signal, step: 'status_poll' });
       if (st.status === 'PUBLISH_COMPLETE') { ids = Array.isArray(st.publicaly_available_post_id) ? st.publicaly_available_post_id : (Array.isArray(st.publicly_available_post_id) ? st.publicly_available_post_id : []); break; }
       if (st.status === 'FAILED') {
         const reason = String(st.fail_reason || 'unknown');
-        if (/^spam_risk/.test(reason)) throw new PublishError(`TikTok blocked the post (${reason}).`, { code: 'TIKTOK_SPAM', status: 200 });
-        if (reason === 'auth_removed') throw new PublishError('TikTok says the account removed access. Connect the account again.', { code: 'AUTH', auth: true });
-        throw new PublishError(`TikTok could not publish the video (${reason.slice(0, 60)}).`, { code: 'MEDIA_FAILED', retryable: /^(internal|video_pull_failed)$/.test(reason) });
+        const detail = { platform: 'tiktok', step: 'status_poll', apiCode: redact(reason).slice(0, 80), message: `publish status ${redact(st.status)}`, ...(init.publish_id ? { logId: String(init.publish_id).slice(0, 80) } : {}) };
+        if (/^spam_risk/.test(reason)) throw new PublishError(`TikTok blocked the post (${reason}).`, { code: 'TIKTOK_SPAM', status: 200, detail });
+        if (reason === 'auth_removed') throw new PublishError('TikTok says the account removed access. Connect the account again.', { code: 'AUTH', auth: true, detail });
+        throw new PublishError(`TikTok could not publish the video (${reason.slice(0, 60)}).`, { code: 'MEDIA_FAILED', retryable: /^(internal|video_pull_failed)$/.test(reason), detail });
       }
       if (now() - started > POLL_MAX_MS) throw new PublishError('TikTok is taking too long to process the video.', { code: 'PROCESSING_TIMEOUT' });
       if (signal && signal.aborted) throw new PublishError('Cancelled.', { code: 'CANCELLED' });

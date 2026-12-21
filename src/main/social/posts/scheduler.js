@@ -14,7 +14,7 @@
 //     closed run when `runMissed` is on and they are less than `missedWindowMs` late, otherwise they are marked
 //     failed (MISSED) so the person can retry them on purpose
 //   - nothing runs while the add-on is off (isActive() false)
-const { PublishError } = require('../publishers/errors');
+const { PublishError, redact, detailJson } = require('../publishers/errors');
 
 const DEFAULTS = Object.freeze({ concurrency: 3, spacingMs: 60 * 1000, runMissed: true, missedWindowMs: 24 * 60 * 60 * 1000 });
 const BACKOFF_MS = Object.freeze([30 * 1000, 2 * 60 * 1000, 10 * 60 * 1000, 30 * 60 * 1000, 2 * 60 * 60 * 1000]);
@@ -98,8 +98,14 @@ function createScheduler(deps) {
     if (next !== post.status) { await store.updatePost(postId, { status: next }); emit({ type: 'post', postId, status: next }); }
   }
 
+  // One log line per failure with the platform's own error fields (tokens redacted), so a failure can be diagnosed later.
+  function logFailure(target, err, outcome) {
+    try { log(`[social] ${target.platform || ''} target ${target.id} ${outcome}: ${redact(err.code)} ${redact(err.message)} ${detailJson(err.detail) || ''}`.trim()); } catch (_) { /* logging never blocks posting */ }
+  }
+
   async function failTarget(target, err) {
-    await store.updateTarget(target.id, { status: 'failed', error: String(err.message || err).slice(0, 500), errorCode: err.code || 'PUBLISH_FAILED', nextAttemptAt: null });
+    logFailure(target, err, 'failed');
+    await store.updateTarget(target.id, { status: 'failed', error: redact(err.message || err).slice(0, 500), errorCode: err.code || 'PUBLISH_FAILED', errorDetail: detailJson(err.detail), nextAttemptAt: null });
     emit({ type: 'target', postId: target.postId, targetId: target.id, status: 'failed', error: err.code || 'PUBLISH_FAILED' });
   }
 
@@ -115,7 +121,7 @@ function createScheduler(deps) {
     running.set(target.id, { accountId, controller });
     lastStart.set(accountId, now());
     const attempts = (target.attempts || 0) + 1;
-    await store.updateTarget(target.id, { status: 'uploading', startedAt: new Date(now()), attempts, error: null, errorCode: null, nextAttemptAt: null });
+    await store.updateTarget(target.id, { status: 'uploading', startedAt: new Date(now()), attempts, error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
     emit({ type: 'target', postId: post.id, targetId: target.id, status: 'uploading', percent: 0, attempts });
     await refreshPost(post.id);
     try {
@@ -136,20 +142,21 @@ function createScheduler(deps) {
       });
       await store.updateTarget(target.id, {
         status: 'published', externalId: result.externalId || null, permalink: result.permalink || null, publishedAt: new Date(now()),
-        error: result.warnings && result.warnings.length ? `warnings: ${result.warnings.join(',')}` : null, errorCode: null
+        error: result.warnings && result.warnings.length ? `warnings: ${result.warnings.join(',')}` : null, errorCode: null, errorDetail: null
       });
       emit({ type: 'target', postId: post.id, targetId: target.id, status: 'published', permalink: result.permalink || null });
     } catch (e) {
       const err = e instanceof PublishError ? e : Object.assign(new PublishError(String(e && e.message || e), { code: (e && e.code) || 'PUBLISH_FAILED', retryable: false, auth: e && e.code === 'SOCIAL_NEEDS_RECONNECT' }), {});
       if (controller.signal.aborted && err.code !== 'AUTH') {
         // Cancelled by the person: back to the queue only if the post still wants it; cancel() already wrote the status.
-        await store.updateTarget(target.id, { status: 'queued', error: null, errorCode: null }).catch(() => {});
+        await store.updateTarget(target.id, { status: 'queued', error: null, errorCode: null, errorDetail: null }).catch(() => {});
       } else if (err.auth) {
         try { await markNeedsReconnect(accountId); } catch (_) { /* best effort */ }
         await failTarget(target, err);
       } else if (err.retryable && attempts < MAX_ATTEMPTS) {
         const at = new Date(now() + backoffMs(attempts, err.retryAfterMs));
-        await store.updateTarget(target.id, { status: 'queued', error: String(err.message).slice(0, 500), errorCode: err.code, nextAttemptAt: at });
+        logFailure(target, err, `will retry (try ${attempts})`);
+        await store.updateTarget(target.id, { status: 'queued', error: redact(err.message).slice(0, 500), errorCode: err.code, errorDetail: detailJson(err.detail), nextAttemptAt: at });
         emit({ type: 'target', postId: post.id, targetId: target.id, status: 'queued', retryAt: at.toISOString(), error: err.code });
       } else {
         await failTarget(target, err);

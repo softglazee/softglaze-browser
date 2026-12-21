@@ -177,7 +177,33 @@
     "open": "Mở",
     "copyLink": "Sao chép liên kết",
     "copied": "Đã sao chép",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Chi tiết",
+      "noMessage": "Nền tảng không gửi thông báo nào. Các mã bên dưới là những gì nó trả về.",
+      "step": "Bước",
+      "httpStatus": "Trạng thái HTTP",
+      "code": "Mã",
+      "subcode": "Mã phụ",
+      "apiCode": "Mã TikTok",
+      "type": "Loại",
+      "message": "Thông báo",
+      "userTitle": "Tiêu đề",
+      "userMessage": "Thông báo cho người dùng",
+      "containerStatusCode": "Mã trạng thái video",
+      "containerStatus": "Trạng thái video",
+      "fbtraceId": "ID fbtrace",
+      "logId": "ID nhật ký",
+      "steps": {
+        "container_create": "Đang tạo bài đăng",
+        "upload": "Đang tải video lên",
+        "status_poll": "Đang kiểm tra video",
+        "media_publish": "Đang đăng",
+        "permalink": "Đang đọc liên kết",
+        "quota": "Đang kiểm tra giới hạn hằng ngày",
+        "init": "Đang bắt đầu tải lên"
+      }
+    }
   },
   "settings": {
     "title": "Hàng đợi và chạy nền",

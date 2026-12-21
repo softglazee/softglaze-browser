@@ -177,7 +177,33 @@
     "open": "開啟",
     "copyLink": "複製連結",
     "copied": "已複製",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "詳細資料",
+      "noMessage": "平台沒有傳回任何訊息。以下是它傳回的代碼。",
+      "step": "步驟",
+      "httpStatus": "HTTP 狀態",
+      "code": "代碼",
+      "subcode": "子代碼",
+      "apiCode": "TikTok 代碼",
+      "type": "類型",
+      "message": "訊息",
+      "userTitle": "標題",
+      "userMessage": "給使用者的訊息",
+      "containerStatusCode": "影片狀態碼",
+      "containerStatus": "影片狀態",
+      "fbtraceId": "fbtrace ID",
+      "logId": "記錄 ID",
+      "steps": {
+        "container_create": "建立貼文",
+        "upload": "上傳影片",
+        "status_poll": "檢查影片",
+        "media_publish": "發布",
+        "permalink": "讀取連結",
+        "quota": "檢查每日上限",
+        "init": "開始上傳"
+      }
+    }
   },
   "settings": {
     "title": "佇列與背景執行",

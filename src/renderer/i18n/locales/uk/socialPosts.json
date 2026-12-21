@@ -177,7 +177,33 @@
     "open": "Відкрити",
     "copyLink": "Копіювати посилання",
     "copied": "Скопійовано",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Подробиці",
+      "noMessage": "Платформа не надіслала повідомлення. Нижче коди, які вона повернула.",
+      "step": "Крок",
+      "httpStatus": "HTTP-статус",
+      "code": "Код",
+      "subcode": "Підкод",
+      "apiCode": "Код TikTok",
+      "type": "Тип",
+      "message": "Повідомлення",
+      "userTitle": "Заголовок",
+      "userMessage": "Повідомлення для користувача",
+      "containerStatusCode": "Код статусу відео",
+      "containerStatus": "Статус відео",
+      "fbtraceId": "ID fbtrace",
+      "logId": "ID журналу",
+      "steps": {
+        "container_create": "Створення публікації",
+        "upload": "Завантаження відео",
+        "status_poll": "Перевірка відео",
+        "media_publish": "Публікація",
+        "permalink": "Отримання посилання",
+        "quota": "Перевірка денного ліміту",
+        "init": "Початок завантаження"
+      }
+    }
   },
   "settings": {
     "title": "Черга та фонова робота",

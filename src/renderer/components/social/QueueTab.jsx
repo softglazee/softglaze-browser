@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Check, Copy, ExternalLink, Loader2, Pencil, RotateCcw, Settings2, Trash2, Undo2 } from 'lucide-react';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
-import { applyEvent, canCancel, canEdit, groupByDay, hasFailed } from '@/lib/socialPosts.mjs';
+import { applyEvent, canCancel, canEdit, detailHasNoMessage, detailRows, groupByDay, hasFailed, platformReason } from '@/lib/socialPosts.mjs';
 import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
 import { dangerStyle, fieldCls, hintCls, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
@@ -18,6 +18,27 @@ function CopyLink({ target, post, lang, t }) {
       onClick={() => { navigator.clipboard && navigator.clipboard.writeText(target.permalink).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }).catch(() => {}); }}>
       {done ? <Check className="w-3.5 h-3.5" aria-hidden="true" /> : <Copy className="w-3.5 h-3.5" aria-hidden="true" />}{done ? t('queue.copied') : t('queue.copyLink')}
     </button>
+  );
+}
+
+// The platform's own error fields, folded away until asked for. Shown only when the app kept some.
+function FailureDetails({ detail, t }) {
+  const rows = detailRows(detail);
+  if (!rows.length) return null;
+  const label = (k) => t(`queue.detail.${k}`);
+  return (
+    <details className="basis-full text-[12px] text-muted-foreground">
+      <summary className="cursor-pointer select-none font-semibold text-primary min-h-8 inline-flex items-center">{t('queue.detail.title')}</summary>
+      {detailHasNoMessage(detail) && <p className="mt-1">{t('queue.detail.noMessage')}</p>}
+      <dl className="mt-1 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5">
+        {rows.map((r) => (
+          <div key={r.key} className="contents">
+            <dt className="font-semibold">{label(r.key)}</dt>
+            <dd className="m-0 [overflow-wrap:anywhere] select-text">{r.key === 'step' ? t(`queue.detail.steps.${r.value}`, { defaultValue: r.value }) : r.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }
 
@@ -48,8 +69,9 @@ function TargetRow({ target, live, post, lang, t, onRetry }) {
       )}
       {status === 'failed' && (
         <span className="basis-full flex flex-wrap items-start gap-2 text-[12.5px]" style={dangerStyle}>
-          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /><span className="flex-1 basis-56 [overflow-wrap:anywhere]">{err}</span>
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" /><span className="flex-1 basis-56 [overflow-wrap:anywhere]">{err}{platformReason(target.errorDetail) ? ` ${platformReason(target.errorDetail)}` : ''}</span>
           {target.errorCode !== 'NOT_CONNECTED_YET' && <button type="button" className="inline-flex items-center gap-1 min-h-8 px-2 rounded-md text-[12px] font-semibold text-primary hover:bg-primary/10" onClick={() => onRetry(post, target)}><RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />{t('queue.retry')}</button>}
+          <FailureDetails detail={target.errorDetail} t={t} />
         </span>
       )}
     </li>

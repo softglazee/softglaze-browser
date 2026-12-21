@@ -177,7 +177,33 @@
     "open": "打开",
     "copyLink": "复制链接",
     "copied": "已复制",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "详情",
+      "noMessage": "平台没有返回任何消息。以下是它返回的代码。",
+      "step": "步骤",
+      "httpStatus": "HTTP 状态",
+      "code": "代码",
+      "subcode": "子代码",
+      "apiCode": "TikTok 代码",
+      "type": "类型",
+      "message": "消息",
+      "userTitle": "标题",
+      "userMessage": "给用户的消息",
+      "containerStatusCode": "视频状态码",
+      "containerStatus": "视频状态",
+      "fbtraceId": "fbtrace ID",
+      "logId": "日志 ID",
+      "steps": {
+        "container_create": "创建帖子",
+        "upload": "上传视频",
+        "status_poll": "检查视频",
+        "media_publish": "发布",
+        "permalink": "读取链接",
+        "quota": "检查每日上限",
+        "init": "开始上传"
+      }
+    }
   },
   "settings": {
     "title": "队列与后台",

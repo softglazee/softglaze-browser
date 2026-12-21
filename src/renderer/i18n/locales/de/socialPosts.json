@@ -177,7 +177,33 @@
     "open": "Öffnen",
     "copyLink": "Link kopieren",
     "copied": "Kopiert",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Details",
+      "noMessage": "Die Plattform hat keine Meldung gesendet. Unten stehen die zurückgegebenen Codes.",
+      "step": "Schritt",
+      "httpStatus": "HTTP-Status",
+      "code": "Code",
+      "subcode": "Unter-Code",
+      "apiCode": "TikTok-Code",
+      "type": "Typ",
+      "message": "Meldung",
+      "userTitle": "Titel",
+      "userMessage": "Meldung für Nutzer",
+      "containerStatusCode": "Video-Statuscode",
+      "containerStatus": "Video-Status",
+      "fbtraceId": "fbtrace-ID",
+      "logId": "Log-ID",
+      "steps": {
+        "container_create": "Beitrag wird erstellt",
+        "upload": "Video wird hochgeladen",
+        "status_poll": "Video wird geprüft",
+        "media_publish": "Veröffentlichung",
+        "permalink": "Link wird gelesen",
+        "quota": "Tageslimit wird geprüft",
+        "init": "Upload wird gestartet"
+      }
+    }
   },
   "settings": {
     "title": "Warteschlange und Hintergrund",
