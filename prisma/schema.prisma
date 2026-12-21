@@ -598,6 +598,7 @@ model SocialPostTarget {
   permalink       String?
   error           String?
   errorCode       String?
+  errorDetail     String? // JSON: the platform's own error fields (code, subcode, fbtrace_id, step, ...), no tokens
   attempts        Int        @default(0)
   nextAttemptAt   DateTime?
   startedAt       DateTime?

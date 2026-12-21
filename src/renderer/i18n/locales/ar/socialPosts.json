@@ -177,7 +177,33 @@
     "open": "فتح",
     "copyLink": "نسخ الرابط",
     "copied": "تم النسخ",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "التفاصيل",
+      "noMessage": "لم ترسل المنصة أي رسالة. الرموز أدناه هي ما أعادته.",
+      "step": "الخطوة",
+      "httpStatus": "حالة HTTP",
+      "code": "الرمز",
+      "subcode": "الرمز الفرعي",
+      "apiCode": "رمز TikTok",
+      "type": "النوع",
+      "message": "الرسالة",
+      "userTitle": "العنوان",
+      "userMessage": "رسالة للمستخدم",
+      "containerStatusCode": "رمز حالة الفيديو",
+      "containerStatus": "حالة الفيديو",
+      "fbtraceId": "معرّف fbtrace",
+      "logId": "معرّف السجل",
+      "steps": {
+        "container_create": "إنشاء المنشور",
+        "upload": "رفع الفيديو",
+        "status_poll": "فحص الفيديو",
+        "media_publish": "النشر",
+        "permalink": "قراءة الرابط",
+        "quota": "فحص الحد اليومي",
+        "init": "بدء الرفع"
+      }
+    }
   },
   "settings": {
     "title": "قائمة الانتظار والخلفية",

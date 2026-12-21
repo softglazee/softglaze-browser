@@ -9,7 +9,7 @@ function parseJson(raw, fallback) {
 }
 
 function targetRow(r) {
-  return r && { ...r, options: parseJson(r.options, {}) };
+  return r && { ...r, options: parseJson(r.options, {}), errorDetail: parseJson(r.errorDetail, null) };
 }
 function postRow(r) {
   if (!r) return r;

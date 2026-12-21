@@ -177,7 +177,33 @@
     "open": "Open",
     "copyLink": "Copy link",
     "copied": "Copied",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Details",
+      "noMessage": "The platform sent no message. The codes below are what it returned.",
+      "step": "Step",
+      "httpStatus": "HTTP status",
+      "code": "Code",
+      "subcode": "Subcode",
+      "apiCode": "TikTok code",
+      "type": "Type",
+      "message": "Message",
+      "userTitle": "Title",
+      "userMessage": "Message for the user",
+      "containerStatusCode": "Video status code",
+      "containerStatus": "Video status",
+      "fbtraceId": "fbtrace ID",
+      "logId": "Log ID",
+      "steps": {
+        "container_create": "Creating the post",
+        "upload": "Uploading the video",
+        "status_poll": "Checking the video",
+        "media_publish": "Publishing",
+        "permalink": "Reading the link",
+        "quota": "Checking the daily limit",
+        "init": "Starting the upload"
+      }
+    }
   },
   "settings": {
     "title": "Queue and background",

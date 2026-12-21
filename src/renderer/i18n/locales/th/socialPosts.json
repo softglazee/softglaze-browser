@@ -177,7 +177,33 @@
     "open": "เปิด",
     "copyLink": "คัดลอกลิงก์",
     "copied": "คัดลอกแล้ว",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "รายละเอียด",
+      "noMessage": "แพลตฟอร์มไม่ได้ส่งข้อความมา รหัสด้านล่างคือสิ่งที่ส่งกลับมา",
+      "step": "ขั้นตอน",
+      "httpStatus": "สถานะ HTTP",
+      "code": "รหัส",
+      "subcode": "รหัสย่อย",
+      "apiCode": "รหัส TikTok",
+      "type": "ประเภท",
+      "message": "ข้อความ",
+      "userTitle": "ชื่อเรื่อง",
+      "userMessage": "ข้อความถึงผู้ใช้",
+      "containerStatusCode": "รหัสสถานะวิดีโอ",
+      "containerStatus": "สถานะวิดีโอ",
+      "fbtraceId": "fbtrace ID",
+      "logId": "รหัสบันทึก",
+      "steps": {
+        "container_create": "กำลังสร้างโพสต์",
+        "upload": "กำลังอัปโหลดวิดีโอ",
+        "status_poll": "กำลังตรวจสอบวิดีโอ",
+        "media_publish": "กำลังเผยแพร่",
+        "permalink": "กำลังอ่านลิงก์",
+        "quota": "กำลังตรวจสอบขีดจำกัดรายวัน",
+        "init": "กำลังเริ่มอัปโหลด"
+      }
+    }
   },
   "settings": {
     "title": "คิวและการทำงานเบื้องหลัง",

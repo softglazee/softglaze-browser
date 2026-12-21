@@ -177,7 +177,33 @@
     "open": "Otwórz",
     "copyLink": "Kopiuj link",
     "copied": "Skopiowano",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Szczegóły",
+      "noMessage": "Platforma nie wysłała żadnej wiadomości. Poniżej są kody, które zwróciła.",
+      "step": "Krok",
+      "httpStatus": "Status HTTP",
+      "code": "Kod",
+      "subcode": "Podkod",
+      "apiCode": "Kod TikTok",
+      "type": "Typ",
+      "message": "Wiadomość",
+      "userTitle": "Tytuł",
+      "userMessage": "Wiadomość dla użytkownika",
+      "containerStatusCode": "Kod statusu wideo",
+      "containerStatus": "Status wideo",
+      "fbtraceId": "ID fbtrace",
+      "logId": "ID dziennika",
+      "steps": {
+        "container_create": "Tworzenie wpisu",
+        "upload": "Przesyłanie wideo",
+        "status_poll": "Sprawdzanie wideo",
+        "media_publish": "Publikowanie",
+        "permalink": "Odczyt linku",
+        "quota": "Sprawdzanie limitu dziennego",
+        "init": "Rozpoczęcie przesyłania"
+      }
+    }
   },
   "settings": {
     "title": "Kolejka i tło",

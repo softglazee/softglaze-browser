@@ -177,7 +177,33 @@
     "open": "کھولیں",
     "copyLink": "لنک کاپی کریں",
     "copied": "کاپی ہو گیا",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "تفصیلات",
+      "noMessage": "پلیٹ فارم نے کوئی پیغام نہیں بھیجا۔ نیچے وہ کوڈ ہیں جو اس نے لوٹائے۔",
+      "step": "مرحلہ",
+      "httpStatus": "HTTP اسٹیٹس",
+      "code": "کوڈ",
+      "subcode": "ذیلی کوڈ",
+      "apiCode": "TikTok کوڈ",
+      "type": "قسم",
+      "message": "پیغام",
+      "userTitle": "عنوان",
+      "userMessage": "صارف کے لیے پیغام",
+      "containerStatusCode": "ویڈیو اسٹیٹس کوڈ",
+      "containerStatus": "ویڈیو اسٹیٹس",
+      "fbtraceId": "fbtrace ID",
+      "logId": "لاگ ID",
+      "steps": {
+        "container_create": "پوسٹ بنانا",
+        "upload": "ویڈیو اپ لوڈ کرنا",
+        "status_poll": "ویڈیو چیک کرنا",
+        "media_publish": "شائع کرنا",
+        "permalink": "لنک پڑھنا",
+        "quota": "روزانہ حد چیک کرنا",
+        "init": "اپ لوڈ شروع کرنا"
+      }
+    }
   },
   "settings": {
     "title": "قطار اور بیک گراؤنڈ",

@@ -177,7 +177,33 @@
     "open": "खोलें",
     "copyLink": "लिंक कॉपी करें",
     "copied": "कॉपी हो गया",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "विवरण",
+      "noMessage": "प्लेटफ़ॉर्म ने कोई संदेश नहीं भेजा। नीचे के कोड वही हैं जो उसने लौटाए।",
+      "step": "चरण",
+      "httpStatus": "HTTP स्थिति",
+      "code": "कोड",
+      "subcode": "उप-कोड",
+      "apiCode": "TikTok कोड",
+      "type": "प्रकार",
+      "message": "संदेश",
+      "userTitle": "शीर्षक",
+      "userMessage": "उपयोगकर्ता के लिए संदेश",
+      "containerStatusCode": "वीडियो स्थिति कोड",
+      "containerStatus": "वीडियो स्थिति",
+      "fbtraceId": "fbtrace ID",
+      "logId": "लॉग ID",
+      "steps": {
+        "container_create": "पोस्ट बनाना",
+        "upload": "वीडियो अपलोड करना",
+        "status_poll": "वीडियो जाँचना",
+        "media_publish": "प्रकाशित करना",
+        "permalink": "लिंक पढ़ना",
+        "quota": "दैनिक सीमा जाँचना",
+        "init": "अपलोड शुरू करना"
+      }
+    }
   },
   "settings": {
     "title": "कतार और बैकग्राउंड",

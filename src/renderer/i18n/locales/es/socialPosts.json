@@ -177,7 +177,33 @@
     "open": "Abrir",
     "copyLink": "Copiar enlace",
     "copied": "Copiado",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Detalles",
+      "noMessage": "La plataforma no envió ningún mensaje. Los códigos de abajo son lo que devolvió.",
+      "step": "Paso",
+      "httpStatus": "Estado HTTP",
+      "code": "Código",
+      "subcode": "Subcódigo",
+      "apiCode": "Código de TikTok",
+      "type": "Tipo",
+      "message": "Mensaje",
+      "userTitle": "Título",
+      "userMessage": "Mensaje para el usuario",
+      "containerStatusCode": "Código de estado del vídeo",
+      "containerStatus": "Estado del vídeo",
+      "fbtraceId": "ID de fbtrace",
+      "logId": "ID de registro",
+      "steps": {
+        "container_create": "Creación de la publicación",
+        "upload": "Subida del vídeo",
+        "status_poll": "Comprobación del vídeo",
+        "media_publish": "Publicación",
+        "permalink": "Lectura del enlace",
+        "quota": "Comprobación del límite diario",
+        "init": "Inicio de la subida"
+      }
+    }
   },
   "settings": {
     "title": "Cola y segundo plano",

@@ -177,7 +177,33 @@
     "open": "Ouvrir",
     "copyLink": "Copier le lien",
     "copied": "Copié",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Détails",
+      "noMessage": "La plateforme n'a envoyé aucun message. Les codes ci-dessous sont ce qu'elle a renvoyé.",
+      "step": "Étape",
+      "httpStatus": "Statut HTTP",
+      "code": "Code",
+      "subcode": "Sous-code",
+      "apiCode": "Code TikTok",
+      "type": "Type",
+      "message": "Message",
+      "userTitle": "Titre",
+      "userMessage": "Message pour l'utilisateur",
+      "containerStatusCode": "Code d'état de la vidéo",
+      "containerStatus": "État de la vidéo",
+      "fbtraceId": "ID fbtrace",
+      "logId": "ID du journal",
+      "steps": {
+        "container_create": "Création de la publication",
+        "upload": "Envoi de la vidéo",
+        "status_poll": "Vérification de la vidéo",
+        "media_publish": "Publication",
+        "permalink": "Lecture du lien",
+        "quota": "Vérification de la limite quotidienne",
+        "init": "Début de l'envoi"
+      }
+    }
   },
   "settings": {
     "title": "File d'attente et arrière-plan",

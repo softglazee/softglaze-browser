@@ -177,7 +177,33 @@
     "open": "Открыть",
     "copyLink": "Копировать ссылку",
     "copied": "Скопировано",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Подробности",
+      "noMessage": "Платформа не прислала сообщение. Ниже коды, которые она вернула.",
+      "step": "Шаг",
+      "httpStatus": "HTTP-статус",
+      "code": "Код",
+      "subcode": "Подкод",
+      "apiCode": "Код TikTok",
+      "type": "Тип",
+      "message": "Сообщение",
+      "userTitle": "Заголовок",
+      "userMessage": "Сообщение для пользователя",
+      "containerStatusCode": "Код статуса видео",
+      "containerStatus": "Статус видео",
+      "fbtraceId": "ID fbtrace",
+      "logId": "ID журнала",
+      "steps": {
+        "container_create": "Создание публикации",
+        "upload": "Загрузка видео",
+        "status_poll": "Проверка видео",
+        "media_publish": "Публикация",
+        "permalink": "Получение ссылки",
+        "quota": "Проверка дневного лимита",
+        "init": "Начало загрузки"
+      }
+    }
   },
   "settings": {
     "title": "Очередь и фоновая работа",

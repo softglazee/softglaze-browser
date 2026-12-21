@@ -177,7 +177,33 @@
     "open": "Aç",
     "copyLink": "Bağlantıyı kopyala",
     "copied": "Kopyalandı",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Ayrıntılar",
+      "noMessage": "Platform bir mesaj göndermedi. Aşağıdaki kodlar onun döndürdüğü değerlerdir.",
+      "step": "Adım",
+      "httpStatus": "HTTP durumu",
+      "code": "Kod",
+      "subcode": "Alt kod",
+      "apiCode": "TikTok kodu",
+      "type": "Tür",
+      "message": "Mesaj",
+      "userTitle": "Başlık",
+      "userMessage": "Kullanıcı mesajı",
+      "containerStatusCode": "Video durum kodu",
+      "containerStatus": "Video durumu",
+      "fbtraceId": "fbtrace kimliği",
+      "logId": "Günlük kimliği",
+      "steps": {
+        "container_create": "Gönderi oluşturuluyor",
+        "upload": "Video yükleniyor",
+        "status_poll": "Video kontrol ediliyor",
+        "media_publish": "Yayınlanıyor",
+        "permalink": "Bağlantı okunuyor",
+        "quota": "Günlük sınır kontrol ediliyor",
+        "init": "Yükleme başlatılıyor"
+      }
+    }
   },
   "settings": {
     "title": "Sıra ve arka plan",

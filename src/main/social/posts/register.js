@@ -44,7 +44,9 @@ function createPostHandlers(ctx) {
     isActive: async () => { try { return ((await currentPlanLimits()).social || {}).enabled === true; } catch (_) { return false; } },
     platformActive: allowsPlatform,
     getSettings: () => svc.schedulerSettings(),
-    accountOf: async (id) => (await accounts.list()).find((a) => a.id === id) || null
+    accountOf: async (id) => (await accounts.list()).find((a) => a.id === id) || null,
+    // Main-process log: one redacted line per publish failure with the platform's own error fields.
+    log: (...a) => { try { (ctx.log || console.warn)('[SG][social]', ...a); } catch (_) { /* no console */ } }
   });
   svc = createPostService({
     store, scheduler, emit, fileExists,

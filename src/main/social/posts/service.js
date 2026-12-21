@@ -130,7 +130,7 @@ function createPostService(deps) {
     await store.updatePost(cur.id, { status: 'draft' });
     for (const t of cur.targets) {
       if (scheduler && ['uploading', 'processing'].includes(t.status)) scheduler.abortTarget(t.id);
-      if (['uploading', 'processing'].includes(t.status)) await store.updateTarget(t.id, { status: 'queued', error: null, errorCode: null, nextAttemptAt: null });
+      if (['uploading', 'processing'].includes(t.status)) await store.updateTarget(t.id, { status: 'queued', error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
     }
     emit({ type: 'post', postId: cur.id, status: 'draft' });
     return { post: await store.getPost(cur.id) };
@@ -153,7 +153,7 @@ function createPostService(deps) {
     let n = 0;
     for (const t of cur.targets) {
       if (t.status !== 'failed' || (targetId != null && t.id !== Number(targetId))) continue;
-      await store.updateTarget(t.id, { status: 'queued', attempts: 0, error: null, errorCode: null, nextAttemptAt: null });
+      await store.updateTarget(t.id, { status: 'queued', attempts: 0, error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
       n += 1;
     }
     if (n) {
@@ -190,7 +190,7 @@ function createPostService(deps) {
         return {
           id: t.id, platform: t.platform, socialAccountId: t.socialAccountId, handle: a ? (a.handle || a.displayName || null) : null,
           title: t.title, caption: t.caption, privacy: t.privacy, options: t.options, status: t.status, permalink: t.permalink,
-          error: t.error, errorCode: t.errorCode, attempts: t.attempts, nextAttemptAt: iso(t.nextAttemptAt), publishedAt: iso(t.publishedAt)
+          error: t.error, errorCode: t.errorCode, errorDetail: t.errorDetail || null, attempts: t.attempts, nextAttemptAt: iso(t.nextAttemptAt), publishedAt: iso(t.publishedAt)
         };
       })
     }));

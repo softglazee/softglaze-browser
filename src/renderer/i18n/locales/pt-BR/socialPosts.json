@@ -177,7 +177,33 @@
     "open": "Abrir",
     "copyLink": "Copiar link",
     "copied": "Copiado",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Detalhes",
+      "noMessage": "A plataforma não enviou nenhuma mensagem. Os códigos abaixo são o que ela retornou.",
+      "step": "Etapa",
+      "httpStatus": "Status HTTP",
+      "code": "Código",
+      "subcode": "Subcódigo",
+      "apiCode": "Código do TikTok",
+      "type": "Tipo",
+      "message": "Mensagem",
+      "userTitle": "Título",
+      "userMessage": "Mensagem para o usuário",
+      "containerStatusCode": "Código de status do vídeo",
+      "containerStatus": "Status do vídeo",
+      "fbtraceId": "ID do fbtrace",
+      "logId": "ID do registro",
+      "steps": {
+        "container_create": "Criando a publicação",
+        "upload": "Enviando o vídeo",
+        "status_poll": "Verificando o vídeo",
+        "media_publish": "Publicando",
+        "permalink": "Lendo o link",
+        "quota": "Verificando o limite diário",
+        "init": "Iniciando o envio"
+      }
+    }
   },
   "settings": {
     "title": "Fila e segundo plano",

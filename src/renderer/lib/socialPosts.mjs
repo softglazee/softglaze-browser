@@ -113,3 +113,19 @@ export function postToForm(post, accountsById) {
   for (const t of post.targets) if (accountsById.has(t.socialAccountId)) f.platforms[t.socialAccountId] = { on: true, title: t.title || '', caption: t.caption || '', privacy: t.privacy || '', options: t.options || {} };
   return f;
 }
+
+// The rows of the "Details" list for a failed target: what the platform said, in a fixed order. Empty values are left out.
+// `detail` = target.errorDetail (see publishers/errors.js graphDetail). Returns [{ key, value }]; `key` is a queue.detail.* label.
+const DETAIL_KEYS = ['step', 'httpStatus', 'code', 'subcode', 'apiCode', 'type', 'message', 'userTitle', 'userMessage', 'containerStatusCode', 'containerStatus', 'fbtraceId', 'logId'];
+export function detailRows(detail) {
+  if (!detail || typeof detail !== 'object') return [];
+  return DETAIL_KEYS.filter((k) => detail[k] != null && detail[k] !== '').map((k) => ({ key: k, value: String(detail[k]) }));
+}
+// True when the platform gave no message at all (the person still gets code, subcode and step).
+export function detailHasNoMessage(detail) {
+  return Boolean(detail) && !detail.message && !detail.userMessage && !detail.userTitle;
+}
+// The platform's own plain-language text for the person, when it sent one (Instagram error_user_msg).
+export function platformReason(detail) {
+  return detail && typeof detail.userMessage === 'string' && detail.userMessage.trim() ? detail.userMessage.trim() : '';
+}

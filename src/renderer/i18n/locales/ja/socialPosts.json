@@ -177,7 +177,33 @@
     "open": "開く",
     "copyLink": "リンクをコピー",
     "copied": "コピーしました",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "詳細",
+      "noMessage": "プラットフォームからメッセージは届きませんでした。以下は返されたコードです。",
+      "step": "ステップ",
+      "httpStatus": "HTTPステータス",
+      "code": "コード",
+      "subcode": "サブコード",
+      "apiCode": "TikTokコード",
+      "type": "種類",
+      "message": "メッセージ",
+      "userTitle": "タイトル",
+      "userMessage": "ユーザー向けメッセージ",
+      "containerStatusCode": "動画ステータスコード",
+      "containerStatus": "動画ステータス",
+      "fbtraceId": "fbtrace ID",
+      "logId": "ログID",
+      "steps": {
+        "container_create": "投稿の作成",
+        "upload": "動画のアップロード",
+        "status_poll": "動画の確認",
+        "media_publish": "公開",
+        "permalink": "リンクの取得",
+        "quota": "1日の上限の確認",
+        "init": "アップロードの開始"
+      }
+    }
   },
   "settings": {
     "title": "キューとバックグラウンド",

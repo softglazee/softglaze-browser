@@ -177,7 +177,33 @@
     "open": "Buka",
     "copyLink": "Salin tautan",
     "copied": "Tersalin",
-    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}"
+    "copyLabel": "{{platform}} · {{handle}} · {{caption}} · {{when}}",
+    "detail": {
+      "title": "Detail",
+      "noMessage": "Platform tidak mengirim pesan. Kode di bawah adalah yang dikembalikannya.",
+      "step": "Langkah",
+      "httpStatus": "Status HTTP",
+      "code": "Kode",
+      "subcode": "Subkode",
+      "apiCode": "Kode TikTok",
+      "type": "Jenis",
+      "message": "Pesan",
+      "userTitle": "Judul",
+      "userMessage": "Pesan untuk pengguna",
+      "containerStatusCode": "Kode status video",
+      "containerStatus": "Status video",
+      "fbtraceId": "ID fbtrace",
+      "logId": "ID log",
+      "steps": {
+        "container_create": "Membuat postingan",
+        "upload": "Mengunggah video",
+        "status_poll": "Memeriksa video",
+        "media_publish": "Memublikasikan",
+        "permalink": "Membaca tautan",
+        "quota": "Memeriksa batas harian",
+        "init": "Memulai unggahan"
+      }
+    }
   },
   "settings": {
     "title": "Antrean dan latar belakang",
