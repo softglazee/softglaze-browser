@@ -153,6 +153,27 @@ jobs:
           [ "$found" = 1 ] || { echo "No .app found to verify"; exit 1; }
           rm -f "$RUNNER_TEMP/AuthKey.p8"
 
+      # Launch the SIGNED Apple Silicon app (this runner is arm64) with a throw-away data dir and
+      # check its window over CDP (scripts/ci-smoke.js, same as the smoke workflow). Informational
+      # for now: the result is in the smoke artifact and the step summary, it never blocks a release.
+      - name: Launch test of the signed macOS app
+        id: mac_launch
+        if: matrix.platform == 'macos'
+        continue-on-error: true
+        shell: bash
+        run: |
+          APP="$(ls -d dist_installer/mac-arm64/*.app | head -n1)"
+          SMOKE_MOCK_KEYCHAIN=1 node scripts/ci-smoke.js --app "$APP" --out smoke-mac --duration 45
+          codesign --verify --deep --strict "$APP" && echo "signature still valid after launch"
+
+      - name: Upload macOS launch test output
+        if: matrix.platform == 'macos' && always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: softglaze-macos-launch-test
+          path: smoke-mac
+          if-no-files-found: ignore
+
       - name: Upload installers
         uses: actions/upload-artifact@v4
         with:
