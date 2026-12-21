@@ -35,7 +35,9 @@ jobs:
           - os: windows-latest
             platform: windows
             builder_args: --win --x64
-          - os: macos-latest
+          # Intel runner (22 Dec 2026): GitHub kept cancelling arm64 macOS jobs for lack of
+          # capacity. An Intel Mac packages, signs and notarizes both arches just the same.
+          - os: macos-26-intel
             platform: macos
             # Intel and Apple Silicon. prisma/schema.prisma already lists both
             # darwin engines, so one runner can package both arches.
@@ -153,7 +155,7 @@ jobs:
           [ "$found" = 1 ] || { echo "No .app found to verify"; exit 1; }
           rm -f "$RUNNER_TEMP/AuthKey.p8"
 
-      # Launch the SIGNED Apple Silicon app (this runner is arm64) with a throw-away data dir and
+      # Launch the SIGNED app for this runner's own arch with a throw-away data dir and
       # check its window over CDP (scripts/ci-smoke.js, same as the smoke workflow). Informational
       # for now: the result is in the smoke artifact and the step summary, it never blocks a release.
       - name: Launch test of the signed macOS app
@@ -162,7 +164,9 @@ jobs:
         continue-on-error: true
         shell: bash
         run: |
-          APP="$(ls -d dist_installer/mac-arm64/*.app | head -n1)"
+          if [ "$(uname -m)" = arm64 ]; then D=mac-arm64; else D=mac; fi
+          APP="$(ls -d dist_installer/$D/*.app | head -n1)"
+          echo "Launching $APP on $(uname -m)"
           SMOKE_MOCK_KEYCHAIN=1 node scripts/ci-smoke.js --app "$APP" --out smoke-mac --duration 45
           codesign --verify --deep --strict "$APP" && echo "signature still valid after launch"
 
