@@ -289,7 +289,9 @@ test('large list stays fast', () => {
   const t = Date.now();
   const r = convert(lines.join('\n'), { format: 'userpass@hostport', sort: 'host' });
   assert.equal(r.counts.read, 100000);
-  assert.ok(Date.now() - t < 4000);
+  // A budget, not a benchmark: it catches a quadratic slowdown (minutes), while a slow shared CI
+  // machine running the whole suite (the Intel macOS runner took 4.7 s) still passes.
+  assert.ok(Date.now() - t < 10000);
 });
 
 test('empty and odd input', () => {
