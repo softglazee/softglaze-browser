@@ -160,6 +160,8 @@ async function runningTargets(a, ctx) {
 }
 
 // ---------------------------------------------------------------------------------------------
+const notYoutube = (r) => r.platform !== 'youtube';
+
 const TOOLS = [
   // ---- Workspace ----
   {
@@ -1154,10 +1156,12 @@ const TOOLS = [
   },
 
   // ---- Social Publisher (add-on) ----
+  // YouTube is left out of all three tools on purpose: Google does not allow access to the YouTube API
+  // through an MCP server or an AI agent. People still use YouTube on the Social Publisher page.
   {
     name: 'list_social_accounts',
     title: 'List connected social accounts',
-    description: 'Lists the Social Publisher accounts (Instagram, TikTok, YouTube, X, LinkedIn) grouped by the person\'s profile id, with each account\'s platform, handle and status (connected, needs_reconnect, revoked). Needs the Social Publisher add-on. Never returns tokens.',
+    description: 'Lists the Social Publisher accounts (Instagram, TikTok, X, LinkedIn; YouTube is not available to AI apps) grouped by the person\'s profile id, with each account\'s platform, handle and status (connected, needs_reconnect, revoked). Needs the Social Publisher add-on. Never returns tokens.',
     scope: 'read',
     feature: 'social',
     approval: 'none',
@@ -1165,7 +1169,7 @@ const TOOLS = [
     input: {},
     summarize: () => 'List the connected social accounts',
     async handler(a, ctx) {
-      const all = await ctx.deps.listSocialAccounts();
+      const all = (await ctx.deps.listSocialAccounts()).filter(notYoutube);
       const ids = [...new Set(all.map((r) => r.profileId).filter((v) => v != null))];
       const allowed = new Set(ids.length ? (await ctx.deps.partitionAccessibleProfileIds(ids)).allowed : []);
       const rows = all.filter((r) => r.profileId == null || allowed.has(r.profileId));
@@ -1176,7 +1180,7 @@ const TOOLS = [
   {
     name: 'list_social_posts',
     title: 'List scheduled and published social posts',
-    description: 'Lists Social Publisher posts with their status per platform (queued, uploading, published, failed) and the post link once published. Optionally for one person (profileId) and a time range (ISO from / to). Needs the Social Publisher add-on.',
+    description: 'Lists Social Publisher posts with their status per platform (queued, uploading, published, failed) and the post link once published. Optionally for one person (profileId) and a time range (ISO from / to). YouTube is not included. Needs the Social Publisher add-on.',
     scope: 'read',
     feature: 'social',
     approval: 'none',
@@ -1190,7 +1194,13 @@ const TOOLS = [
     summarize: (a) => `List social posts${a.profileId ? ` of profile #${a.profileId}` : ''}`,
     async handler(a, ctx) {
       if (a.profileId) await ctx.assertProfiles([a.profileId]);
-      const rows = await ctx.deps.listSocialPosts({ profileId: a.profileId, from: a.from, to: a.to });
+      const found = await ctx.deps.listSocialPosts({ profileId: a.profileId, from: a.from, to: a.to });
+      // A post's overall status includes its YouTube result, so it is left out when YouTube was hidden.
+      const rows = found.flatMap((r) => {
+        const targets = r.targets.filter(notYoutube);
+        if (targets.length === r.targets.length) return [r];
+        return targets.length ? [{ ...r, targets, status: undefined }] : [];
+      });
       const visible = a.profileId ? rows : (await ctx.deps.partitionAccessibleProfileIds(rows.map((r) => r.profileId).filter((v) => v != null)).catch(() => ({ allowed: [] }))).allowed;
       const ok = new Set(a.profileId ? [a.profileId] : visible);
       const data = rows.filter((r) => r.profileId == null || ok.has(r.profileId)).slice(0, 100).map((r) => ({
@@ -1203,7 +1213,7 @@ const TOOLS = [
   {
     name: 'schedule_social_post',
     title: 'Schedule a social video post',
-    description: 'Schedules one video for a person (a profile id from list_social_accounts) on the platforms you name (youtube, x; instagram, tiktok and linkedin once connected), at an exact time (ISO 8601 with offset, for example 2026-12-21T21:00:00+05:00) or now. The person\'s own connected account of each platform is used. Asks the user first, every time. Returns the validation problems instead when something is wrong (missing file, too long, daily cap, time in the past). Needs the Social Publisher add-on.',
+    description: 'Schedules one video for a person (a profile id from list_social_accounts) on the platforms you name (x, instagram, tiktok, linkedin; not YouTube, which the user posts to in SoftGlaze), at an exact time (ISO 8601 with offset, for example 2026-12-21T21:00:00+05:00) or now. The person\'s own connected account of each platform is used. Asks the user first, every time. Returns the validation problems instead when something is wrong (missing file, too long, daily cap, time in the past). Needs the Social Publisher add-on.',
     scope: 'operate',
     permission: 'profiles.edit',
     feature: 'social',
@@ -1215,10 +1225,9 @@ const TOOLS = [
       title: z.string().max(500).optional(),
       caption: z.string().max(10000).optional(),
       tags: z.array(z.string().max(60)).max(60).optional().describe('Hashtags without the #.'),
-      platforms: z.array(z.enum(['youtube', 'x', 'instagram', 'tiktok', 'linkedin'])).min(1).max(5),
+      platforms: z.array(z.enum(['x', 'instagram', 'tiktok', 'linkedin'])).min(1).max(4),
       time: z.string().trim().min(1).max(40).describe('ISO 8601 time with offset, or "now".'),
-      coverPath: z.string().trim().max(1000).optional().describe('Optional cover image (.jpg, .png); YouTube uses it as the thumbnail.'),
-      privacy: z.enum(['public', 'unlisted', 'private']).optional().describe('YouTube privacy; default private.')
+      coverPath: z.string().trim().max(1000).optional().describe('Optional cover image (.jpg, .png).')
     },
     targets: (a) => ({ profileIds: [a.profileId] }),
     summarize: (a) => `Schedule a video for ${a.platforms.join(', ')} at ${a.time}: ${clip(a.title || a.caption || a.videoPath, 60)}`,
@@ -1230,7 +1239,7 @@ const TOOLS = [
       for (const p of a.platforms) {
         const acct = accounts.find((r) => r.platform === p && r.status === 'connected');
         if (!acct) { missing.push(p); continue; }
-        targets.push({ socialAccountId: acct.id, ...(p === 'youtube' ? { privacy: a.privacy || 'private' } : {}), ...(p === 'linkedin' ? { privacy: 'PUBLIC' } : {}) });
+        targets.push({ socialAccountId: acct.id, ...(p === 'linkedin' ? { privacy: 'PUBLIC' } : {}) });
       }
       if (missing.length) throw ctx.userError(`Profile #${a.profileId} has no connected account for: ${missing.join(', ')}. Use list_social_accounts.`);
       const now = a.time.toLowerCase() === 'now';
