@@ -765,6 +765,42 @@ test('the AI tools exist, are gated by the add-on feature, and the scheduling on
   assert.match(ipc, /listSocialAccounts: async \(\) => \{ await assertPlanAllows\('social'\)/);
 });
 
+test('the AI tools never reach YouTube: not listed, not in posts, not schedulable', async () => {
+  const { TOOLS } = require('../src/main/ai/tools');
+  const by = Object.fromEntries(TOOLS.map((t) => [t.name, t]));
+  const t = (platform) => ({ platform, handle: '@' + platform, status: 'published', permalink: `https://example.com/${platform}`, errorCode: null });
+  const sent = [];
+  const ctx = {
+    assertProfiles: async () => {},
+    userError: (m) => new Error(m),
+    deps: {
+      partitionAccessibleProfileIds: async (ids) => ({ allowed: ids }),
+      listSocialAccounts: async () => ['youtube', 'x'].map((platform, i) => ({ id: i + 1, platform, profileId: 7, handle: '@' + platform, status: 'connected' })),
+      listSocialPosts: async () => [
+        { id: 1, profileId: 7, status: 'published', targets: [t('youtube')] },
+        { id: 2, profileId: 7, status: 'partial', targets: [t('youtube'), t('x')] },
+        { id: 3, profileId: 7, status: 'scheduled', targets: [t('x')] },
+        { id: 4, profileId: 7, status: 'draft', targets: [] }
+      ],
+      scheduleSocialPost: async (input) => { sent.push(input); return { ok: true, post: { id: 9, status: 'scheduled' } }; }
+    }
+  };
+  const accounts = (await by.list_social_accounts.handler({}, ctx)).data.accounts;
+  assert.deepStrictEqual(accounts.map((a) => a.platform), ['x']);
+  for (const args of [{}, { profileId: 7 }]) {
+    const posts = (await by.list_social_posts.handler(args, ctx)).data.posts;
+    assert.deepStrictEqual(posts.map((p) => p.id), [2, 3, 4]);
+    assert.deepStrictEqual(posts.map((p) => p.status), [undefined, 'scheduled', 'draft']);
+    assert.ok(!JSON.stringify(posts).includes('youtube'));
+  }
+  const { platforms } = by.schedule_social_post.input;
+  assert.strictEqual(platforms.safeParse(['youtube']).success, false);
+  assert.strictEqual(platforms.safeParse(['x', 'youtube']).success, false);
+  assert.strictEqual(platforms.safeParse(['x', 'instagram', 'tiktok', 'linkedin']).success, true);
+  await by.schedule_social_post.handler({ profileId: 7, videoPath: 'C:/v.mp4', platforms: ['x'], time: 'now' }, ctx);
+  assert.deepStrictEqual(sent[0].targets, [{ socialAccountId: 2 }]);
+});
+
 test('every socialPosts key used by the composer exists in English, and every locale has the file', () => {
   const dir = path.join(__dirname, '..', 'src', 'renderer', 'i18n', 'locales');
   const en = JSON.parse(fs.readFileSync(path.join(dir, 'en', 'socialPosts.json'), 'utf8'));
