@@ -9,6 +9,7 @@ const { DIRECT_PLATFORMS, PLATFORMS, PROVIDERS, OAuthError } = require('./provid
 const { platformAllowed } = require('./addons');
 const { RELAY_PLATFORMS, VARIANTS, refreshInstagramToken } = require('./relayClient');
 const { runRelayConnect } = require('./relayConnect');
+const { forgetAccountPosts } = require('./posts/youtubeData');
 
 const STATUSES = Object.freeze(['connected', 'needs_reconnect', 'revoked']);
 // Refresh when the access token has less than this left.
@@ -209,6 +210,8 @@ function createSocialService(deps) {
       if (resolved && token) await PROVIDERS[row.platform].revoke({ fetch: fetchFn, cred: resolved.cred, token });
     } catch (_) { /* offline or already revoked */ }
     await db().delete({ where: { id: row.id } });
+    // YouTube's rules: what was read from the channel goes with it. If this fails, the daily sweep (posts/youtubeData.js) does it.
+    if (row.platform === 'youtube') { try { await forgetAccountPosts(prisma, row.id); } catch (_) { /* the sweep retries */ } }
     return { removed: true };
   }
 
@@ -318,6 +321,18 @@ function createSocialService(deps) {
     return token;
   }
 
+  // Reads a YouTube channel's name and picture again: they may not be kept for more than 30 days without a refresh.
+  async function refreshProfile(id) {
+    const row = await db().findUnique({ where: { id: Number(id) } });
+    if (!row || row.platform !== 'youtube' || row.status !== 'connected') return false;
+    try {
+      const info = await PROVIDERS.youtube.fetchAccount({ fetch: fetchFn, accessToken: await getAccessToken(row.id) });
+      if (info.externalId !== row.externalId) return false;
+      await db().update({ where: { id: row.id }, data: { handle: info.handle, displayName: info.displayName, avatarUrl: info.avatarUrl } });
+      return true;
+    } catch (_) { return false; } // offline, or the access ended (getAccessToken marked it)
+  }
+
   // One sweep: refresh every connected account whose token is near its end. Does nothing without the add-on.
   async function refreshDue() {
     let limits;
@@ -352,7 +367,7 @@ function createSocialService(deps) {
 
   function stopScheduler() { if (timer) { clearInterval(timer); timer = null; } }
 
-  return { relinkAll, markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
+  return { relinkAll, refreshProfile, markNeedsReconnect, list, count, connect, cancelConnect, reconnect, disconnect, refreshAccount, refreshDue, getAccessToken, startScheduler, stopScheduler, publicView };
 }
 
 module.exports = { createSocialService, REFRESH_LEAD_MS, STATUSES };

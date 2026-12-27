@@ -46,6 +46,7 @@
     "cancel": "إلغاء",
     "comingSoon": "قريبًا: يتطلب خدمة الربط من SoftGlaze",
     "confirmDisconnect": "هل تريد فصل {{name}}؟ تبقى المنشورات المنشورة سابقًا على المنصة.",
+    "confirmDisconnectYoutube": "هل تريد فصل {{name}}؟ ستُحذف المنشورات التي نشرتها القناة وأرقامها من SoftGlaze. تبقى الفيديوهات على YouTube.",
     "connected": "تم ربط {{platform}}.",
     "waiting": "في انتظار سماحك بالوصول في صفحة {{platform}} التي فُتحت للتو.",
     "notSetUp": "لم يُعدّ بعد",

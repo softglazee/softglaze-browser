@@ -46,6 +46,7 @@
     "cancel": "Batal",
     "comingSoon": "Segera hadir: memerlukan layanan koneksi SoftGlaze",
     "confirmDisconnect": "Putuskan {{name}}? Postingan yang sudah terbit tetap ada di platform.",
+    "confirmDisconnectYoutube": "Putuskan {{name}}? Postingan yang diterbitkannya beserta angkanya dihapus dari SoftGlaze. Videonya tetap ada di YouTube.",
     "connected": "{{platform}} terhubung.",
     "waiting": "Menunggu Anda mengizinkan akses di halaman {{platform}} yang baru terbuka.",
     "notSetUp": "Belum disiapkan",

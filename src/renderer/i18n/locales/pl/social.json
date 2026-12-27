@@ -46,6 +46,7 @@
     "cancel": "Anuluj",
     "comingSoon": "Wkrótce: wymaga usługi połączeń SoftGlaze",
     "confirmDisconnect": "Odłączyć {{name}}? Opublikowane już wpisy zostają na platformie.",
+    "confirmDisconnectYoutube": "Odłączyć {{name}}? Opublikowane przez ten kanał wpisy i ich liczby zostaną usunięte z SoftGlaze. Filmy zostają na YouTube.",
     "connected": "Połączono: {{platform}}.",
     "waiting": "Czekam, aż zezwolisz na dostęp na właśnie otwartej stronie {{platform}}.",
     "notSetUp": "Jeszcze nie skonfigurowano",

@@ -46,6 +46,7 @@
     "cancel": "İptal",
     "comingSoon": "Yakında: SoftGlaze bağlantı hizmeti gerekir",
     "confirmDisconnect": "{{name}} bağlantısı kesilsin mi? Daha önce yayımlanan gönderiler platformda kalır.",
+    "confirmDisconnectYoutube": "{{name}} bağlantısı kesilsin mi? Bu kanalla yayımlanan gönderiler ve sayıları SoftGlaze'den silinir. Videolar YouTube'da kalır.",
     "connected": "{{platform}} bağlandı.",
     "waiting": "Az önce açılan {{platform}} sayfasında erişime izin vermeniz bekleniyor.",
     "notSetUp": "Henüz kurulmadı",

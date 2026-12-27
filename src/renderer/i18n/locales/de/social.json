@@ -46,6 +46,7 @@
     "cancel": "Abbrechen",
     "comingSoon": "Demnächst: benötigt den SoftGlaze-Verbindungsdienst",
     "confirmDisconnect": "{{name}} trennen? Bereits veröffentlichte Beiträge bleiben auf der Plattform.",
+    "confirmDisconnectYoutube": "{{name}} trennen? Die darüber veröffentlichten Beiträge und ihre Zahlen werden aus SoftGlaze gelöscht. Die Videos bleiben auf YouTube.",
     "connected": "{{platform}} verbunden.",
     "waiting": "Warte darauf, dass du den Zugriff auf der gerade geöffneten {{platform}}-Seite erlaubst.",
     "notSetUp": "Noch nicht eingerichtet",

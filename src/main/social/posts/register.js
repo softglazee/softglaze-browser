@@ -11,6 +11,7 @@ const { createPublishers } = require('../publishers');
 const { createMediaHost } = require('../mediaHost');
 const { createLibraryService } = require('./library');
 const { createEditor } = require('./edit');
+const { createYoutubeData } = require('./youtubeData');
 const plan = require('./plan');
 const { VIDEO_EXT, IMAGE_EXT } = require('./rules');
 const { platformAllowed } = require('../addons');
@@ -71,6 +72,7 @@ function createPostHandlers(ctx) {
     settings: { read: readSetting, write: writeSetting },
     mediaUrl: (p) => (p ? media.urlFor(p) : null)
   });
+  const youtubeData = createYoutubeData({ prisma: getPrisma, accounts, library, log: (...a) => { try { (ctx.log || console.warn)('[SG][social]', ...a); } catch (_) { /* no console */ } } });
 
   const gated = (handler, { manage = false, profile = false } = {}) => async (payload, event) => {
     await assertPlanAllows('social');
@@ -187,12 +189,12 @@ function createPostHandlers(ctx) {
   function startScheduler({ retryMs = 30000 } = {}) {
     if (booting) return;
     const attempt = async () => {
-      try { await scheduler.start(); library.start({ isActive: async () => { try { return ((await currentPlanLimits()).social || {}).enabled === true; } catch (_) { return false; } } }); booting = null; } catch (_) { booting = setTimeout(attempt, retryMs); if (booting.unref) booting.unref(); }
+      try { await scheduler.start(); library.start({ isActive: async () => { try { return ((await currentPlanLimits()).social || {}).enabled === true; } catch (_) { return false; } } }); youtubeData.start(); booting = null; } catch (_) { booting = setTimeout(attempt, retryMs); if (booting.unref) booting.unref(); }
     };
     booting = setTimeout(attempt, 5000);
     if (booting.unref) booting.unref();
   }
-  function stopScheduler() { if (booting) { clearTimeout(booting); booting = null; } scheduler.stop(); library.stop(); }
+  function stopScheduler() { if (booting) { clearTimeout(booting); booting = null; } scheduler.stop(); library.stop(); youtubeData.stop(); }
 
   // Applies the saved background setting (login item and tray) at start. Resolves when done.
   async function applyBackgroundAtStart() {

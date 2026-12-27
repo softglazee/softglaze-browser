@@ -46,6 +46,7 @@
     "cancel": "منسوخ کریں",
     "comingSoon": "جلد آ رہا ہے: SoftGlaze کنکشن سروس درکار ہے",
     "confirmDisconnect": "{{name}} کو منقطع کریں؟ پہلے سے شائع شدہ پوسٹس پلیٹ فارم پر رہیں گی۔",
+    "confirmDisconnectYoutube": "{{name}} کو منقطع کریں؟ اس چینل سے شائع شدہ پوسٹس اور ان کے اعداد SoftGlaze سے حذف ہو جائیں گے۔ ویڈیوز YouTube پر رہیں گی۔",
     "connected": "{{platform}} جڑ گیا۔",
     "waiting": "آپ کی جانب سے ابھی کھلے {{platform}} صفحے پر رسائی کی اجازت کا انتظار ہے۔",
     "notSetUp": "ابھی سیٹ اپ نہیں ہوا",

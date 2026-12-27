@@ -46,6 +46,7 @@
     "cancel": "取消",
     "comingSoon": "即將推出：需要 SoftGlaze 連接服務",
     "confirmDisconnect": "中斷 {{name}} 的連接？已發布的貼文會保留在平台上。",
+    "confirmDisconnectYoutube": "中斷 {{name}} 的連接？透過此頻道發布的貼文及其數據將從 SoftGlaze 中刪除。影片會保留在 YouTube 上。",
     "connected": "已連接 {{platform}}。",
     "waiting": "正在等待您在剛開啟的 {{platform}} 頁面中允許存取。",
     "notSetUp": "尚未設定",

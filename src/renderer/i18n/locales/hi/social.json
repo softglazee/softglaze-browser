@@ -46,6 +46,7 @@
     "cancel": "रद्द करें",
     "comingSoon": "जल्द आ रहा है: SoftGlaze कनेक्ट सेवा चाहिए",
     "confirmDisconnect": "{{name}} को अलग करें? पहले से प्रकाशित पोस्ट प्लेटफ़ॉर्म पर बनी रहेंगी।",
+    "confirmDisconnectYoutube": "{{name}} को अलग करें? इससे प्रकाशित पोस्ट और उनके आँकड़े SoftGlaze से हटा दिए जाएँगे। वीडियो YouTube पर बने रहेंगे।",
     "connected": "{{platform}} जुड़ गया।",
     "waiting": "अभी खुले {{platform}} पेज पर आपकी अनुमति का इंतज़ार है।",
     "notSetUp": "अभी सेट नहीं है",
