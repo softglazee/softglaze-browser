@@ -131,6 +131,11 @@ function createPostStore(prisma) {
       return true;
     },
     async saveStatsError(id, code, at) { await targets().update({ where: { id: Number(id) }, data: { statsError: String(code).slice(0, 40), statsAt: new Date(at) } }); },
+    // A video that no longer exists: its numbers and their history go, the row says why.
+    async clearStats(id, code, at) {
+      await stats().deleteMany({ where: { targetId: Number(id) } });
+      await targets().update({ where: { id: Number(id) }, data: { statViews: null, statLikes: null, statComments: null, statShares: null, statSaves: null, statReach: null, statsAt: new Date(at), statsError: String(code).slice(0, 40) } });
+    },
     // Snapshots since `from` for the given targets (or all), oldest first.
     async statHistory({ targetIds = null, from }) {
       const where = { capturedAt: { gte: new Date(from) }, ...(targetIds ? { targetId: { in: targetIds.map(Number) } } : {}) };

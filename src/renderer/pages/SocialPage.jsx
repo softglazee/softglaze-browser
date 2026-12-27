@@ -351,7 +351,7 @@ export default function SocialPage() {
             <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
           </div>
           </div>
-          <ConfirmDialog open={Boolean(confirmAcc)} title={confirmAcc ? t('actions.confirmDisconnect', { name: confirmAcc.handle || confirmAcc.displayName || PLATFORM_NAMES[confirmAcc.platform] }) : ''}
+          <ConfirmDialog open={Boolean(confirmAcc)} title={confirmAcc ? t(confirmAcc.platform === 'youtube' ? 'actions.confirmDisconnectYoutube' : 'actions.confirmDisconnect', { name: confirmAcc.handle || confirmAcc.displayName || PLATFORM_NAMES[confirmAcc.platform] }) : ''}
             confirmLabel={t('actions.disconnect')} onConfirm={doDisconnect} onCancel={() => setConfirmAcc(null)} />
         </div>
       )}

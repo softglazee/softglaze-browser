@@ -152,7 +152,7 @@ function createLibraryService(deps) {
         out.checked += 1;
         const r = results.get(String(t.externalId));
         if (r instanceof StatsError) {
-          await store.saveStatsError(t.id, r.code, tNow);
+          if (r.code === 'GONE' && t.platform === 'youtube') await store.clearStats(t.id, r.code, tNow); else await store.saveStatsError(t.id, r.code, tNow);
           if (r.code === 'NOT_AVAILABLE' || r.code === 'GONE') out.unavailable += 1; else out.failed += 1;
         } else if (r) { await store.saveStats(t.id, r, tNow); out.updated += 1; } else { await store.saveStatsError(t.id, 'GONE', tNow); out.unavailable += 1; }
       }

@@ -46,6 +46,7 @@
     "cancel": "キャンセル",
     "comingSoon": "近日公開：SoftGlaze接続サービスが必要です",
     "confirmDisconnect": "{{name}}の接続を解除しますか？公開済みの投稿はプラットフォームに残ります。",
+    "confirmDisconnectYoutube": "{{name}}の接続を解除しますか？このチャンネルで公開した投稿とその数値はSoftGlazeから削除されます。動画はYouTubeに残ります。",
     "connected": "{{platform}}を接続しました。",
     "waiting": "いま開いた{{platform}}のページでアクセスを許可するのを待っています。",
     "notSetUp": "未設定",

@@ -46,6 +46,7 @@
     "cancel": "Cancelar",
     "comingSoon": "Em breve: requer o serviço de conexão do SoftGlaze",
     "confirmDisconnect": "Desconectar {{name}}? As publicações já feitas continuam na plataforma.",
+    "confirmDisconnectYoutube": "Desconectar {{name}}? As publicações feitas com este canal e seus números são excluídos do SoftGlaze. Os vídeos continuam no YouTube.",
     "connected": "{{platform}} conectado.",
     "waiting": "Aguardando você permitir o acesso na página do {{platform}} que acabou de abrir.",
     "notSetUp": "Ainda não configurado",

@@ -46,6 +46,7 @@
     "cancel": "Hủy",
     "comingSoon": "Sắp có: cần dịch vụ kết nối của SoftGlaze",
     "confirmDisconnect": "Ngắt kết nối {{name}}? Các bài đã đăng vẫn còn trên nền tảng.",
+    "confirmDisconnectYoutube": "Ngắt kết nối {{name}}? Các bài đã đăng bằng kênh này và số liệu của chúng sẽ bị xóa khỏi SoftGlaze. Video vẫn còn trên YouTube.",
     "connected": "Đã kết nối {{platform}}.",
     "waiting": "Đang chờ bạn cho phép truy cập trên trang {{platform}} vừa mở.",
     "notSetUp": "Chưa được thiết lập",

@@ -46,6 +46,7 @@
     "cancel": "Cancel",
     "comingSoon": "Coming soon: needs the SoftGlaze connect service",
     "confirmDisconnect": "Disconnect {{name}}? Posts already published stay on the platform.",
+    "confirmDisconnectYoutube": "Disconnect {{name}}? The posts it published and their numbers are deleted from SoftGlaze. The videos stay on YouTube.",
     "connected": "{{platform}} connected.",
     "waiting": "Waiting for you to allow access on the {{platform}} page that just opened.",
     "notSetUp": "Not set up yet",
