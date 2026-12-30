@@ -47,7 +47,7 @@ export default function SocialShopPage() {
   if (!status) return <p role={loadError ? 'alert' : 'status'} className="text-sm text-muted-foreground">{loadError || t('loading')}</p>;
   const noPrices = offers && !SOLD.some((id) => grouped.platforms[id]);
   return (
-    <div className="space-y-5 max-w-4xl">
+    <div className="space-y-5">
       <div>
         <h1 className="text-[24px] font-bold tracking-tight text-foreground font-display">{ts('app.shop')}</h1>
         <p className="mt-1.5 text-[14px] text-muted-foreground leading-relaxed">{owner ? t('owner.note') : ts('app.shopBody')}</p>
