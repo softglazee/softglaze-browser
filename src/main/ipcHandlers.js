@@ -106,6 +106,7 @@ const proxyExtensionExport = require('./proxyExtensionExport');
 const rememberStore = require('./rememberStore');
 const { tenantConfig } = require('./tenantConfig');
 const licenseClient = require('./licenseClient');
+const edition = require('./edition');
 const { createSocialHandlers } = require('./social/register');
 const { createSocialAccess } = require('./social/access');
 const { createPostHandlers } = require('./social/posts/register');
@@ -628,6 +629,11 @@ async function ipcAuthState() {
 }
 
 function registerHandler(channel, handler) {
+  // The separate Social Publisher app serves only its own part (edition.js).
+  if (!edition.channelAllowed(channel)) {
+    ipcMain.handle(channel, async () => ({ ok: false, error: { message: 'This is part of SoftGlaze Browser.', code: 'NOT_IN_THIS_APP' } }));
+    return;
+  }
   ipcMain.handle(channel, async (event, payload) => {
     try {
       // Sign-out and vault lock are enforced in main for every channel outside authGate's pre-auth allowlist.
@@ -13633,12 +13639,16 @@ let sessionRestore = null;
 async function whenSessionReady() { try { await sessionRestore; } catch (e) { /* proceed */ } }
 
 async function afterDbReady() {
+  const social = edition.isSocialApp(); // no proxies, macros, browsers, AI server, phones or cloud copy in the separate app
+  if (!social) {
   pruneEmptyAutoGroups(getPrisma()).catch((e) => console.error('[SG][proxy] empty group cleanup failed', e && e.message ? e.message : e));
   // Rotation links imported before 1.0.26 go on the proxy made for their row (once each; see there).
   adoptImportedRotationLinks().catch((e) => console.error('[SG][proxy] imported rotation links failed', e && e.message ? e.message : e));
   retryPendingProfileWipes().catch((e) => console.error('[SG][profile] pending wipe retry failed', e && e.message ? e.message : e));
+  }
   sessionRestore = restoreSession();
   await sessionRestore;
+  if (!social) {
   // Team Hub retention once at start (then hourly while the app runs).
   if (teamHubRuntime) teamHubRuntime.service.runRetention().catch((e) => console.error('[SG][team] retention failed', e && e.message ? e.message : e));
   try { await seedStarters(); } catch (e) { /* best-effort */ }
@@ -13651,6 +13661,7 @@ async function afterDbReady() {
   mobile.start().catch(() => {}); // phone companion: off until turned on in Settings > Phones
   workspaceSync.start().catch(() => {}); // cloud sync: off until the Owner turns it on
   try { await localApi.startIfEnabled(); } catch (e) { /* off by default */ }
+  }
   // Licensing backend (when a tenant config is baked): refresh the signed lease on
   // startup + every 6h. Best-effort - offline keeps running on the cached lease.
   if (tenantConfig().enabled) {
@@ -18606,6 +18617,7 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.BROWSER_FIREFOX_DOWNLOAD_RESUME, resumeFirefoxDownload);
   // Extract leftover browser .zips (e.g. a half-finished manual download) into usable installs, then
   // re-surface downloads interrupted by a crash so the UI can offer Resume.
+  if (!edition.isSocialApp()) {
   browserDownloader.reconcileStrayZips().catch(() => {});
   browserDownloader.initResumableState().catch(() => {});
   // An install still on an older anti-detect engine fetches the pinned one in the background (old
@@ -18614,6 +18626,7 @@ function registerIpcHandlers() {
   firefoxEngine.initFirefoxResumableState().catch(() => {});
   // Settle any automation run left mid-flight by a crash or a quit (see the function).
   reconcileInterruptedAutomationRuns().catch(() => {});
+  }
   registerHandler(CHANNELS.DASHBOARD_GET_STATS, getDashboardStats);
 
   registerHandler(CHANNELS.PROXY_LIST, listProxies);
@@ -18825,6 +18838,7 @@ function registerIpcHandlers() {
     // Per-member first-run flags: created now, before anyone signs in, so members who signed in before the
     // update are marked done and members who never did see the wizard (memberOnboarding).
     try { await ensureMemberOnboardingStore(); } catch (e) { /* created before the first sign-in instead */ }
+    if (!edition.isSocialApp()) {
     try {
       const cfg = await readSetting('proxyScheduler', null);
       if (cfg && cfg.enabled) startProxyScheduler(cfg.minutes);
@@ -18834,6 +18848,7 @@ function registerIpcHandlers() {
       if (mcfg && mcfg.enabled) startMacroScheduler(mcfg.everyMinutes);
     } catch (e) { /* ignore */ }
     startWarmAutopilotTimer();
+    }
     try {
       // Keep the proxy health-history table bounded (~30 days).
       const cutoff = new Date(Date.now() - 30 * 86400000);
@@ -18850,6 +18865,7 @@ function registerIpcHandlers() {
     } catch (e) { /* ignore */ }
   })();
 
+  if (!edition.isSocialApp()) {
   // Reap stale profile locks (crash/orphan) by reconciling against live sessions.
   const lockSweep = setInterval(() => {
     try { pruneDeadSessions(); } catch (e) { /* ignore */ } // drop Chromium sessions that died without firing 'disconnected'
@@ -18863,6 +18879,7 @@ function registerIpcHandlers() {
   // Memory-pressure guard (opt-in via settings; checks every 30s, no-op when off).
   memoryGuardTimer = setInterval(() => { checkMemoryPressure().catch(() => {}); }, 30000);
   if (memoryGuardTimer.unref) memoryGuardTimer.unref();
+  }
 
   registerHandler(CHANNELS.GROUP_LIST, listGroups);
   registerHandler(CHANNELS.GROUP_CREATE, createGroup);

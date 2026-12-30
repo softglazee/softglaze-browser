@@ -173,5 +173,21 @@
     "limit": "Nur die neuesten {{n}} Videos werden angezeigt.",
     "choose": "Aus der Mediathek wählen",
     "blocked": "Dieses Video ist in der Mediathek als \"Nicht sicher\" markiert. Wähle zuerst, wem es gehört."
+  },
+  "app": {
+    "team": "Teammitglieder",
+    "light": "Helles Aussehen",
+    "dark": "Dunkles Aussehen",
+    "signedIn": "Angemeldet als",
+    "signOut": "Abmelden",
+    "posting": "Beiträge gehen raus, solange dieser PC an und die App offen ist.",
+    "browser": "Dein Webbrowser wurde geöffnet. Melde dich dort beim gewünschten Konto an und klicke auf Zulassen.",
+    "addPerson": "Person hinzufügen",
+    "personName": "Name",
+    "noPeople": "Füge zuerst eine Person hinzu, zum Beispiel dich selbst. Verbinde dann ihre Konten.",
+    "rightTitle": "Ist das das richtige Konto?",
+    "rightBody": "{{account}} ist jetzt für {{name}} verbunden.",
+    "keep": "Ja, behalten",
+    "wrong": "Nein, entfernen"
   }
 }

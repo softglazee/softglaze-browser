@@ -8,6 +8,7 @@ const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
 const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons');
 const { createOwnerAccess } = require('./ownerAccess');
+const edition = require('../edition');
 const { openAccess } = require('./access');
 const { createPeople } = require('./people');
 
@@ -92,12 +93,17 @@ function createSocialHandlers(ctx) {
     relay,
     profileTitles: (ids) => people.titles(ids),
     // An account that is already connected for someone else is not moved by a member who cannot reach that person.
-    mayTake: async (row) => { const s = await access.scope(); return !s || s.allows(row.profileId, { edit: true }); },
+    mayTake: async (row, profileId) => {
+      // The separate app connects in the person's normal web browser, where another account may be signed in: an account of
+      // someone else is never moved by that.
+      if (edition.isSocialApp() && row.profileId != null && profileId != null && row.profileId !== Number(profileId)) return false;
+      const s = await access.scope(); return !s || s.allows(row.profileId, { edit: true });
+    },
     // The Allow page opens inside the chosen profile (launching it first when needed), so the right logged-in
     // account gives consent. With no profile, or when it cannot open there, the system browser is used only
     // for the no-profile case: a profile that fails to open is an error the person should see.
     openAuthUrl: async ({ url, profileId }) => {
-      if (profileId == null) { await openExternal(url); return; }
+      if (profileId == null || edition.isSocialApp()) { await openExternal(url); return; }
       await ensureProfileSession(profileId);
       const ok = await openUrlInSession(String(profileId), url);
       if (!ok) {
@@ -155,7 +161,7 @@ function createSocialHandlers(ctx) {
       relayAvailable: available,
       maxAccounts: l.enabled ? l.maxAccounts : null,
       used: l.enabled ? await service.count() : 0,
-      platforms: PLATFORMS.map((id) => ({ id, direct: DIRECT_PLATFORMS.includes(id), relay: Boolean(relay) && RELAY_PLATFORMS.includes(id) })),
+      platforms: PLATFORMS.map((id) => ({ id, direct: edition.platformOpen(id) && DIRECT_PLATFORMS.includes(id), relay: edition.platformOpen(id) && Boolean(relay) && RELAY_PLATFORMS.includes(id) })),
       xRedirectUri: c.x.redirectUri,
       xDefaultPort: X.defaultPort,
       youtubeDefaultAvailable: c.google.defaultAvailable
@@ -197,9 +203,11 @@ function createSocialHandlers(ctx) {
     return { paid, addon: entryView(now) };
   }
 
+  const comingSoon = () => Object.assign(new Error('This platform is coming soon.'), { code: 'SOCIAL_COMING_SOON' });
   // The account must belong to a person the member may change. A missing account is left to the service's own answer.
-  async function assertAccount(id) {
+  async function assertAccount(id, connecting = false) {
     const a = (await service.list()).find((r) => r.id === id);
+    if (a && connecting && !edition.platformOpen(a.platform)) throw comingSoon();
     if (a) await access.assertPerson(a.profileId, { edit: true });
   }
 
@@ -211,9 +219,9 @@ function createSocialHandlers(ctx) {
     peopleList: gated(async () => ({ people: await people.list() })),
     personRename: gated(async (p) => people.rename(idOf({ id: p.profileId }), p.name), { connect: true }),
     // When the platform page is done (connected or not), the SoftGlaze window comes back to the front.
-    connect: gated(async (p) => { await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
+    connect: gated(async (p) => { if (!edition.platformOpen(String(p.platform || ''))) throw comingSoon(); await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
     connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { connect: true }),
-    reconnect: gated(async (p) => { await assertAccount(idOf(p)); if (profileIdOf(p) != null) await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
+    reconnect: gated(async (p) => { await assertAccount(idOf(p), true); if (profileIdOf(p) != null) await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
     disconnect: gated(async (p) => { const id = idOf(p); await assertAccount(id); return service.disconnect({ id }); }, { connect: true }),
     credentialsGet: gated(async () => ({ ...(await credentials.view()), ...(await connectView()) })),
     credentialsSet: gated(async (p) => {

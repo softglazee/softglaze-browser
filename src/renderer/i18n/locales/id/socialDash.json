@@ -173,5 +173,21 @@
     "limit": "Hanya {{n}} video terbaru yang ditampilkan.",
     "choose": "Pilih dari Pustaka",
     "blocked": "Video ini ditandai \"Belum yakin\" di Pustaka. Pilih dulu video ini milik siapa."
+  },
+  "app": {
+    "team": "Anggota tim",
+    "light": "Tampilan terang",
+    "dark": "Tampilan gelap",
+    "signedIn": "Masuk sebagai",
+    "signOut": "Keluar",
+    "posting": "Postingan terbit selama PC ini menyala dan aplikasi terbuka.",
+    "browser": "Peramban web Anda terbuka. Masuk di sana ke akun yang ingin dihubungkan, lalu tekan Izinkan.",
+    "addPerson": "Tambah orang",
+    "personName": "Nama",
+    "noPeople": "Tambahkan orang dulu, misalnya diri Anda. Lalu hubungkan akunnya.",
+    "rightTitle": "Apakah ini akun yang benar?",
+    "rightBody": "{{account}} sekarang terhubung untuk {{name}}.",
+    "keep": "Ya, simpan",
+    "wrong": "Tidak, hapus"
   }
 }

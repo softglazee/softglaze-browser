@@ -19,6 +19,9 @@ import AuthProductPanel from '@/components/AuthProductPanel.jsx';
 import { phaseAfterSignIn } from '@/lib/signInFlow.mjs';
 import { planNameText, planPeriodText } from '@/lib/planLabels.mjs';
 
+// The separate Social Publisher app signs in with the same account; the browser's product slides do not belong there.
+const isSocialApp = typeof window !== 'undefined' && window.softglaze?.edition === 'social';
+
 const inputCls = 'w-full h-[44px] bg-input-background border border-border-strong rounded-lg px-3.5 text-[16px] text-foreground outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition-colors placeholder:text-muted-dark';
 const labelCls = 'block text-[13px] font-medium text-foreground mb-1.5';
 // Shared primary CTA for every continue / sign in / create button.
@@ -1011,12 +1014,12 @@ export default function Gate({ children }) {
   // Two columns: the product slider on the left (AuthProductPanel), the form on the right, centred in its column.
   // The form stays first in the DOM (keyboard and screen readers reach it first); CSS order puts it on the right.
   return (
-    <div className="auth-screen h-screen w-full bg-background text-foreground font-sans grid min-[960px]:grid-cols-[1fr_minmax(440px,46%)] overflow-hidden">
+    <div className={`auth-screen h-screen w-full bg-background text-foreground font-sans grid overflow-hidden ${isSocialApp ? '' : 'min-[960px]:grid-cols-[1fr_minmax(440px,46%)]'}`}>
       <main className="flex flex-col min-h-0 overflow-y-auto min-[960px]:order-2">
         <header className="flex items-center justify-between gap-3 box-content max-w-[400px] w-full mx-auto px-8 xl:px-14 pt-6 [@media(max-height:800px)]:pt-4">
           <div className="flex items-center gap-2.5">
             <img src="/logos/app-source-512.png" alt="" className="w-8 h-8 object-contain" draggable={false} />
-            <span className="font-display font-semibold tracking-tight text-[17px]">SoftGlaze</span>
+            <span className="font-display font-semibold tracking-tight text-[17px]">{isSocialApp ? 'SoftGlaze Social Publisher' : 'SoftGlaze'}</span>
           </div>
           <ThemeLangControls />
         </header>
@@ -1385,7 +1388,7 @@ export default function Gate({ children }) {
           {showSuper && <SuperLink />}
         </footer>
       </main>
-      <AuthProductPanel />
+      {!isSocialApp && <AuthProductPanel />}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2, UserRound, X as XIcon } from 'lucide-react';
@@ -8,7 +8,9 @@ import { PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import AddonsLinkCard from '@/components/addons/AddonsLinkCard.jsx';
 import PlatformBuyButton, { FacebookNote } from '@/components/addons/PlatformBuyButton.jsx';
-import SocialTabs from '@/components/social/SocialTabs.jsx';
+import SocialTabs, { SOCIAL_TABS } from '@/components/social/SocialTabs.jsx';
+import { PEOPLE_CHANGED } from '@/components/social/SocialAppShell.jsx';
+import { AddPersonDialog, RightAccountDialog } from '@/components/social/AppDialogs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
 import HomeTab from '@/components/social/HomeTab.jsx';
 import CalendarTab from '@/components/social/CalendarTab.jsx';
@@ -81,7 +83,7 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
               <StatusDot status={a.status} label={t(`status.${a.status}`)} />
             </div>
             <div className="flex flex-wrap gap-2">
-              {a.status !== 'connected' && (
+              {a.status !== 'connected' && mode.kind !== 'soon' && (
                 <button type="button" className={secondaryBtn} disabled={busy} onClick={() => onReconnect(a)}><RefreshCw className="w-4 h-4" aria-hidden="true" />{t('actions.reconnect')}</button>
               )}
               <button type="button" className={secondaryBtn} disabled={busy} onClick={() => onDisconnect(a)} aria-label={`${t('actions.disconnect')} ${a.handle || name}`}><Trash2 className="w-4 h-4" aria-hidden="true" /><span>{t('actions.disconnect')}</span></button>
@@ -95,7 +97,7 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
               <button type="button" className="text-[12px] text-primary underline underline-offset-2 min-h-8" disabled={busy || full} onClick={() => onConnect(platform, 'instagram')}>{t('actions.instagramLogin')}</button>
             ) : null}
           </div>
-        )) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : t('actions.comingSoon')}</span>)}
+        )) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : window.softglaze?.edition === 'social' ? i18next.t('socialPosts:compose.person.soon') : t('actions.comingSoon')}</span>)}
         {platform === 'facebook' && accounts.length === 0 && bought !== false && (mode.kind === 'relay') ? <FacebookNote /> : null}
       </div>
     </li>
@@ -226,7 +228,11 @@ function LockedState({ offers, status, t }) {
   );
 }
 
-export default function SocialPage() {
+// standalone: inside the separate Social Publisher app. Its window has the menu, so the open tab is in the address, a person is
+// just a name (there is no browser behind it), and an account is confirmed after connecting in the normal web browser.
+export default function SocialPage({ standalone = false }) {
+  const params = useParams();
+  const [query, setQuery] = useSearchParams();
   const { t } = useTranslation('social');
   const navigate = useNavigate();
   const td = useTranslation('socialDash').t;
@@ -242,7 +248,11 @@ export default function SocialPage() {
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
-  const [tab, setTab] = useState('home');
+  const [ownTab, setOwnTab] = useState('home');
+  const tab = standalone ? (SOCIAL_TABS.includes(params.tab) ? params.tab : 'home') : ownTab;
+  const setTab = standalone ? (next) => navigate(`/social/${next}`) : setOwnTab;
+  const [adding, setAdding] = useState(false); // standalone: "Add person"
+  const [checkAcc, setCheckAcc] = useState(null); // standalone: { account, name } just connected, "is this the right one?"
   const [members, setMembers] = useState([]); // team members a profile can be handed to; [] when there is no team
   const [selected, setSelected] = useState(undefined); // the person shown on Accounts
   const [openPost, setOpenPost] = useState(null); // a post to open in the Calendar
@@ -276,12 +286,18 @@ export default function SocialPage() {
         if (!live.current) return;
         setAccounts(a.accounts || []);
         setProfiles(p.people || []);
+        if (standalone) window.dispatchEvent(new Event(PEOPLE_CHANGED));
       }
     } catch (e) { if (live.current) setLoadError(errText(e)); }
-  }, [errText]);
+  }, [errText, standalone]);
   useEffect(() => { load(); }, [load]);
+  // The menu's own links: a person, or an empty New post.
+  const wanted = standalone ? query.get('person') : null;
+  useEffect(() => { if (wanted) setSelected(Number(wanted)); }, [wanted]);
+  const fresh = standalone && query.get('new');
+  useEffect(() => { if (fresh) { setEditing(null); setNewDay(null); setQuery({}, { replace: true }); } }, [fresh, setQuery]);
 
-  const people = useMemo(() => groupByProfile(accounts, profiles, extraIds), [accounts, profiles, extraIds]);
+  const people = useMemo(() => groupByProfile(accounts, profiles, standalone ? profiles.map((p) => p.id) : extraIds), [accounts, profiles, extraIds, standalone]);
   const infos = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
   const postable = useMemo(() => { const has = new Set(accounts.map((a) => a.profileId)); return profiles.filter((p) => has.has(p.id)).sort((a, b) => String(a.title).localeCompare(String(b.title))); }, [accounts, profiles]);
   const canManageTeam = perm.can('members.manage');
@@ -300,6 +316,7 @@ export default function SocialPage() {
   const onConnect = (profileId, platform, variant) => run(platform, async () => {
     const r = await softglazeApi.social.connect({ platform, profileId, ...(variant ? { variant } : {}) });
     const n = r && r.account && r.account.connectedCount;
+    if (standalone && r && r.account && !(n > 1)) setCheckAcc({ account: r.account, name: (infos.get(profileId) || {}).title || '' });
     setNotice(n > 1 ? t('actions.connectedMany', { n, platform: PLATFORM_NAMES[platform] }) : t('actions.connected', { platform: PLATFORM_NAMES[platform] }));
   });
   const onReconnect = (a) => run(a.platform, () => softglazeApi.social.reconnect({ id: a.id }));
@@ -319,26 +336,27 @@ export default function SocialPage() {
   const edit = (p) => { setNewDay(null); setEditing(p); setTab('compose'); };
   const cancel = () => { softglazeApi.social.cancelConnect().catch(() => {}); };
 
-  const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('subtitle')} />;
-  if (!status && !loadError) return <div className="p-4 sm:p-8">{header}<p className="text-sm text-muted-foreground">{t('loading')}</p></div>;
-  if (loadError && !status) return <div className="p-4 sm:p-8">{header}<p role="alert" className="text-sm" style={{ color: 'var(--destructive)' }}>{loadError}</p></div>;
+  const pad = standalone ? '' : 'p-4 sm:p-8';
+  const header = standalone ? null : <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('subtitle')} />;
+  if (!status && !loadError) return <div className={pad}>{header}<p className="text-sm text-muted-foreground">{t('loading')}</p></div>;
+  if (loadError && !status) return <div className={pad}>{header}<p role="alert" className="text-sm" style={{ color: 'var(--destructive)' }}>{loadError}</p></div>;
 
   return (
-    <div className="p-4 sm:p-8">
+    <div className={pad}>
       {header}
       {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
         <div className="space-y-6">
-          <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />
+          {!standalone && <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />}
           {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
             <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">
               <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" aria-hidden="true" />
-              <span className="flex-1 basis-60">{t('actions.waiting', { platform: PLATFORM_NAMES[busy] })}</span>
+              <span className="flex-1 basis-60">{standalone ? td('app.browser') : t('actions.waiting', { platform: PLATFORM_NAMES[busy] })}</span>
               <button type="button" className={secondaryBtn} onClick={cancel}><XIcon className="w-4 h-4" aria-hidden="true" />{t('actions.cancel')}</button>
             </div>
           )}
           {error && <p role="alert" className="rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>{error}</p>}
           {notice && <p role="status" className="text-[13px] text-foreground">{notice}</p>}
-          {tab === 'home' && <HomeTab accounts={accounts} people={postable} members={members} canPost={!perm.deny('social.post')} onPerson={(id) => { setSelected(id); go('accounts'); }} refreshKey={queueKey} busy={Boolean(busy)} denyConnect={denyConnect} onGo={go} onReconnect={onReconnect} />}
+          {tab === 'home' && <HomeTab accounts={accounts} people={postable} members={members} canPost={!perm.deny('social.post')} onPerson={(id) => (standalone ? navigate(`/social/accounts?person=${id}`) : (setSelected(id), go('accounts')))} refreshKey={queueKey} busy={Boolean(busy)} denyConnect={denyConnect} onGo={go} onReconnect={onReconnect} />}
           {tab === 'calendar' && <CalendarTab people={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} openId={openPost} onEdit={edit} onNew={(day) => go('compose', { day })} />}
           {tab === 'library' && <LibraryTab people={profiles.filter((p) => shownIds.has(p.id))} owner={!perm.me || ['OWNER', 'SUPER_ADMIN'].includes(perm.me.role)} canPost={!perm.deny('social.post')} onUse={(v) => go('compose', { video: { path: v.path, name: v.name }, person: accounts.some((a) => a.profileId === v.profileId) ? v.profileId : null })} />}
           {tab === 'bulk' && <PlanImport onDone={() => setQueueKey((k) => k + 1)} />}
@@ -351,7 +369,8 @@ export default function SocialPage() {
               {usage.full ? <span className="ms-2 text-muted-foreground">{t('usage.full')}</span> : null}
             </p>
             {canManageTeam && <button type="button" className={`${secondaryBtn} ms-auto`} onClick={() => navigate('/members')}><UserRound className="w-4 h-4" aria-hidden="true" />{td('people.invite')}</button>}
-            {addable.length > 0 && !denyConnect && (
+            {standalone && !denyConnect && <button type="button" className={primaryBtn} onClick={() => setAdding(true)}><Plus className="w-4 h-4" aria-hidden="true" />{td('app.addPerson')}</button>}
+            {!standalone && addable.length > 0 && !denyConnect && (
               <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (pick) { setExtraIds((c) => [...c, Number(pick)]); setSelected(Number(pick)); setPick(''); } }}>
                 <label className="sr-only" htmlFor="social-add-person">{t('people.addLabel')}</label>
                 <select id="social-add-person" className="min-h-10 px-3 rounded-lg border border-border bg-background text-[13px] text-foreground w-full sm:w-64" value={pick} onChange={(e) => setPick(e.target.value)}>
@@ -366,10 +385,10 @@ export default function SocialPage() {
           {people.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center">
               <h2 className="text-[15px] font-semibold text-foreground">{t('people.emptyTitle')}</h2>
-              <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('people.emptyBody')}</p>
+              <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{standalone ? td('app.noPeople') : t('people.emptyBody')}</p>
             </div>
           ) : (
-            <PeopleView people={people} infos={infos} members={members} me={perm.me} canChangeRole={perm.can('members.delete')} canRename={!denyConnect} onChanged={() => { load(); loadMembers(); }} selectedId={selected} onSelect={setSelected}
+            <PeopleView people={people} infos={infos} members={members} me={perm.me} canChangeRole={perm.can('members.delete')} canRename={!denyConnect} onChanged={() => { load(); loadMembers(); }} selectedId={selected} onSelect={standalone ? (id) => navigate(`/social/accounts?person=${id}`) : setSelected}
               renderCard={(p) => (
                 <PersonCard person={p} status={status} offers={offers} busy={Boolean(busy) || Boolean(denyConnect) || Boolean(infos.get(p.profileId) && !infos.get(p.profileId).canEdit)} full={usage.full} wide={people.length === 1}
                   onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
@@ -377,9 +396,11 @@ export default function SocialPage() {
           )}
           <div className="grid gap-4 lg:grid-cols-2 items-start">
             {status.owner ? <OwnerAccessCard t={t} /> : <AddonsLinkCard status={status} offers={offers} />}
-            {perm.can('settings.manage') && <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />}
+            {!standalone && perm.can('settings.manage') && <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />}
           </div>
           </div>
+          {adding && <AddPersonDialog onClose={() => setAdding(false)} onAdded={(id) => { setAdding(false); load(); navigate(`/social/accounts?person=${id}`); }} />}
+          {checkAcc && <RightAccountDialog {...checkAcc} onKeep={() => setCheckAcc(null)} onWrong={() => { const { account } = checkAcc; setCheckAcc(null); run('disconnect', () => softglazeApi.social.disconnect({ id: account.id })); }} />}
           <ConfirmDialog open={Boolean(confirmAcc)} title={confirmAcc ? t(confirmAcc.platform === 'youtube' ? 'actions.confirmDisconnectYoutube' : 'actions.confirmDisconnect', { name: confirmAcc.handle || confirmAcc.displayName || PLATFORM_NAMES[confirmAcc.platform] }) : ''}
             confirmLabel={t('actions.disconnect')} onConfirm={doDisconnect} onCancel={() => setConfirmAcc(null)} />
         </div>

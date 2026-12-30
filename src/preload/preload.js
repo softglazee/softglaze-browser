@@ -508,6 +508,8 @@ async function invokeAi(channel, payload = undefined) {
 }
 
 const api = Object.freeze({
+  // 'social' in the separate Social Publisher app (src/main/socialApp/main.js), else 'browser'.
+  edition: process.argv.includes('--sg-edition=social') ? 'social' : 'browser',
   // Host OS, so the profile editor can warn about cross-OS profiles: host fonts, canvas and TLS
   // betray a string-only OS spoof. Must stay inside this literal: api is frozen in strict mode, so a
   // later assignment throws and kills the preload before exposeInMainWorld runs.

@@ -4,7 +4,8 @@
 // without Electron or a database. Validation never throws: it returns `issues`, because an IPC error loses its
 // extra fields and the page needs the list.
 const rules = require('./rules');
-const { PLATFORMS } = require('../providers');
+const { PLATFORMS: ALL_PLATFORMS } = require('../providers');
+const { platformOpen } = require('../../edition');
 
 const TAG_LISTS_KEY = 'socialTagLists';
 const QUEUE_KEY = 'socialQueueSettings';
@@ -79,7 +80,7 @@ function createPostService(deps) {
       if (platformAllowed && !(await platformAllowed(a.platform))) issues.push({ platform: a.platform, code: 'PLATFORM_NOT_BOUGHT', field: 'targets' });
       if (post.profileId != null && a.profileId !== post.profileId) issues.push({ platform: a.platform, code: 'ACCOUNT_OTHER_PERSON', field: 'targets' });
       if (a.status !== 'connected') issues.push({ platform: a.platform, code: 'ACCOUNT_NOT_CONNECTED', field: 'targets' });
-      else if (!PLATFORMS.includes(a.platform)) issues.push({ platform: a.platform, code: 'PLATFORM_COMING_SOON', field: 'targets' });
+      else if (!open().includes(a.platform)) issues.push({ platform: a.platform, code: 'PLATFORM_COMING_SOON', field: 'targets' });
       resolved.push({ ...t, platform: a.platform, options: pickOptions(a.platform, t.options), account: a });
     }
     if (post.profileId == null) issues.push({ platform: null, code: 'PERSON_REQUIRED', field: 'profileId' });
@@ -247,10 +248,11 @@ function createPostService(deps) {
     return { concurrency: q.concurrency, spacingMs: q.spacingMinutes * 60 * 1000, runMissed: q.runMissed, missedWindowMs: q.missedWindowHours * 3600 * 1000 };
   }
 
+  const open = () => ALL_PLATFORMS.filter(platformOpen); // the separate app starts with fewer platforms (edition.js)
   function meta() {
     return {
       platforms: rules.PLATFORMS, limits: rules.LIMITS, caps: rules.DAILY_CAPS, schemas: rules.OPTION_SCHEMAS,
-      postable: PLATFORMS, videoExt: rules.VIDEO_EXT, imageExt: rules.IMAGE_EXT
+      postable: open(), videoExt: rules.VIDEO_EXT, imageExt: rules.IMAGE_EXT
     };
   }
 

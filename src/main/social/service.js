@@ -143,12 +143,16 @@ function createSocialService(deps) {
         if (!list.length) throw err('That is a different account from the one being reconnected. Sign in to the same account and try again.', 'SOCIAL_WRONG_ACCOUNT');
       }
       const saved = [];
+      let taken = null; // an account of another person that came along with this consent: left where it is
       for (const a of list) {
         if (!a || !a.externalId || !a.accessToken) continue;
         const info = { externalId: String(a.externalId), handle: a.handle || null, displayName: a.displayName || null, avatarUrl: typeof a.avatarUrl === 'string' && a.avatarUrl.startsWith('https://') ? a.avatarUrl : null };
         const tokens = { accessToken: a.accessToken, refreshToken: a.refreshToken || null, expiresAt: a.expiresAt ? new Date(a.expiresAt) : null, scopes: Array.isArray(a.scopes) ? a.scopes : [] };
-        saved.push(await save({ platform, profileId, info, tokens, clientRef: 'softglaze', limits, variant: platform === 'instagram' ? got.variant : null }));
+        try {
+          saved.push(await save({ platform, profileId, info, tokens, clientRef: 'softglaze', limits, variant: platform === 'instagram' ? got.variant : null }));
+        } catch (e) { if (!e || e.code !== 'SOCIAL_ACCOUNT_TAKEN') throw e; taken = e; }
       }
+      if (!saved.length && taken) throw taken;
       if (!saved.length) throw err('The platform did not return an account.', 'SOCIAL_PLATFORM_REFUSED');
       const titles = profileId != null ? await profileTitles([Number(profileId)]) : null;
       const views = saved.map((r) => publicView(r, titles));
@@ -171,7 +175,7 @@ function createSocialService(deps) {
       variant,
       ...(profileId != null ? { profileId: Number(profileId) } : {})
     };
-    if (existing && !(await mayTake(existing))) throw err('This account is already connected for another person. Ask the workspace owner.', 'SOCIAL_ACCOUNT_TAKEN');
+    if (existing && !(await mayTake(existing, profileId))) throw err('This account is already connected for another person. Ask the workspace owner.', 'SOCIAL_ACCOUNT_TAKEN');
     if (existing) return relinkPosts(await db().update({ where: { id: existing.id }, data }));
     // maxAccounts: null = unlimited. A reconnect (above) never counts as a new account.
     const used = await count();

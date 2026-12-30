@@ -173,5 +173,21 @@
     "limit": "Pokazano tylko najnowsze filmy: {{n}}.",
     "choose": "Wybierz z Biblioteki",
     "blocked": "Ten film jest w Bibliotece oznaczony jako \"Nie wiem\". Najpierw wybierz, czyj to film."
+  },
+  "app": {
+    "team": "Członkowie zespołu",
+    "light": "Jasny wygląd",
+    "dark": "Ciemny wygląd",
+    "signedIn": "Zalogowano jako",
+    "signOut": "Wyloguj się",
+    "posting": "Posty są publikowane, gdy ten komputer jest włączony, a aplikacja otwarta.",
+    "browser": "Otworzyła się przeglądarka internetowa. Zaloguj się tam na konto, które chcesz połączyć, i kliknij Zezwól.",
+    "addPerson": "Dodaj osobę",
+    "personName": "Nazwa",
+    "noPeople": "Najpierw dodaj osobę, na przykład siebie. Potem połącz jej konta.",
+    "rightTitle": "Czy to właściwe konto?",
+    "rightBody": "Konto {{account}} jest teraz połączone dla: {{name}}.",
+    "keep": "Tak, zostaw",
+    "wrong": "Nie, usuń"
   }
 }

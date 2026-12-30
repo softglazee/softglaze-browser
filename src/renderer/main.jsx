@@ -11,11 +11,16 @@ import ReactDOM from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 
 import App from './App.jsx';
+import SocialApp from './SocialApp.jsx';
 import SwitcherApp from './components/SwitcherApp.jsx';
 import './index.css';
 import { initTheme } from './lib/theme.js';
 import { installDialogFocusFix } from './lib/dialogFocusFix.mjs';
 import { i18nReady } from './i18n/index.js'; // English now; the saved / OS language loads before render
+
+// The separate Social Publisher app starts light, as designed, until the person picks a look.
+const isSocialApp = window.softglaze?.edition === 'social';
+if (isSocialApp) { document.title = 'SoftGlaze Social Publisher'; try { if (!localStorage.getItem('softglaze-theme')) localStorage.setItem('softglaze-theme', 'light'); } catch (e) { /* storage blocked */ } }
 
 // Apply the saved theme before first paint to avoid a flash of the wrong theme.
 initTheme();
@@ -34,7 +39,7 @@ i18nReady.then(() => {
     <React.StrictMode>
       {isSwitcher ? <SwitcherApp /> : (
         <HashRouter>
-          <App />
+          {isSocialApp ? <SocialApp /> : <App />}
         </HashRouter>
       )}
     </React.StrictMode>

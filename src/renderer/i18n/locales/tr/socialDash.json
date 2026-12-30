@@ -173,5 +173,21 @@
     "limit": "Yalnızca en yeni {{n}} video gösterilir.",
     "choose": "Kitaplıktan seç",
     "blocked": "Bu video Kitaplıkta \"Emin değilim\" olarak işaretli. Önce kimin olduğunu seçin."
+  },
+  "app": {
+    "team": "Ekip üyeleri",
+    "light": "Açık görünüm",
+    "dark": "Koyu görünüm",
+    "signedIn": "Oturum açan",
+    "signOut": "Oturumu kapat",
+    "posting": "Gönderiler, bu bilgisayar açık ve uygulama çalışırken yayınlanır.",
+    "browser": "Web tarayıcınız açıldı. Orada bağlamak istediğiniz hesaba giriş yapın ve İzin ver'e basın.",
+    "addPerson": "Kişi ekle",
+    "personName": "Ad",
+    "noPeople": "Önce bir kişi ekleyin, örneğin kendinizi. Sonra hesaplarını bağlayın.",
+    "rightTitle": "Doğru hesap bu mu?",
+    "rightBody": "{{account}} artık {{name}} için bağlı.",
+    "keep": "Evet, kalsın",
+    "wrong": "Hayır, kaldır"
   }
 }

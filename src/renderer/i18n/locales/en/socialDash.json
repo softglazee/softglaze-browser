@@ -173,5 +173,21 @@
     "limit": "Only the newest {{n}} videos are shown.",
     "choose": "Choose from Library",
     "blocked": "This video is marked \"Not sure\" in the Library. Choose whose video it is first."
+  },
+  "app": {
+    "team": "Team members",
+    "light": "Light look",
+    "dark": "Dark look",
+    "signedIn": "Signed in as",
+    "signOut": "Sign out",
+    "posting": "Posts go out while this PC is on and the app is open.",
+    "browser": "Your web browser opened. Sign in there to the account you want to connect, then press Allow.",
+    "addPerson": "Add person",
+    "personName": "Name",
+    "noPeople": "Add a person first, for example yourself. Then connect their accounts.",
+    "rightTitle": "Is this the right account?",
+    "rightBody": "{{account}} is now connected for {{name}}.",
+    "keep": "Yes, keep it",
+    "wrong": "No, remove it"
   }
 }

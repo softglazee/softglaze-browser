@@ -13,12 +13,14 @@ const { sameState } = require('../oneClickAuth');
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // softglaze:// is registered by the installer: opening it brings the SoftGlaze window to the front (main.js,
 // second-instance). The page tries it once by itself (the browser asks "Open SoftGlaze Browser?") and keeps a button.
+const edition = require('../edition');
+const NAME = edition.isSocialApp() ? 'SoftGlaze Social Publisher' : 'SoftGlaze Browser'; // the separate app has no link type of its own
 const BACK = 'softglaze://social';
 const PAGE = (title, body, { ok = false, auto = true } = {}) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
-${auto ? `<meta http-equiv="refresh" content="1;url=${BACK}">` : ''}
+${auto && !edition.isSocialApp() ? `<meta http-equiv="refresh" content="1;url=${BACK}">` : ''}
 <style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;display:grid;place-items:center;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}main{max-width:440px;text-align:center}h1{font-size:20px;margin:12px 0 8px}p{margin:0 0 20px;opacity:.8}.i{font-size:34px;line-height:1}a{display:inline-block;padding:10px 18px;border-radius:8px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600}a:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}</style>
-</head><body><main><div class="i" aria-hidden="true">${ok ? '&#10003;' : '&#9888;'}</div><h1>${esc(title)}</h1><p>${esc(body)}</p><a href="${BACK}">Back to SoftGlaze Browser</a></main></body></html>`;
-const DONE = PAGE('Almost done', 'SoftGlaze Browser is finishing the connection. You can close this tab.', { ok: true });
+</head><body><main><div class="i" aria-hidden="true">${ok ? '&#10003;' : '&#9888;'}</div><h1>${esc(title)}</h1><p>${esc(body)}</p>${edition.isSocialApp() ? '' : `<a href="${BACK}">Back to SoftGlaze Browser</a>`}</main></body></html>`;
+const DONE = PAGE('Almost done', `${NAME} is finishing the connection. You can close this tab.`, { ok: true });
 // Why a connection stopped, in plain words. `error` comes from the platform or the SoftGlaze connect service.
 const REASONS = {
   access_denied: 'You did not allow access on the platform page.',
@@ -32,8 +34,8 @@ const REASONS = {
   platform_not_configured: 'This platform is not set up on the SoftGlaze service yet.',
   expired: 'The sign-in took too long. Try again.'
 };
-const stoppedPage = (error) => PAGE('Connection stopped', `${REASONS[error] || 'The connection did not finish.'} Go back to SoftGlaze Browser to try again.`);
-const STOPPED = PAGE('Connection stopped', 'This sign-in link is not valid any more. Go back to SoftGlaze Browser and try again.', { auto: false });
+const stoppedPage = (error) => PAGE('Connection stopped', `${REASONS[error] || 'The connection did not finish.'} Go back to ${NAME} to try again.`);
+const STOPPED = PAGE('Connection stopped', `This sign-in link is not valid any more. Go back to ${NAME} and try again.`, { auto: false });
 
 const CODE_RE = /^[\x21-\x7e]{1,2048}$/; // printable ASCII, no spaces
 

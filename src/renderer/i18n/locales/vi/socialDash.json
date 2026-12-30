@@ -173,5 +173,21 @@
     "limit": "Chỉ hiện {{n}} video mới nhất.",
     "choose": "Chọn từ Thư viện",
     "blocked": "Video này được đánh dấu \"Chưa chắc\" trong Thư viện. Trước tiên hãy chọn video này của ai."
+  },
+  "app": {
+    "team": "Thành viên nhóm",
+    "light": "Giao diện sáng",
+    "dark": "Giao diện tối",
+    "signedIn": "Đăng nhập với tên",
+    "signOut": "Đăng xuất",
+    "posting": "Bài đăng được gửi khi máy tính này bật và ứng dụng đang mở.",
+    "browser": "Trình duyệt web của bạn đã mở. Hãy đăng nhập vào tài khoản muốn kết nối, rồi nhấn Cho phép.",
+    "addPerson": "Thêm người",
+    "personName": "Tên",
+    "noPeople": "Trước tiên hãy thêm một người, ví dụ chính bạn. Sau đó kết nối tài khoản của họ.",
+    "rightTitle": "Đây có đúng tài khoản không?",
+    "rightBody": "{{account}} hiện đã kết nối cho {{name}}.",
+    "keep": "Đúng, giữ lại",
+    "wrong": "Không, gỡ bỏ"
   }
 }

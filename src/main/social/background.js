@@ -9,7 +9,7 @@
 const SETTING_KEY = 'socialBackground';
 const HIDDEN_ARG = '--hidden';
 
-function createBackground({ app, Tray, Menu, nativeImage, getIconPath, getMainWindow, showWindow, t = (k) => k, platform = process.platform, isStore = Boolean(process.windowsStore) }) {
+function createBackground({ app, Tray, Menu, nativeImage, getIconPath, getMainWindow, showWindow, t = (k) => k, name = 'SoftGlaze Browser', platform = process.platform, isStore = Boolean(process.windowsStore) }) {
   let enabled = false;
   let tray = null;
   let quitting = false;
@@ -26,7 +26,7 @@ function createBackground({ app, Tray, Menu, nativeImage, getIconPath, getMainWi
     if (tray) return;
     try {
       tray = new Tray(nativeImage.createFromPath(getIconPath()));
-      tray.setToolTip('SoftGlaze Browser');
+      tray.setToolTip(name);
       tray.setContextMenu(Menu.buildFromTemplate([
         { label: t('open'), click: () => showWindow() },
         { type: 'separator' },

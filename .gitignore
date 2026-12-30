@@ -2,6 +2,7 @@
 dist/
 dist_installer/
 dist_installer_testing/
+dist_installer_social/
 dist_store/
 .env
 softglaze.sqlite

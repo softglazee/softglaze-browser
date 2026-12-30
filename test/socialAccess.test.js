@@ -125,7 +125,7 @@ test('the switches in Members turn connecting and posting off for one person', a
 
 test('an account connected for someone else is not taken over by a member who cannot reach them', async () => {
   const src = SRC('src/main/social/service.js');
-  assert.match(src, /existing && !\(await mayTake\(existing\)\)/);
+  assert.match(src, /existing && !\(await mayTake\(existing, profileId\)\)/);
   const w = world(3); const s = await w.access.scope();
   assert.strictEqual(s.allows(11, { edit: true }), false);
   assert.strictEqual(s.allows(10, { edit: true }), true);

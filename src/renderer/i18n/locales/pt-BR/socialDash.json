@@ -173,5 +173,21 @@
     "limit": "Só os {{n}} vídeos mais recentes são mostrados.",
     "choose": "Escolher da Biblioteca",
     "blocked": "Este vídeo está marcado como \"Não tenho certeza\" na Biblioteca. Escolha primeiro de quem ele é."
+  },
+  "app": {
+    "team": "Membros da equipe",
+    "light": "Visual claro",
+    "dark": "Visual escuro",
+    "signedIn": "Conectado como",
+    "signOut": "Sair",
+    "posting": "As publicações saem enquanto este PC estiver ligado e o aplicativo aberto.",
+    "browser": "Seu navegador foi aberto. Entre lá na conta que quer conectar e clique em Permitir.",
+    "addPerson": "Adicionar pessoa",
+    "personName": "Nome",
+    "noPeople": "Primeiro adicione uma pessoa, por exemplo você. Depois conecte as contas dela.",
+    "rightTitle": "É a conta certa?",
+    "rightBody": "{{account}} agora está conectada para {{name}}.",
+    "keep": "Sim, manter",
+    "wrong": "Não, remover"
   }
 }
