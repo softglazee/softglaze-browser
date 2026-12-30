@@ -12,6 +12,7 @@ import SocialTabs from '@/components/social/SocialTabs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
 import HomeTab from '@/components/social/HomeTab.jsx';
 import CalendarTab from '@/components/social/CalendarTab.jsx';
+import LibraryTab from '@/components/social/LibraryTab.jsx';
 import PeopleView from '@/components/social/PeopleView.jsx';
 import PlatformBadge from '@/components/social/PlatformBadge.jsx';
 import PlanImport from '@/components/social/PlanImport.jsx';
@@ -312,7 +313,7 @@ export default function SocialPage() {
   // Opens a tab: go('calendar', { open: postId }), go('compose', { day: 'YYYY-MM-DD' }).
   const go = (next, o) => {
     setOpenPost(next === 'calendar' && o && o.open ? o.open : null);
-    if (next === 'compose' && o) { setEditing(null); setNewDay(o.day ? { day: o.day, person: o.person || null } : null); }
+    if (next === 'compose' && o) { setEditing(null); setNewDay(o.day || o.video ? { day: o.day || null, person: o.person || null, video: o.video || null } : null); }
     setTab(next);
   };
   const edit = (p) => { setNewDay(null); setEditing(p); setTab('compose'); };
@@ -339,8 +340,9 @@ export default function SocialPage() {
           {notice && <p role="status" className="text-[13px] text-foreground">{notice}</p>}
           {tab === 'home' && <HomeTab accounts={accounts} people={postable} members={members} canPost={!perm.deny('social.post')} onPerson={(id) => { setSelected(id); go('accounts'); }} refreshKey={queueKey} busy={Boolean(busy)} denyConnect={denyConnect} onGo={go} onReconnect={onReconnect} />}
           {tab === 'calendar' && <CalendarTab people={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} openId={openPost} onEdit={edit} onNew={(day) => go('compose', { day })} />}
+          {tab === 'library' && <LibraryTab people={profiles.filter((p) => shownIds.has(p.id))} owner={!perm.me || ['OWNER', 'SUPER_ADMIN'].includes(perm.me.role)} canPost={!perm.deny('social.post')} onUse={(v) => go('compose', { video: { path: v.path, name: v.name }, person: accounts.some((a) => a.profileId === v.profileId) ? v.profileId : null })} />}
           {tab === 'bulk' && <PlanImport onDone={() => setQueueKey((k) => k + 1)} />}
-          {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} startDay={newDay} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
+          {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} startDay={newDay} onLibrary={() => go('library')} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
           {tab === 'posts' && <PostsTab profiles={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} />}
           <div className={tab === 'accounts' ? 'space-y-6' : 'hidden'}>
           <div className="flex flex-wrap items-center justify-between gap-3">

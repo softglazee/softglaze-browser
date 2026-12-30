@@ -13,5 +13,6 @@ export const dangerStyle = { color: 'var(--destructive)' };
 // Translated text of one validation issue ({ code, params }) from the main process.
 export function issueText(t, issue) {
   if (issue.code === 'PLATFORM_NOT_BOUGHT') return i18next.t('addons:errors.PLATFORM_NOT_BOUGHT', { platform: PLATFORM_NAMES[issue.platform] || issue.platform || '' });
+  if (issue.code === 'VIDEO_RIGHTS') return i18next.t('socialDash:lib.blocked');
   return t(`issues.${issue.code}`, { ...(issue.params || {}), defaultValue: t('issues.generic', { code: issue.code }) });
 }

@@ -39,7 +39,9 @@ function createPostService(deps) {
   const {
     store, scheduler, listAccounts, profileTitles = async () => new Map(), fileExists, settings, now = () => Date.now(), emit = () => {},
     // async (platform) => boolean: is the platform's add-on active right now? (absent = no per-platform check, e.g. in tests)
-    platformAllowed = null
+    platformAllowed = null,
+    // async (file) => 'mine' | 'ok' | 'ask' | null: whose video is it, for files of the Library (../mediaLibrary.js)
+    mediaRights = async () => null
   } = deps;
   if (!store || !listAccounts || !fileExists || !settings) throw new Error('createPostService: missing dependency.');
 
@@ -83,6 +85,8 @@ function createPostService(deps) {
     if (post.profileId == null) issues.push({ platform: null, code: 'PERSON_REQUIRED', field: 'profileId' });
     const files = { video: post.videoPath ? await fileExists(post.videoPath) : undefined, cover: post.coverPath ? await fileExists(post.coverPath) : undefined };
     const queued = post.mode !== 'draft';
+    // A Library video marked "not sure whose it is" can wait as a draft, but never goes out.
+    if (queued && post.videoPath && (await mediaRights(post.videoPath)) === 'ask') issues.push({ platform: null, code: 'VIDEO_RIGHTS', field: 'videoPath' });
     if (queued && !post.scheduledAt) issues.push({ platform: null, code: 'TIME_REQUIRED', field: 'scheduledAt' });
     issues.push(...rules.validatePost(post, resolved, { files, now: now(), allowPast: allowPast || post.mode === 'now' || !queued }));
     if (queued && post.scheduledAt && Number.isFinite(post.scheduledAt.getTime()) && resolved.length) {

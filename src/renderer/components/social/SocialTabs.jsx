@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-export const SOCIAL_TABS = ['home', 'calendar', 'compose', 'bulk', 'posts', 'accounts'];
+export const SOCIAL_TABS = ['home', 'calendar', 'compose', 'bulk', 'library', 'posts', 'accounts'];
 
 // Home | Calendar | New post | Bulk upload | Results | Accounts, as a real tablist (arrow keys move between the tabs).
 export default function SocialTabs({ tab, onChange, several = false }) {

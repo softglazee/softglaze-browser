@@ -17,6 +17,7 @@ const { VIDEO_EXT, IMAGE_EXT } = require('./rules');
 const { platformAllowed } = require('../addons');
 const { SETTING_KEY } = require('../background');
 const { openAccess } = require('../access');
+const { createMediaLibrary } = require('../mediaLibrary');
 
 const nodeFileExists = async (p) => { try { return (await fsp.stat(p)).isFile(); } catch (_) { return false; } };
 
@@ -56,7 +57,12 @@ function createPostHandlers(ctx) {
     // Main-process log: one redacted line per publish failure with the platform's own error fields.
     log: (...a) => { try { (ctx.log || console.warn)('[SG][social]', ...a); } catch (_) { /* no console */ } }
   });
+  const mediaLibrary = createMediaLibrary({
+    settings: { read: readSetting, write: writeSetting }, access, fsp,
+    usedPaths: async () => { const m = new Map(); for (const [p, how] of await store.usedVideos()) { const k = mediaLibrary.norm(p); if (m.get(k) !== 'posted') m.set(k, how); } return m; }
+  });
   svc = createPostService({
+    mediaRights: (file) => mediaLibrary.rightsOf(file),
     store, scheduler, emit, fileExists,
     listAccounts: () => accounts.list(),
     platformAllowed: allowsPlatform,
@@ -120,6 +126,18 @@ function createPostHandlers(ctx) {
       return { canceled: false, path: file, name: path.basename(file), url: media.urlFor(file) };
     }),
     mediaUrl: gated(async (p) => ({ url: media.urlFor(String(p.path || '')) })),
+    // ---- Library: videos from folders on this PC. The folder always comes from the system's own picker. ----
+    mediaList: gated(async () => mediaLibrary.list()),
+    mediaFolderAdd: gated(async (p) => {
+      const profileId = p.profileId == null || p.profileId === '' ? null : Number(p.profileId);
+      await access.assertPerson(profileId);
+      const r = await dialog.showOpenDialog(getMainWindow(), { properties: ['openDirectory'] });
+      if (r.canceled || !r.filePaths.length) return { canceled: true };
+      return { canceled: false, folder: await mediaLibrary.addFolder({ path: r.filePaths[0], profileId, rights: p.rights }) };
+    }, { post: true }),
+    mediaFolderUpdate: gated(async (p) => ({ folder: await mediaLibrary.updateFolder(idOf(p), p.patch) }), { post: true }),
+    mediaFolderRemove: gated(async (p) => mediaLibrary.removeFolder(idOf(p)), { post: true }),
+    mediaRights: gated(async (p) => mediaLibrary.setRights({ path: String(p.path || ''), rights: p.rights, note: p.note, by: await memberId() }), { post: true }),
     tagsGet: gated(async () => ({ lists: await svc.getTagLists() })),
     tagsSet: gated(async (p) => ({ lists: await svc.setTagLists(p.lists) })),
     queueGet: gated(() => svc.getQueueSettings()),

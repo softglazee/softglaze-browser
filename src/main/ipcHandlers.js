@@ -391,6 +391,11 @@ const CHANNELS = Object.freeze({
   SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
+  SOCIAL_MEDIA_LIST: 'social:media-list',
+  SOCIAL_MEDIA_FOLDER_ADD: 'social:media-folder-add',
+  SOCIAL_MEDIA_FOLDER_UPDATE: 'social:media-folder-update',
+  SOCIAL_MEDIA_FOLDER_REMOVE: 'social:media-folder-remove',
+  SOCIAL_MEDIA_RIGHTS: 'social:media-rights',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -19029,6 +19034,11 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_TIKTOK_CREATOR, socialPosts.handlers.tiktokCreator);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, socialPosts.handlers.librarySettingsGet);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, socialPosts.handlers.librarySettingsSet);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_LIST, socialPosts.handlers.mediaList);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_FOLDER_ADD, socialPosts.handlers.mediaFolderAdd);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_FOLDER_UPDATE, socialPosts.handlers.mediaFolderUpdate);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_FOLDER_REMOVE, socialPosts.handlers.mediaFolderRemove);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_RIGHTS, socialPosts.handlers.mediaRights);
   socialBackgroundReady = socialPosts.applyBackgroundAtStart().catch(() => null);
   socialPosts.startScheduler();
   registerHandler(CHANNELS.PLAN_ACK_FREE_WELCOME, ackFreeWelcome);

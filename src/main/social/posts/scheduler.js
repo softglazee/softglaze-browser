@@ -121,7 +121,13 @@ function createScheduler(deps) {
     running.set(target.id, { accountId, controller });
     lastStart.set(accountId, now());
     const attempts = (target.attempts || 0) + 1;
-    await store.updateTarget(target.id, { status: 'uploading', startedAt: new Date(now()), attempts, error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
+    // Nothing has been sent yet: when this cannot be saved, let go of the target, or it would look busy until a restart.
+    try {
+      await store.updateTarget(target.id, { status: 'uploading', startedAt: new Date(now()), attempts, error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
+    } catch (e) {
+      running.delete(target.id);
+      throw e; // logged by tick(); the safety tick tries again
+    }
     emit({ type: 'target', postId: post.id, targetId: target.id, status: 'uploading', percent: 0, attempts });
     await refreshPost(post.id);
     try {

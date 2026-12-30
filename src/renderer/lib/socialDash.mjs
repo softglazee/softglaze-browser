@@ -121,3 +121,10 @@ export function recentEvents(posts, max = 6) {
   }
   return out.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, max);
 }
+
+// The Library's list: filter = all | unused | used | check; person = profile id or ''; q = part of the file name.
+export function libraryFilter(videos, { filter = 'all', person = '', q = '' } = {}) {
+  const s = q.trim().toLowerCase();
+  return videos.filter((v) => (filter === 'all' || (filter === 'unused' && !v.used) || (filter === 'used' && v.used) || (filter === 'check' && v.rights === 'ask'))
+    && (!person || String(v.profileId) === String(person)) && (!s || v.name.toLowerCase().includes(s)));
+}

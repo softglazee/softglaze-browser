@@ -33,14 +33,20 @@ const POST_CHANNELS = Object.freeze({
   SOCIAL_LIBRARY_DELETE: 'social:library-delete',
   SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
-  SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set'
+  SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
+  SOCIAL_MEDIA_LIST: 'social:media-list',
+  SOCIAL_MEDIA_FOLDER_ADD: 'social:media-folder-add',
+  SOCIAL_MEDIA_FOLDER_UPDATE: 'social:media-folder-update',
+  SOCIAL_MEDIA_FOLDER_REMOVE: 'social:media-folder-remove',
+  SOCIAL_MEDIA_RIGHTS: 'social:media-rights'
 });
 
 // Channels that change something (the "Visible features" gate refuses them for a member with the page off).
 const POST_ACTION_CHANNELS = Object.freeze([
   'social:posts-create', 'social:posts-update', 'social:posts-cancel', 'social:posts-schedule', 'social:posts-retry', 'social:posts-remove',
   'social:tags-set', 'social:queue-set', 'social:plan-commit', 'social:background-set',
-  'social:library-refresh', 'social:library-edit', 'social:library-delete', 'social:library-settings-set'
+  'social:library-refresh', 'social:library-edit', 'social:library-delete', 'social:library-settings-set',
+  'social:media-folder-add', 'social:media-folder-update', 'social:media-folder-remove', 'social:media-rights'
 ]);
 
 module.exports = { POST_CHANNELS, POST_ACTION_CHANNELS };

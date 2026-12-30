@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CalendarClock, FileVideo, ImageIcon, Loader2, Save, Send, X as XIcon } from 'lucide-react';
+import { AlertTriangle, CalendarClock, FileVideo, FolderOpen, ImageIcon, Loader2, Save, Send, X as XIcon } from 'lucide-react';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { PLATFORM_ORDER, formToPayload, newFormState, postToForm, previewText, xWeightedLength } from '@/lib/socialPosts.mjs';
@@ -169,7 +169,7 @@ function VideoPreview({ url, frameMs, onFrame, onDuration = () => {}, mode, t })
   );
 }
 
-export default function ComposeTab({ accounts, profiles, editing, startDay, onDone, onClearEditing }) {
+export default function ComposeTab({ accounts, profiles, editing, startDay, onDone, onLibrary, onClearEditing }) {
   const td = useTranslation('socialDash').t;
   const { t } = useTranslation('socialPosts');
   const [meta, setMeta] = useState(null);
@@ -209,11 +209,16 @@ export default function ComposeTab({ accounts, profiles, editing, startDay, onDo
 
   // Started from a day in the Calendar or on Home: that day at 18:00, or within the hour when that has passed today.
   useEffect(() => {
+    if (startDay && startDay.video && !editing) {
+      const { path, name } = startDay.video;
+      setForm((f) => ({ ...f, videoPath: path, videoName: name, videoUrl: '', coverFrameMs: 0, title: f.title || name }));
+      softglazeApi.social.mediaUrl({ path }).then((r) => r && r.url && setForm((f) => (f.videoPath === path ? { ...f, videoUrl: r.url } : f))).catch(() => {});
+    }
+    if (startDay && startDay.person && !editing) setPerson(String(startDay.person));
     if (!startDay || !startDay.day || editing) return;
     const six = `${startDay.day}T18:00`; const soon = new Date(Date.now() + 60 * 60000);
     const when = new Date(six) > new Date() ? six : new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     setForm((f) => ({ ...f, mode: 'schedule', when }));
-    if (startDay.person) setPerson(String(startDay.person));
   }, [startDay, editing]);
 
   // Live validation (debounced). Only the latest answer counts.
@@ -329,6 +334,7 @@ export default function ComposeTab({ accounts, profiles, editing, startDay, onDo
               <h3 id="c-video" className="text-[15px] font-semibold text-foreground">{t('compose.video.title')}</h3>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" className={secondaryBtn} onClick={() => pick('video')}><FileVideo className="w-4 h-4" aria-hidden="true" />{form.videoPath ? t('compose.video.change') : t('compose.video.choose')}</button>
+                {onLibrary && <button type="button" className={secondaryBtn} onClick={onLibrary}><FolderOpen className="w-4 h-4" aria-hidden="true" />{td('lib.choose')}</button>}
                 <span className="text-[13px] text-foreground [overflow-wrap:anywhere] min-w-0">{form.videoName || <span className={hintCls}>{t('compose.video.none')}</span>}</span>
               </div>
               <VideoPreview url={form.videoUrl} frameMs={form.coverFrameMs} onFrame={(ms) => set({ coverFrameMs: ms })} onDuration={setVideoDuration} mode={form.coverMode} t={t} />

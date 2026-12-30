@@ -52,6 +52,11 @@ function createPostStore(prisma) {
       });
       return postRow(row);
     },
+    // Which files are already in a post: [path, 'posted' | 'planned'] (drafts and failed posts do not count).
+    async usedVideos() {
+      const rows = await posts().findMany({ where: { status: { notIn: ['draft', 'failed'] } }, select: { videoPath: true, status: true }, orderBy: { id: 'desc' }, take: 10000 });
+      return rows.filter((r) => r.videoPath).map((r) => [r.videoPath, r.status === 'done' || r.status === 'partial' ? 'posted' : 'planned']);
+    },
     async getPost(id) { return postRow(await posts().findUnique({ where: { id: Number(id) }, include })); },
     // scope: a Prisma filter on profileId (access.js), or null for everyone.
     async listPosts({ profileId = null, from = null, to = null, scope = null, overview = false } = {}) {
