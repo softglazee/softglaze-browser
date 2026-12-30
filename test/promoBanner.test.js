@@ -34,8 +34,8 @@ test('only inside the UTC window: 9 Dec 2026 19:00 (midnight in Pakistan) to 3 J
   assert.equal(PROMOS.length, 1);
   assert.equal(pickPromo(L.trial, { now: at('2026-12-09T18:59:59Z') }), null);
   assert.equal(pickPromo(L.trial, { now: at('2026-12-09T19:00:00Z') }).id, 'holiday-2026');
-  assert.equal(pickPromo(L.trial, { now: at('2027-01-03T23:59:59Z') }).id, 'holiday-2026');
-  assert.equal(pickPromo(L.trial, { now: at('2027-01-04T00:00:00Z') }), null);
+  assert.equal(pickPromo(L.trial, { now: at('2027-01-10T23:59:59Z') }).id, 'holiday-2026');
+  assert.equal(pickPromo(L.trial, { now: at('2027-01-11T00:00:00Z') }), null);
   assert.equal(pickPromo(L.trial, { now: at('2026-11-27T00:00:00Z') }), null, 'Black Friday is over');
   assert.match(pickPromo(L.trial, { now: at('2026-12-15T00:00:00Z') }).url, /utm_campaign=holiday2026/);
 });
@@ -58,7 +58,7 @@ test('prices come from the server offers, formatted; with no answer the offer sh
   assert.equal(formatOfferPrice(0, 'USD'), null);
   const p = pickPromo(L.free, { now, offers: OFFERS });
   assert.match(p.text, /Pro Lifetime US\$49 or Enterprise Lifetime US\$249/);
-  assert.match(p.text, /Ends January 3, 2027 at 23:59 UTC/);
+  assert.match(p.text, /Ends January 10, 2027 at 23:59 UTC/);
   assert.match(p.text, /23:59/);
   const changed = pickPromo(L.free, { now, offers: [{ ...OFFERS[0], amount: 5900 }, OFFERS[1]] });
   assert.match(changed.text, /US\$59/, 'a price changed on the server shows without a release');
@@ -87,7 +87,7 @@ test('the end date is the earlier of the window end and the server end', async (
   assert.equal(early.end, at('2026-12-31T23:59:59Z'));
   assert.match(early.text, /December 31, 2026/);
   const late = pickPromo(L.free, { now, offers: OFFERS.map((o) => ({ ...o, endsAt: '2027-02-01T00:00:00.000Z' })) });
-  assert.equal(late.end, at('2027-01-03T23:59:59Z'), 'never later than the built-in window');
+  assert.equal(late.end, at('2027-01-10T23:59:59Z'), 'never later than the built-in window');
   assert.equal(pickPromo(L.free, { now: at('2026-12-31T23:59:59.500Z'), offers: OFFERS.map((o) => ({ ...o, endsAt: '2026-12-31T23:59:59.000Z' })) }), null, 'past the server end');
 });
 

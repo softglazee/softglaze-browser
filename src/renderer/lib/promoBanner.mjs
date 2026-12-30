@@ -1,4 +1,4 @@
-// Seasonal offer banner: the Holiday Sale (from 9 Dec 2026 19:00 UTC (midnight in Pakistan) to 3 Jan 2027, UTC). Pure and framework-free so node:test
+// Seasonal offer banner: the Holiday Sale (from 9 Dec 2026 19:00 UTC (midnight in Pakistan) to 10 Jan 2027, UTC). Pure and framework-free so node:test
 // can exercise it; AppShell renders the result with components/PromoBanner.jsx.
 //
 // Who sees it: an unpaid licence (Free plan, trial, trial in grace, ended), never a paid or exempt one, never one
@@ -18,7 +18,7 @@ export const PROMOS = Object.freeze([
     id: 'holiday-2026',
     key: 'holiday2026',
     start: Date.parse('2026-12-09T19:00:00Z'),
-    end: Date.parse('2027-01-03T23:59:59Z'),
+    end: Date.parse('2027-01-10T23:59:59Z'),
     // The page keeps its address (/black-friday); it is titled Holiday Sale.
     url: 'https://browser.softglaze.com/black-friday?utm_source=app&utm_medium=banner&utm_campaign=holiday2026',
     text: 'Holiday Sale: Pro Lifetime {{pro}} or Enterprise Lifetime {{enterprise}}, one payment. Ends {{end}}.',
