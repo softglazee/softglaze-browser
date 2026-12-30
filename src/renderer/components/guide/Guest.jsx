@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Lock, UserPlus } from 'lucide-react';
+import { ArrowRight, Lock, Rocket, UserPlus } from 'lucide-react';
 import { useDialog } from '@/lib/useDialog.js';
 import { GUEST_EVENT, guestAsk } from '@/lib/guest.mjs';
 import { topicOfPath } from '@/lib/guide.mjs';
@@ -11,17 +11,29 @@ import { useTopicName } from './GuideHost.jsx';
 const primary = 'min-h-10 px-4 rounded-lg text-[13.5px] font-semibold text-white bg-primary hover:bg-primary-hover inline-flex items-center justify-center gap-2';
 const secondary = 'min-h-10 px-4 rounded-lg text-[13.5px] font-semibold border border-border text-foreground hover:bg-secondary inline-flex items-center justify-center gap-2';
 
-export function TryFirst({ onOpen }) {
+// The start page of a new workspace: two ways to begin, in the place of the sign-in buttons.
+export function StartChoice({ onOpen, onAccount }) {
   const { t } = useTranslation('guide');
-  return (
+  const card = 'group flex w-full items-center gap-4 rounded-xl border p-4 text-start transition-colors';
+  const icon = 'grid h-11 w-11 shrink-0 place-items-center rounded-lg';
+  const arrow = 'h-4 w-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 rtl:rotate-180';
+  const row = (Icon, id, main) => (
     <>
-      <section aria-labelledby="try-first" className="rounded-xl border border-primary/40 bg-primary/5 p-4">
-        <h1 id="try-first" className="font-display text-[20px] font-semibold tracking-tight text-foreground">{t('guest.tryTitle')}</h1>
-        <p className="mb-3.5 mt-1 text-[14px] leading-relaxed text-muted-foreground">{t('guest.tryBody')}</p>
-        <button type="button" onClick={onOpen} className={`${primary} min-h-[44px] w-full`}>{t('guest.tryButton')}<ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" /></button>
-      </section>
-      <p className="my-4 flex items-center gap-3 text-[13px] text-muted-foreground before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border [@media(max-height:800px)]:my-2.5">{t('guest.or')}</p>
+      <span className={`${icon} ${main ? 'bg-white/15' : 'bg-primary/10 text-primary'}`}><Icon className="h-5 w-5" aria-hidden="true" /></span>
+      <span className="min-w-0 flex-1"><span className="block text-[15.5px] font-semibold">{t(`guest.start.${id}`)}</span><span className={`mt-0.5 block text-[13.5px] leading-snug ${main ? 'text-white/90' : 'text-muted-foreground'}`}>{t(`guest.start.${id}Body`)}</span></span>
+      <ArrowRight className={arrow} aria-hidden="true" />
     </>
+  );
+  return (
+    <section aria-labelledby="start-title">
+      <h1 id="start-title" className="font-display text-[28px] font-semibold leading-tight tracking-tight text-foreground">{t('guest.start.title')}</h1>
+      <p className="mb-6 mt-2 text-[15px] leading-relaxed text-muted-foreground">{t('guest.start.body')}</p>
+      <div className="space-y-3">
+        <button type="button" onClick={onOpen} className={`${card} border-primary bg-primary text-white hover:bg-primary-hover`}>{row(Rocket, 'try', true)}</button>
+        <button type="button" onClick={onAccount} className={`${card} border-border bg-card text-foreground hover:bg-secondary`}>{row(UserPlus, 'account', false)}</button>
+      </div>
+      <p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">{t('guest.start.note')}</p>
+    </section>
   );
 }
 

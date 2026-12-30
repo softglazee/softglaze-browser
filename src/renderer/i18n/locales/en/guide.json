@@ -253,10 +253,15 @@
     }
   },
   "guest": {
-    "tryTitle": "Try SoftGlaze first",
-    "tryBody": "Make up to 3 profiles without an account and open 1 at a time. Your profiles stay on this PC.",
-    "tryButton": "Open SoftGlaze",
-    "or": "or use an account",
+    "start": {
+      "title": "Welcome to SoftGlaze",
+      "body": "How do you want to begin?",
+      "try": "Try it without an account",
+      "tryBody": "Make 3 profiles and open 1 at a time. You can create an account later.",
+      "account": "Create an account or sign in",
+      "accountBody": "25 profiles for free. New accounts can also try Pro free for 7 days.",
+      "note": "No card needed for either one. Joining a team? Choose the second one and enter your invite code."
+    },
     "back": "Back to SoftGlaze",
     "cardTitle": "No account yet",
     "cardBody": "Profiles stay on this PC.",

@@ -14,7 +14,8 @@ import billingEn from '@/i18n/locales/en/billing.json';
 import { isStoreMethod, storeOutcome, storePrice, methodsForPlan, sellablePlans, STORE_POLL } from '@/lib/storePurchase.mjs';
 import { BILLING_PERIODS, billingPeriodOf, hasBothPeriods, plansForPeriod, counterpartPlan, yearlyDeal } from '@/lib/planPeriods.mjs';
 import { noteGatePhase } from '@/lib/storeRating.mjs';
-import { TryFirst } from '@/components/guide/Guest.jsx';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { StartChoice } from '@/components/guide/Guest.jsx';
 import { GUEST_EVENT, guestPreview, isGuest, setGuest } from '@/lib/guest.mjs';
 import { STEPS_KEY } from '@/lib/guide.mjs';
 import SignInPanel, { UseCaseStep, MoveLicenceCard } from '@/components/SignInPanel.jsx';
@@ -464,8 +465,15 @@ export default function Gate({ children }) {
   const { t } = useTranslation('gate');
   const { t: tb } = useTranslation('billing');
   const { t: ts } = useTranslation('signin');
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  // The app is shown once the address is /profiles: mounted before that, its start route would go to the Dashboard.
+  const [opening, setOpening] = useState(false);
+  useEffect(() => { if (opening && pathname === '/profiles') { setOpening(false); setGuestOn(true); } }, [opening, pathname]);
   const [guest, setGuestOn] = useState(isGuest);
   const [guestSignUp, setGuestSignUp] = useState(false);
+  const [startPage, setStartPage] = useState(guestPreview); // the two ways to begin, before the sign-in buttons
+  const onStart = startPage && !guest;
   useEffect(() => { const on = (e) => { if (e.detail === 'signup') setGuestSignUp(true); }; window.addEventListener(GUEST_EVENT, on); return () => window.removeEventListener(GUEST_EVENT, on); }, []);
   const [phase, setPhase] = useState('loading'); // loading | register | login | pick | confirm | confirmMember | usecase | plan | licensing | banned | ready
   const [members, setMembers] = useState([]);
@@ -1035,11 +1043,14 @@ export default function Gate({ children }) {
             <>
               {/* New and returning people use the same one-click sign-in (the server creates or finds the account);
                   the switch only changes the words. The password screen stays on the returning side. */}
-              {/* Preview build only: look around before making an account (lib/guest.mjs). */}
-              {guest && <button type="button" onClick={() => setGuestSignUp(false)} className="mb-5 flex min-h-[44px] items-center gap-1.5 text-[14px] text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" /> {t('guide:guest.back')}</button>}
-              {!guest && guestPreview() && <TryFirst onOpen={() => { setGuest(true); setGuestOn(true); try { localStorage.setItem(STEPS_KEY, 'on'); } catch (_) { /* storage blocked */ } window.location.hash = '#/profiles'; }} />}
-              <SignInPanel purpose="signup" info={signin} onDone={afterSignIn} entry={entry} onEntry={setEntry}
-                onMoreOptions={() => { setStep('details'); setErr(''); }} onPasswordLogin={() => { setPhase('login'); setErr(''); }} />
+              {/* Preview build only: the start page with two ways to begin (lib/guest.mjs), then the sign-in buttons. */}
+              {onStart ? <StartChoice onOpen={() => { setGuest(true); setOpening(true); try { localStorage.setItem(STEPS_KEY, 'on'); } catch (_) { /* storage blocked */ } navigate('/profiles', { replace: true }); }} onAccount={() => setStartPage(false)} /> : (
+                <>
+                  {guestPreview() && <button type="button" onClick={() => (guest ? setGuestSignUp(false) : setStartPage(true))} className="mb-5 flex min-h-[44px] items-center gap-1.5 text-[14px] text-muted-foreground hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" /> {guest ? t('guide:guest.back') : t('common.back')}</button>}
+                  <SignInPanel purpose="signup" info={signin} onDone={afterSignIn} entry={entry} onEntry={setEntry}
+                    onMoreOptions={() => { setStep('details'); setErr(''); }} onPasswordLogin={() => { setPhase('login'); setErr(''); }} />
+                </>
+              )}
             </>
           )}
 
