@@ -41,6 +41,9 @@ const ACTION_CATALOG = [
   { key: 'profiles.purge', label: 'Permanently purge profiles', category: 'Profiles', minRank: 4 },
   { key: 'proxies.manage', label: 'Add / edit / delete proxies', category: 'Proxies', minRank: 1 },
   { key: 'proxies.reveal', label: 'Reveal raw proxy credentials', category: 'Proxies', minRank: 2 },
+  // Social Publisher. Both only reach the people (profiles) the member has access to (social/access.js).
+  { key: 'social.connect', label: 'Connect social accounts', category: 'Social Publisher', minRank: 1 },
+  { key: 'social.post', label: 'Create, change and delete social posts', category: 'Social Publisher', minRank: 1 },
   { key: 'automation.run', label: 'Run automation / macros', category: 'Automation', minRank: 1 },
   { key: 'extensions.manage', label: 'Manage team extensions', category: 'Workspace', minRank: 3 },
   // Workspace settings (the Settings page, start-page links) hold one value for every member, and most

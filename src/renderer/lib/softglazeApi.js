@@ -338,6 +338,8 @@ export const softglazeApi = {
     addonMethods: () => socialCall((m) => m.addonMethods()),
     addonBuy: (payload) => socialCall((m) => m.addonBuy(payload)),
     addonPoll: (payload) => socialCall((m) => m.addonPoll(payload)),
+    listPeople: () => socialCall((m) => m.listPeople()),
+    renamePerson: (payload) => socialCall((m) => m.renamePerson(payload)),
     postsMeta: () => socialCall((m) => m.postsMeta()),
     listPosts: (payload) => socialCall((m) => m.listPosts(payload)),
     validatePost: (payload) => socialCall((m) => m.validatePost(payload)),

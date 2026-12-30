@@ -53,8 +53,9 @@ function createPostStore(prisma) {
       return postRow(row);
     },
     async getPost(id) { return postRow(await posts().findUnique({ where: { id: Number(id) }, include })); },
-    async listPosts({ profileId = null, from = null, to = null } = {}) {
-      const where = {};
+    // scope: a Prisma filter on profileId (access.js), or null for everyone.
+    async listPosts({ profileId = null, from = null, to = null, scope = null } = {}) {
+      const where = scope ? { AND: [scope] } : {};
       if (profileId != null) where.profileId = Number(profileId);
       if (from || to) where.scheduledAt = { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lt: new Date(to) } : {}) };
       const rows = await posts().findMany({ where, include, orderBy: [{ scheduledAt: 'asc' }, { id: 'asc' }], take: 2000 });
@@ -108,11 +109,11 @@ function createPostStore(prisma) {
     },
     // ---- Posts library --------------------------------------------------------------------------------------
     // Published targets, newest first, each with its post: { ...target, post }.
-    async listPublished({ profileId = null, platform = null, from = null, to = null, take = 2000 } = {}) {
+    async listPublished({ profileId = null, platform = null, from = null, to = null, take = 2000, scope = null } = {}) {
       const where = { status: 'published' };
       if (platform) where.platform = platform;
       if (from || to) where.publishedAt = { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lt: new Date(to) } : {}) };
-      if (profileId != null) where.post = { profileId: Number(profileId) };
+      if (profileId != null || scope) where.post = { ...(scope ? { AND: [scope] } : {}), ...(profileId != null ? { profileId: Number(profileId) } : {}) };
       const rows = await targets().findMany({ where, include: { post: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }], take });
       return rows.map((r) => ({ ...targetRow(r), post: postRow(r.post) }));
     },

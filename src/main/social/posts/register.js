@@ -16,6 +16,7 @@ const plan = require('./plan');
 const { VIDEO_EXT, IMAGE_EXT } = require('./rules');
 const { platformAllowed } = require('../addons');
 const { SETTING_KEY } = require('../background');
+const { openAccess } = require('../access');
 
 const nodeFileExists = async (p) => { try { return (await fsp.stat(p)).isFile(); } catch (_) { return false; } };
 
@@ -26,8 +27,14 @@ function createPostHandlers(ctx) {
   const {
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
     accounts, dialog, getMainWindow, media, background, XLSX, send, getActiveMember, fileExists = nodeFileExists,
-    relay = null, connectBaseUrl = () => ''
+    relay = null, connectBaseUrl = () => '',
+    // access: who may see which person's posts (../access.js). people: names shown for them (../people.js).
+    access = openAccess, people = null
   } = ctx;
+  const titlesOf = people ? (ids) => people.titles(ids) : async (ids) => {
+    const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
+    return new Map(rows.map((r) => [r.id, r.title]));
+  };
   const fetchFn = ctx.fetch || ((...a) => fetch(...a));
   const emit = (ev) => { try { send(ev); } catch (_) { /* no window */ } };
 
@@ -53,19 +60,12 @@ function createPostHandlers(ctx) {
     store, scheduler, emit, fileExists,
     listAccounts: () => accounts.list(),
     platformAllowed: allowsPlatform,
-    profileTitles: async (ids) => {
-      const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
-      return new Map(rows.map((r) => [r.id, r.title]));
-    },
+    profileTitles: titlesOf,
     settings: { read: readSetting, write: writeSetting }
   });
 
-  const profileTitles = async (ids) => {
-    const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
-    return new Map(rows.map((r) => [r.id, r.title]));
-  };
   const library = createLibraryService({
-    store, fetch: fetchFn, emit, profileTitles, editor: createEditor({ fetch: fetchFn }),
+    store, fetch: fetchFn, emit, profileTitles: titlesOf, editor: createEditor({ fetch: fetchFn }),
     listAccounts: () => accounts.list(),
     getAccessToken: (id) => accounts.getAccessToken(id),
     markNeedsReconnect: (id) => accounts.markNeedsReconnect(id),
@@ -74,14 +74,21 @@ function createPostHandlers(ctx) {
   });
   const youtubeData = createYoutubeData({ prisma: getPrisma, accounts, library, log: (...a) => { try { (ctx.log || console.warn)('[SG][social]', ...a); } catch (_) { /* no console */ } } });
 
-  const gated = (handler, { manage = false, profile = false } = {}) => async (payload, event) => {
+  const gated = (handler, { manage = false, profile = false, post = false } = {}) => async (payload, event) => {
     await assertPlanAllows('social');
     if (manage) await requirePermission('settings.manage');
+    if (post) await requirePermission('social.post');
     const p = payload || {};
     if (profile) { const id = Number(p.profileId); if (Number.isInteger(id) && id > 0) await assertCanAccessProfile(id); }
     return handler(p, event);
   };
   const idOf = (p) => { const id = Number(p && p.id); if (!Number.isInteger(id) || id <= 0) throw new TypeError('id must be a positive whole number.'); return id; };
+
+  // One post, one published post or one account: the member needs access to the person it belongs to. A missing row is
+  // left to the service, which has its own answer for it.
+  async function assertPost(id) { const row = await store.getPost(id); if (row) await access.assertPerson(row.profileId); return id; }
+  async function assertTarget(id) { const row = await store.getTargetWithPost(id); if (row) await access.assertPerson(row.post.profileId); return id; }
+  const scopeWhere = async () => { const s = await access.scope(); return s ? s.where : null; };
 
   async function memberId() { try { const m = await getActiveMember(); return m && m.id != null ? Number(m.id) : null; } catch (_) { return null; } }
 
@@ -96,14 +103,14 @@ function createPostHandlers(ctx) {
 
   const handlers = {
     meta: gated(async () => ({ ...svc.meta(), queue: await svc.getQueueSettings(), tagLists: await svc.getTagLists() })),
-    list: gated(async (p) => ({ posts: await svc.list({ profileId: p.profileId, from: p.from, to: p.to }) })),
+    list: gated(async (p) => ({ posts: await svc.list({ profileId: p.profileId, from: p.from, to: p.to, scope: await scopeWhere() }) })),
     validate: gated((p) => svc.validate(p), { profile: true }),
-    create: gated(async (p) => svc.create(p, { createdBy: await memberId() }), { profile: true }),
-    update: gated((p) => svc.update(idOf(p), p), { profile: true }),
-    cancel: gated((p) => svc.cancel(idOf(p))),
-    schedule: gated((p) => svc.schedule(idOf(p), { scheduledAt: p.scheduledAt || null, now: p.now === true })),
-    retry: gated((p) => svc.retry(idOf(p), p.targetId != null ? Number(p.targetId) : null)),
-    remove: gated((p) => svc.remove(idOf(p))),
+    create: gated(async (p) => svc.create(p, { createdBy: await memberId() }), { profile: true, post: true }),
+    update: gated(async (p) => svc.update(await assertPost(idOf(p)), p), { profile: true, post: true }),
+    cancel: gated(async (p) => svc.cancel(await assertPost(idOf(p))), { post: true }),
+    schedule: gated(async (p) => svc.schedule(await assertPost(idOf(p)), { scheduledAt: p.scheduledAt || null, now: p.now === true }), { post: true }),
+    retry: gated(async (p) => svc.retry(await assertPost(idOf(p)), p.targetId != null ? Number(p.targetId) : null), { post: true }),
+    remove: gated(async (p) => svc.remove(await assertPost(idOf(p))), { post: true }),
     pickFile: gated(async (p) => {
       const kind = p.kind === 'image' ? 'image' : 'video';
       const exts = (kind === 'image' ? IMAGE_EXT : VIDEO_EXT).map((e) => e.slice(1));
@@ -122,8 +129,8 @@ function createPostHandlers(ctx) {
       if (r.canceled || !r.filePaths.length) return { canceled: true };
       const file = r.filePaths[0];
       const parsed = plan.parseRows(await planRows(file));
-      const profiles = await getPrisma().profile.findMany({ where: { deletedAt: null }, select: { id: true, title: true } });
-      const rows = await plan.preview(parsed.rows, { people: profiles, accounts: await accounts.list(), check: (input) => svc.check(input) });
+      const all = people ? await people.list() : await getPrisma().profile.findMany({ where: { deletedAt: null }, select: { id: true, title: true } });
+      const rows = await plan.preview(parsed.rows, { people: all, accounts: await access.filter(await accounts.list()), check: (input) => svc.check(input) });
       return { canceled: false, fileName: path.basename(file), unknownColumns: parsed.unknownColumns, missingColumns: parsed.missingColumns, tooMany: parsed.tooMany, rows };
     }),
     // Creates the posts of the rows the person kept. Each input is checked again by the service.
@@ -137,7 +144,7 @@ function createPostHandlers(ctx) {
         results.push(r.ok ? { ok: true, postId: r.post.id } : { ok: false, issues: r.issues });
       }
       return { results, created: results.filter((r) => r.ok).length };
-    }),
+    }, { post: true }),
     planTemplate: gated(async () => {
       const r = await dialog.showSaveDialog(getMainWindow(), { defaultPath: 'softglaze-social-plan.xlsx', filters: [{ name: 'Excel', extensions: ['xlsx'] }, { name: 'CSV', extensions: ['csv'] }] });
       if (r.canceled || !r.filePath) return { canceled: true };
@@ -151,19 +158,24 @@ function createPostHandlers(ctx) {
     // gate being a problem: it is gated like the rest, so it only appears for people who have the add-on.
     backgroundGet: gated(async () => ({ enabled: (await readSetting(SETTING_KEY, false)) === true, store: Boolean(process.windowsStore) })),
     // ---- Posts library ----
-    libraryList: gated(async (p) => ({ rows: await library.list({ profileId: p.profileId, platform: p.platform, from: p.from, to: p.to, search: p.search, locale: p.locale }) })),
-    libraryLinks: gated(async (p) => library.links({ ids: p.ids, locale: p.locale })),
-    libraryRefresh: gated(async (p) => library.refresh({ targetIds: Array.isArray(p.ids) ? p.ids.map(Number).filter(Number.isInteger) : null, includeX: p.includeX === true ? true : null })),
-    libraryTotals: gated(async (p) => library.totals({ days: p.days, profileId: p.profileId })),
-    libraryHistory: gated(async (p) => library.history({ targetId: p.targetId, days: p.days })),
+    libraryList: gated(async (p) => ({ rows: await library.list({ profileId: p.profileId, platform: p.platform, from: p.from, to: p.to, search: p.search, locale: p.locale, scope: await scopeWhere() }) })),
+    libraryLinks: gated(async (p) => library.links({ ids: p.ids, locale: p.locale, scope: await scopeWhere() })),
+    libraryRefresh: gated(async (p) => {
+      const ids = Array.isArray(p.ids) ? p.ids.map(Number).filter(Number.isInteger) : null;
+      if (ids) for (const id of ids) await assertTarget(id);
+      return library.refresh({ targetIds: ids, includeX: p.includeX === true ? true : null, scope: await scopeWhere() });
+    }),
+    libraryTotals: gated(async (p) => library.totals({ days: p.days, profileId: p.profileId, scope: await scopeWhere() })),
+    libraryHistory: gated(async (p) => library.history({ targetId: await assertTarget(Number(p.targetId)), days: p.days })),
     libraryEdit: gated(async (p) => {
+      await assertTarget(Number(p.targetId));
       try { return { ok: true, ...(await library.edit({ targetId: Number(p.targetId), patch: p.patch })) }; } catch (e) {
         return { ok: false, code: (e && e.code) || 'EDIT_FAILED', message: String((e && e.message) || e).slice(0, 300) };
       }
-    }),
+    }, { post: true }),
     // The latest TikTok creator info for the composer (nickname, allowed privacy levels, interactions, max length).
     tiktokCreator: gated(async (p) => {
-      const account = (await accounts.list()).find((a) => a.id === Number(p.accountId));
+      const account = (await access.filter(await accounts.list())).find((a) => a.id === Number(p.accountId));
       if (!account || account.platform !== 'tiktok') return { ok: false, code: 'ACCOUNT_GONE' };
       try { return { ok: true, creator: await publishers.tiktok.creatorInfo(account, { getAccessToken: (id) => accounts.getAccessToken(id) }) }; } catch (e) {
         if (e && e.auth) { try { await accounts.markNeedsReconnect(account.id); } catch (_) { /* best effort */ } }
@@ -171,10 +183,11 @@ function createPostHandlers(ctx) {
       }
     }),
     libraryDelete: gated(async (p) => {
+      await assertTarget(Number(p.targetId));
       try { return { ok: true, ...(await library.remove({ targetId: Number(p.targetId) })) }; } catch (e) {
         return { ok: false, code: (e && e.code) || 'DELETE_FAILED', message: String((e && e.message) || e).slice(0, 300) };
       }
-    }),
+    }, { post: true }),
     librarySettingsGet: gated(async () => library.getSettings()),
     librarySettingsSet: gated(async (p) => library.setSettings(p), { manage: true }),
     backgroundSet: gated(async (p) => {

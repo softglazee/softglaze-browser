@@ -113,7 +113,7 @@ function rowToInput(row, ctx) {
   const issues = [];
   const add = (code, field, platform = null, params) => issues.push({ platform, code, field, ...(params ? { params } : {}) });
   const q = row.person.trim().toLowerCase();
-  const matches = ctx.people.filter((p) => String(p.id) === q || String(p.title).trim().toLowerCase() === q);
+  const matches = ctx.people.filter((p) => String(p.id) === q || String(p.title).trim().toLowerCase() === q || String(p.profileTitle || '').trim().toLowerCase() === q);
   let person = null;
   if (!q) add('PERSON_REQUIRED', 'profileId');
   else if (matches.length === 0) add('PERSON_UNKNOWN', 'profileId');

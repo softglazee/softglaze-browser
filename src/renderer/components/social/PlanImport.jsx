@@ -55,7 +55,7 @@ export default function PlanImport({ onDone }) {
           {plan.missingColumns.length > 0 && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{t('plan.missingColumns', { list: plan.missingColumns.join(', ') })}</p>}
           {plan.unknownColumns.length > 0 && <p className={hintCls}>{t('plan.unknownColumns', { list: plan.unknownColumns.join(', ') })}</p>}
           {plan.tooMany && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{t('plan.tooMany')}</p>}
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="relative overflow-x-auto rounded-lg border border-border">
             <table className="w-full text-[12.5px] min-w-[44rem]">
               <caption className="sr-only">{t('plan.tableCaption')}</caption>
               <thead className="bg-secondary/60 text-start"><tr>

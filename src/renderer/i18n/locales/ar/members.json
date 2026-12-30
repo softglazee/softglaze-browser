@@ -37,6 +37,7 @@
   "actionCategories": {
     "Profiles": "الملفات",
     "Proxies": "البروكسيات",
+    "Social Publisher": "Social Publisher",
     "Automation": "الأتمتة",
     "Workspace": "مساحة العمل",
     "Team": "الفريق",
@@ -52,6 +53,8 @@
     "profiles_purge": "حذف الملفات نهائيًا",
     "proxies_manage": "إضافة / تعديل / حذف البروكسيات",
     "proxies_reveal": "إظهار بيانات اعتماد البروكسي الأصلية",
+    "social_connect": "ربط حسابات التواصل الاجتماعي",
+    "social_post": "إنشاء منشورات التواصل الاجتماعي وتغييرها وحذفها",
     "automation_run": "تشغيل الأتمتة / الماكرو",
     "extensions_manage": "إدارة إضافات الفريق",
     "settings_manage": "تغيير إعدادات مساحة العمل",

@@ -27,6 +27,7 @@
   "actionCategories": {
     "Profiles": "Profil",
     "Proxies": "Proxy",
+    "Social Publisher": "Social Publisher",
     "Automation": "Otomatisasi",
     "Workspace": "Ruang kerja",
     "Team": "Tim",
@@ -42,6 +43,8 @@
     "profiles_purge": "Hapus profil secara permanen",
     "proxies_manage": "Tambah / edit / hapus proxy",
     "proxies_reveal": "Tampilkan kredensial proxy mentah",
+    "social_connect": "Menghubungkan akun media sosial",
+    "social_post": "Membuat, mengubah, dan menghapus postingan media sosial",
     "automation_run": "Jalankan otomatisasi / makro",
     "extensions_manage": "Kelola ekstensi tim",
     "settings_manage": "Ubah pengaturan ruang kerja",

@@ -2,9 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, Download, ExternalLink, History, ImageUp, Loader2, Pencil, RefreshCw, Settings2, Trash2, X as XIcon } from 'lucide-react';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
-import { AreaChart } from '@/components/charts/Charts.jsx';
+import { change } from '@/lib/socialDash.mjs';
+import DayBars from './DayBars.jsx';
+import { signedPercent } from './HomeTab.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
-import { chartData, copyText, formatCount, shownMetrics, sparkPath, statsState, tableRows } from '@/lib/socialLibrary.mjs';
+import { copyText, formatCount, shownMetrics, sparkPath, statsState, tableRows } from '@/lib/socialLibrary.mjs';
 import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
 import { areaCls, dangerStyle, fieldCls, hintCls, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
@@ -155,23 +157,29 @@ function TotalsTable({ title, map, locale, t, platforms }) {
 }
 
 function Totals({ totals, locale, days, t }) {
+  const td = useTranslation('socialDash').t;
+  const [metric, setMetric] = useState('views');
   if (!totals || !totals.withStats) return <p className={hintCls}>{t('library.totals.none')}</p>;
-  const data = chartData(totals.series, 'views');
-  const last = totals.series[totals.series.length - 1].totals;
+  const chart = td('results.perDay', { metric: t(`library.stats.${metric}`) });
   return (
     <div className="space-y-4">
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {['views', 'likes', 'comments', 'shares'].map((k) => (
           <div key={k} className="rounded-lg border border-border p-3">
-            <dd className="text-[20px] font-semibold text-foreground tabular-nums order-first" title={String(last[k])}>{formatCount(last[k], locale)}</dd>
             <dt className="text-[12px] text-muted-foreground">{t(`library.stats.${k}`)}</dt>
+            <dd className="text-[22px] font-semibold text-foreground tabular-nums">{new Intl.NumberFormat(locale).format(totals.gainedTotal[k])}</dd>
+            {totals.previous && change(totals.gainedTotal[k], totals.previous[k]) != null && <dd className="text-[12px] text-muted-foreground">{td('results.before', { p: signedPercent(change(totals.gainedTotal[k], totals.previous[k]), locale), n: days })}</dd>}
           </div>
         ))}
       </dl>
       <div>
-        <p className="text-[12px] font-semibold text-foreground mb-1">{t('library.totals.chartTitle', { n: days })}</p>
-        <div role="img" aria-label={t('library.totals.chartAria', { n: days, from: formatCount(data[0].y, locale), to: formatCount(data[data.length - 1].y, locale) })}><AreaChart data={data} height={150} /></div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[13px] font-semibold text-foreground">{chart}</p>
+          <div className="flex flex-wrap gap-1">{['views', 'likes', 'comments', 'shares'].map((k) => <button key={k} type="button" aria-pressed={metric === k} onClick={() => setMetric(k)} className={`min-h-9 px-3 rounded-md text-[12.5px] font-semibold ${metric === k ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground'}`}>{t(`library.stats.${k}`)}</button>)}</div>
+        </div>
+        <DayBars data={totals.gained.map((g) => ({ day: g.day, value: g.totals[metric] }))} label={chart} locale={locale} />
       </div>
+      <p className="text-[13px] font-semibold text-foreground pt-1">{td('results.allTime')}</p>
       <div className="grid gap-5 md:grid-cols-2">
         <TotalsTable title={t('library.totals.byPlatform')} map={totals.byPlatform} locale={locale} t={t} platforms />
         <TotalsTable title={t('library.totals.byPerson')} map={totals.byPerson} locale={locale} t={t} />
@@ -212,7 +220,9 @@ function LibrarySettings({ t }) {
 
 export default function PostsTab({ profiles, refreshKey }) {
   const { t, i18n } = useTranslation('socialPosts');
+  const td = useTranslation('socialDash').t;
   const locale = i18n.language;
+  const [days, setDays] = useState(30);
   const [rows, setRows] = useState(null);
   const [totals, setTotals] = useState(null);
   const [person, setPerson] = useState('');
@@ -226,7 +236,6 @@ export default function PostsTab({ profiles, refreshKey }) {
   const [deleting, setDeleting] = useState(null); // { row, busy } while "Delete from <platform>?" is open
   const mounted = useRef(true);
   useEffect(() => () => { mounted.current = false; }, []);
-  const days = 30;
 
   const load = useCallback(async () => {
     try {
@@ -237,7 +246,7 @@ export default function PostsTab({ profiles, refreshKey }) {
       ]);
       if (mounted.current) { setRows(l.rows || []); setTotals(tt); }
     } catch (e) { if (mounted.current) setError(e.message); }
-  }, [person, platform, search, locale]);
+  }, [person, platform, search, locale, days]);
   useEffect(() => { const h = setTimeout(load, search ? 250 : 0); return () => clearTimeout(h); }, [load, refreshKey, search]);
   useEffect(() => softglazeApi.social.onPostEvent((ev) => { if (ev.type === 'stats' || ev.type === 'edited' || (ev.type === 'target' && ev.status === 'published')) load(); }), [load]);
 
@@ -295,7 +304,10 @@ export default function PostsTab({ profiles, refreshKey }) {
   return (
     <div className="space-y-6">
       <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-3" aria-labelledby="lib-totals">
-        <h3 id="lib-totals" className="text-[15px] font-semibold text-foreground">{t('library.totals.title', { n: days })}</h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h3 id="lib-totals" className="text-[15px] font-semibold text-foreground">{td('results.title', { n: days })}</h3>
+          <div role="group" aria-label={td('results.period')} className="inline-flex rounded-lg border border-border p-0.5">{[7, 30, 90].map((n) => <button key={n} type="button" aria-pressed={days === n} onClick={() => setDays(n)} className={`min-h-9 px-3 rounded-md text-[13px] font-semibold ${days === n ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'}`}>{td('results.days', { n })}</button>)}</div>
+        </div>
         <Totals totals={totals} locale={locale} days={days} t={t} />
       </section>
 

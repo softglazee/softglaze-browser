@@ -29,6 +29,7 @@
   "actionCategories": {
     "Profiles": "設定檔",
     "Proxies": "代理",
+    "Social Publisher": "Social Publisher",
     "Automation": "自動化",
     "Workspace": "工作區",
     "Team": "團隊",
@@ -44,6 +45,8 @@
     "profiles_purge": "永久清除設定檔",
     "proxies_manage": "新增/編輯/刪除代理",
     "proxies_reveal": "顯示原始代理憑據",
+    "social_connect": "連結社群帳號",
+    "social_post": "建立、修改和刪除社群貼文",
     "automation_run": "執行自動化/巨集",
     "extensions_manage": "管理團隊擴充功能",
     "settings_manage": "更改工作區設定",

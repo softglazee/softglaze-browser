@@ -175,7 +175,7 @@ function createPostService(deps) {
 
   const iso = (d) => (d ? new Date(d).toISOString() : null);
   async function list(filter = {}) {
-    const rows = await store.listPosts({ profileId: filter.profileId != null ? Number(filter.profileId) : null, from: filter.from || null, to: filter.to || null });
+    const rows = await store.listPosts({ profileId: filter.profileId != null ? Number(filter.profileId) : null, from: filter.from || null, to: filter.to || null, scope: filter.scope || null });
     const accounts = new Map((await listAccounts()).map((a) => [a.id, a]));
     const ids = [...new Set(rows.map((r) => r.profileId).filter((v) => v != null))];
     const titles = ids.length ? await profileTitles(ids) : new Map();

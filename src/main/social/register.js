@@ -8,6 +8,8 @@ const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
 const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons');
 const { createOwnerAccess } = require('./ownerAccess');
+const { openAccess } = require('./access');
+const { createPeople } = require('./people');
 
 function sanitizeOffers(list) {
   if (!Array.isArray(list)) return [];
@@ -35,7 +37,9 @@ function createSocialHandlers(ctx) {
     // The connect service and in-app purchase of the add-on (all optional: a build without them shows "coming soon").
     licenseClient = null, ensureBackendInstall = null, refreshBackendLease = null, getBackendEntitlement = null, listPaymentMethods = null, requirePurchaser = async () => {},
     // Owner build (Super Admin, no tenant config): async () => { ownerCert, machineHash } | null, null unless owner.cert is valid.
-    ownerRelayAuth = async () => null
+    ownerRelayAuth = async () => null,
+    // Which people (profiles) the signed-in member may see and change (access.js).
+    access = openAccess
   } = ctx;
 
   // The Super Admin's connect service address and certificate (ownerAccess.js). Used by the social relay only.
@@ -73,6 +77,8 @@ function createSocialHandlers(ctx) {
     defaultGoogle: () => { const t = tenantConfig(); return { clientId: t.googleYoutubeClientId || '', clientSecret: t.googleYoutubeClientSecret || '' }; }
   });
 
+  const people = createPeople({ getPrisma, settings: { read: readSetting, write: writeSetting }, access });
+
   const service = createSocialService({
     prisma: getPrisma,
     secretStore,
@@ -84,10 +90,9 @@ function createSocialHandlers(ctx) {
     newState,
     planLimitError,
     relay,
-    profileTitles: async (ids) => {
-      const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
-      return new Map(rows.map((r) => [r.id, r.title]));
-    },
+    profileTitles: (ids) => people.titles(ids),
+    // An account that is already connected for someone else is not moved by a member who cannot reach that person.
+    mayTake: async (row) => { const s = await access.scope(); return !s || s.allows(row.profileId, { edit: true }); },
     // The Allow page opens inside the chosen profile (launching it first when needed), so the right logged-in
     // account gives consent. With no profile, or when it cannot open there, the system browser is used only
     // for the no-profile case: a profile that fails to open is an error the person should see.
@@ -121,9 +126,10 @@ function createSocialHandlers(ctx) {
     if (!VARIANTS.includes(v)) throw new TypeError('variant must be facebook or instagram.');
     return v;
   };
-  const gated = (handler, { manage = false } = {}) => async (payload) => {
+  const gated = (handler, { manage = false, connect = false } = {}) => async (payload) => {
     await assertPlanAllows('social');
     if (manage) await requirePermission('settings.manage');
+    if (connect) await requirePermission('social.connect');
     return handler(payload || {});
   };
 
@@ -191,16 +197,24 @@ function createSocialHandlers(ctx) {
     return { paid, addon: entryView(now) };
   }
 
+  // The account must belong to a person the member may change. A missing account is left to the service's own answer.
+  async function assertAccount(id) {
+    const a = (await service.list()).find((r) => r.id === id);
+    if (a) await access.assertPerson(a.profileId, { edit: true });
+  }
+
   const handlers = {
     status,
     addonMethods, addonBuy, addonPoll,
     offers: async () => ({ offers: sanitizeOffers(await fetchOffers()) }),
-    accountsList: gated(async () => ({ accounts: await service.list() })),
+    accountsList: gated(async () => ({ accounts: await access.filter(await service.list()) })),
+    peopleList: gated(async () => ({ people: await people.list() })),
+    personRename: gated(async (p) => people.rename(idOf({ id: p.profileId }), p.name), { connect: true }),
     // When the platform page is done (connected or not), the SoftGlaze window comes back to the front.
-    connect: gated(async (p) => { try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { manage: true }),
-    connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { manage: true }),
-    reconnect: gated(async (p) => { try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { manage: true }),
-    disconnect: gated(async (p) => service.disconnect({ id: idOf(p) }), { manage: true }),
+    connect: gated(async (p) => { await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
+    connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { connect: true }),
+    reconnect: gated(async (p) => { await assertAccount(idOf(p)); if (profileIdOf(p) != null) await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
+    disconnect: gated(async (p) => { const id = idOf(p); await assertAccount(id); return service.disconnect({ id }); }, { connect: true }),
     credentialsGet: gated(async () => ({ ...(await credentials.view()), ...(await connectView()) })),
     credentialsSet: gated(async (p) => {
       if ('connectAddress' in p) {
@@ -216,7 +230,7 @@ function createSocialHandlers(ctx) {
   };
 
   service.startScheduler();
-  return { handlers, service, credentials, relay };
+  return { handlers, service, credentials, relay, people };
 }
 
 module.exports = { createSocialHandlers, sanitizeOffers };

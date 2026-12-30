@@ -107,6 +107,7 @@ const rememberStore = require('./rememberStore');
 const { tenantConfig } = require('./tenantConfig');
 const licenseClient = require('./licenseClient');
 const { createSocialHandlers } = require('./social/register');
+const { createSocialAccess } = require('./social/access');
 const { createPostHandlers } = require('./social/posts/register');
 const { createMediaTokens } = require('./social/media');
 const oneClickAuth = require('./oneClickAuth');
@@ -357,6 +358,8 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_PEOPLE_LIST: 'social:people-list',
+  SOCIAL_PERSON_RENAME: 'social:person-rename',
   SOCIAL_POSTS_META: 'social:posts-meta',
   SOCIAL_POSTS_LIST: 'social:posts-list',
   SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
@@ -18185,10 +18188,12 @@ function buildAiToolDeps() {
     getPrisma,
     requirePermission,
     // Social Publisher (add-on): the same service the page uses, gated by the add-on here. Never returns a token.
-    listSocialAccounts: async () => { await assertPlanAllows('social'); return socialAccountsService.list(); },
-    listSocialPosts: async (filter) => { await assertPlanAllows('social'); return socialPosts.service.list(filter || {}); },
+    listSocialAccounts: async () => { await assertPlanAllows('social'); return socialAccess.filter(await socialAccountsService.list()); },
+    listSocialPosts: async (filter) => { await assertPlanAllows('social'); const s = await socialAccess.scope(); return socialPosts.service.list({ ...(filter || {}), scope: s ? s.where : null }); },
     scheduleSocialPost: async (input) => {
       await assertPlanAllows('social');
+      await requirePermission('social.post');
+      await socialAccess.assertPerson(input && input.profileId);
       const m = await getActiveMember().catch(() => null);
       return socialPosts.service.create(input, { createdBy: m && m.id != null ? Number(m.id) : null });
     },
@@ -18936,6 +18941,7 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.LICENSE_CHOOSE_FREE, chooseFreePlan);
   registerHandler(CHANNELS.PLAN_USAGE, getPlanUsage);
   const socialApp = createSocialHandlers({
+    access: socialAccess,
     getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows, requirePermission,
     ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
@@ -18963,10 +18969,13 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_ADDON_METHODS, social.addonMethods);
   registerHandler(CHANNELS.SOCIAL_ADDON_BUY, social.addonBuy);
   registerHandler(CHANNELS.SOCIAL_ADDON_POLL, social.addonPoll);
+  registerHandler(CHANNELS.SOCIAL_PEOPLE_LIST, social.peopleList);
+  registerHandler(CHANNELS.SOCIAL_PERSON_RENAME, social.personRename);
   // Composer, queue, plan import and the run-in-background setting (src/main/social/posts).
   socialMedia = socialMedia || createMediaTokens();
   socialAccountsService = socialApp.service;
   socialPosts = createPostHandlers({
+    access: socialAccess, people: socialApp.people,
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
     accounts: socialApp.service, dialog, getMainWindow: () => (socialBackgroundHost && socialBackgroundHost.getMainWindow()) || BrowserWindow.getAllWindows()[0],
     media: socialMedia, XLSX: require('xlsx'), getActiveMember,
@@ -19130,6 +19139,8 @@ function registerIpcHandlers() {
 // host (tray, start with Windows) is main.js's: setSocialBackgroundHost.
 let socialPosts = null;
 let socialAccountsService = null;
+// Who may see which person's accounts and posts: the page and the AI tools ask the same object.
+const socialAccess = createSocialAccess({ getPrisma, getActiveMember, permissions });
 let socialMedia = null;
 let socialBackgroundHost = null;
 let socialBackgroundReady = Promise.resolve(null);
