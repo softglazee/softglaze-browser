@@ -91,8 +91,11 @@ function killOrphanedBrowsersByCommandLine() {
   
   return new Promise((resolve) => {
     const { execFile } = require('node:child_process');
+    // Only this install's own profile folder: a second install (the testing build, a copy with its own data folder) must
+    // never close the profiles that are open in the other one.
+    const root = path.join(app.getPath('userData'), 'softglaze_profiles').replace(/'/g, "''");
     const ps = "Get-CimInstance Win32_Process -Filter \"name='chrome.exe'\" | "
-      + "Where-Object { $_.CommandLine -match 'softglaze_profiles' } | "
+      + `Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf('${root}', [StringComparison]::OrdinalIgnoreCase) -ge 0 } | `
       + "Select-Object -ExpandProperty ProcessId";
     
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', timeout: 12000, windowsHide: true }, (err, stdout) => {
