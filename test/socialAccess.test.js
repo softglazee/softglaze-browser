@@ -145,6 +145,16 @@ test('people: a name of their own, back to the profile title when emptied, and o
   assert.ok(createPeople);
 });
 
+test('a profile in the Trash keeps its name in the list while it has accounts, and is gone without them', async () => {
+  profiles.push({ ...prof(20, 1, 1), deletedAt: new Date() }, { ...prof(12.5, 1, 1), deletedAt: new Date() });
+  profiles.find((p) => p.id === 12).deletedAt = new Date();
+  try {
+    const list = (await world(1).social.peopleList()).people;
+    assert.deepStrictEqual(ids(list), [10, 11, 12, 13, 14]);
+    assert.strictEqual(list.find((p) => p.id === 12).inTrash, true);
+  } finally { profiles.splice(-2); profiles.find((p) => p.id === 12).deletedAt = null; }
+});
+
 test('the AI tools and the page use the same access rules', () => {
   const ipc = SRC('src/main/ipcHandlers.js');
   assert.match(ipc, /socialAccess\.filter\(await socialAccountsService\.list\(\)\)/);

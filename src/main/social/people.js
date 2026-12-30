@@ -16,14 +16,18 @@ function createPeople({ getPrisma, settings, access }) {
   }
   async function list() {
     const db = getPrisma();
-    const [rows, own, members] = await Promise.all([
-      db.profile.findMany({ where: { deletedAt: null }, select: { id: true, title: true, assignedMemberId: true }, orderBy: { id: 'asc' } }),
+    const [all, linked, own, members] = await Promise.all([
+      db.profile.findMany({ select: { id: true, title: true, assignedMemberId: true, deletedAt: true }, orderBy: { id: 'asc' } }),
+      db.socialAccount.findMany({ select: { profileId: true } }),
       names(), db.member.findMany({ select: { id: true, name: true } })
     ]);
+    // A profile in the Trash stays in the list while accounts are connected to it: they still post.
+    const inUse = new Set(linked.map((a) => a.profileId));
+    const rows = all.filter((r) => r.deletedAt == null || inUse.has(r.id));
     const s = await access.scope();
     const byId = new Map(members.map((m) => [m.id, m.name]));
     return rows.filter((r) => !s || s.allows(r.id)).map((r) => ({
-      id: r.id, title: own[r.id] || r.title, profileTitle: r.title, named: Boolean(own[r.id]),
+      id: r.id, title: own[r.id] || r.title, profileTitle: r.title, inTrash: r.deletedAt != null, named: Boolean(own[r.id]),
       canEdit: !s || s.allows(r.id, { edit: true }),
       memberId: r.assignedMemberId ?? null, memberName: r.assignedMemberId != null ? byId.get(r.assignedMemberId) || null : null
     }));
