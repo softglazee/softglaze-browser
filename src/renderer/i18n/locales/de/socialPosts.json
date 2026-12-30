@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "Das Tageslimit von TikTok für dieses Konto ist erreicht. Versuche es morgen erneut.",
     "TIKTOK_BANNED": "TikTok erlaubt diesem Konto gerade keine Beiträge.",
     "TIKTOK_APP_CAP": "Das Tageslimit von TikTok für SoftGlaze ist erreicht. Neuer Versuch später.",
-    "TIKTOK_UNAUDITED": "TikTok erlaubt nur private Beiträge, bis SoftGlaze die Prüfung von TikTok besteht. Wähle die private Option.",
+    "TIKTOK_UNAUDITED": "Bis TikTok SoftGlaze freigibt, nimmt es nur Beiträge von privaten Konten an. Stelle dieses Konto in der TikTok-App auf privat und versuche es erneut.",
     "TIKTOK_PRIVACY_MISMATCH": "Dieses TikTok-Konto bietet die gewählte Sichtbarkeit gerade nicht an. Öffne den Beitrag und wähle neu.",
     "TIKTOK_OPTION_DISABLED": "Eine erlaubte Option für Kommentare, Duett oder Stitch ist in diesem TikTok-Konto ausgeschaltet.",
     "TIKTOK_TOO_LONG": "Das Video ist länger, als dieses TikTok-Konto posten darf.",

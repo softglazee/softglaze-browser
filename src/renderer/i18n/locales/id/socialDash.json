@@ -85,7 +85,8 @@
     "canConnect": "Bisa menghubungkan dan menghapus akunnya sendiri",
     "canPost": "Bisa membuat dan menjadwalkan postingan",
     "saved": "Tersimpan",
-    "invite": "Tambah anggota tim"
+    "invite": "Tambah anggota tim",
+    "igHelp": "Pilih \"Lanjutkan dengan Instagram\" di halaman Meta. Belum punya akun? Buat di Instagram, ubah menjadi Kreator, lalu hubungkan di sini."
   },
   "compose": {
     "where": "Mau diposting ke mana?",

@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "O limite diário do TikTok para esta conta foi atingido. Tente novamente amanhã.",
     "TIKTOK_BANNED": "O TikTok não permite que esta conta publique agora.",
     "TIKTOK_APP_CAP": "O limite diário do TikTok para o SoftGlaze foi atingido. Nova tentativa mais tarde.",
-    "TIKTOK_UNAUDITED": "O TikTok só permite publicações privadas até o SoftGlaze passar pela análise dele. Escolha a opção privada.",
+    "TIKTOK_UNAUDITED": "Até o TikTok aprovar o SoftGlaze, ele só aceita publicações de contas privadas. Deixe esta conta privada no aplicativo do TikTok e tente de novo.",
     "TIKTOK_PRIVACY_MISMATCH": "Esta conta do TikTok não oferece agora o nível de privacidade escolhido. Abra a publicação e escolha de novo.",
     "TIKTOK_OPTION_DISABLED": "Uma opção de comentários, dueto ou stitch que você permitiu está desativada nesta conta do TikTok.",
     "TIKTOK_TOO_LONG": "O vídeo é mais longo do que esta conta do TikTok pode publicar.",

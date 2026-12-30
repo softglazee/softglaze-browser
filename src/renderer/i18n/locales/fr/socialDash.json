@@ -85,7 +85,8 @@
     "canConnect": "Peut connecter et retirer ses propres comptes",
     "canPost": "Peut créer et programmer des publications",
     "saved": "Enregistré",
-    "invite": "Ajouter un membre"
+    "invite": "Ajouter un membre",
+    "igHelp": "Choisissez \"Continuer avec Instagram\" sur la page de Meta. Pas encore de compte ? Créez-en un sur Instagram, passez-le en Créateur, puis connectez-le ici."
   },
   "compose": {
     "where": "Où publier ?",

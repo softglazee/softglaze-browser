@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "此帳號已達 TikTok 的每日發布上限。請明天再試。",
     "TIKTOK_BANNED": "TikTok 目前不允許此帳號發布。",
     "TIKTOK_APP_CAP": "SoftGlaze 已達 TikTok 的每日上限。稍後重試。",
-    "TIKTOK_UNAUDITED": "在 SoftGlaze 通過 TikTok 審核之前，TikTok 只允許發布私人內容。請選擇私人選項。",
+    "TIKTOK_UNAUDITED": "在 TikTok 核准 SoftGlaze 之前，它只接受來自私人帳號的貼文。請在 TikTok 應用程式中將此帳號設為私人，然後重試。",
     "TIKTOK_PRIVACY_MISMATCH": "此 TikTok 帳號目前不提供所選的隱私等級。請開啟該貼文重新選擇。",
     "TIKTOK_OPTION_DISABLED": "您允許的留言、合拍或接拍選項在此 TikTok 帳號中已關閉。",
     "TIKTOK_TOO_LONG": "影片長度超過此 TikTok 帳號可發布的上限。",

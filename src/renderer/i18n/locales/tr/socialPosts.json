@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "TikTok'un bu hesap için günlük sınırına ulaşıldı. Yarın tekrar deneyin.",
     "TIKTOK_BANNED": "TikTok şu anda bu hesabın paylaşım yapmasına izin vermiyor.",
     "TIKTOK_APP_CAP": "TikTok'un SoftGlaze için günlük sınırına ulaşıldı. Daha sonra tekrar denenecek.",
-    "TIKTOK_UNAUDITED": "SoftGlaze TikTok'un incelemesinden geçene kadar TikTok yalnızca özel gönderilere izin verir. Özel seçeneği seçin.",
+    "TIKTOK_UNAUDITED": "TikTok, SoftGlaze'i onaylayana kadar yalnızca gizli hesaplardan gönderi kabul eder. Bu hesabı TikTok uygulamasında gizli yapın ve tekrar deneyin.",
     "TIKTOK_PRIVACY_MISMATCH": "Bu TikTok hesabı şu anda seçilen gizlilik düzeyini sunmuyor. Gönderiyi açıp yeniden seçin.",
     "TIKTOK_OPTION_DISABLED": "İzin verdiğiniz yorum, düet veya stitch seçeneği bu TikTok hesabında kapalı.",
     "TIKTOK_TOO_LONG": "Video, bu TikTok hesabının paylaşabileceğinden uzun.",

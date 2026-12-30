@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "Batas harian TikTok untuk akun ini tercapai. Coba lagi besok.",
     "TIKTOK_BANNED": "TikTok tidak mengizinkan akun ini memposting saat ini.",
     "TIKTOK_APP_CAP": "Batas harian TikTok untuk SoftGlaze tercapai. Mencoba lagi nanti.",
-    "TIKTOK_UNAUDITED": "TikTok hanya mengizinkan postingan privat sampai SoftGlaze lolos peninjauan TikTok. Pilih opsi privat.",
+    "TIKTOK_UNAUDITED": "Sampai TikTok menyetujui SoftGlaze, TikTok hanya menerima postingan dari akun privat. Ubah akun ini menjadi privat di aplikasi TikTok, lalu coba lagi.",
     "TIKTOK_PRIVACY_MISMATCH": "Akun TikTok ini saat ini tidak menawarkan tingkat privasi yang dipilih. Buka postingan dan pilih lagi.",
     "TIKTOK_OPTION_DISABLED": "Opsi komentar, duet, atau stitch yang Anda izinkan dimatikan di akun TikTok ini.",
     "TIKTOK_TOO_LONG": "Video lebih panjang dari yang bisa diposting akun TikTok ini.",

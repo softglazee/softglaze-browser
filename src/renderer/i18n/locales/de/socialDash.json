@@ -85,7 +85,8 @@
     "canConnect": "Darf eigene Konten verbinden und entfernen",
     "canPost": "Darf Beiträge erstellen und planen",
     "saved": "Gespeichert",
-    "invite": "Teammitglied hinzufügen"
+    "invite": "Teammitglied hinzufügen",
+    "igHelp": "Wähle auf der Seite von Meta \"Weiter mit Instagram\". Noch kein Konto? Erstelle eins bei Instagram, stelle es auf Creator um und verbinde es dann hier."
   },
   "compose": {
     "where": "Wohin soll der Beitrag?",

@@ -85,7 +85,8 @@
     "canConnect": "Może łączyć i usuwać własne konta",
     "canPost": "Może tworzyć i planować posty",
     "saved": "Zapisano",
-    "invite": "Dodaj członka zespołu"
+    "invite": "Dodaj członka zespołu",
+    "igHelp": "Na stronie Meta wybierz \"Kontynuuj przez Instagram\". Nie masz jeszcze konta? Załóż je na Instagramie, przełącz na Twórcę i połącz tutaj."
   },
   "compose": {
     "where": "Gdzie opublikować?",
