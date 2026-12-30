@@ -360,7 +360,6 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_POLL: 'social:addon-poll',
   SOCIAL_PEOPLE_LIST: 'social:people-list',
   SOCIAL_PERSON_RENAME: 'social:person-rename',
-  SOCIAL_PUBLIC_TIKTOK: 'social:public-tiktok',
   SOCIAL_POSTS_META: 'social:posts-meta',
   SOCIAL_POSTS_LIST: 'social:posts-list',
   SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
@@ -18996,7 +18995,7 @@ function registerIpcHandlers() {
   socialMedia = socialMedia || createMediaTokens();
   socialAccountsService = socialApp.service;
   socialPosts = createPostHandlers({
-    access: socialAccess, people: socialApp.people, publicTikTok: socialApp.publicTikTok, isOwner: socialApp.isOwner,
+    access: socialAccess, people: socialApp.people,
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
     accounts: socialApp.service, dialog, getMainWindow: () => (socialBackgroundHost && socialBackgroundHost.getMainWindow()) || BrowserWindow.getAllWindows()[0],
     media: socialMedia, XLSX: require('xlsx'), getActiveMember,
@@ -19005,7 +19004,6 @@ function registerIpcHandlers() {
     background: { apply: (on, o) => (socialBackgroundHost ? socialBackgroundHost.apply(on, o) : { enabled: false, tray: false }) },
     send: (data) => { for (const w of BrowserWindow.getAllWindows()) { try { w.webContents.send(CHANNELS.SOCIAL_POSTS_EVENT, data); } catch (e) { /* window gone */ } } }
   });
-  registerHandler(CHANNELS.SOCIAL_PUBLIC_TIKTOK, socialPosts.handlers.publicTikTok);
   registerHandler(CHANNELS.SOCIAL_POSTS_META, socialPosts.handlers.meta);
   registerHandler(CHANNELS.SOCIAL_POSTS_LIST, socialPosts.handlers.list);
   registerHandler(CHANNELS.SOCIAL_POSTS_VALIDATE, socialPosts.handlers.validate);

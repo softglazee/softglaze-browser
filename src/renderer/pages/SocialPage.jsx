@@ -6,7 +6,6 @@ import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2
 import PageHeader from '@/components/PageHeader.jsx';
 import { PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
-import PublicTikTok from '@/components/social/PublicTikTok.jsx';
 import AddonsLinkCard from '@/components/addons/AddonsLinkCard.jsx';
 import PlatformBuyButton, { FacebookNote } from '@/components/addons/PlatformBuyButton.jsx';
 import SocialTabs from '@/components/social/SocialTabs.jsx';
@@ -378,7 +377,6 @@ export default function SocialPage() {
               )} />
           )}
           <div className="grid gap-4 lg:grid-cols-2 items-start">
-            {status.owner && <PublicTikTok accounts={accounts} errText={errText} />}
             {status.owner ? <OwnerAccessCard t={t} /> : <AddonsLinkCard status={status} offers={offers} />}
             {perm.can('settings.manage') && <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />}
           </div>

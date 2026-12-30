@@ -10,7 +10,6 @@ const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons
 const { createOwnerAccess } = require('./ownerAccess');
 const { openAccess } = require('./access');
 const { createPeople } = require('./people');
-const { createPublicTikTok } = require('./publicTikTok');
 
 function sanitizeOffers(list) {
   if (!Array.isArray(list)) return [];
@@ -80,22 +79,6 @@ function createSocialHandlers(ctx) {
 
   const people = createPeople({ getPrisma, settings: { read: readSetting, write: writeSetting }, access });
 
-  // The Allow page opens inside the chosen profile (launching it first when needed), so the right logged-in
-  // account gives consent. With no profile, or when it cannot open there, the system browser is used only
-  // for the no-profile case: a profile that fails to open is an error the person should see.
-  const openAuthUrl = async ({ url, profileId }) => {
-    if (profileId == null) { await openExternal(url); return; }
-    await ensureProfileSession(profileId);
-    const ok = await openUrlInSession(String(profileId), url);
-    if (!ok) {
-      const e = new Error('The profile did not open the sign-in page. Open the profile, then connect again.');
-      e.code = 'SOCIAL_PROFILE_OPEN_FAILED';
-      throw e;
-    }
-  };
-  // Owner build only: public TikTok videos through an approved service (publicTikTok.js).
-  const publicTikTok = createPublicTikTok({ settings: { read: readSetting, write: writeSetting }, secretStore, fetch: (...a) => fetch(...a), openAuthUrl });
-
   const service = createSocialService({
     prisma: getPrisma,
     secretStore,
@@ -110,7 +93,19 @@ function createSocialHandlers(ctx) {
     profileTitles: (ids) => people.titles(ids),
     // An account that is already connected for someone else is not moved by a member who cannot reach that person.
     mayTake: async (row) => { const s = await access.scope(); return !s || s.allows(row.profileId, { edit: true }); },
-    openAuthUrl
+    // The Allow page opens inside the chosen profile (launching it first when needed), so the right logged-in
+    // account gives consent. With no profile, or when it cannot open there, the system browser is used only
+    // for the no-profile case: a profile that fails to open is an error the person should see.
+    openAuthUrl: async ({ url, profileId }) => {
+      if (profileId == null) { await openExternal(url); return; }
+      await ensureProfileSession(profileId);
+      const ok = await openUrlInSession(String(profileId), url);
+      if (!ok) {
+        const e = new Error('The profile did not open the sign-in page. Open the profile, then connect again.');
+        e.code = 'SOCIAL_PROFILE_OPEN_FAILED';
+        throw e;
+      }
+    }
   });
 
   const idOf = (payload) => {
@@ -235,7 +230,7 @@ function createSocialHandlers(ctx) {
   };
 
   service.startScheduler();
-  return { handlers, service, credentials, relay, people, publicTikTok, isOwner };
+  return { handlers, service, credentials, relay, people };
 }
 
 module.exports = { createSocialHandlers, sanitizeOffers };

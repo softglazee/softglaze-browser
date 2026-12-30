@@ -30,9 +30,7 @@ function createPostHandlers(ctx) {
     accounts, dialog, getMainWindow, media, background, XLSX, send, getActiveMember, fileExists = nodeFileExists,
     relay = null, connectBaseUrl = () => '',
     // access: who may see which person's posts (../access.js). people: names shown for them (../people.js).
-    access = openAccess, people = null,
-    // Owner build only (../publicTikTok.js): public TikTok videos through an approved service.
-    publicTikTok = null, isOwner = async () => false
+    access = openAccess, people = null
   } = ctx;
   const titlesOf = people ? (ids) => people.titles(ids) : async (ids) => {
     const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
@@ -45,7 +43,6 @@ function createPostHandlers(ctx) {
   // Instagram accounts connected with Instagram Login need a public video URL: the connect service hosts the file briefly.
   const mediaHost = relay && typeof relay.who === 'function' ? createMediaHost({ fetch: fetchFn, who: () => relay.who(), baseUrl: connectBaseUrl }) : null;
   const publishers = createPublishers({ fetch: fetchFn, mediaHost });
-  if (publicTikTok) publishers.tiktok = publicTikTok.wrap(publishers.tiktok, isOwner);
   let svc = null;
   // Per-platform add-ons: the platform's own end date against the live clock (owner build: all platforms, no end).
   const allowsPlatform = async (platform) => { try { return platformAllowed((await currentPlanLimits()).social, platform); } catch (_) { return false; } };
@@ -203,20 +200,6 @@ function createPostHandlers(ctx) {
         return { ok: false, code: (e && e.code) || 'CREATOR_INFO_FAILED', message: String((e && e.message) || e).slice(0, 300) };
       }
     }),
-    // { action: get | key | link | unlink | cancel }, the certified owner only.
-    publicTikTok: gated(async (p) => {
-      if (!publicTikTok || !(await isOwner())) throw Object.assign(new Error('Only the Super Admin can use this.'), { code: 'FORBIDDEN' });
-      if (p.action === 'cancel') { publicTikTok.cancel(); return publicTikTok.view(); }
-      if (p.action === 'key') return publicTikTok.setKey(p.key);
-      if (p.action === 'link' || p.action === 'unlink') {
-        const account = (await accounts.list()).find((a) => a.id === Number(p.accountId));
-        if (p.action === 'unlink') return publicTikTok.unlink(Number(p.accountId));
-        if (!account || account.platform !== 'tiktok') throw Object.assign(new Error('That TikTok account is not connected any more.'), { code: 'ACCOUNT_GONE' });
-        const creator = await publishers.tiktok.creatorInfo(account, { getAccessToken: (id) => accounts.getAccessToken(id) });
-        return publicTikTok.link({ accountId: account.id, profileId: account.profileId, username: creator.username || account.handle });
-      }
-      return publicTikTok.view();
-    }, { manage: true }),
     libraryDelete: gated(async (p) => {
       await assertTarget(Number(p.targetId));
       try { return { ok: true, ...(await library.remove({ targetId: Number(p.targetId) })) }; } catch (e) {
