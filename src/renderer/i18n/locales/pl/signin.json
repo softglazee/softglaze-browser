@@ -89,7 +89,8 @@
     "signInWorkspace": "Ten obszar roboczy otwiera się po zalogowaniu. Dodaj hasło powyżej, jeśli chcesz też logować się bez internetu.",
     "linked": "Zalogowano. Twoje metody logowania są poniżej.",
     "loading": "Wczytywanie metod logowania...",
-    "notAvailable": "Logowanie jednym kliknięciem wymaga serwera licencji SoftGlaze, którego ta wersja nie używa."
+    "notAvailable": "Logowanie jednym kliknięciem wymaga serwera licencji SoftGlaze, którego ta wersja nie używa.",
+    "signOutSocial": "Jeśli Social Publisher kupiono na tym koncie, po wylogowaniu przestanie działać na tym komputerze."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Połącz się z internetem, aby się zalogować.",

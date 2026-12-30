@@ -5,9 +5,9 @@ import PageHeader from '@/components/PageHeader.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { ADDON_PLATFORMS, INTERVALS, bundleSaving, groupOffers } from '@/lib/addonsUi.mjs';
 import { useAddonPurchase } from '@/lib/useAddonPurchase.js';
-import { BundleCard, PlatformCard, PurchaseNotices, secondaryBtn } from '@/components/addons/AddonCards.jsx';
+import { BundleCard, MoveCard, PcLimitNotice, PlatformCard, PurchaseNotices, SignInStep, secondaryBtn } from '@/components/addons/AddonCards.jsx';
 
-const KNOWN_ERRORS = ['SOCIAL_UNAVAILABLE', 'SOCIAL_NO_METHOD', 'SOCIAL_OFFLINE', 'SOCIAL_PAY_FAILED', 'SOCIAL_UNKNOWN_ADDON'];
+const KNOWN_ERRORS = ['SOCIAL_UNAVAILABLE', 'SOCIAL_NO_METHOD', 'SOCIAL_OFFLINE', 'SOCIAL_PAY_FAILED', 'SOCIAL_UNKNOWN_ADDON', 'SOCIAL_NOT_IN_APP', 'SOCIAL_CONTACT'];
 
 export default function AddonsPage() {
   const { t, i18n } = useTranslation('addons');
@@ -88,7 +88,10 @@ export default function AddonsPage() {
           </p>
         )}
 
+        <PcLimitNotice blocked={status.blocked} t={t} />
         <PurchaseNotices purchase={purchase} t={t} onPlans={() => navigate('/billing')} />
+        <SignInStep purchase={purchase} t={t} />
+        <MoveCard purchase={purchase} t={t} />
 
         {priceless && !owner ? (
           <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center">

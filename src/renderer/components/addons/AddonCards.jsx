@@ -1,4 +1,7 @@
 import { Check, ExternalLink, Loader2, ShoppingCart, Sparkles } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import SignInPanel from '@/components/SignInPanel.jsx';
+import { softglazeApi } from '@/lib/softglazeApi.js';
 import { PlatformIcon } from '@/components/SocialIcons.jsx';
 import { ADDON_PLATFORMS, coverage, money } from '@/lib/addonsUi.mjs';
 
@@ -134,6 +137,11 @@ export function PurchaseNotices({ purchase, t, onPlans }) {
           <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--success)' }} aria-hidden="true" />{t('pay.paid')}
         </p>
       ) : null}
+      {purchase.moved ? (
+        <p role="status" className="flex items-center gap-2 rounded-lg border px-4 py-3 text-[13px] text-foreground" style={{ borderColor: 'color-mix(in srgb, var(--success) 45%, transparent)' }}>
+          <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--success)' }} aria-hidden="true" />{t('account.moved')}
+        </p>
+      ) : null}
       {purchase.needsPlan ? (
         <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>
           <span className="flex-1 basis-56">{t('pay.planNeeded')}</span>
@@ -142,5 +150,46 @@ export function PurchaseNotices({ purchase, t, onPlans }) {
       ) : null}
       {purchase.err ? <p role="alert" className="rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>{purchase.err}</p> : null}
     </div>
+  );
+}
+
+// The account's purchase is in use on its two PCs already (status.blocked = { maxPcs }).
+export function PcLimitNotice({ blocked, t }) {
+  if (!blocked) return null;
+  return <p role="alert" className="rounded-lg border px-4 py-3 text-[13px] text-foreground" style={{ borderColor: 'color-mix(in srgb, var(--warning) 55%, transparent)', background: 'color-mix(in srgb, var(--warning) 8%, transparent)' }}>{t('account.pcLimit', { max: blocked.maxPcs })}</p>;
+}
+
+// "Use it in both apps", for a purchase made on this PC only.
+export function MoveCard({ purchase, t }) {
+  if (!purchase.canMove || purchase.signIn) return null;
+  return (
+    <section className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="addon-move">
+      <div className="min-w-0 flex-1 basis-64">
+        <h2 id="addon-move" className="text-[15px] font-semibold text-foreground">{t('account.moveTitle')}</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground leading-relaxed">{t('account.moveBody')}</p>
+      </div>
+      <button type="button" className={secondaryBtn} disabled={purchase.moving} onClick={purchase.move}>{purchase.moving ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : null}{t('account.moveTitle')}</button>
+    </section>
+  );
+}
+
+// The step before paying (or moving) when nobody is signed in to a SoftGlaze account here.
+export function SignInStep({ purchase, t }) {
+  const [info, setInfo] = useState(null);
+  const box = useRef(null);
+  const open = Boolean(purchase.signIn);
+  useEffect(() => {
+    if (!open) return;
+    softglazeApi.signin.info().then((i) => setInfo(i || null)).catch(() => setInfo(null));
+    if (box.current) { box.current.focus({ preventScroll: true }); if (box.current.scrollIntoView) box.current.scrollIntoView({ block: 'nearest' }); }
+  }, [open]);
+  if (!open) return null;
+  return (
+    <section ref={box} tabIndex={-1} className="rounded-xl border border-primary/40 bg-card p-4 sm:p-5 outline-none" aria-labelledby="addon-signin">
+      <h2 id="addon-signin" className="text-[15px] font-semibold text-foreground">{t('account.signInTitle')}</h2>
+      <p className="mt-1 mb-4 max-w-xl text-[13px] text-muted-foreground leading-relaxed">{t('account.signInBody')}</p>
+      <div className="max-w-sm">{info ? <SignInPanel purpose="link" compact heading={false} info={info} onDone={purchase.signedIn} /> : null}</div>
+      <button type="button" className={`${secondaryBtn} mt-4`} onClick={purchase.cancelSignIn}>{t('pay.cancel')}</button>
+    </section>
   );
 }

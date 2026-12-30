@@ -108,6 +108,7 @@ const { tenantConfig } = require('./tenantConfig');
 const licenseClient = require('./licenseClient');
 const edition = require('./edition');
 const { createSocialHandlers } = require('./social/register');
+const addonAccount = require('./social/addonAccount');
 const { createSocialAccess } = require('./social/access');
 const { createPostHandlers } = require('./social/posts/register');
 const { createMediaTokens } = require('./social/media');
@@ -359,6 +360,7 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_ADDON_MOVE: 'social:addon-move',
   SOCIAL_PEOPLE_LIST: 'social:people-list',
   SOCIAL_PERSON_RENAME: 'social:person-rename',
   SOCIAL_POSTS_META: 'social:posts-meta',
@@ -15767,6 +15769,8 @@ async function refreshBackendLease() {
     const res = await licenseClient.api.license({ installId: install.installId, installSecret: install.installSecret, usage: await planUsageReport() });
     // What the server says about Free (1.0.27): its limits, and whether a revoked or refunded licence locks.
     await writeSetting('freePlanState', freePlan.stateFromServer(res || {}, Date.now())).catch(() => {});
+    // The account's Social Publisher is already in use on its two PCs (social/addonAccount.js).
+    await writeSetting(addonAccount.BLOCKED_KEY, addonAccount.blockedFrom(res)).catch(() => {});
     if (!res || !res.lease) {
       // No active licence server-side. A still-valid trial lease is kept: it ends on its own, and this
       // endpoint may list only paid licences.
@@ -19006,6 +19010,7 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_ADDON_METHODS, social.addonMethods);
   registerHandler(CHANNELS.SOCIAL_ADDON_BUY, social.addonBuy);
   registerHandler(CHANNELS.SOCIAL_ADDON_POLL, social.addonPoll);
+  registerHandler(CHANNELS.SOCIAL_ADDON_MOVE, social.addonMove);
   registerHandler(CHANNELS.SOCIAL_PEOPLE_LIST, social.peopleList);
   registerHandler(CHANNELS.SOCIAL_PERSON_RENAME, social.personRename);
   // Composer, queue, plan import and the run-in-background setting (src/main/social/posts).

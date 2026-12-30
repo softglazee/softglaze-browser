@@ -89,7 +89,8 @@
     "signInWorkspace": "此工作區透過你的登入開啟。如果你還想在沒有網路時登入，請在上方新增密碼。",
     "linked": "已登入。你的登入方式如下。",
     "loading": "正在載入登入方式...",
-    "notAvailable": "一鍵登入需要 SoftGlaze 授權伺服器，而此版本不使用該伺服器。"
+    "notAvailable": "一鍵登入需要 SoftGlaze 授權伺服器，而此版本不使用該伺服器。",
+    "signOutSocial": "如果 Social Publisher 是用此帳號購買的，登出後將在這台電腦上停止使用。"
   },
   "errors": {
     "SIGNIN_OFFLINE": "請連線網際網路後再登入。",

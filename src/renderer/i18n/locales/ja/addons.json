@@ -110,6 +110,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "{{platform}} のアドオンが有効ではありません。アドオンのページで追加してください。",
     "SOCIAL_NO_FACEBOOK_PAGE": "許可された Facebook ページがありません。もう一度接続して、使うページを選んでください。",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "これらのページには投稿できません。ページ管理者から「コンテンツを作成」タスクを付与してもらい、もう一度接続してください。",
-    "PLATFORM_NOT_BOUGHT": "{{platform}} のアドオンが有効ではありません。アドオンのページで追加してください。"
+    "PLATFORM_NOT_BOUGHT": "{{platform}} のアドオンが有効ではありません。アドオンのページで追加してください。",
+    "SOCIAL_NOT_IN_APP": "このアドオンは、このアプリではまだ販売していません。",
+    "SOCIAL_CONTACT": "この PC では現在購入できません。サポートにお問い合わせください。"
+  },
+  "account": {
+    "signInTitle": "先にサインインしてください",
+    "signInBody": "購入内容は SoftGlaze アカウントに保存されるため、SoftGlaze Browser と Social Publisher アプリの両方で使えます。",
+    "moveTitle": "両方のアプリで使う",
+    "moveBody": "購入内容を SoftGlaze アカウントに移します。SoftGlaze Browser と Social Publisher アプリで、2 台の PC で使えるようになります。",
+    "moved": "完了しました。購入内容はアカウントにあります。もう一方のアプリに同じアカウントでサインインしてください。",
+    "pcLimit": "購入内容はすでに {{max}} 台の PC で使用中です。ここで使うには、そのうち 1 台で SoftGlaze アカウントからサインアウトしてください。"
   }
 }

@@ -27,6 +27,7 @@
     "build:testing": "node scripts/check-tenant-baked.js && prisma generate && electron-builder --win --x64 --config electron-builder.testing.js",
     "build:social": "node scripts/check-tenant-baked.js && prisma generate && vite build && electron-builder --win --x64 --config electron-builder.social.js",
     "start:social": "electron src/main/socialApp/main.js",
+    "build:owner": "node scripts/check-tenant-baked.js && prisma generate && vite build && electron-builder --win --x64 --dir --config electron-builder.owner.js",
     "build:store": "node scripts/build-store.js"
   },
   "dependencies": {

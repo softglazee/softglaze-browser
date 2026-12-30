@@ -187,6 +187,7 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_ADDON_MOVE: 'social:addon-move',
   SOCIAL_PEOPLE_LIST: 'social:people-list',
   SOCIAL_PERSON_RENAME: 'social:person-rename',
   SOCIAL_POSTS_META: 'social:posts-meta',
@@ -827,6 +828,7 @@ const api = Object.freeze({
     addonMethods: () => invoke(CHANNELS.SOCIAL_ADDON_METHODS),
     addonBuy: (payload) => invoke(CHANNELS.SOCIAL_ADDON_BUY, payload),
     addonPoll: (payload) => invoke(CHANNELS.SOCIAL_ADDON_POLL, payload),
+    addonMove: () => invoke(CHANNELS.SOCIAL_ADDON_MOVE),
     listPeople: () => invoke(CHANNELS.SOCIAL_PEOPLE_LIST),
     renamePerson: (payload) => invoke(CHANNELS.SOCIAL_PERSON_RENAME, payload),
     // Composer, queue, plan import, tag lists, queue settings and the run-in-background setting.

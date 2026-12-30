@@ -16,6 +16,7 @@ const SOCIAL_CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_ADDON_MOVE: 'social:addon-move',
   SOCIAL_PEOPLE_LIST: 'social:people-list',
   SOCIAL_PERSON_RENAME: 'social:person-rename'
 });
@@ -27,6 +28,6 @@ const SOCIAL_ACTION_CHANNELS = Object.freeze([
   ...POST_ACTION_CHANNELS
 ]);
 // Buying an add-on belongs to the Add-ons page (its own "Visible features" switch), not to the Social Publisher page.
-const ADDON_ACTION_CHANNELS = Object.freeze(['social:addon-buy', 'social:addon-poll']);
+const ADDON_ACTION_CHANNELS = Object.freeze(['social:addon-buy', 'social:addon-poll', 'social:addon-move']);
 
 module.exports = { SOCIAL_CHANNELS, SOCIAL_ACTION_CHANNELS, ADDON_ACTION_CHANNELS };
