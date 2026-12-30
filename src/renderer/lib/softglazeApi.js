@@ -45,6 +45,12 @@ function mobileCall(run) {
   try { return Promise.resolve(run(m)); } catch (e) { return Promise.reject(e); }
 }
 
+function cloudPhonesCall(op, args) {
+  const m = window.softglaze && window.softglaze.cloudPhones;
+  if (!m) return Promise.reject(Object.assign(new Error('Cloud phones are not available in this build.'), { code: 'PHONES_OFF' }));
+  try { return Promise.resolve(m.call(op, args)); } catch (e) { return Promise.reject(e); }
+}
+
 function cloudCall(run) {
   const c = window.softglaze && window.softglaze.cloudSync;
   if (!c) return Promise.reject(Object.assign(new Error('Cloud sync is not available in this build.'), { code: 'CLOUD_SYNC_UNAVAILABLE' }));
@@ -604,6 +610,7 @@ export const softglazeApi = {
   },
   // Phones (Settings > Phones). An older preload has no `mobile` namespace: calls reject with
   // MOBILE_UNAVAILABLE and the section says so.
+  cloudPhones: { call: cloudPhonesCall },
   mobile: {
     status: () => mobileCall((m) => m.status()),
     setEnabled: (on) => mobileCall((m) => m.setEnabled(on)),

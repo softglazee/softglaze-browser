@@ -253,6 +253,7 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  CLOUD_PHONES_CALL: 'cloud-phones:call',
   TEAM_CALL: 'team:call',
   TEAM_EVENT: 'team:event',
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
@@ -803,6 +804,10 @@ const api = Object.freeze({
     },
     partnerDeals: () => invoke(CHANNELS.PARTNER_DEALS_LIST),
     openPartnerDeal: (id) => invoke(CHANNELS.PARTNER_DEALS_OPEN, { id })
+  }),
+  // Cloud phones: one request, { op, args }.
+  cloudPhones: Object.freeze({
+    call: (op, args) => invoke(CHANNELS.CLOUD_PHONES_CALL, { op, args })
   }),
   // Social Publisher add-on: accounts, connect flows and the customer's own developer keys.
   social: Object.freeze({
