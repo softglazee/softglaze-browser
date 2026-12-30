@@ -1691,7 +1691,7 @@ export default function ProfilesPage() {
         {error && <div className="mx-6 mt-5 rounded border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">{error}</div>}
 
         <div className="flex-1 overflow-y-auto p-6 flex flex-col xl:flex-row gap-6">
-          <div className="flex-1 bg-surface rounded border border-border overflow-hidden flex flex-col min-w-0 shadow-sm">
+          <div className="flex-1 lg:max-xl:flex-none bg-surface rounded border border-border overflow-hidden flex flex-col min-w-0 shadow-sm">
             <div className="flex border-b border-border bg-surface overflow-x-auto shrink-0 sticky top-0 z-10 px-2 pt-2">
               {tabs.map(tab => (
                 <button key={tab} onClick={() => setActiveTab(tab)} className={`whitespace-nowrap px-6 py-3 text-sm font-medium transition-all border-b-2 rounded-t ${activeTab === tab ? 'border-primary text-primary bg-primary/10' : 'border-transparent text-muted hover:text-foreground hover:bg-card'}`}>{t(`tabs.${tab.toLowerCase()}`)}</button>
