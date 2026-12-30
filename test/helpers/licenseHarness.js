@@ -175,6 +175,12 @@ function buildMain(opts = {}) {
     vaultLocked: true,
     vaultUnlockSource: null
   };
+  // opts.socialApp: as the separate SoftGlaze Social Publisher app (edition.js), with its add-on-only lease.
+  ctx.edition = { isSocialApp: () => opts.socialApp === true };
+  ctx.socialLimits = require(path.join(ROOT, 'src', 'main', 'social', 'addons.js')).socialLimits;
+  ctx.addonLease = require(path.join(ROOT, 'src', 'main', 'social', 'addonLease.js')).createAddonLease({
+    settings: { read: ctx.readSetting, write: ctx.writeSetting }, secretStore: ctx.secretStore, verify: realClient.verifyAddonLease, nowMs: async () => opts.nowMs || Date.now()
+  });
   vm.createContext(ctx);
   vm.runInContext(SOURCE, ctx, { filename: 'ipcHandlers-extract.js' });
   return { fns: ctx.__fns, state: ctx.__state, setSignup: ctx.__setSignup, settings, db, audits, calls, install };

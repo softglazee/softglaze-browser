@@ -13,6 +13,7 @@ const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 const ENV = { SG_TENANT_ID: 'tenant_test', SG_API_BASE_URL: 'http://localhost:8787', SG_TENANT_PUBLIC_KEY: publicKey.export({ type: 'spki', format: 'pem' }).toString() };
 Object.assign(process.env, ENV);
 const { verifyLease, verifyAddonLease, machineHash } = require('../src/main/licenseClient');
+const { buildMain } = require('./helpers/licenseHarness');
 const { createAddonLease, SETTING_KEY } = require('../src/main/social/addonLease');
 
 const b64url = (b) => Buffer.from(b).toString('base64url');
@@ -104,4 +105,31 @@ test('the add-on lease only feeds limits.social of the separate app, never the l
   assert.match(limits, /return \{ \.\.\.l, profiles: null, social \};/);
   assert.match(body('refreshBackendLease'), /if \(edition\.isSocialApp\(\)\) await addonLease\.save\(res\)/);
   assert.match(body('signinSignOut'), /if \(edition\.isSocialApp\(\)\) await addonLease\.save\(null\)/);
+});
+
+test('the real licence code: on Free the separate app gets its add-on and no Pro; SoftGlaze Browser gets nothing from it', async () => {
+  const owner = () => ({ id: 1, name: 'O', role: 'OWNER', status: 'active', email: 'o@example.com' });
+  const answer = { lease: null, status: 'none', free: true, plan: 'free', addonLease: make(), addonsBlocked: { code: 'addon_pc_limit', maxPcs: 2 } };
+  const run = async (socialApp) => {
+    let online = true;
+    const m = buildMain({ tenant: true, socialApp, members: [owner()], activeMemberId: 1, settings: { tenantTrialCutover: { v: 1, at: new Date(NOW - 9 * 86400000).toISOString(), legacy: {} } },
+      licenses: [{ id: 1, ownerMemberId: 1, type: 'trial', tier: 'pro', status: 'active', trialEndsAt: new Date(NOW - 5 * 86400000), createdAt: new Date(NOW - 12 * 86400000) }], profiles: Array.from({ length: 30 }, (_, i) => ({ id: i + 1 })), api: { license: async () => { if (!online) throw new Error('offline'); return answer; } } });
+    assert.equal(await m.fns.refreshBackendLease(), null, 'never a licence');
+    online = false; await m.fns.refreshBackendLease();
+    return { m, limits: await m.fns.currentPlanLimits(), lic: await m.fns.getLicense() };
+  };
+  const app = await run(true);
+  assert.deepStrictEqual([app.limits.social.enabled, [...app.limits.social.platforms]], [true, ['instagram']], 'still on after an offline check');
+  assert.deepStrictEqual([app.lic.type, app.limits.tier, app.lic.isPaid], ['free', 'free', false], 'the plan stays Free');
+  assert.strictEqual(app.limits.seats, 1, 'team seats stay those of the plan');
+  await app.m.fns.assertPlanAllows('social');
+  await assert.rejects(app.m.fns.assertPlanAllows('sync'));
+  await app.m.fns.assertPlanProfileCapacity(1);
+  assert.strictEqual(app.m.calls[0].args[0].usage, undefined, 'names of people are not reported as browser profiles');
+  assert.deepStrictEqual({ ...app.m.settings.get('socialAddonBlocked') }, { maxPcs: 2 });
+  const browser = await run(false);
+  assert.strictEqual(browser.limits.social.enabled, false);
+  assert.strictEqual(browser.m.settings.has(SETTING_KEY), false);
+  await assert.rejects(browser.m.fns.assertPlanAllows('social'));
+  await assert.rejects(browser.m.fns.assertPlanProfileCapacity(1));
 });
