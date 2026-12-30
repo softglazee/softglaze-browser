@@ -3,6 +3,7 @@ import { Download, Check, Loader2, RefreshCcw, Cloud, Globe, Flame, HardDrive, P
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { rowDownload } from '@/lib/browserRows.mjs';
+import PageGuideButton from '@/components/guide/PageGuideButton.jsx';
 
 function MiniStat({ icon: Icon, label, value, color }) {
   return (
@@ -231,9 +232,9 @@ export default function BrowsersPage() {
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div data-guide="page" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-1">{t('header.eyebrow')}</p>
+          <div className="mb-1 flex flex-wrap items-center gap-x-3"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t('header.eyebrow')}</p><PageGuideButton /></div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-display tracking-tight">{t('header.title')}</h1>
           <p className="text-xs text-muted-foreground mt-1">{t('header.subtitle')}</p>
         </div>

@@ -14,6 +14,7 @@ import { usePermissions } from '@/lib/usePermissions.js';
 import { DenyTip } from '@/components/ui/GuardedButton.jsx';
 import { fmtDate } from '@/lib/intl.mjs';
 import { isLifetimeTerm } from '@/lib/planPeriods.mjs';
+import PageGuideButton from '@/components/guide/PageGuideButton.jsx';
 
 // Plan-limit refusals from main (SEAT_LIMIT, ENTERPRISE_REQUIRED) in the UI language; anything else
 // keeps main's message.
@@ -178,9 +179,9 @@ export default function MembersPage() {
 
   return (
     <div>
-      <div className="flex items-start justify-between gap-4 mb-6">
+      <div data-guide="page" className="flex items-start justify-between gap-4 mb-6">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-1">{t('header.eyebrow')}</p>
+          <div className="mb-1 flex flex-wrap items-center gap-x-3"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t('header.eyebrow')}</p><PageGuideButton /></div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-display tracking-tight">{t('header.title')}</h1>
           <p className="text-xs text-muted-foreground mt-1">
             {t('header.manageCount', { count: members.length })}

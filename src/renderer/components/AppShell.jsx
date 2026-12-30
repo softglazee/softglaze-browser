@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard,
-  Trash2, Settings, Users, ChevronsUpDown, Sun, Moon,
-  ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2,
-  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare } from 'lucide-react';
+  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard, Trash2, Settings, Users, ChevronsUpDown, Sun, Moon, ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2, CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare, BookOpen, Lock
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { renderFooterNodes, footerTextFor } from '@/lib/footerText.jsx';
 import { getStoredTheme, setTheme as applyThemeChoice } from '@/lib/theme.js';
 import ResilienceToasts from '@/components/ResilienceToasts.jsx';
 import CommandPalette from '@/components/CommandPalette.jsx';
-import OnboardingWizard from '@/components/OnboardingWizard.jsx';
+import GuideHost from '@/components/guide/GuideHost.jsx';
+import { GuestCard, GuestLimitHost, GuestLock } from '@/components/guide/Guest.jsx';
+import { openGuide } from '@/lib/guide.mjs';
+import { GUEST_LOCKED, isGuest } from '@/lib/guest.mjs';
 import UserMenuPopover from '@/components/UserMenuPopover.jsx';
 import { PROVIDERS } from '@/components/ProxyProviders.jsx';
 import { LicenseNoticeBanner, LicenseTrialChip } from '@/components/LicenseNotice.jsx';
@@ -22,7 +23,7 @@ import AiApprovalDialog from '@/components/ai/AiApprovalDialog.jsx';
 import { PlanLimitPrompt, FreeWelcomeDialog, ChooseOpenableDialog } from '@/components/FreePlan.jsx';
 import { useAiApprovals } from '@/components/ai/AiApprovalsProvider.jsx';
 import { canManageAi } from '@/lib/aiCore.mjs';
-import { canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
+import { can, canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
 import { useTeamSummary } from '@/lib/useTeam.js';
 import { HandoffCompose, HandoffInbound } from '@/components/team/HandoffDialog.jsx';
 
@@ -126,7 +127,7 @@ function FooterBar({ text }) {
   );
 }
 
-function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, reserved = false }) {
+function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, locked = false, lockLabel, reserved = false }) {
   const attention = badgeTone === 'warning' && badge != null && badge !== '';
   // `reserved`: the slot is kept but invisible (and out of the tab order) until we know the member may see it.
   return (
@@ -142,6 +143,7 @@ function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, r
           {collapsed && attention && <span className="absolute inset-s-7 top-2 h-2 w-2 rounded-full" style={{ background: 'var(--warning)' }} aria-hidden="true" />}
           {/* Long labels (ru, de, uk...) wrap to a second line instead of being cut off. */}
           {!collapsed && <span className="flex-1 min-w-0 leading-tight [overflow-wrap:anywhere]">{label}</span>}
+          {locked && !collapsed && <Lock className="h-3.5 w-3.5 shrink-0 opacity-70" role="img" aria-label={lockLabel} />}
           {/* With requests waiting, the count replaces any pill (both do not fit). */}
           {!collapsed && pill && !attention && (
             <span className="text-[9.5px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full" style={{ background: 'color-mix(in srgb, var(--chart-2) 14%, transparent)', color: 'color-mix(in srgb, var(--chart-2) 72%, var(--foreground))' }}>{pill}</span>
@@ -332,6 +334,7 @@ export default function AppShell({ children }) {
     team: teamSummary && teamSummary.badge > 0 ? (teamSummary.badge > 99 ? '99+' : String(teamSummary.badge)) : ''
   };
   const canSee = makeCanSee(me);
+  const guest = isGuest(); // preview build only (lib/guest.mjs)
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground font-sans overflow-hidden">
@@ -382,7 +385,7 @@ export default function AppShell({ children }) {
               <div key={section.labelKey} className="mt-3 [@media(max-height:1120px)]:mt-2">
                 {!collapsed && <div className="px-3 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground/70">{t(section.labelKey)}</div>}
                 <div className="space-y-0.5">
-                  {items.map((item) => <NavItem key={item.path} {...item} label={t(item.labelKey)} collapsed={collapsed} badge={item.badgeKey ? badges[item.badgeKey] : undefined} pill={item.pillKey ? t(item.pillKey) : undefined} reserved={(item.aiOnly || item.vaultOnly) && !meLoaded} />)}
+                  {items.map((item) => <NavItem key={item.path} {...item} label={t(item.labelKey)} collapsed={collapsed} locked={guest && GUEST_LOCKED.includes(item.path)} lockLabel={t('guide:guest.locked')} badge={item.badgeKey ? badges[item.badgeKey] : undefined} pill={item.pillKey ? t(item.pillKey) : undefined} reserved={(item.aiOnly || item.vaultOnly) && !meLoaded} />)}
                 </div>
               </div>
             );
@@ -394,7 +397,12 @@ export default function AppShell({ children }) {
         <div className="px-3 pb-3 mt-auto">
           <div className="border-t border-sidebar-border pt-2.5 space-y-0.5 relative" ref={ref}>
             <LicenseTrialChip notice={licenseNotice} collapsed={collapsed} onOpen={() => navigate('/billing')} />
+            {guest && <GuestCard collapsed={collapsed} />}
             <ThemeToggle collapsed={collapsed} />
+            <button type="button" onClick={() => openGuide('home')} title={collapsed ? t('guide:menu') : undefined} aria-label={collapsed ? t('guide:menu') : undefined}
+              className="w-full flex items-center gap-3 px-3 py-2.5 [@media(max-height:1120px)]:py-2 rounded-lg border border-transparent text-[13px] font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors">
+              <BookOpen className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />{!collapsed && t('guide:menu')}
+            </button>
             {canSee('billing') && <NavItem path="/billing" label={t('nav.billing')} icon={CreditCard} collapsed={collapsed} />}
             {canSee('settings') && <NavItem path="/settings" label={t('nav.settings')} icon={Settings} collapsed={collapsed} />}
 
@@ -451,7 +459,7 @@ export default function AppShell({ children }) {
             column flow above the scrolling page, so it never covers page content. */}
         <LicenseNoticeBanner notice={licenseNotice} onAction={() => navigate('/billing')} onDismiss={() => setBannerDismissed(true)} />
         <PromoBanner promo={promo} onDismiss={() => { dismissPromo(promo.id); setPromoHidden((s) => new Set([...s, promo.id])); }} />
-        <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-6">{children}</div>
+        <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-6">{guest && GUEST_LOCKED.includes(location.pathname) ? <GuestLock path={location.pathname} /> : children}</div>
         {footer.enabled && <FooterBar text={footer.text} />}
       </main>
       <ResilienceToasts />
@@ -462,7 +470,8 @@ export default function AppShell({ children }) {
       {freeWelcome && <FreeWelcomeDialog usage={freeWelcome} onDone={() => setFreeWelcome(null)} />}
       {chooseOpen && <ChooseOpenableDialog onClose={() => setChooseOpen(false)} />}
       <CommandPalette />
-      <OnboardingWizard />
+      <GuideHost who={{ guest, plan: Boolean(license && license.isPaid) || Boolean(license && license.isExempt) }} canSteps={canSee('profiles') && can(me, 'profiles.create')} />
+      {guest && <GuestLimitHost />}
     </div>
   );
 }

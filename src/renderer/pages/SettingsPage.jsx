@@ -19,6 +19,7 @@ import WorkspaceBackupSettings from '@/components/WorkspaceBackupSettings.jsx';
 import BrandingSettings from '@/components/BrandingSettings.jsx';
 import EmptyState from '@/components/EmptyState.jsx';
 import PageHeader from '@/components/PageHeader.jsx';
+import { openGuide } from '@/lib/guide.mjs';
 import Badge from '@/components/ui/Badge.jsx';
 import Button from '@/components/ui/Button.jsx';
 import GuardedButton from '@/components/ui/GuardedButton.jsx';
@@ -296,9 +297,10 @@ export default function SettingsPage() {
           title={t('settings.title')}
           description={t('settings.description')}
           actions={
+            <><Button variant="secondary" onClick={() => openGuide('home')}>{t('guide:page.all')}</Button>
             <Button variant="secondary" onClick={loadSettings}>
               <RefreshCcw className="h-4 w-4" /> {tx('actions.refresh')}
-            </Button>
+            </Button></>
           }
         />
 
