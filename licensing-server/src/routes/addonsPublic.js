@@ -4,10 +4,16 @@
 // amount is in minor units (cents): 1900 = US$19.00. Same conventions as GET /v1/plans/public: CORS open, cached
 // 60 s in the server and for browsers/CDNs. Prices are admin data (PATCH /v1/admin/addons/:key); the app never
 // hard-codes them. Buy one with POST /v1/checkout { tenantId, addonKey, installId, provider }.
+//
+// POST /v1/addons/move { tenantId, installId, installSecret, machineHash } -> { ok, moved: [{ addonKey, currentPeriodEnd }] }
+// "Use it in both apps": what this install bought goes to the account it is signed in to. Safe to repeat (moved: []).
+// 401 bad install/secret, 400 machine_required, 403 machine_mismatch, 409 sign_in_required.
 const express = require('express');
 const prisma = require('../db');
 const asyncHandler = require('../middleware/asyncHandler');
-const { getPublicAddons } = require('../addons/service');
+const { getPublicAddons, moveToAccount } = require('../addons/service');
+const { authenticateInstall } = require('../installAuth');
+const { checkMachine } = require('../machineBinding');
 
 const router = express.Router();
 
@@ -27,6 +33,19 @@ router.get('/public', asyncHandler(async (req, res) => {
   const kind = typeof req.query.kind === 'string' ? req.query.kind.trim().toLowerCase() : '';
   const items = await getPublicAddons(prisma, tenant.id, Date.now());
   res.json(kind ? items.filter((a) => a.kind === kind) : items);
+}));
+
+router.post('/move', asyncHandler(async (req, res) => {
+  const { tenantId, installId, installSecret, machineHash } = req.body || {};
+  if (!tenantId || !installId || !installSecret) return res.status(400).json({ error: 'bad_request', message: 'tenantId, installId and installSecret are required.' });
+  const tenant = await prisma.tenant.findUnique({ where: { id: String(tenantId) } });
+  if (!tenant || tenant.status !== 'active') return res.status(404).json({ error: 'unknown_tenant', message: 'Unknown tenant.' });
+  const install = await authenticateInstall(prisma, tenant, { installId, installSecret });
+  if (!install) return res.status(401).json({ error: 'invalid_install', message: 'Unknown install or wrong install secret.' });
+  const bound = await checkMachine(prisma, install, machineHash);
+  if (!bound.ok) return res.status(bound.status).json({ error: bound.error });
+  const { status, body } = await moveToAccount(prisma, tenant.id, install.id);
+  res.status(status).json(body);
 }));
 
 module.exports = router;

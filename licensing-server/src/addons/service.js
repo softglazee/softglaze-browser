@@ -16,6 +16,12 @@ const cache = new Map();
 // The platforms an add-on can unlock. Order = the order the app lists them.
 const PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
 
+// The separate desktop app (SoftGlaze Social Publisher) names itself with `app: 'social'`. It needs no Pro plan, and sells
+// only add-ons for the platforms that are open in it (src/main/edition.js of the app has the same list).
+const SOCIAL_APP = 'social';
+const SOCIAL_APP_PLATFORMS = Object.freeze(['instagram', 'facebook']);
+const sellsInSocialApp = (a) => (cleanPlatforms(a && a.platforms) || PLATFORMS).every((p) => SOCIAL_APP_PLATFORMS.includes(p));
+
 // Starting prices (US$ cents), owner decision 15 Dec 2026: each platform $1.00 a month or $10.00 a year, unlimited
 // accounts for now (maxAccounts stays so size tiers can come back); the all-in-one bundle is the six minus $1:
 // $5.00 a month, $50.00 a year. The migration 20261215180000_social_platform_addons seeds the same rows for existing
@@ -144,10 +150,24 @@ async function paidLicenceFor(db, tenantId, install, now = Date.now()) {
   return active && (lic.tier === 'pro' || lic.tier === 'enterprise') ? lic : null;
 }
 
+// An admin revoke locks the install (plans/entitlement.js lockReasonFor): it gets no add-on-only lease either.
+async function isRevoked(db, tenantId, installId) {
+  const { pickLeaseLicence } = require('../licensing');
+  const lic = pickLeaseLicence(await db.license.findMany({ where: { tenantId, installId: String(installId) } }), Date.now());
+  return require('../plans/entitlement').lockReasonFor(lic) === 'revoked';
+}
+
+// The row a purchase extends or a refund shortens. On an account, bought and complimentary time are separate rows (only
+// the bought one has a PC limit); on an install there is one row per add-on, as before.
+async function grantRow(db, tenantId, ownerId, addonKey, complimentary) {
+  const rows = await db.addonGrant.findMany({ where: { tenantId, installId: String(ownerId), addonKey }, orderBy: { updatedAt: 'desc' } });
+  return (isAccountOwner(ownerId) ? rows.find((g) => isComplimentary(g) === complimentary) : rows[0]) || null;
+}
+
 // Add (or extend) the install's grant for this add-on. A term starts at the end of the current one.
 async function grantAddonTerm(tenantId, { installId, addon, providerRef }, db) {
   const now = Date.now();
-  const existing = await db.addonGrant.findFirst({ where: { tenantId, installId: String(installId), addonKey: addon.key }, orderBy: { updatedAt: 'desc' } });
+  const existing = await grantRow(db, tenantId, installId, addon.key, String(providerRef || '').startsWith('admin:'));
   const live = existing && existing.status === 'active' && new Date(existing.currentPeriodEnd).getTime() > now;
   const base = live ? new Date(existing.currentPeriodEnd).getTime() : now;
   const currentPeriodEnd = new Date(base + termMs(addon.months || 1));
@@ -159,9 +179,7 @@ async function grantAddonTerm(tenantId, { installId, addon, providerRef }, db) {
 // Refund of an add-on payment: its term comes off the grant (ends it when nothing paid is left).
 async function revokeAddonPayment(db, tenantId, payment, now = Date.now()) {
   const addon = payment.plan ? await db.addon.findUnique({ where: { tenantId_key: { tenantId, key: payment.plan } } }) : null;
-  const grant = await db.addonGrant.findFirst({
-    where: { tenantId, installId: String(payment.installId || ''), addonKey: String(payment.plan || '') }, orderBy: { updatedAt: 'desc' }
-  });
+  const grant = await grantRow(db, tenantId, payment.installId || '', String(payment.plan || ''), false);
   if (!grant) return { changed: false };
   const shortened = new Date(grant.currentPeriodEnd).getTime() - termMs((addon && addon.months) || 1);
   await db.addonGrant.update({ where: { id: grant.id }, data: shortened > now ? { currentPeriodEnd: new Date(shortened) } : { currentPeriodEnd: new Date(now), status: 'canceled' } });
@@ -177,28 +195,79 @@ async function revokeAddonPayment(db, tenantId, payment, now = Date.now()) {
 // them (older servers), so the field is additive. [] when the install has no active grant.
 // Account add-ons: a grant whose installId is "account:<customerId>" belongs to the account, not to one PC. It rides on
 // every install that is signed in to that account right now (a live desktop session, the same test as the account
-// licence in licensing.js accountLicencesFor). Used for complimentary access (store reviewers, staff).
+// licence in licensing.js accountLicencesFor). Two kinds, told apart by isComplimentary and kept in separate rows:
+//   given by the admin (store reviewers, staff)   any number of PCs
+//   bought ("one purchase for both apps")         MAX_ACCOUNT_PCS computers, see accountPcs below
+// The Payment of a bought one has the same installId ("account:<customerId>") and method 'addon', so provisioning,
+// refunds and the customer link need nothing special: no computer changing hands can move the purchase.
 const ACCOUNT_GRANT_PREFIX = 'account:';
 const accountGrantId = (customerId) => `${ACCOUNT_GRANT_PREFIX}${customerId}`;
-async function grantOwnerIds(db, tenantId, installId, now) {
-  const ids = [String(installId)];
-  try {
-    if (!db.install || !db.authSession) return ids;
-    const inst = await db.install.findUnique({ where: { id: String(installId) }, select: { customerId: true, tenantId: true } });
-    if (!inst || !inst.customerId || (inst.tenantId && inst.tenantId !== tenantId)) return ids;
-    const live = await require('../licensing').liveDesktopInstallIds(db, tenantId, inst.customerId, now);
-    if (live.has(String(installId))) ids.push(accountGrantId(inst.customerId));
-  } catch (e) { console.warn('[addons] account grants not read:', e && e.message); }
-  return ids;
+const isAccountOwner = (id) => String(id || '').startsWith(ACCOUNT_GRANT_PREFIX);
+const isComplimentary = (g) => String((g && g.providerRef) || '').startsWith('admin:');
+
+// The customer an install is signed in to right now, or null (Install.customerId alone is only a claimed email).
+async function signedInCustomerId(db, tenantId, installId, now = Date.now()) {
+  if (!db.install || !db.authSession) return null;
+  const inst = await db.install.findUnique({ where: { id: String(installId) }, select: { customerId: true, tenantId: true } });
+  if (!inst || !inst.customerId || (inst.tenantId && inst.tenantId !== tenantId)) return null;
+  const live = await require('../licensing').liveDesktopInstallIds(db, tenantId, inst.customerId, now);
+  return live.has(String(installId)) ? inst.customerId : null;
 }
 
-async function leaseAddons(db, tenantId, installId, now = Date.now()) {
-  if (!installId || !db.addonGrant) return [];
-  const owners = await grantOwnerIds(db, tenantId, installId, now);
+// A bought account add-on works on this many computers. Both apps on one computer send the same machine hash and count
+// once. The computers that signed in first keep their places, so a third one is refused and never pushes another out;
+// signing out frees a place. A computer not seen for PC_IDLE_MS gives way to one in use (a lease ends after LEASE_DAYS,
+// so it was not using the add-on any more). Nothing is stored: the live sessions are the list.
+const MAX_ACCOUNT_PCS = 2;
+const PC_IDLE_MS = 30 * 86400000;
+async function accountPcs(db, tenantId, customerId, now = Date.now()) {
+  const time = (d) => (d ? new Date(d).getTime() : 0);
+  const sessions = (await db.authSession.findMany({
+    where: { tenantId, customerId: String(customerId), kind: 'desktop', revokedAt: null, NOT: { installId: '' } },
+    select: { installId: true, createdAt: true, lastUsedAt: true, expiresAt: true }
+  })).filter((s) => !s.expiresAt || time(s.expiresAt) > now);
+  const installs = await db.install.findMany({ where: { tenantId, customerId: String(customerId), id: { in: [...new Set(sessions.map((s) => s.installId))] } }, select: { id: true, machineHash: true, lastSeenAt: true } });
+  const byId = new Map(installs.map((i) => [i.id, i]));
+  const pcs = new Map();
+  for (const s of sessions) {
+    const inst = byId.get(s.installId);
+    if (!inst) continue; // the install moved to another account
+    const key = inst.machineHash || `install:${inst.id}`;
+    const pc = pcs.get(key) || { key, since: Infinity, seen: 0, installIds: new Set() };
+    pc.since = Math.min(pc.since, time(s.createdAt));
+    pc.seen = Math.max(pc.seen, time(s.createdAt), time(s.lastUsedAt), time(inst.lastSeenAt));
+    pc.installIds.add(inst.id);
+    pcs.set(key, pc);
+  }
+  const idle = (pc) => (now - pc.seen > PC_IDLE_MS ? 1 : 0);
+  return [...pcs.values()].sort((a, b) => idle(a) - idle(b) || a.since - b.since || (a.key < b.key ? -1 : 1));
+}
+
+// What the install may use right now: { rows (active grants), blocked: null | { code: 'addon_pc_limit', maxPcs } }.
+// accountOnly: leave out what this one install bought (the add-on-only lease of the desktop app).
+async function activeGrants(db, tenantId, installId, now, { accountOnly = false } = {}) {
+  if (!installId || !db.addonGrant) return { rows: [], blocked: null };
+  const live = (g) => g.status === 'active' && g.currentPeriodEnd && new Date(g.currentPeriodEnd).getTime() > now;
   // A lease must never fail because of an add-on: if the grants cannot be read (migration not applied yet), the
   // install simply has none this time.
-  const all = await db.addonGrant.findMany({ where: { tenantId, installId: owners.length > 1 ? { in: owners } : owners[0] } }).catch((e) => { console.warn('[addons] grants not read:', e && e.message); return []; });
-  const rows = all.filter((g) => g.status === 'active' && g.currentPeriodEnd && new Date(g.currentPeriodEnd).getTime() > now);
+  const read = (owner) => db.addonGrant.findMany({ where: { tenantId, installId: owner } }).then((r) => r.filter(live), (e) => { console.warn('[addons] grants not read:', e && e.message); return []; });
+  const rows = accountOnly ? [] : await read(String(installId));
+  let blocked = null;
+  try {
+    const customerId = await signedInCustomerId(db, tenantId, installId, now);
+    const account = customerId ? await read(accountGrantId(customerId)) : [];
+    rows.push(...account.filter(isComplimentary));
+    const bought = account.filter((g) => !isComplimentary(g));
+    if (bought.length) {
+      const places = (await accountPcs(db, tenantId, customerId, now)).slice(0, MAX_ACCOUNT_PCS);
+      if (places.some((pc) => pc.installIds.has(String(installId)))) rows.push(...bought);
+      else blocked = { code: 'addon_pc_limit', maxPcs: MAX_ACCOUNT_PCS };
+    }
+  } catch (e) { console.warn('[addons] account grants not read:', e && e.message); }
+  return { rows, blocked };
+}
+
+function mergeGrants(rows) {
   const kinds = new Map();
   for (const g of rows) {
     const k = g.kind || 'social';
@@ -215,13 +284,65 @@ async function leaseAddons(db, tenantId, installId, now = Date.now()) {
   }));
 }
 
+// -> { addons (the claim above), blocked }.
+async function addonState(db, tenantId, installId, now = Date.now(), opts = {}) {
+  const { rows, blocked } = await activeGrants(db, tenantId, installId, now, opts);
+  return { addons: mergeGrants(rows), blocked };
+}
+async function leaseAddons(db, tenantId, installId, now = Date.now()) {
+  return (await addonState(db, tenantId, installId, now)).addons;
+}
+
+// "Use it in both apps": moves what this install bought to the account it is signed in to, with the time that is left.
+// Each grant is claimed first (ended on the install), so pressing twice or on two PCs moves it once; its paid Payments
+// follow, so a later refund takes the term off the account. Given (complimentary) grants stay on their install.
+// -> { status, body }: 200 { ok, moved: [{ addonKey, currentPeriodEnd }] } ([] = nothing left to move), 409 sign_in_required.
+async function moveToAccount(db, tenantId, installId, now = Date.now()) {
+  const customerId = await signedInCustomerId(db, tenantId, installId, now);
+  if (!customerId) return { status: 409, body: { error: 'sign_in_required', message: 'Sign in to your SoftGlaze account first.' } };
+  const owner = accountGrantId(customerId);
+  const run = () => db.$transaction(async (tx) => {
+    const moved = [];
+    const rows = (await tx.addonGrant.findMany({ where: { tenantId, installId: String(installId), status: 'active' } }))
+      .filter((g) => !isComplimentary(g) && new Date(g.currentPeriodEnd).getTime() > now);
+    for (const g of rows) {
+      const won = await tx.addonGrant.updateMany({ where: { id: g.id, status: 'active', currentPeriodEnd: g.currentPeriodEnd }, data: { status: 'canceled', currentPeriodEnd: new Date(now) } });
+      if (won.count !== 1) throw Object.assign(new Error('grant changed'), { code: 'GRANT_CHANGED' });
+      const left = new Date(g.currentPeriodEnd).getTime() - now;
+      const cur = (await tx.addonGrant.findMany({ where: { tenantId, installId: owner, addonKey: g.addonKey } })).find((x) => !isComplimentary(x));
+      const curEnd = cur && cur.status === 'active' ? new Date(cur.currentPeriodEnd).getTime() : 0;
+      const currentPeriodEnd = new Date(Math.max(curEnd, now) + left);
+      if (cur) {
+        const same = await tx.addonGrant.updateMany({ where: { id: cur.id, currentPeriodEnd: cur.currentPeriodEnd }, data: { status: 'active', currentPeriodEnd } });
+        if (same.count !== 1) throw Object.assign(new Error('grant changed'), { code: 'GRANT_CHANGED' });
+      } else {
+        await tx.addonGrant.create({ data: { tenantId, installId: owner, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts, ...(g.platforms == null ? {} : { platforms: g.platforms }), status: 'active', currentPeriodEnd, providerRef: g.providerRef } });
+      }
+      await tx.payment.updateMany({ where: { tenantId, installId: String(installId), method: ADDON_METHOD, plan: g.addonKey, status: 'paid' }, data: { installId: owner, customerId } });
+      moved.push({ addonKey: g.addonKey, currentPeriodEnd });
+    }
+    return moved;
+  });
+  for (let i = 0; ; i += 1) {
+    // Changed at the same moment (a second press, a payment coming in): read again and decide again.
+    try { return { status: 200, body: { ok: true, moved: await run() } }; } catch (e) { if (e.code !== 'GRANT_CHANGED' || i >= 2) throw e; }
+  }
+}
+
+// A grant as the admin sees it. owner: 'account' (every signed-in PC) or 'install'.
+const publicGrant = (g) => ({
+  id: g.id, installId: g.installId, owner: isAccountOwner(g.installId) ? 'account' : 'install', addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts == null ? null : g.maxAccounts, platforms: cleanPlatforms(g.platforms),
+  status: g.status, currentPeriodEnd: g.currentPeriodEnd, complimentary: isComplimentary(g),
+  note: isComplimentary(g) ? String(g.providerRef).slice(6) : null, createdAt: g.createdAt, updatedAt: g.updatedAt
+});
+
 // Does the install hold this platform right now? (relay checks; the app checks the same claim.)
 async function hasPlatform(db, tenantId, installId, platform, now = Date.now()) {
   const entry = (await leaseAddons(db, tenantId, installId, now)).find((a) => a.key === 'social');
   return Boolean(entry && (!platform || entry.platforms.some((p) => p.id === platform)));
 }
 
-module.exports = { ACCOUNT_GRANT_PREFIX, accountGrantId,
+module.exports = { ACCOUNT_GRANT_PREFIX, MAX_ACCOUNT_PCS, SOCIAL_APP, SOCIAL_APP_PLATFORMS, accountGrantId, signedInCustomerId, accountPcs, addonState, moveToAccount, publicGrant, sellsInSocialApp, isRevoked,
   KINDS, INTERVALS, ADDON_METHOD, PLATFORMS, DEFAULT_ADDONS, cleanPlatforms, hasPlatform, ensureAddons, publicAddon, getPublicAddons, invalidatePublicAddons, validateAddon,
   asCheckoutPlan, isPurchasableAddon, paidLicenceFor, grantAddonTerm, revokeAddonPayment, leaseAddons
 };
