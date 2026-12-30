@@ -1,5 +1,5 @@
 'use strict';
-// Lifetime licences: required terms checkbox on Stripe Checkout (7 day refund + withdrawal waiver),
+// Lifetime licences: required terms checkbox on Stripe Checkout,
 // the consent saved on the Payment, and the refund line in the confirmation email. Mocked Stripe.
 const fake = { created: [], refuseTerms: false, refusePromotions: false, type: 'once' };
 class FakeStripe {
@@ -9,6 +9,9 @@ class FakeStripe {
       ? { id: 'price_l', unit_amount: 4900, currency: 'usd', type: 'one_time', product: 'prod_x' }
       : { id: 'price_m', unit_amount: 500, currency: 'usd', type: 'recurring', recurring: { interval: 'month' }, product: 'prod_x' }] }) };
     this.checkout = { sessions: { create: async (p) => {
+      if (p.custom_text && p.managed_payments) throw Object.assign(new Error('You cannot use custom_text with Managed Payments.'), { type: 'StripeInvalidRequestError' });
+      if (fake.refuseAll) throw Object.assign(new Error(fake.refuseAll), { type: 'StripeInvalidRequestError' });
+      if (fake.extras && ((p.consent_collection && p.consent_collection.promotions) || p.after_expiration)) throw Object.assign(new Error(fake.extras.message), { type: 'StripeInvalidRequestError', param: fake.extras.param });
       if (fake.refuseTerms && p.consent_collection && p.consent_collection.terms_of_service) {
         const e = new Error('Terms of service URL missing: consent_collection[terms_of_service] needs it.'); e.type = 'StripeInvalidRequestError'; e.param = 'consent_collection[terms_of_service]'; throw e;
       }
@@ -32,16 +35,13 @@ const lifetime = { key: 'pro-lifetime', name: 'Pro Lifetime', tier: 'pro', amoun
 const monthly = { key: 'pro', name: 'Pro', tier: 'pro', amount: 500, currency: 'usd', interval: 'month', months: 1 };
 const base = { secretKey: 'sk_test_x', tenantId: 't1', installId: 'i1', account: 'a@example.com' };
 
-test('lifetime checkout requires the terms checkbox with the exact refund and withdrawal text', async () => {
+test('lifetime checkout requires the terms checkbox and sends no text of our own', async () => {
   fake.type = 'once'; fake.created.length = 0;
   await stripeProvider.createCheckout({ ...base, plan: lifetime });
   const p = fake.created[0];
   assert.equal(p.consent_collection.terms_of_service, 'required');
   assert.equal(p.consent_collection.promotions, 'auto', 'the promotions box is kept next to it');
-  assert.equal(p.custom_text.terms_of_service_acceptance.message, terms.CONSENT_MESSAGE);
-  assert.match(p.custom_text.terms_of_service_acceptance.message, /^I want my licence and download to start immediately\./);
-  assert.match(p.custom_text.terms_of_service_acceptance.message, /\[refund policy\]\(https:\/\/browser\.softglaze\.com\/refund-policy\)\.$/);
-  assert.ok(p.custom_text.terms_of_service_acceptance.message.length <= 1200);
+  assert.equal(p.custom_text, undefined, 'Stripe: You cannot use custom_text with Managed Payments');
 });
 
 test('a subscription checkout gets no terms checkbox', async () => {
@@ -64,6 +64,33 @@ test('if Stripe refuses the terms checkbox the lifetime checkout fails and is ne
   await assert.rejects(stripeProvider.createCheckout({ ...base, plan: lifetime }), (e) => e.code === 'terms_consent_unavailable' && e.status === 503);
   fake.refuseTerms = false;
   assert.equal(fake.created.length, 0);
+});
+
+// 31 Dec 2026: Stripe refused the promotions box with a text about terms of service, and every plan stopped selling.
+test('whatever Stripe says about the optional extras, the plain sale goes through', async () => {
+  const path = require.resolve('../src/providers/stripe');
+  const texts = [
+    ['In order to use promotional consent collection, you must agree to the terms of service.', undefined],
+    ['You must agree to the terms of service in the Dashboard.', undefined],
+    ['You must agree to the terms of service.', 'consent_collection[promotions]'],
+    ['Something new that nobody has seen.', undefined]
+  ];
+  for (const [message, param] of texts) for (const [type, plan] of [['month', monthly], ['once', lifetime]]) {
+    delete require.cache[path]; // what was refused is remembered per process
+    const fresh = require('../src/providers/stripe');
+    fake.type = type; fake.created.length = 0; fake.extras = { message, param };
+    const r = await fresh.createCheckout({ ...base, plan });
+    assert.ok(r.url, message);
+    assert.equal((fake.created[0].consent_collection || {}).promotions, undefined);
+    assert.equal((fake.created[0].consent_collection || {}).terms_of_service, type === 'once' ? 'required' : undefined, 'the lifetime terms stay');
+  }
+  fake.extras = null;
+});
+
+test('a plain sale that Stripe refuses is a clear answer with the reason for the log, not a server error', async () => {
+  fake.type = 'month'; fake.refuseAll = 'Your account cannot currently make live charges.';
+  await assert.rejects(stripeProvider.createCheckout({ ...base, plan: monthly }), (e) => e instanceof stripeProvider.StripeCheckoutError && e.code === 'stripe_refused' && e.status === 503 && /live charges/.test(e.message));
+  fake.refuseAll = null;
 });
 
 test('recordConsent saves an accepted consent once and ignores a session without it', async () => {

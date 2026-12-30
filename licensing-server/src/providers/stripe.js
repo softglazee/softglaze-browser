@@ -181,11 +181,8 @@ async function createCheckout({ secretKey, tenantId, plan, installId, account, w
   };
   if (recurring) params.subscription_data = { metadata };
   else params.payment_intent_data = { metadata };
-  // Lifetime plans: required checkbox for the 7 day refund + withdrawal waiver (src/lifetimeTerms.js). Never dropped.
-  if (isLifetimePlan(plan)) {
-    params.consent_collection = { ...CONSENT_PARAMS.consent_collection };
-    params.custom_text = { terms_of_service_acceptance: { ...CONSENT_PARAMS.custom_text.terms_of_service_acceptance } };
-  }
+  // Lifetime plans: required terms checkbox (src/lifetimeTerms.js). Never dropped. No custom_text: Managed Payments refuses it.
+  if (isLifetimePlan(plan)) params.consent_collection = { ...CONSENT_PARAMS.consent_collection };
   if ((web || customerId) && account) params.customer_email = account;
 
   const session = await createWithRecovery(stripe, params);
@@ -209,34 +206,48 @@ const RECOVERY_FIELDS = {
 const refused = new Set();
 const recoveryOff = () => String(process.env.CHECKOUT_RECOVERY || '').toLowerCase() === 'off';
 
-// Which optional field a Stripe error is about: its param, else its message. null = not about one of ours.
+const isStripeError = (e) => Boolean(e) && /^Stripe\w*Error$/.test(String(e.type || ''));
+const isTermsError = (e) => /terms_of_service|terms of service|custom_text/i.test(`${e.param || ''} ${e.message || ''}`);
+
+// Which optional field a Stripe error is about: its param, else its message. null = not about one of ours, or not clear.
+// The param decides first: Stripe answers a refused promotions box with "you must agree to the terms of service", which
+// is not the lifetime terms checkbox (31 Dec 2026: that mix-up blocked every checkout).
 function refusedField(err) {
   if (!err || err.type !== 'StripeInvalidRequestError') return null;
-  const text = `${err.param || ''} ${err.message || ''}`;
-  if (/terms_of_service|terms of service/i.test(text)) return null; // the required lifetime consent: never dropped
-  if (/consent_collection|promotions/i.test(text)) return 'consent';
-  if (/after_expiration|recovery|allow_promotion_codes/i.test(text)) return 'recovery';
-  return null;
+  const about = (text) => (/promotion/i.test(text) ? 'consent' : /after_expiration|recovery/i.test(text) ? 'recovery' : null);
+  const param = String(err.param || '');
+  if (/terms_of_service|custom_text/i.test(param)) return null; // the required lifetime consent: never dropped
+  const byText = about(param) || about(String(err.message || ''));
+  if (byText) return byText;
+  const all = `${param} ${err.message || ''}`;
+  return /consent_collection/i.test(all) && !/terms_of_service/i.test(all) ? 'consent' : null;
 }
 
+// Tries with the optional fields, then without the one Stripe names, then without any of them. So whatever Stripe says about
+// them, the last try is the plain sale. What Stripe refused stays off for this process.
 async function createWithRecovery(stripe, params) {
-  for (let i = 0; i < 3; i++) {
+  for (;;) {
+    const on = recoveryOff() ? [] : Object.keys(RECOVERY_FIELDS).filter((k) => !refused.has(k));
     const p = { ...params };
-    if (!recoveryOff()) for (const [k, f] of Object.entries(RECOVERY_FIELDS)) if (!refused.has(k)) f.apply(p);
+    for (const k of on) RECOVERY_FIELDS[k].apply(p);
     try {
       return await stripe.checkout.sessions.create(p);
     } catch (e) {
-      if (params.consent_collection && params.consent_collection.terms_of_service && e && e.type === 'StripeInvalidRequestError'
-        && /terms_of_service|terms of service|custom_text/i.test(`${e.param || ''} ${e.message || ''}`)) {
+      if (!isStripeError(e)) throw e;
+      const named = refusedField(e);
+      const drop = on.includes(named) ? [named] : ['StripeInvalidRequestError', 'StripePermissionError'].includes(e.type) ? on : [];
+      if (drop.length) {
+        drop.forEach((k) => refused.add(k));
+        console.warn(`[checkout:stripe] Stripe refused the checkout (${e.message}); trying again without ${drop.map((k) => RECOVERY_FIELDS[k].name).join(' and ')}.`);
+        continue;
+      }
+      if (params.consent_collection && params.consent_collection.terms_of_service && e.type === 'StripeInvalidRequestError' && isTermsError(e)) {
         throw new StripeCheckoutError('terms_consent_unavailable', `Stripe refused the terms checkbox needed for a lifetime plan: ${e.message}`, 503);
       }
-      const k = refusedField(e);
-      if (!k || refused.has(k) || recoveryOff()) throw e;
-      refused.add(k);
-      console.warn(`[checkout:stripe] Stripe refused ${RECOVERY_FIELDS[k].name} (${e.message}); creating the checkout without it.`);
+      // Plain words for the buyer (the routes send them), Stripe's own reason in the log.
+      throw new StripeCheckoutError('stripe_refused', `Stripe refused the checkout (${e.type}${e.code ? `, ${e.code}` : ''}${e.requestId ? `, ${e.requestId}` : ''}): ${e.message}`, 503);
     }
   }
-  throw new Error('Stripe checkout could not be created.');
 }
 
 // A Checkout Session id as Stripe makes them (cs_test_... / cs_live_...), for the website's status check.
@@ -245,6 +256,11 @@ const isSessionId = (v) => typeof v === 'string' && /^cs_(test|live)_[A-Za-z0-9]
 // The session as Stripe has it now, for a status check that does not wait for the webhook.
 async function retrieveSession({ secretKey, sessionId }) {
   return client(secretKey).checkout.sessions.retrieve(sessionId);
+}
+
+// Closes an open Checkout Session (the regular checkout test, src/checkoutWatch.js).
+async function expireSession({ secretKey, sessionId }) {
+  return client(secretKey).checkout.sessions.expire(sessionId);
 }
 
 // Verify + parse an inbound Stripe webhook using the tenant's webhook signing
@@ -317,5 +333,5 @@ async function cancelSubscription({ secretKey, subscriptionId }) {
 
 module.exports = {
   createWithRecovery, refusedField, API_VERSION, cancelSubscription, DEFAULT_LOOKUP_KEYS, DEFAULT_WEB_LOOKUP_KEYS, StripeCheckoutError, webLookupKeyFor,
-  createCheckout, retrieveSession, isSessionId, verifyEvent, stripeInterval, invoiceSubscriptionId, resolveChargeRefs, lookupKeyFor
+  createCheckout, retrieveSession, expireSession, isSessionId, verifyEvent, stripeInterval, invoiceSubscriptionId, resolveChargeRefs, lookupKeyFor
 };
