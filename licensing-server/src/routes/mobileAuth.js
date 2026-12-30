@@ -3,7 +3,7 @@
 // is D:\SoftGlaze-Mobile\docs\features\SECURITY-VAULT.md ("Auth server contract"). JSON in and out; every error
 // body is { error: <code>, message }.
 //
-//   GET  /v1/mobile/auth/providers                    -> { providers: ['google', 'microsoft', 'facebook', 'linkedin', 'github'], email: true, apple: false }
+//   GET  /v1/mobile/auth/providers                    -> { providers: ['google', 'apple', 'microsoft', 'facebook', 'linkedin', 'github'], email: true, apple: true }
 //   POST /v1/mobile/auth/email/start  { email, device, lang? }
 //        -> 200 { challengeId, resendAfterSec, expiresAt (ms) } | 400 invalid_email | disposable_email | no_mx,
 //           429 rate_limited, 503 email_unavailable, 502 email_failed
@@ -13,7 +13,7 @@
 //        &scope=mobile&state&code_challenge&code_challenge_method=S256&provider=google|microsoft|facebook|linkedin|github|apple[&auth_type=rerequest]
 //        -> 302 to the provider; the result comes back to redirect_uri?code=<one-time code>&state=<state> or
 //           ?error=access_denied|email_not_verified|email_missing|disposable_email|failed|provider_not_configured|invalid_request
-//           |rate_limited&state=<state>. Apple answers provider_not_configured until it is set up.
+//           |rate_limited&state=<state>. A provider without its keys on the server answers provider_not_configured.
 //   POST /v1/mobile/auth/token { grant_type: 'authorization_code', client_id, redirect_uri, code, code_verifier, device }
 //        -> 200 <session> | 400 invalid_grant | unsupported_grant_type | invalid_request, 403 phone_limit |
 //           email_not_verified | email_missing
@@ -54,7 +54,7 @@ function send(res, { status, body }) {
 }
 
 router.get('/auth/providers', (req, res) => {
-  res.set('Cache-Control', 'no-store').json({ providers: availableProviders(), email: true, apple: false });
+  res.set('Cache-Control', 'no-store').json({ providers: availableProviders(), email: true, apple: availableProviders().includes('apple') });
 });
 
 router.post('/auth/email/start', asyncHandler(async (req, res) => {
