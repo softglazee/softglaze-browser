@@ -189,6 +189,10 @@
     "rightTitle": "Đây có đúng tài khoản không?",
     "rightBody": "{{account}} hiện đã kết nối cho {{name}}.",
     "keep": "Đúng, giữ lại",
-    "wrong": "Không, gỡ bỏ"
+    "wrong": "Không, gỡ bỏ",
+    "shop": "Mua Social Publisher",
+    "shopBody": "Chọn Instagram, Facebook hoặc cả hai. Bạn không cần gói nào khác.",
+    "shopNote": "Một lần mua dùng được trong ứng dụng này và SoftGlaze Browser, trên 2 máy tính. SoftGlaze Browser còn cần gói Pro.",
+    "twice": "Mỗi ứng dụng có danh sách bài đăng riêng. Nếu bạn lên lịch cùng một video ở đây và trong SoftGlaze Browser, video sẽ được đăng hai lần."
   }
 }

@@ -1159,7 +1159,8 @@ export default function Gate({ children }) {
               <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">{t('plan.tenantTitle')}</h1>
               <p className="text-[15px] text-muted-foreground leading-relaxed mt-2 mb-6">{t('plan.tenantSubtitle')}</p>
               {/* Signed in on another computer: the account's licence can be moved here (1.0.26). */}
-              <MoveLicenceCard onMoved={() => { setBusy(false); setPhase('licensing'); }} />
+              {/* Not in the separate app: it would take the Pro plan away from SoftGlaze Browser, on this PC too. */}
+              {!isSocialApp && <MoveLicenceCard onMoved={() => { setBusy(false); setPhase('licensing'); }} />}
               {trialCodeFor ? (
                 <div className="rounded-lg border border-primary/40 bg-primary/5 p-3.5">
                   <span className="block text-[13px] font-semibold">{t('plan.verifyTitle')}</span>

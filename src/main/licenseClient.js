@@ -12,6 +12,7 @@ const { tenantConfig } = require('./tenantConfig');
 const { installChannel } = require('./installChannel');
 const referral = require('./referral');
 const { normalizeAddons } = require('./social/addons');
+const edition = require('./edition');
 
 const fromB64url = (s) => Buffer.from(String(s), 'base64url');
 
@@ -140,6 +141,28 @@ function verifyLease(token, opts = {}) {
   };
 }
 
+// The add-on-only lease of the separate desktop app (licensing-server/src/lease.js issueAddonLease). Its signature covers a
+// prefix too, so neither kind of lease passes for the other. -> { exp, addons } or null when invalid, ended or for another PC.
+const ADDON_LEASE_PREFIX = 'sg-addon-lease:v1:';
+function verifyAddonLease(token, opts = {}) {
+  const cfg = tenantConfig();
+  const pem = opts.publicKeyPem || cfg.publicKeyPem;
+  if (!pem || !cfg.tenantId || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  let p;
+  try {
+    if (!edVerify(null, Buffer.from(ADDON_LEASE_PREFIX + parts[0]), createPublicKey(pem), fromB64url(parts[1]))) return null;
+    p = JSON.parse(fromB64url(parts[0]).toString('utf8'));
+  } catch (_) { return null; }
+  const nowSec = Math.floor((opts.nowMs || Date.now()) / 1000);
+  if (!p || p.type !== 'addon' || p.app !== 'social' || p.tenant !== cfg.tenantId) return null;
+  if (!p.mid || String(p.mid) !== (opts.machineHash || machineHash())) return null;
+  if (!Number.isInteger(p.exp) || p.exp < nowSec) return null;
+  const addons = normalizeAddons(p.addons, nowSec);
+  return addons.length ? { exp: p.exp, addons } : null;
+}
+
 const ERROR_TEXT = {
   machine_mismatch: 'This licence is registered to a different computer. Move it to this PC or ask your administrator to reset it.',
   machine_required: 'This app version is too old for the licensing server. Update the app.',
@@ -216,7 +239,7 @@ const api = {
   checkout: ({ planKey, installId, account, provider }) => postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, planKey, installId, account, provider }),
   // license() resolving means this machine is accepted, so any machine_mismatch is cleared.
   // usage (1.0.27, optional): { aiActionsToday, profiles, running }, so the server can check the Free limits daily.
-  license: ({ installId, installSecret, usage }) => postJson('/v1/license', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), appVersion: appVersion(), channel: installChannel(), ...(usage ? { usage } : {}) })
+  license: ({ installId, installSecret, usage }) => postJson('/v1/license', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), appVersion: appVersion(), channel: installChannel(), ...(usage ? { usage } : {}), ...(edition.isSocialApp() ? { app: 'social' } : {}) })
     .then((r) => { clearLicenseIssue(); return r; }),
   // Self-service move to this PC: install secret + proof of purchase (redeemed code or
   // payment reference), at most 2 per licence per 30 days (server-enforced).
@@ -280,4 +303,4 @@ const api = {
   relayEntitlement: ({ session, mailbox }) => requestJson('POST', '/v1/mobile/entitlement', { mailbox }, { timeoutMs: 5000, bearer: session })
 };
 
-module.exports = { verifyLease, osCountry, api, postJson, requestJson, machineHash, appVersion, licenseIssue, clearLicenseIssue };
+module.exports = { verifyLease, verifyAddonLease, osCountry, api, postJson, requestJson, machineHash, appVersion, licenseIssue, clearLicenseIssue };

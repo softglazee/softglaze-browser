@@ -189,6 +189,10 @@
     "rightTitle": "هل هذا هو الحساب الصحيح؟",
     "rightBody": "{{account}} مربوط الآن لـ {{name}}.",
     "keep": "نعم، احتفظ به",
-    "wrong": "لا، أزله"
+    "wrong": "لا، أزله",
+    "shop": "شراء Social Publisher",
+    "shopBody": "اختر Instagram أو Facebook أو كليهما. لا تحتاج إلى خطة أخرى.",
+    "shopNote": "عملية شراء واحدة تعمل في هذا التطبيق وفي SoftGlaze Browser، على جهازي كمبيوتر. يحتاج SoftGlaze Browser أيضًا إلى خطة Pro.",
+    "twice": "لكل تطبيق قائمة منشورات خاصة به. إذا جدولت الفيديو نفسه هنا وفي SoftGlaze Browser، فسيُنشر مرتين."
   }
 }

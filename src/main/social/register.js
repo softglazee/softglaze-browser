@@ -174,19 +174,20 @@ function createSocialHandlers(ctx) {
   };
   // ---- Buying the add-on inside the app (no add-on needed: this is how a person gets it) ----
   // The automated payment methods the licensing server has switched on (the Microsoft Store does not sell add-ons).
+  const offersHere = async () => sanitizeOffers(await fetchOffers()).filter((o) => edition.sellsAddon(o.platforms));
   async function addonMethods() {
     await requirePurchaser('buy an add-on');
     if (!listPaymentMethods || !tenantConfig().enabled) return { methods: [], current: entryView(await addonEntry()) };
     const all = await listPaymentMethods().catch(() => ({ methods: [] }));
     const entry = await addonEntry();
-    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(entry), canMove: Boolean(entry) && await addonAccount.canMove() };
+    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(entry), canMove: !edition.isSocialApp() && Boolean(entry) && await addonAccount.canMove() };
   }
   // -> { url, ref, provider, addonKey, before }: open `url`, then poll addonPoll({ before }) until the licence shows it.
   async function addonBuy(p) {
     await requirePurchaser('buy an add-on');
     if (!relay || !tenantConfig().enabled) throw Object.assign(new Error('Buying an add-on is not available in this build.'), { code: 'SOCIAL_UNAVAILABLE' });
     const key = String((p && p.addonKey) || '');
-    const offers = sanitizeOffers(await fetchOffers());
+    const offers = await offersHere();
     if (!offers.some((o) => o.key === key)) throw Object.assign(new Error('That add-on is not on sale.'), { code: 'SOCIAL_UNKNOWN_ADDON' });
     const methods = (await addonMethods()).methods;
     const provider = String((p && p.provider) || (methods[0] && methods[0].id) || '').trim().toLowerCase();
@@ -197,7 +198,11 @@ function createSocialHandlers(ctx) {
     let r;
     // addonOwner: the purchase goes on the signed-in account, so it works in both apps. An older server ignores it and sells
     // to this install, as before.
-    try { r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider, addonOwner: 'account' }); } catch (e) { throw pageError(e); }
+    try { r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider, addonOwner: 'account', ...(edition.isSocialApp() ? { app: 'social' } : {}) }); } catch (e) {
+      // Only a server that does not know this app yet asks it for a Pro plan.
+      if (edition.isSocialApp() && e && e.code === 'paid_plan_required') throw Object.assign(new Error('Buying is not available in this app yet.'), { code: 'SOCIAL_UNAVAILABLE' });
+      throw pageError(e);
+    }
     await addonAccount.bought(Boolean(before));
     if (!r || typeof r.url !== 'string' || !/^https:\/\//i.test(r.url)) throw Object.assign(new Error('The payment page did not open.'), { code: 'SOCIAL_PAY_FAILED' });
     return { url: r.url, ref: r.ref || null, provider: r.provider || provider, addonKey: key, before };
@@ -233,7 +238,7 @@ function createSocialHandlers(ctx) {
   const handlers = {
     status,
     addonMethods, addonBuy, addonPoll, addonMove,
-    offers: async () => ({ offers: sanitizeOffers(await fetchOffers()) }),
+    offers: async () => ({ offers: await offersHere() }),
     accountsList: gated(async () => ({ accounts: await access.filter(await service.list()) })),
     peopleList: gated(async () => ({ people: await people.list() })),
     personRename: gated(async (p) => people.rename(idOf({ id: p.profileId }), p.name), { connect: true }),

@@ -189,6 +189,10 @@
     "rightTitle": "Doğru hesap bu mu?",
     "rightBody": "{{account}} artık {{name}} için bağlı.",
     "keep": "Evet, kalsın",
-    "wrong": "Hayır, kaldır"
+    "wrong": "Hayır, kaldır",
+    "shop": "Social Publisher satın al",
+    "shopBody": "Instagram, Facebook veya ikisini birden seçin. Başka bir plana ihtiyacınız yok.",
+    "shopNote": "Tek satın alma bu uygulamada ve SoftGlaze Browser'da, 2 bilgisayarda çalışır. SoftGlaze Browser için ayrıca Pro planı gerekir.",
+    "twice": "Her uygulamanın kendi gönderi listesi vardır. Aynı videoyu burada ve SoftGlaze Browser'da planlarsanız iki kez paylaşılır."
   }
 }

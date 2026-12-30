@@ -6,6 +6,7 @@ import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2
 import PageHeader from '@/components/PageHeader.jsx';
 import { PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
+import SocialShopPage from '@/pages/SocialShopPage.jsx';
 import AddonsLinkCard from '@/components/addons/AddonsLinkCard.jsx';
 import { PcLimitNotice } from '@/components/addons/AddonCards.jsx';
 import PlatformBuyButton, { FacebookNote } from '@/components/addons/PlatformBuyButton.jsx';
@@ -346,8 +347,8 @@ export default function SocialPage({ standalone = false }) {
   return (
     <div className={pad}>
       {header}
-      {status.blocked ? <div className="mb-6"><PcLimitNotice blocked={status.blocked} t={i18next.getFixedT(null, 'addons')} /></div> : null}
-      {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
+      {status.blocked && (status.enabled || !standalone) ? <div className="mb-6"><PcLimitNotice blocked={status.blocked} t={i18next.getFixedT(null, 'addons')} /></div> : null}
+      {!status.enabled && standalone ? <SocialShopPage /> : !status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
         <div className="space-y-6">
           {!standalone && <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />}
           {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
@@ -363,6 +364,7 @@ export default function SocialPage({ standalone = false }) {
           {tab === 'calendar' && <CalendarTab people={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} openId={openPost} onEdit={edit} onNew={(day) => go('compose', { day })} />}
           {tab === 'library' && <LibraryTab people={profiles.filter((p) => shownIds.has(p.id))} owner={!perm.me || ['OWNER', 'SUPER_ADMIN'].includes(perm.me.role)} canPost={!perm.deny('social.post')} onUse={(v) => go('compose', { video: { path: v.path, name: v.name }, person: accounts.some((a) => a.profileId === v.profileId) ? v.profileId : null })} />}
           {tab === 'bulk' && <PlanImport onDone={() => setQueueKey((k) => k + 1)} />}
+          {tab === 'compose' && standalone && <p className="text-[12.5px] text-muted-foreground">{td('app.twice')}</p>}
           {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} startDay={newDay} onLibrary={() => go('library')} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
           {tab === 'posts' && <PostsTab profiles={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} />}
           <div className={tab === 'accounts' ? 'space-y-6' : 'hidden'}>
@@ -398,7 +400,7 @@ export default function SocialPage({ standalone = false }) {
               )} />
           )}
           <div className="grid gap-4 lg:grid-cols-2 items-start">
-            {status.owner ? <OwnerAccessCard t={t} /> : <AddonsLinkCard status={status} offers={offers} />}
+            {status.owner ? <OwnerAccessCard t={t} /> : standalone ? null : <AddonsLinkCard status={status} offers={offers} />}
             {!standalone && perm.can('settings.manage') && <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />}
           </div>
           </div>

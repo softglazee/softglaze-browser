@@ -53,6 +53,11 @@ const ROLES_BELOW = {
   OPERATOR: []
 };
 
+// The separate Social Publisher app: no browser profiles, proxies or their limits (window.softglaze.edition).
+const isSocialApp = typeof window !== 'undefined' && window.softglaze?.edition === 'social';
+const SOCIAL_APP_FEATURES = ['members', 'settings', 'social'];
+const SOCIAL_APP_ACTIONS = ['social.connect', 'social.post', 'settings.manage', 'members.manage', 'members.delete'];
+
 const FEATURES = [
   ['dashboard', 'Dashboard'], ['profiles', 'Profiles'], ['groups', 'Groups'],
   ['proxies', 'Proxy pool'], ['browsers', 'Browsers'], ['extensions', 'Extensions'],
@@ -204,7 +209,7 @@ export default function MembersPage() {
         <div role="status" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-[12.5px] text-amber-400">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span className="min-w-0 flex-1">{seatNotice}</span>
-          {!topPlan && (
+          {!topPlan && !isSocialApp && (
             <button onClick={() => navigate('/billing')} className="shrink-0 inline-flex items-center gap-1.5 h-7 px-2.5 rounded-lg text-[11.5px] font-semibold bg-card border border-border text-foreground hover:border-primary">
               <CreditCard className="w-3.5 h-3.5" />{t('seats.seeBilling')}
             </button>
@@ -297,10 +302,10 @@ export default function MembersPage() {
                   {m.status === 'banned' && <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium bg-red-500/15 text-red-400 border border-red-500/30"><Lock className="w-3 h-3" />{t('status.banned')}</span>}
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mt-4 text-[11px]">
+                {!isSocialApp && <div className="grid grid-cols-2 gap-2 mt-4 text-[11px]">
                   <div className="rounded-lg bg-elevated border border-border px-2.5 py-1.5"><span className="text-muted-foreground">{t('labels.profiles')}</span><div className="font-mono text-foreground">{fmtLimit(m.ownedProfiles, perms.maxProfiles)}</div></div>
                   <div className="rounded-lg bg-elevated border border-border px-2.5 py-1.5"><span className="text-muted-foreground">{t('labels.proxies')}</span><div className="font-mono text-foreground">{fmtLimit(m.ownedProxies, perms.maxProxies)}</div></div>
-                </div>
+                </div>}
 
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-border text-[11px] text-muted-foreground">
                   <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{relTime(m.lastActiveAt, t)}</span>
@@ -679,7 +684,7 @@ function MemberModal({ member, me, members = [], onClose, onSaved }) {
         )}
 
         {/* How much of this member's quota is handed to their team */}
-        {!isNew && member.allocation && member.allocation.childCount > 0 && (
+        {!isNew && member.allocation && member.allocation.childCount > 0 && !isSocialApp && (
           <div className="rounded-xl border border-border bg-elevated/40 p-3 space-y-1.5">
             <div className="flex items-center gap-2"><Layers className="w-3.5 h-3.5 text-primary" /><span className="text-[12px] font-semibold text-foreground">{t('alloc.heading', { count: member.allocation.childCount })}</span></div>
             <AllocRow label={t('labels.profiles')} roll={member.allocation.profiles} t={t} />
@@ -985,7 +990,7 @@ function PermissionEditor({ role, value, onChange, granter }) {
     return () => { live = false; };
   }, []);
   const rank = ROLE_RANK[String(role || '').toUpperCase()] || 0;
-  const roleActions = catalog.filter((a) => rank >= a.minRank);
+  const roleActions = catalog.filter((a) => rank >= a.minRank && (!isSocialApp || SOCIAL_APP_ACTIONS.includes(a.key)));
   const actionCats = [];
   for (const a of roleActions) {
     let g = actionCats.find((c) => c.name === a.category);
@@ -997,14 +1002,14 @@ function PermissionEditor({ role, value, onChange, granter }) {
     <div className="rounded-xl border border-border bg-elevated/50 p-4 space-y-4">
       <div className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /><span className="text-[12px] font-semibold text-foreground">{t('perms.title')}</span></div>
 
-      <div>
+      {!isSocialApp && <div>
         <label className={labelCls}>{t('perms.resourceLimits')}</label>
         <div className="grid grid-cols-3 gap-2">
           <NumLimit k="maxProfiles" label={t('labels.profiles')} value={value} granter={granter} set={set} t={t} />
           <NumLimit k="maxProxies" label={t('labels.proxies')} value={value} granter={granter} set={set} t={t} />
           <NumLimit k="maxBrowsers" label={t('labels.browsers')} value={value} granter={granter} set={set} t={t} />
         </div>
-      </div>
+      </div>}
 
       {(CHILD_CAPS[role] || []).length > 0 && (
         <div>
@@ -1029,9 +1034,9 @@ function PermissionEditor({ role, value, onChange, granter }) {
       <div>
         <label className={labelCls}>{t('perms.visibleFeatures')}</label>
         {/* What a switched-off feature does (main's featureGate.js): page hidden and its actions refused. */}
-        <p className="text-[10.5px] text-muted-foreground mb-2 -mt-1">{t('perms.featuresHint')}</p>
+        {!isSocialApp && <p className="text-[10.5px] text-muted-foreground mb-2 -mt-1">{t('perms.featuresHint')}</p>}
         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-          {FEATURES.map(([k]) => {
+          {FEATURES.filter(([k]) => !isSocialApp || SOCIAL_APP_FEATURES.includes(k)).map(([k]) => {
             const granterOk = !granter || !granter.features || granter.features[k] !== false;
             return (
               <label key={k} className={`flex items-center gap-2 text-[12px] ${granterOk ? 'text-muted-foreground cursor-pointer' : 'text-muted-dark cursor-not-allowed'}`}>
@@ -1209,7 +1214,7 @@ function TeamActivityFeed() {
         {!exportAllowed && (
           <span className="inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
             <Crown className="w-3.5 h-3.5 text-violet-400" />{t('activity.enterpriseFeature')}
-            <button onClick={() => navigate('/billing')} className="font-semibold text-primary hover:underline">{t('activity.seeBilling')}</button>
+            {!isSocialApp && <button onClick={() => navigate('/billing')} className="font-semibold text-primary hover:underline">{t('activity.seeBilling')}</button>}
           </span>
         )}
         <button onClick={() => doExport('csv')} disabled={!!exporting || !exportAllowed} title={exportAllowed ? undefined : t('activity.exportEnterpriseOnly')} className="h-8 px-3 rounded-lg text-[12px] font-semibold bg-secondary hover:bg-secondary/70 text-foreground flex items-center gap-1.5 disabled:opacity-60 disabled:cursor-not-allowed">

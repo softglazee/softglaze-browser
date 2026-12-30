@@ -50,7 +50,7 @@ export default function SignInMethodsCard({ isOwner }) {
     <section aria-labelledby="signin-methods-title" className="bg-card border border-border rounded-xl p-5 sm:p-6 space-y-4">
       <div>
         <h2 id="signin-methods-title" className="text-[15px] font-semibold text-foreground flex items-center gap-2"><KeyRound className="w-4 h-4 text-primary" /> {t('account.title')}</h2>
-        <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">{t('account.subtitle')}</p>
+        {window.softglaze?.edition !== 'social' && <p className="text-[12px] text-muted-foreground mt-1 leading-relaxed">{t('account.subtitle')}</p>}
       </div>
 
       {ok && <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[12.5px] text-emerald-400"><CheckCircle2 className="w-4 h-4 shrink-0" /> {ok}</div>}

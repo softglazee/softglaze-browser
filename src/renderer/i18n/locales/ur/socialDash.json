@@ -189,6 +189,10 @@
     "rightTitle": "کیا یہ درست اکاؤنٹ ہے؟",
     "rightBody": "{{account}} اب {{name}} کے لیے جڑ گیا ہے۔",
     "keep": "ہاں، رکھیں",
-    "wrong": "نہیں، ہٹائیں"
+    "wrong": "نہیں، ہٹائیں",
+    "shop": "Social Publisher خریدیں",
+    "shopBody": "Instagram، Facebook یا دونوں چنیں۔ آپ کو کسی اور پلان کی ضرورت نہیں۔",
+    "shopNote": "ایک خریداری اس ایپ اور SoftGlaze Browser میں، 2 کمپیوٹرز پر چلتی ہے۔ SoftGlaze Browser کے لیے Pro پلان بھی چاہیے۔",
+    "twice": "ہر ایپ کی پوسٹس کی اپنی فہرست ہے۔ اگر آپ ایک ہی ویڈیو یہاں اور SoftGlaze Browser میں پلان کریں تو وہ دو بار پوسٹ ہو گی۔"
   }
 }

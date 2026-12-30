@@ -7,6 +7,7 @@ import FeatureRoute from '@/components/FeatureRoute.jsx';
 import SocialAppShell from '@/components/social/SocialAppShell.jsx';
 import SocialPage from '@/pages/SocialPage.jsx';
 
+const SocialShop = lazy(() => import('@/pages/SocialShopPage.jsx'));
 const MembersPage = lazy(() => import('@/pages/MembersPage.jsx'));
 
 // The separate SoftGlaze Social Publisher app (main.jsx picks it by window.softglaze.edition): the same sign-in and the same
@@ -21,6 +22,7 @@ export default function SocialApp() {
             <Suspense fallback={null}>
               <Routes>
                 <Route path="/social/:tab" element={<FeatureRoute feature="social"><SocialPage standalone /></FeatureRoute>} />
+                <Route path="/addons" element={<SocialShop />} />
                 <Route path="/members" element={<FeatureRoute feature="members"><MembersPage /></FeatureRoute>} />
                 <Route path="*" element={<Navigate to="/social/home" replace />} />
               </Routes>

@@ -19,7 +19,10 @@ const SOCIAL_APP_PLATFORMS = Object.freeze(['instagram', 'facebook']);
 module.exports = {
   useSocialApp() { social = true; },
   isSocialApp: () => social,
-  channelAllowed: (channel) => !social || CHANNELS.has(channel) || PREFIXES.some((p) => String(channel).startsWith(p)),
+  // Moving the Pro plan here would take it away from SoftGlaze Browser, on the same PC too.
+  channelAllowed: (channel) => !social || channel !== 'signin:move-licence' && (CHANNELS.has(channel) || PREFIXES.some((p) => String(channel).startsWith(p))),
+  // An add-on this app sells: only for platforms that are open in it (so not the bundle of all six).
+  sellsAddon: (platforms) => !social || (platforms.length > 0 && platforms.every((p) => SOCIAL_APP_PLATFORMS.includes(p))),
   platformOpen: (platform) => !social || SOCIAL_APP_PLATFORMS.includes(platform),
   SOCIAL_APP_PLATFORMS
 };

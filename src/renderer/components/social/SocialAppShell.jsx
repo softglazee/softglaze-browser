@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { BarChart3, CalendarDays, FileSpreadsheet, FolderOpen, Home, LogOut, Moon, Plus, Sun, UserCog, Users } from 'lucide-react';
+import { BarChart3, CalendarDays, FileSpreadsheet, FolderOpen, Home, LogOut, Moon, Plus, ShoppingCart, Sun, UserCog, Users } from 'lucide-react';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { getStoredTheme, setTheme } from '@/lib/theme.js';
 import { usePermissions } from '@/lib/usePermissions.js';
@@ -50,6 +50,7 @@ export default function SocialAppShell({ children }) {
           })}
         </ul>
         <div className="pt-3 mt-2 border-t border-border space-y-0.5">
+          {(!me || me.role === 'OWNER' || me.role === 'SUPER_ADMIN') && <NavLink to="/addons" className={link}><ShoppingCart className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />{t('app.shop')}</NavLink>}
           {perm.can('members.manage') && <NavLink to="/members" className={link}><UserCog className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />{t('app.team')}</NavLink>}
           <button type="button" className={`${item} w-full hover:bg-secondary`} onClick={() => setT(setTheme(theme === 'dark' ? 'light' : 'dark'))}>{theme === 'dark' ? <Sun className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" /> : <Moon className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />}{theme === 'dark' ? t('app.light') : t('app.dark')}</button>
           {me && <div className="flex items-center gap-2 px-2.5 pt-1.5"><span className="min-w-0 flex-1"><span className="block text-[12px] text-muted-foreground">{t('app.signedIn')}</span><span className="block truncate text-[13px] font-semibold">{me.name} ({tc(`roles.${me.role}`)})</span></span>

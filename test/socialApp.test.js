@@ -23,7 +23,7 @@ test('the separate app refuses browsers, proxies, cookies and automation, and se
   const open = inApp(`return ${JSON.stringify(all)}.filter(edition.channelAllowed)`);
   assert.ok(all.length > 300);
   for (const c of open) assert.ok(!/^(proxy|browser|automation|session|extensions|personas|batch|switcher|migration|ip-providers|custom-provider|api):/.test(c), c);
-  for (const c of ['profile:launch', 'profile:export-cookies', 'profile:get-2fa-token', 'profile:export-archive', 'settings:set-global', 'system:human-type']) assert.ok(!open.includes(c), c);
+  for (const c of ['profile:launch', 'profile:export-cookies', 'profile:get-2fa-token', 'profile:export-archive', 'settings:set-global', 'system:human-type', 'signin:move-licence']) assert.ok(!open.includes(c), c);
   for (const c of ['social:connect', 'social:media-list', 'member:current', 'signin:start', 'profile:create', 'db:unlock']) assert.ok(open.includes(c), c);
 });
 

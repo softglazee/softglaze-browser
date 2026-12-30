@@ -109,6 +109,8 @@ const licenseClient = require('./licenseClient');
 const edition = require('./edition');
 const { createSocialHandlers } = require('./social/register');
 const addonAccount = require('./social/addonAccount');
+const { createAddonLease } = require('./social/addonLease');
+const { socialLimits } = require('./social/addons');
 const { createSocialAccess } = require('./social/access');
 const { createPostHandlers } = require('./social/posts/register');
 const { createMediaTokens } = require('./social/media');
@@ -14615,6 +14617,7 @@ async function signinAccount() { return oneClick().account(); }
 // Sign out of the SoftGlaze account on this computer, then out of the workspace (it locks).
 async function signinSignOut() {
   await oneClick().signOut();
+  if (edition.isSocialApp()) await addonLease.save(null).catch(() => {}); // also when offline
   // What the account paid for ends on this computer now, not at the next six-hourly licence check.
   refreshBackendLease().catch(() => {});
   return memberLogout();
@@ -15768,11 +15771,12 @@ async function refreshBackendLease() {
   try {
     const install = await ensureBackendInstall();
     if (!install) return null;
-    const res = await licenseClient.api.license({ installId: install.installId, installSecret: install.installSecret, usage: await planUsageReport() });
+    const res = await licenseClient.api.license({ installId: install.installId, installSecret: install.installSecret, usage: edition.isSocialApp() ? undefined : await planUsageReport() }); // people of the separate app are not browser profiles
     // What the server says about Free (1.0.27): its limits, and whether a revoked or refunded licence locks.
     await writeSetting('freePlanState', freePlan.stateFromServer(res || {}, Date.now())).catch(() => {});
     // The account's Social Publisher is already in use on its two PCs (social/addonAccount.js).
     await writeSetting(addonAccount.BLOCKED_KEY, addonAccount.blockedFrom(res)).catch(() => {});
+    if (edition.isSocialApp()) await addonLease.save(res).catch(() => {});
     if (!res || !res.lease) {
       // No active licence server-side. A still-valid trial lease is kept: it ends on its own, and this
       // endpoint may list only paid licences.
@@ -15790,6 +15794,16 @@ async function refreshBackendLease() {
     })));
     return { tier: ent.tier, type, exp: ent.exp, currentPeriodEnd: res.currentPeriodEnd || null, plan: ent.plan || null, addons: ent.addons || [] };
   } catch (e) { return null; } // offline / backend down → keep using the cached lease
+}
+
+// The separate app: what the account bought without Pro (social/addonLease.js), and the add-ons it may use from either lease.
+const addonLease = createAddonLease({
+  settings: { read: readSetting, write: writeSetting }, secretStore, verify: licenseClient.verifyAddonLease,
+  nowMs: async () => (await clampLicenseNow()).effectiveNow
+});
+async function socialAppEntitlement() {
+  const ent = await getBackendEntitlement();
+  return ent && (ent.addons || []).some((a) => a.key === 'social') ? ent : addonLease.read();
 }
 
 // Offline entitlement: re-verify the cached lease token (catches tamper + the
@@ -15927,7 +15941,16 @@ async function planUsageReport() {
 
 // The limits of the effective licence (tierPolicy.limitsForLicense of license:get).
 async function currentPlanLimits() {
-  return tierPolicy.limitsForLicense(await getLicense());
+  const l = tierPolicy.limitsForLicense(await getLicense());
+  if (!edition.isSocialApp() || l.exempt) return l;
+  // The separate app: the add-on alone is enough, and a person there is only a name, so the saved-profile limit is not for it.
+  // Nothing else of the plan changes. Browsers cannot be opened in this app (edition.js), and its data folder is its own.
+  let social = l.social;
+  if (!social.enabled) {
+    const e = tenantConfig().enabled ? await addonLease.read() : null;
+    if (e) social = socialLimits({ type: 'paid', addons: e.addons });
+  }
+  return { ...l, profiles: null, social };
 }
 
 // Saved profiles in the workspace (the trash does not count). Free caps the whole workspace.
@@ -18989,7 +19012,7 @@ function registerIpcHandlers() {
     ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
     newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
-    licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser,
+    licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement: edition.isSocialApp() ? socialAppEntitlement : getBackendEntitlement, listPaymentMethods, requirePurchaser,
     focusApp: () => {
       const w = BrowserWindow.getAllWindows().find((x) => x && !x.isDestroyed() && !x.getParentWindow());
       if (!w) return;

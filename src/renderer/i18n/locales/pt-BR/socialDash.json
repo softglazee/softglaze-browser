@@ -189,6 +189,10 @@
     "rightTitle": "É a conta certa?",
     "rightBody": "{{account}} agora está conectada para {{name}}.",
     "keep": "Sim, manter",
-    "wrong": "Não, remover"
+    "wrong": "Não, remover",
+    "shop": "Comprar Social Publisher",
+    "shopBody": "Escolha Instagram, Facebook ou os dois. Você não precisa de outro plano.",
+    "shopNote": "Uma compra vale neste aplicativo e no SoftGlaze Browser, em 2 PCs. O SoftGlaze Browser também precisa de um plano Pro.",
+    "twice": "Cada aplicativo tem sua própria lista de posts. Se você planejar o mesmo vídeo aqui e no SoftGlaze Browser, ele será postado duas vezes."
   }
 }

@@ -189,6 +189,10 @@
     "rightTitle": "Apakah ini akun yang benar?",
     "rightBody": "{{account}} sekarang terhubung untuk {{name}}.",
     "keep": "Ya, simpan",
-    "wrong": "Tidak, hapus"
+    "wrong": "Tidak, hapus",
+    "shop": "Beli Social Publisher",
+    "shopBody": "Pilih Instagram, Facebook, atau keduanya. Anda tidak perlu paket lain.",
+    "shopNote": "Satu pembelian berlaku di aplikasi ini dan di SoftGlaze Browser, di 2 PC. SoftGlaze Browser juga memerlukan paket Pro.",
+    "twice": "Setiap aplikasi punya daftar postingan sendiri. Jika Anda menjadwalkan video yang sama di sini dan di SoftGlaze Browser, video itu diposting dua kali."
   }
 }

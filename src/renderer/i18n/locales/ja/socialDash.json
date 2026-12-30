@@ -189,6 +189,10 @@
     "rightTitle": "正しいアカウントですか？",
     "rightBody": "{{account}} が {{name}} に接続されました。",
     "keep": "はい、このまま",
-    "wrong": "いいえ、外す"
+    "wrong": "いいえ、外す",
+    "shop": "Social Publisher を購入",
+    "shopBody": "Instagram、Facebook、または両方を選べます。ほかのプランは必要ありません。",
+    "shopNote": "1 回の購入で、このアプリと SoftGlaze Browser を 2 台の PC で使えます。SoftGlaze Browser には Pro プランも必要です。",
+    "twice": "投稿の一覧はアプリごとに別です。同じ動画をここと SoftGlaze Browser の両方で予約すると、2 回投稿されます。"
   }
 }

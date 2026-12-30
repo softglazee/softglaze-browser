@@ -189,6 +189,10 @@
     "rightTitle": "这是正确的账号吗？",
     "rightBody": "{{account}} 现在已为 {{name}} 连接。",
     "keep": "是，保留",
-    "wrong": "不是，移除"
+    "wrong": "不是，移除",
+    "shop": "购买 Social Publisher",
+    "shopBody": "选择 Instagram、Facebook 或两者。您不需要其他套餐。",
+    "shopNote": "一次购买可在此应用和 SoftGlaze Browser 中使用，最多 2 台电脑。SoftGlaze Browser 还需要 Pro 套餐。",
+    "twice": "每个应用都有自己的帖子列表。如果您在这里和 SoftGlaze Browser 中计划同一个视频，它会发布两次。"
   }
 }
