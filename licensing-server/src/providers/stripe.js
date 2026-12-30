@@ -258,6 +258,11 @@ async function retrieveSession({ secretKey, sessionId }) {
   return client(secretKey).checkout.sessions.retrieve(sessionId);
 }
 
+// Closes an open Checkout Session (the regular checkout test, src/checkoutWatch.js).
+async function expireSession({ secretKey, sessionId }) {
+  return client(secretKey).checkout.sessions.expire(sessionId);
+}
+
 // Verify + parse an inbound Stripe webhook using the tenant's webhook signing
 // secret. Throws if the signature is invalid (the caller returns 400).
 function verifyEvent({ secretKey, webhookSecret, rawBody, signature }) {
@@ -328,5 +333,5 @@ async function cancelSubscription({ secretKey, subscriptionId }) {
 
 module.exports = {
   createWithRecovery, refusedField, API_VERSION, cancelSubscription, DEFAULT_LOOKUP_KEYS, DEFAULT_WEB_LOOKUP_KEYS, StripeCheckoutError, webLookupKeyFor,
-  createCheckout, retrieveSession, isSessionId, verifyEvent, stripeInterval, invoiceSubscriptionId, resolveChargeRefs, lookupKeyFor
+  createCheckout, retrieveSession, expireSession, isSessionId, verifyEvent, stripeInterval, invoiceSubscriptionId, resolveChargeRefs, lookupKeyFor
 };

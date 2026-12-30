@@ -19,6 +19,7 @@ const { isPurchasable } = require('./plans/service');
 const { saleBlock, invalidateOffers, isLifetime } = require('./plans/sales');
 const guard = require('./plans/lifetimeGuard');
 const stripeProvider = require('./providers/stripe');
+const { buyerFailed } = require('./checkoutWatch');
 const { ACCOUNT_SOURCE, accountLicenceWhere } = require('./licensing');
 
 const WEB_APP_BASE_URL = String(process.env.WEB_APP_BASE_URL || 'https://app.softglaze.com').replace(/\/+$/, '');
@@ -65,6 +66,7 @@ async function startAccountCheckout(db, found, { planKey } = {}) {
   } catch (e) {
     if (!(e instanceof stripeProvider.StripeCheckoutError)) throw e;
     console.error(`[checkout:account] ${e.code}: ${e.message}`);
+    buyerFailed(db, tenantId, plan.key, e.message); // tells the owner; not awaited
     return { status: 503, body: { error: 'card_unavailable', message: 'Card payment is not available for this plan right now. Please contact support.' } };
   }
 

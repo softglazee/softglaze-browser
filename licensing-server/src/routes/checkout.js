@@ -36,6 +36,7 @@ const lifetimeGuard = require('../plans/lifetimeGuard');
 const { provisionFromPaymentRef } = require('../licensing');
 const addonsService = require('../addons/service');
 const { recordConsent } = require('../lifetimeTerms');
+const { buyerFailed } = require('../checkoutWatch');
 const { handleOnce } = require('../webhookOnce');
 
 const router = express.Router();
@@ -174,6 +175,7 @@ router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
       if (e.code === 'install_required') return res.status(e.status).json({ error: e.code, message: e.message });
       // A missing or mismatched Stripe Price is a set-up fault: logged for the owner, plain words for the buyer.
       console.error(`[checkout:stripe] ${e.code}: ${e.message}`);
+      buyerFailed(prisma, tenant.id, plan.key, e.message); // tells the owner; not awaited
       return res.status(e.status).json({ error: e.code, message: 'Card checkout is not available for this plan right now. Please contact support.' });
     }
   } else if (provider === 'paypal') {
