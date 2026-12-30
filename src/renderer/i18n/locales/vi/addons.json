@@ -110,6 +110,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "Tiện ích {{platform}} chưa hoạt động. Hãy thêm ở trang Tiện ích bổ sung.",
     "SOCIAL_NO_FACEBOOK_PAGE": "Chưa cho phép Trang Facebook nào. Hãy kết nối lại và chọn các Trang.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "Bạn không thể đăng lên các Trang đó. Quản trị viên Trang phải cấp cho bạn tác vụ Tạo nội dung, rồi kết nối lại.",
-    "PLATFORM_NOT_BOUGHT": "Tiện ích {{platform}} chưa hoạt động. Hãy thêm ở trang Tiện ích bổ sung."
+    "PLATFORM_NOT_BOUGHT": "Tiện ích {{platform}} chưa hoạt động. Hãy thêm ở trang Tiện ích bổ sung.",
+    "SOCIAL_NOT_IN_APP": "Tiện ích này chưa được bán trong ứng dụng này.",
+    "SOCIAL_CONTACT": "Máy tính này hiện không thể mua. Vui lòng liên hệ bộ phận hỗ trợ."
+  },
+  "account": {
+    "signInTitle": "Hãy đăng nhập trước",
+    "signInBody": "Giao dịch mua được lưu trong tài khoản SoftGlaze của bạn, nên dùng được trong SoftGlaze Browser và trong ứng dụng Social Publisher.",
+    "moveTitle": "Dùng trong cả hai ứng dụng",
+    "moveBody": "Chuyển giao dịch mua vào tài khoản SoftGlaze của bạn. Sau đó dùng được trong SoftGlaze Browser và trong ứng dụng Social Publisher, trên 2 máy tính.",
+    "moved": "Xong. Giao dịch mua đã ở trong tài khoản của bạn. Hãy đăng nhập ứng dụng kia bằng cùng tài khoản.",
+    "pcLimit": "Giao dịch mua của bạn đang được dùng trên {{max}} máy tính. Hãy đăng xuất tài khoản SoftGlaze trên một máy để dùng ở đây."
   }
 }

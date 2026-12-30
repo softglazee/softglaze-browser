@@ -110,6 +110,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "El complemento de {{platform}} no está activo. Añádelo en la página de Complementos.",
     "SOCIAL_NO_FACEBOOK_PAGE": "No se permitió ninguna página de Facebook. Conecta de nuevo y elige las páginas.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "No puedes publicar en esas páginas. Un administrador de la página debe darte la tarea Crear contenido; luego conecta de nuevo.",
-    "PLATFORM_NOT_BOUGHT": "El complemento de {{platform}} no está activo. Añádelo en la página de Complementos."
+    "PLATFORM_NOT_BOUGHT": "El complemento de {{platform}} no está activo. Añádelo en la página de Complementos.",
+    "SOCIAL_NOT_IN_APP": "Este complemento aún no se vende en esta aplicación.",
+    "SOCIAL_CONTACT": "Este PC no puede comprar ahora. Contacta con el soporte."
+  },
+  "account": {
+    "signInTitle": "Primero inicia sesión",
+    "signInBody": "Tu compra se guarda en tu cuenta de SoftGlaze, así funciona en SoftGlaze Browser y en la aplicación Social Publisher.",
+    "moveTitle": "Usar en las dos aplicaciones",
+    "moveBody": "Pasa tu compra a tu cuenta de SoftGlaze. Así funciona en SoftGlaze Browser y en la aplicación Social Publisher, en 2 PC.",
+    "moved": "Listo. Tu compra está en tu cuenta. Inicia sesión en la otra aplicación con la misma cuenta.",
+    "pcLimit": "Tu compra ya se usa en {{max}} PC. Cierra la sesión de tu cuenta de SoftGlaze en uno de ellos para usarla aquí."
   }
 }

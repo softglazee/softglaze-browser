@@ -110,6 +110,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "{{platform}} 附加元件未啟用。請在「附加元件」頁面加入。",
     "SOCIAL_NO_FACEBOOK_PAGE": "沒有授權任何 Facebook 粉絲專頁。請重新連結並選擇專頁。",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "你無法在這些專頁上發佈。專頁管理員需要授予你「建立內容」任務，然後重新連結。",
-    "PLATFORM_NOT_BOUGHT": "{{platform}} 附加元件未啟用。請在「附加元件」頁面加入。"
+    "PLATFORM_NOT_BOUGHT": "{{platform}} 附加元件未啟用。請在「附加元件」頁面加入。",
+    "SOCIAL_NOT_IN_APP": "此應用程式暫不販售這個附加功能。",
+    "SOCIAL_CONTACT": "這台電腦目前無法購買。請聯絡客服。"
+  },
+  "account": {
+    "signInTitle": "請先登入",
+    "signInBody": "購買內容儲存在您的 SoftGlaze 帳號中，因此在 SoftGlaze Browser 和 Social Publisher 應用程式中都能使用。",
+    "moveTitle": "在兩個應用程式中使用",
+    "moveBody": "將購買內容移到您的 SoftGlaze 帳號。之後可在 SoftGlaze Browser 和 Social Publisher 應用程式中使用，最多 2 台電腦。",
+    "moved": "完成。購買內容已在您的帳號中。請用同一帳號登入另一個應用程式。",
+    "pcLimit": "您的購買內容已在 {{max}} 台電腦上使用。請在其中一台上登出 SoftGlaze 帳號，才能在這裡使用。"
   }
 }

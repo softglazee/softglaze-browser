@@ -110,6 +110,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "Le module {{platform}} n’est pas actif. Ajoutez-le dans la page Modules.",
     "SOCIAL_NO_FACEBOOK_PAGE": "Aucune page Facebook n’a été autorisée. Reconnectez-vous et choisissez les pages.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "Vous ne pouvez pas publier sur ces pages. Un administrateur de la page doit vous donner la tâche « Créer du contenu », puis reconnectez-vous.",
-    "PLATFORM_NOT_BOUGHT": "Le module {{platform}} n’est pas actif. Ajoutez-le dans la page Modules."
+    "PLATFORM_NOT_BOUGHT": "Le module {{platform}} n’est pas actif. Ajoutez-le dans la page Modules.",
+    "SOCIAL_NOT_IN_APP": "Ce module n'est pas encore vendu dans cette application.",
+    "SOCIAL_CONTACT": "Ce PC ne peut pas acheter pour le moment. Contactez l'assistance."
+  },
+  "account": {
+    "signInTitle": "Connectez-vous d'abord",
+    "signInBody": "Votre achat est enregistré sur votre compte SoftGlaze. Il fonctionne ainsi dans SoftGlaze Browser et dans l'application Social Publisher.",
+    "moveTitle": "Utiliser dans les deux applications",
+    "moveBody": "Transférez votre achat sur votre compte SoftGlaze. Il fonctionnera dans SoftGlaze Browser et dans l'application Social Publisher, sur 2 PC.",
+    "moved": "C'est fait. Votre achat est sur votre compte. Connectez-vous à l'autre application avec le même compte.",
+    "pcLimit": "Votre achat est déjà utilisé sur {{max}} PC. Déconnectez-vous de votre compte SoftGlaze sur l'un d'eux pour l'utiliser ici."
   }
 }

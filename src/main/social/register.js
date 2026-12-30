@@ -8,6 +8,7 @@ const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
 const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons');
 const { createOwnerAccess } = require('./ownerAccess');
+const { createAddonAccount, pageError } = require('./addonAccount');
 const { openAccess } = require('./access');
 const { createPeople } = require('./people');
 
@@ -76,6 +77,8 @@ function createSocialHandlers(ctx) {
     secretStore,
     defaultGoogle: () => { const t = tenantConfig(); return { clientId: t.googleYoutubeClientId || '', clientSecret: t.googleYoutubeClientSecret || '' }; }
   });
+
+  const addonAccount = createAddonAccount({ settings: { read: readSetting, write: writeSetting }, licenseClient, ensureBackendInstall, tenantId: () => tenantConfig().tenantId });
 
   const people = createPeople({ getPrisma, settings: { read: readSetting, write: writeSetting }, access });
 
@@ -147,6 +150,8 @@ function createSocialHandlers(ctx) {
     return {
       enabled: l.enabled === true,
       addon: entryView(entry),
+      // { maxPcs } when the account's purchase is in use on two other PCs, else null.
+      blocked: owner ? null : await addonAccount.blocked(),
       // Per platform: bought and not ended? (the owner build has all of them, with no end date.) The Add-ons page and the
       // Social Publisher page read this to show "Add TikTok Auto Poster" instead of Connect.
       access: Object.fromEntries(SOCIAL_PLATFORMS.map((id) => [id, { active: platformAllowed(l, id), expiresAt: l.expires && l.expires[id] ? new Date(l.expires[id] * 1000).toISOString() : null }])),
@@ -167,7 +172,8 @@ function createSocialHandlers(ctx) {
     await requirePurchaser('buy an add-on');
     if (!listPaymentMethods || !tenantConfig().enabled) return { methods: [], current: entryView(await addonEntry()) };
     const all = await listPaymentMethods().catch(() => ({ methods: [] }));
-    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(await addonEntry()) };
+    const entry = await addonEntry();
+    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(entry), canMove: Boolean(entry) && await addonAccount.canMove() };
   }
   // -> { url, ref, provider, addonKey, before }: open `url`, then poll addonPoll({ before }) until the licence shows it.
   async function addonBuy(p) {
@@ -182,7 +188,11 @@ function createSocialHandlers(ctx) {
     const install = await ensureBackendInstall();
     if (!install) throw Object.assign(new Error('Could not register this install with the licensing server.'), { code: 'SOCIAL_OFFLINE' });
     const before = await addonEntry();
-    const r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider });
+    let r;
+    // addonOwner: the purchase goes on the signed-in account, so it works in both apps. An older server ignores it and sells
+    // to this install, as before.
+    try { r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider, addonOwner: 'account' }); } catch (e) { throw pageError(e); }
+    await addonAccount.bought(Boolean(before));
     if (!r || typeof r.url !== 'string' || !/^https:\/\//i.test(r.url)) throw Object.assign(new Error('The payment page did not open.'), { code: 'SOCIAL_PAY_FAILED' });
     return { url: r.url, ref: r.ref || null, provider: r.provider || provider, addonKey: key, before };
   }
@@ -203,9 +213,18 @@ function createSocialHandlers(ctx) {
     if (a) await access.assertPerson(a.profileId, { edit: true });
   }
 
+  // "Use it in both apps": what this install bought goes to the signed-in account. -> { moved: number, addon }
+  async function addonMove() {
+    await requirePurchaser('move an add-on');
+    if (!relay || !tenantConfig().enabled) throw Object.assign(new Error('Moving an add-on is not available in this build.'), { code: 'SOCIAL_UNAVAILABLE' });
+    const moved = await addonAccount.move();
+    if (refreshBackendLease) await refreshBackendLease().catch(() => null);
+    return { moved, addon: entryView(await addonEntry()) };
+  }
+
   const handlers = {
     status,
-    addonMethods, addonBuy, addonPoll,
+    addonMethods, addonBuy, addonPoll, addonMove,
     offers: async () => ({ offers: sanitizeOffers(await fetchOffers()) }),
     accountsList: gated(async () => ({ accounts: await access.filter(await service.list()) })),
     peopleList: gated(async () => ({ people: await people.list() })),

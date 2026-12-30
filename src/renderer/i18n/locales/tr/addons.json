@@ -110,6 +110,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "{{platform}} ek paketi etkin değil. Ek paketler sayfasından ekleyin.",
     "SOCIAL_NO_FACEBOOK_PAGE": "Hiçbir Facebook Sayfasına izin verilmedi. Yeniden bağlanın ve kullanılacak Sayfaları seçin.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "Bu Sayfalarda paylaşım yapamazsınız. Sayfa yöneticisi size İçerik oluşturma görevini vermeli, ardından yeniden bağlanın.",
-    "PLATFORM_NOT_BOUGHT": "{{platform}} ek paketi etkin değil. Ek paketler sayfasından ekleyin."
+    "PLATFORM_NOT_BOUGHT": "{{platform}} ek paketi etkin değil. Ek paketler sayfasından ekleyin.",
+    "SOCIAL_NOT_IN_APP": "Bu eklenti bu uygulamada henüz satılmıyor.",
+    "SOCIAL_CONTACT": "Bu bilgisayar şu anda satın alamıyor. Lütfen destekle iletişime geçin."
+  },
+  "account": {
+    "signInTitle": "Önce oturum açın",
+    "signInBody": "Satın aldığınız ürün SoftGlaze hesabınıza kaydedilir. Böylece SoftGlaze Browser'da ve Social Publisher uygulamasında çalışır.",
+    "moveTitle": "İki uygulamada da kullan",
+    "moveBody": "Satın aldığınız ürünü SoftGlaze hesabınıza taşıyın. Sonra SoftGlaze Browser'da ve Social Publisher uygulamasında, 2 bilgisayarda çalışır.",
+    "moved": "Tamam. Satın aldığınız ürün hesabınızda. Diğer uygulamada aynı hesapla oturum açın.",
+    "pcLimit": "Satın aldığınız ürün zaten {{max}} bilgisayarda kullanılıyor. Burada kullanmak için birinde SoftGlaze hesabınızdan çıkın."
   }
 }

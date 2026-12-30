@@ -89,7 +89,8 @@
     "signInWorkspace": "此工作区通过你的登录打开。如果你还想在没有网络时登录，请在上方添加密码。",
     "linked": "已登录。你的登录方式如下。",
     "loading": "正在加载登录方式...",
-    "notAvailable": "一键登录需要 SoftGlaze 许可证服务器，而此版本不使用该服务器。"
+    "notAvailable": "一键登录需要 SoftGlaze 许可证服务器，而此版本不使用该服务器。",
+    "signOutSocial": "如果 Social Publisher 是用此账号购买的，退出后将在这台电脑上停止使用。"
   },
   "errors": {
     "SIGNIN_OFFLINE": "请连接互联网后再登录。",

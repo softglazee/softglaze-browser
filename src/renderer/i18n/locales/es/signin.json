@@ -89,7 +89,8 @@
     "signInWorkspace": "Este espacio de trabajo se abre con tu inicio de sesión. Añade una contraseña arriba si también quieres entrar sin internet.",
     "linked": "Sesión iniciada. Tus métodos de inicio de sesión están abajo.",
     "loading": "Cargando métodos de inicio de sesión...",
-    "notAvailable": "El inicio de sesión con un clic necesita el servidor de licencias de SoftGlaze, que esta versión no usa."
+    "notAvailable": "El inicio de sesión con un clic necesita el servidor de licencias de SoftGlaze, que esta versión no usa.",
+    "signOutSocial": "Si Social Publisher se compró con esta cuenta, dejará de funcionar en este PC cuando cierres la sesión."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Conéctate a internet para iniciar sesión.",

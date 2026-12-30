@@ -7,6 +7,7 @@ import PageHeader from '@/components/PageHeader.jsx';
 import { PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import AddonsLinkCard from '@/components/addons/AddonsLinkCard.jsx';
+import { PcLimitNotice } from '@/components/addons/AddonCards.jsx';
 import PlatformBuyButton, { FacebookNote } from '@/components/addons/PlatformBuyButton.jsx';
 import SocialTabs from '@/components/social/SocialTabs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
@@ -327,6 +328,7 @@ export default function SocialPage() {
   return (
     <div className="p-4 sm:p-8">
       {header}
+      {status.blocked ? <div className="mb-6"><PcLimitNotice blocked={status.blocked} t={i18next.getFixedT(null, 'addons')} /></div> : null}
       {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
         <div className="space-y-6">
           <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />
