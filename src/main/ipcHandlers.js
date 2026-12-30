@@ -14604,6 +14604,8 @@ async function signinAccount() { return oneClick().account(); }
 // Sign out of the SoftGlaze account on this computer, then out of the workspace (it locks).
 async function signinSignOut() {
   await oneClick().signOut();
+  // What the account paid for ends on this computer now, not at the next six-hourly licence check.
+  refreshBackendLease().catch(() => {});
   return memberLogout();
 }
 
