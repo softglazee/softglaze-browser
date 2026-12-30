@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pencil, Search } from 'lucide-react';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { PLATFORM_ORDER } from '@/lib/socialUi.mjs';
+import MemberAccess from './MemberAccess.jsx';
 import PlatformBadge from './PlatformBadge.jsx';
 import { dangerStyle, fieldCls, hintCls, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
@@ -27,7 +28,7 @@ function NameEditor({ info, onDone, t }) {
 
 // Names on one side, the chosen person's accounts on the other. people: groupByProfile(); infos: Map id -> social.listPeople() row;
 // members: the team members this person may hand a profile to ([] = no team controls); renderCard(person) draws the accounts.
-export default function PeopleView({ people, infos, members, canRename, onChanged, renderCard, selectedId, onSelect }) {
+export default function PeopleView({ people, infos, members, me, canChangeRole = false, canRename, onChanged, renderCard, selectedId, onSelect }) {
   const { t } = useTranslation('socialDash');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(false);
@@ -63,6 +64,7 @@ export default function PeopleView({ people, infos, members, canRename, onChange
       ))}
       {err && <p role="alert" className="text-[12.5px]" style={dangerStyle}>{err}</p>}
       {renderCard(person)}
+      {info && info.memberId != null && <MemberAccess key={info.memberId} member={members.find((m) => m.id === info.memberId)} members={members} me={me} canChangeRole={canChangeRole} onChanged={onChanged} />}
       {info && info.named && <p className={hintCls}>{t('people.profile', { name: info.profileTitle })}</p>}
     </div>
   );

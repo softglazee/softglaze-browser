@@ -227,6 +227,7 @@ function LockedState({ offers, status, t }) {
 
 export default function SocialPage() {
   const { t } = useTranslation('social');
+  const navigate = useNavigate();
   const td = useTranslation('socialDash').t;
   const perm = usePermissions();
   const denyConnect = perm.deny('social.connect');
@@ -244,7 +245,7 @@ export default function SocialPage() {
   const [members, setMembers] = useState([]); // team members a profile can be handed to; [] when there is no team
   const [selected, setSelected] = useState(undefined); // the person shown on Accounts
   const [openPost, setOpenPost] = useState(null); // a post to open in the Calendar
-  const [newDay, setNewDay] = useState(null); // { day } for New post
+  const [newDay, setNewDay] = useState(null); // { day, person? } for New post
   const [editing, setEditing] = useState(null);
   const [queueKey, setQueueKey] = useState(0);
   const [confirmAcc, setConfirmAcc] = useState(null); // the account waiting for "Disconnect?"
@@ -281,8 +282,10 @@ export default function SocialPage() {
 
   const people = useMemo(() => groupByProfile(accounts, profiles, extraIds), [accounts, profiles, extraIds]);
   const infos = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
+  const postable = useMemo(() => { const has = new Set(accounts.map((a) => a.profileId)); return profiles.filter((p) => has.has(p.id)).sort((a, b) => String(a.title).localeCompare(String(b.title))); }, [accounts, profiles]);
   const canManageTeam = perm.can('members.manage');
-  useEffect(() => { if (canManageTeam) softglazeApi.members.list().then((l) => { const on = (Array.isArray(l) ? l : []).filter((m) => m.status === 'active'); if (live.current) setMembers(on.length > 1 ? on : []); }).catch(() => {}); }, [canManageTeam]);
+  const loadMembers = useCallback(() => { if (canManageTeam) softglazeApi.members.list().then((l) => { const on = (Array.isArray(l) ? l : []).filter((m) => m.status === 'active'); if (live.current) setMembers(on.length > 1 || (on.length && perm.me && !on.some((m) => m.id === perm.me.id)) ? on : []); }).catch(() => {}); }, [canManageTeam, perm.me]);
+  useEffect(() => { loadMembers(); }, [loadMembers]);
   const shownIds = new Set(people.map((p) => p.profileId));
   const addable = profiles.filter((p) => !shownIds.has(p.id));
   const usage = status ? usageLabel(status.used, status.maxAccounts) : null;
@@ -309,7 +312,7 @@ export default function SocialPage() {
   // Opens a tab: go('calendar', { open: postId }), go('compose', { day: 'YYYY-MM-DD' }).
   const go = (next, o) => {
     setOpenPost(next === 'calendar' && o && o.open ? o.open : null);
-    if (next === 'compose' && o) { setEditing(null); setNewDay(o.day ? { day: o.day } : null); }
+    if (next === 'compose' && o) { setEditing(null); setNewDay(o.day ? { day: o.day, person: o.person || null } : null); }
     setTab(next);
   };
   const edit = (p) => { setNewDay(null); setEditing(p); setTab('compose'); };
@@ -324,7 +327,7 @@ export default function SocialPage() {
       {header}
       {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
         <div className="space-y-6">
-          <SocialTabs tab={tab} onChange={(id) => go(id)} />
+          <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />
           {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
             <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">
               <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" aria-hidden="true" />
@@ -334,7 +337,7 @@ export default function SocialPage() {
           )}
           {error && <p role="alert" className="rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>{error}</p>}
           {notice && <p role="status" className="text-[13px] text-foreground">{notice}</p>}
-          {tab === 'home' && <HomeTab accounts={accounts} refreshKey={queueKey} busy={Boolean(busy)} denyConnect={denyConnect} onGo={go} onReconnect={onReconnect} />}
+          {tab === 'home' && <HomeTab accounts={accounts} people={postable} members={members} canPost={!perm.deny('social.post')} onPerson={(id) => { setSelected(id); go('accounts'); }} refreshKey={queueKey} busy={Boolean(busy)} denyConnect={denyConnect} onGo={go} onReconnect={onReconnect} />}
           {tab === 'calendar' && <CalendarTab people={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} openId={openPost} onEdit={edit} onNew={(day) => go('compose', { day })} />}
           {tab === 'bulk' && <PlanImport onDone={() => setQueueKey((k) => k + 1)} />}
           {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} startDay={newDay} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
@@ -345,6 +348,7 @@ export default function SocialPage() {
               {usage.limit == null ? t('usage.unlimited', { used: usage.used }) : t('usage.of', { used: usage.used, max: usage.limit })}
               {usage.full ? <span className="ms-2 text-muted-foreground">{t('usage.full')}</span> : null}
             </p>
+            {canManageTeam && <button type="button" className={`${secondaryBtn} ms-auto`} onClick={() => navigate('/members')}><UserRound className="w-4 h-4" aria-hidden="true" />{td('people.invite')}</button>}
             {addable.length > 0 && !denyConnect && (
               <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (pick) { setExtraIds((c) => [...c, Number(pick)]); setSelected(Number(pick)); setPick(''); } }}>
                 <label className="sr-only" htmlFor="social-add-person">{t('people.addLabel')}</label>
@@ -363,7 +367,7 @@ export default function SocialPage() {
               <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('people.emptyBody')}</p>
             </div>
           ) : (
-            <PeopleView people={people} infos={infos} members={members} canRename={!denyConnect} onChanged={load} selectedId={selected} onSelect={setSelected}
+            <PeopleView people={people} infos={infos} members={members} me={perm.me} canChangeRole={perm.can('members.delete')} canRename={!denyConnect} onChanged={() => { load(); loadMembers(); }} selectedId={selected} onSelect={setSelected}
               renderCard={(p) => (
                 <PersonCard person={p} status={status} offers={offers} busy={Boolean(busy) || Boolean(denyConnect) || Boolean(infos.get(p.profileId) && !infos.get(p.profileId).canEdit)} full={usage.full} wide={people.length === 1}
                   onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />

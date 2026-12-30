@@ -103,7 +103,7 @@ function createPostHandlers(ctx) {
 
   const handlers = {
     meta: gated(async () => ({ ...svc.meta(), queue: await svc.getQueueSettings(), tagLists: await svc.getTagLists() })),
-    list: gated(async (p) => ({ posts: await svc.list({ profileId: p.profileId, from: p.from, to: p.to, scope: await scopeWhere() }) })),
+    list: gated(async (p) => ({ posts: await svc.list({ profileId: p.profileId, from: p.from, to: p.to, overview: p.overview === true, scope: await scopeWhere() }) })),
     validate: gated((p) => svc.validate(p), { profile: true }),
     create: gated(async (p) => svc.create(p, { createdBy: await memberId() }), { profile: true, post: true }),
     update: gated(async (p) => svc.update(await assertPost(idOf(p)), p), { profile: true, post: true }),

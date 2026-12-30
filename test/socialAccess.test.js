@@ -212,3 +212,33 @@ test('real database: lists, results and refresh keep to the member\'s people', {
     assert.deepStrictEqual(await seen(emily), ['e']);
   } finally { await db.$disconnect(); fs.rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('teams: only a higher role holds a team, inside what the actor manages, never in a circle', () => {
+  const m = [...members, { id: 6, name: 'Stranger', role: 'ADMIN', parentMemberId: null }];
+  const by = (id) => m.find((x) => x.id === id);
+  const no = (actor, target, parent) => permissions.teamMoveDenial(m, by(actor) || null, by(target), parent == null ? null : by(parent));
+  assert.strictEqual(no(1, 4, 2), null, 'Haseeb into Ali\'s team');
+  assert.strictEqual(no(1, 3, 1), null, 'Emily back under the Owner');
+  assert.ok(no(1, 2, 3), 'an Admin cannot be under an Operator');
+  assert.ok(no(1, 2, 5), 'nor under another Admin');
+  assert.ok(no(1, 3, 6), 'nor in a team outside the workspace tree');
+  assert.ok(no(1, 3, null), 'an Owner may not cut someone loose');
+  assert.strictEqual(no(0, 3, null), null, 'the Super Admin may');
+  assert.ok(no(2, 4, 2), 'Ali cannot take someone he does not manage');
+  assert.ok(no(1, 1, 2), 'the Owner has no team above them');
+  const loop = [{ id: 1, role: 'OWNER', parentMemberId: null }, { id: 2, role: 'MANAGER', parentMemberId: 1 }, { id: 3, role: 'ADMIN', parentMemberId: 2 }];
+  assert.ok(permissions.teamMoveDenial(loop, loop[0], loop[1], loop[2]), 'no circle');
+  const ipc = SRC('src/main/ipcHandlers.js');
+  assert.match(ipc, /if \(input\.parentMemberId !== undefined\) \{\s*await requirePermission\('members\.delete'\);/);
+});
+
+test('gains per person add up to the total', () => {
+  const now = new Date(2026, 11, 30, 12).getTime(); const DAY = 864e5;
+  const snap = (targetId, ago, views) => ({ targetId, capturedAt: new Date(now - ago * DAY), views, likes: views / 10, comments: 0, shares: 0, saves: 0, reach: 0 });
+  const meta = new Map([[1, { person: 'Emily', profileId: 10, platform: 'x' }], [2, { person: 'Emily', profileId: 11, platform: 'x' }], [3, { person: '', profileId: null, platform: 'x' }]]);
+  const r = aggregate([snap(1, 5, 40), snap(1, 1, 100), snap(2, 1, 30), snap(2, 0, 90), snap(3, 0, 10)], meta, { days: 3, nowMs: now });
+  assert.deepStrictEqual(Object.keys(r.gainedByPerson).sort(), ['', '10', '11'], 'two people with one name stay apart');
+  const sum = (k) => Object.values(r.gainedByPerson).reduce((n, p) => n + p.totals[k], 0);
+  assert.strictEqual(sum('views'), r.gainedTotal.views); assert.strictEqual(sum('likes'), r.gainedTotal.likes);
+  assert.deepStrictEqual(r.gainedByPerson[11].views, [0, 30, 60]);
+});

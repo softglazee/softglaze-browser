@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 export const SOCIAL_TABS = ['home', 'calendar', 'compose', 'bulk', 'posts', 'accounts'];
 
 // Home | Calendar | New post | Bulk upload | Results | Accounts, as a real tablist (arrow keys move between the tabs).
-export default function SocialTabs({ tab, onChange }) {
+export default function SocialTabs({ tab, onChange, several = false }) {
   const { t } = useTranslation('socialDash');
   const label = useTranslation('socialPosts').t('tabs.label');
   const onKey = (e) => {
@@ -20,7 +20,7 @@ export default function SocialTabs({ tab, onChange }) {
       {SOCIAL_TABS.map((id) => (
         <button key={id} id={`social-tab-${id}`} type="button" role="tab" aria-selected={tab === id} tabIndex={tab === id ? 0 : -1} onClick={() => onChange(id)}
           className={`min-h-11 px-3 sm:px-4 -mb-px shrink-0 text-[13px] font-semibold whitespace-nowrap border-b-2 ${tab === id ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
-          {t(`tabs.${id}`)}
+          {t(`tabs.${id === 'accounts' && several ? 'people' : id}`)}
         </button>
       ))}
     </div>

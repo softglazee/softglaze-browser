@@ -5,7 +5,8 @@
     "compose": "Nowy post",
     "bulk": "Dodawanie zbiorcze",
     "posts": "Wyniki",
-    "accounts": "Konta"
+    "accounts": "Konta",
+    "people": "Osoby"
   },
   "home": {
     "today": "Dzisiaj, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Nikt",
     "belongsHint": "Ten członek może otwierać ten profil, łączyć jego konta i publikować na nich. Widzi tylko swoje osoby i swój zespół.",
     "profile": "Profil: {{name}}",
-    "taken": "To konto jest już połączone dla innej osoby. Zapytaj właściciela przestrzeni roboczej."
+    "taken": "To konto jest już połączone dla innej osoby. Zapytaj właściciela przestrzeni roboczej.",
+    "can": "Co może {{name}}",
+    "role": "Rola",
+    "team": "W zespole",
+    "noTeam": "Nikt, bezpośrednio pod Tobą",
+    "canConnect": "Może łączyć i usuwać własne konta",
+    "canPost": "Może tworzyć i planować posty",
+    "saved": "Zapisano",
+    "invite": "Dodaj członka zespołu"
   },
   "compose": {
     "where": "Gdzie opublikować?",
@@ -93,6 +102,35 @@
     "title": "Nowe z ostatnich dni: {{n}}",
     "perDay": "Nowe każdego dnia: {{metric}}",
     "before": "{{p}} względem poprzedniego okresu (dni: {{n}})",
-    "allTime": "Suma od początku"
+    "allTime": "Suma od początku",
+    "byPerson": "Według osoby, ostatnie dni: {{n}}",
+    "posts": "Posty"
+  },
+  "team": {
+    "nobodyTomorrow": "Brak planów na jutro: {{names}}",
+    "allReady": "Każdy ma zaplanowany post na jutro",
+    "drafts": "Szkice, które mogą wypełnić puste dni w tym tygodniu: {{n}}",
+    "fill": "Wypełnij puste dni",
+    "fillIntro": "Te szkice nie mają dnia w tym tygodniu. Nic się nie zmieni, dopóki nie potwierdzisz.",
+    "fillGo": "Zaplanuj te posty",
+    "fillDone": "Zaplanowano: {{n}}",
+    "fillFailed": "Nie udało się zaplanować: {{names}}. Otwórz szkic, aby zobaczyć powód.",
+    "week": "Tydzień wszystkich",
+    "hint": "Przeciągnij post na inny dzień. Kliknij pusty dzień, aby dodać post.",
+    "person": "Osoba",
+    "empty": "Puste dni: {{n}}",
+    "full": "Pełny tydzień",
+    "showAll": "Pokaż wszystkich: {{n}}",
+    "addFor": "Nowy post dla: {{name}}, {{date}}",
+    "outToday": "Jeszcze dziś do publikacji",
+    "posted": "Już opublikowane: {{n}}",
+    "planned": "Zaplanowane, następne 7 dni",
+    "waiting": "Szkice: {{n}}",
+    "views": "Wyświetlenia, ostatnie 7 dni",
+    "most": "Najwięcej wyświetleń w tym tygodniu",
+    "happened": "Co się wydarzyło",
+    "nothing": "Jeszcze nic.",
+    "published": "Opublikowano \"{{title}}\"",
+    "added": "Dodano \"{{title}}\""
   }
 }

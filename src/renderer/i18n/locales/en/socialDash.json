@@ -5,7 +5,8 @@
     "compose": "New post",
     "bulk": "Bulk upload",
     "posts": "Results",
-    "accounts": "Accounts"
+    "accounts": "Accounts",
+    "people": "People"
   },
   "home": {
     "today": "Today, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Nobody",
     "belongsHint": "This member can open this profile, connect its accounts and post to them. They see only their own people and their own team.",
     "profile": "Profile: {{name}}",
-    "taken": "This account is already connected for another person. Ask the workspace owner."
+    "taken": "This account is already connected for another person. Ask the workspace owner.",
+    "can": "What {{name}} can do",
+    "role": "Role",
+    "team": "In the team of",
+    "noTeam": "Nobody, directly under you",
+    "canConnect": "Can connect and remove their own accounts",
+    "canPost": "Can create and schedule posts",
+    "saved": "Saved",
+    "invite": "Add team member"
   },
   "compose": {
     "where": "Where should it go?",
@@ -93,6 +102,35 @@
     "title": "New in the last {{n}} days",
     "perDay": "New each day: {{metric}}",
     "before": "{{p}} vs the {{n}} days before",
-    "allTime": "All time totals"
+    "allTime": "All time totals",
+    "byPerson": "By person, last {{n}} days",
+    "posts": "Posts"
+  },
+  "team": {
+    "nobodyTomorrow": "Nothing planned for tomorrow: {{names}}",
+    "allReady": "Everyone has a post planned for tomorrow",
+    "drafts": "Drafts that could fill empty days this week: {{n}}",
+    "fill": "Fill empty days",
+    "fillIntro": "These drafts have no day this week. Nothing changes until you confirm.",
+    "fillGo": "Schedule these",
+    "fillDone": "Scheduled: {{n}}",
+    "fillFailed": "Could not be scheduled: {{names}}. Open the draft to see why.",
+    "week": "Everyone's week",
+    "hint": "Drag a post to another day. Click an empty day to add one.",
+    "person": "Person",
+    "empty": "Empty days: {{n}}",
+    "full": "Full week",
+    "showAll": "Show everyone: {{n}}",
+    "addFor": "New post for {{name}} on {{date}}",
+    "outToday": "Still going out today",
+    "posted": "Already posted: {{n}}",
+    "planned": "Scheduled, next 7 days",
+    "waiting": "Drafts: {{n}}",
+    "views": "Views, last 7 days",
+    "most": "Most views this week",
+    "happened": "What happened",
+    "nothing": "Nothing yet.",
+    "published": "\"{{title}}\" was published",
+    "added": "\"{{title}}\" was added"
   }
 }

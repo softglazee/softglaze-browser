@@ -5,7 +5,8 @@
     "compose": "Yeni gönderi",
     "bulk": "Toplu yükleme",
     "posts": "Sonuçlar",
-    "accounts": "Hesaplar"
+    "accounts": "Hesaplar",
+    "people": "Kişiler"
   },
   "home": {
     "today": "Bugün, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Hiç kimse",
     "belongsHint": "Bu üye bu profili açabilir, hesaplarını bağlayabilir ve gönderi paylaşabilir. Yalnızca kendi kişilerini ve kendi ekibini görür.",
     "profile": "Profil: {{name}}",
-    "taken": "Bu hesap zaten başka bir kişi için bağlı. Çalışma alanı sahibine sorun."
+    "taken": "Bu hesap zaten başka bir kişi için bağlı. Çalışma alanı sahibine sorun.",
+    "can": "{{name}} neler yapabilir",
+    "role": "Rol",
+    "team": "Bulunduğu ekip",
+    "noTeam": "Hiç kimse, doğrudan size bağlı",
+    "canConnect": "Kendi hesaplarını bağlayıp kaldırabilir",
+    "canPost": "Gönderi oluşturup zamanlayabilir",
+    "saved": "Kaydedildi",
+    "invite": "Ekip üyesi ekle"
   },
   "compose": {
     "where": "Nerede yayınlansın?",
@@ -93,6 +102,35 @@
     "title": "Son {{n}} günde yeni",
     "perDay": "Her gün yeni: {{metric}}",
     "before": "Önceki {{n}} güne göre {{p}}",
-    "allTime": "Tüm zamanların toplamı"
+    "allTime": "Tüm zamanların toplamı",
+    "byPerson": "Kişiye göre, son {{n}} gün",
+    "posts": "Gönderiler"
+  },
+  "team": {
+    "nobodyTomorrow": "Yarın için planı olmayanlar: {{names}}",
+    "allReady": "Herkesin yarın için planlanmış bir gönderisi var",
+    "drafts": "Bu hafta boş günleri doldurabilecek taslaklar: {{n}}",
+    "fill": "Boş günleri doldur",
+    "fillIntro": "Bu taslakların bu hafta bir günü yok. Siz onaylayana kadar hiçbir şey değişmez.",
+    "fillGo": "Bunları zamanla",
+    "fillDone": "Zamanlandı: {{n}}",
+    "fillFailed": "Zamanlanamadı: {{names}}. Nedenini görmek için taslağı açın.",
+    "week": "Herkesin haftası",
+    "hint": "Bir gönderiyi başka bir güne sürükleyin. Gönderi eklemek için boş bir güne tıklayın.",
+    "person": "Kişi",
+    "empty": "Boş günler: {{n}}",
+    "full": "Dolu hafta",
+    "showAll": "Herkesi göster: {{n}}",
+    "addFor": "{{name}} için {{date}} tarihinde yeni gönderi",
+    "outToday": "Bugün henüz yayınlanacak",
+    "posted": "Yayınlananlar: {{n}}",
+    "planned": "Zamanlanan, önümüzdeki 7 gün",
+    "waiting": "Taslaklar: {{n}}",
+    "views": "Görüntüleme, son 7 gün",
+    "most": "Bu hafta en çok görüntülenen",
+    "happened": "Neler oldu",
+    "nothing": "Henüz bir şey yok.",
+    "published": "\"{{title}}\" yayınlandı",
+    "added": "\"{{title}}\" eklendi"
   }
 }

@@ -71,3 +71,53 @@ export function startMonth(first = 1, now = new Date()) {
   const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
   return monthDays(next.getFullYear(), next.getMonth(), first).some((d) => d.key === dayKey(now)) ? next : new Date(now.getFullYear(), now.getMonth(), 1);
 }
+
+// ---- Home for several people -------------------------------------------------------------------------------------
+export const isPlanned = (post) => ['published', 'scheduled'].includes(postTone(post)) && Boolean(post.scheduledAt);
+
+// For each person: their posts by day and the coming days (tomorrow on) without a planned post. days: day keys, today first.
+export function weekOf(people, posts, days) {
+  const mine = new Map(people.map((p) => [p.id, new Map()]));
+  for (const p of posts) {
+    if (!p.scheduledAt || !mine.has(p.profileId)) continue;
+    const k = dayKey(p.scheduledAt); const m = mine.get(p.profileId);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(p);
+  }
+  return people.map((person) => {
+    const byDay = mine.get(person.id);
+    for (const l of byDay.values()) l.sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)));
+    return { person, byDay, empty: days.slice(1).filter((d) => !(byDay.get(d) || []).some(isPlanned)) };
+  });
+}
+
+// Drafts that could fill the empty days: each draft once, one per person and day, at its own time of day (18:00 when it has none).
+// Left out: drafts with no account, with an account that is gone or needs reconnecting, already planned in these days, or partly posted.
+export function fillIdeas(week, posts, accountsById, days) {
+  const out = [];
+  for (const w of week) {
+    const free = [...w.empty];
+    const drafts = posts.filter((p) => p.status === 'draft' && p.profileId === w.person.id && p.videoPath && p.targets.length > 0
+      && !(p.scheduledAt && days.slice(1).includes(dayKey(p.scheduledAt)))
+      && p.targets.every((t) => t.status === 'queued' && (accountsById.get(t.socialAccountId) || {}).status === 'connected')).sort((a, b) => a.id - b.id);
+    for (const post of drafts) {
+      const day = free.shift();
+      if (!day) break;
+      const [y, m, d] = day.split('-').map(Number); const at = post.scheduledAt ? new Date(post.scheduledAt) : null;
+      out.push({ post, person: w.person, at: new Date(y, m - 1, d, at ? at.getHours() : 18, at ? at.getMinutes() : 0).toISOString() });
+    }
+  }
+  return out;
+}
+
+// What happened lately, newest first, from the posts themselves: went out, failed, was added.
+export function recentEvents(posts, max = 6) {
+  const out = [];
+  for (const p of posts) {
+    const went = p.targets.filter((t) => t.status === 'published' && t.publishedAt).map((t) => t.publishedAt).sort();
+    if (went.length) out.push({ kind: 'published', at: went[went.length - 1], post: p });
+    if (p.targets.some((t) => t.status === 'failed') && p.scheduledAt) out.push({ kind: 'failed', at: p.scheduledAt, post: p });
+    if (p.createdAt) out.push({ kind: 'added', at: p.createdAt, post: p });
+  }
+  return out.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, max);
+}

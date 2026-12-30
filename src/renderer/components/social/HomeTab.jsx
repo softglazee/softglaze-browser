@@ -8,6 +8,7 @@ import DayBars from './DayBars.jsx';
 import PlatformBadge from './PlatformBadge.jsx';
 import PostStatus from './PostStatus.jsx';
 import PostThumb from './PostThumb.jsx';
+import { TeamBrief, TeamNews, TeamNumbers, TeamWeek } from './TeamHome.jsx';
 import { dangerStyle, hintCls, primaryBtn, secondaryBtn } from './ui.js';
 
 const card = 'rounded-xl border border-border bg-card';
@@ -36,7 +37,7 @@ function FirstSteps({ onGo, t }) {
 }
 
 // What matters now: problems first, then today, the week and the new views. onGo(tab, options) opens another tab.
-export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo, onReconnect }) {
+export default function HomeTab({ accounts, people = [], members = [], refreshKey, busy, denyConnect, canPost = true, onGo, onPerson, onReconnect }) {
   const { t, i18n } = useTranslation('socialDash');
   const tp = useTranslation('socialPosts').t;
   const locale = i18n.language;
@@ -51,7 +52,7 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
     const now = new Date();
     try {
       const [p, tt] = await Promise.all([
-        softglazeApi.social.listPosts({ from: addDays(now, -7).toISOString(), to: addDays(now, 8).toISOString() }),
+        softglazeApi.social.listPosts({ from: addDays(now, -7).toISOString(), to: addDays(now, 8).toISOString(), overview: true }),
         softglazeApi.social.libraryTotals({ days: 7 }).catch(() => null)
       ]);
       if (live.current) { setPosts(p.posts || []); setTotals(tt); setError(''); }
@@ -72,6 +73,9 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
   const waiting = posts.filter((p) => p.status === 'scheduled' && new Date(p.scheduledAt) > new Date()).length;
   const todays = byDay.get(today) || [];
   const gained = totals && totals.withStats ? totals.gainedTotal.views : null;
+  const team = people.length > 1; // several people: everyone's week instead of one list of days
+  const nameOf = new Map(people.map((p) => [p.id, p.title]));
+  const shared = { posts, t, tp, locale };
   const diff = totals && totals.previous ? change(gained, totals.previous.views) : null;
 
   return (
@@ -85,6 +89,7 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
         <button type="button" className={primaryBtn} onClick={() => onGo('compose', {})}><Plus className="w-4 h-4" aria-hidden="true" />{t('tabs.compose')}</button>
       </div>
 
+      {team && <TeamBrief {...shared} people={people} accounts={accounts} canPost={canPost} onChanged={load} />}
       {failed.length + broken.length > 0 && (
         <section className={`${card} overflow-hidden`} style={{ borderColor: 'color-mix(in srgb, var(--warning) 45%, var(--border))' }} aria-labelledby="social-needs">
           <h3 id="social-needs" className="flex items-center gap-2 px-4 py-3 text-[14px] font-semibold text-foreground" style={{ background: 'color-mix(in srgb, var(--warning) 12%, transparent)' }}>
@@ -98,7 +103,7 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
                   <PostThumb post={p} />
                   <div className="min-w-0 flex-1 basis-52">
                     <p className="text-[13.5px] font-semibold text-foreground [overflow-wrap:anywhere]">{t('home.failed', { title: postName(p) })}</p>
-                    <p className="text-[12.5px] text-muted-foreground">{PLATFORM_NAMES[bad.platform]}{p.personTitle ? ` · ${p.personTitle}` : ''}. {bad.errorCode ? tp(`errors.${bad.errorCode}`, { defaultValue: bad.error || bad.errorCode }) : bad.error}</p>
+                    <p className="text-[12.5px] text-muted-foreground">{PLATFORM_NAMES[bad.platform]}{p.personTitle ? ` · ${p.personTitle}` : ''}. {broken.some((a) => a.id === bad.socialAccountId) ? t('home.reconnectHint') : bad.errorCode ? tp(`errors.${bad.errorCode}`, { defaultValue: bad.error || bad.errorCode }) : bad.error}</p>
                   </div>
                   <button type="button" className={secondaryBtn} onClick={() => softglazeApi.social.retryPost({ id: p.id }).then(load).catch((e) => setError(e.message))}>{t('calendar.retry')}</button>
                 </li>
@@ -109,7 +114,7 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
                 <PlatformBadge platform={a.platform} size="md" />
                 <div className="min-w-0 flex-1 basis-52">
                   <p className="text-[13.5px] font-semibold text-foreground [overflow-wrap:anywhere]">{t('home.reconnect', { name: a.handle || a.displayName || PLATFORM_NAMES[a.platform] })}</p>
-                  <p className="text-[12.5px] text-muted-foreground">{t('home.reconnectHint')}</p>
+                  <p className="text-[12.5px] text-muted-foreground">{team && nameOf.get(a.profileId) ? `${nameOf.get(a.profileId)}. ` : ''}{t('home.reconnectHint')}</p>
                 </div>
                 <button type="button" className={secondaryBtn} disabled={busy || Boolean(denyConnect)} title={denyConnect || undefined} onClick={() => onReconnect(a)}><RefreshCw className="w-4 h-4" aria-hidden="true" />{t('home.fix')}</button>
               </li>
@@ -118,6 +123,8 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
         </section>
       )}
 
+      {team && <TeamNumbers {...shared} people={people} totals={totals} signedPercent={signedPercent} />}
+      {team && <TeamWeek {...shared} people={people} totals={totals} canPost={canPost} onGo={onGo} onPerson={onPerson} onChanged={load} />}
       <div className="grid gap-5 grid-cols-1 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-start">
         <div className="grid grid-cols-1 gap-5 min-w-0">
           <section className={card} aria-labelledby="social-today">
@@ -152,7 +159,7 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
             </div>
           </section>
         </div>
-        <section className={card} aria-labelledby="social-week">
+        {team ? <TeamNews {...shared} members={members} onGo={onGo} /> : <section className={card} aria-labelledby="social-week">
           <h3 id="social-week" className="px-4 py-3.5 border-b border-border text-[15px] font-semibold text-foreground">{t('home.week')}</h3>
           <ul className="divide-y divide-border">
             {Array.from({ length: 7 }, (_, i) => {
@@ -173,7 +180,7 @@ export default function HomeTab({ accounts, refreshKey, busy, denyConnect, onGo,
               );
             })}
           </ul>
-        </section>
+        </section>}
       </div>
     </div>
   );

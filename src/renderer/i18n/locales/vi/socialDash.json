@@ -5,7 +5,8 @@
     "compose": "Bài đăng mới",
     "bulk": "Tải lên hàng loạt",
     "posts": "Kết quả",
-    "accounts": "Tài khoản"
+    "accounts": "Tài khoản",
+    "people": "Mọi người"
   },
   "home": {
     "today": "Hôm nay, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Không ai",
     "belongsHint": "Thành viên này có thể mở hồ sơ này, kết nối tài khoản của nó và đăng bài. Họ chỉ thấy những người và nhóm của mình.",
     "profile": "Hồ sơ: {{name}}",
-    "taken": "Tài khoản này đã được kết nối cho người khác. Hãy hỏi chủ không gian làm việc."
+    "taken": "Tài khoản này đã được kết nối cho người khác. Hãy hỏi chủ không gian làm việc.",
+    "can": "{{name}} có thể làm gì",
+    "role": "Vai trò",
+    "team": "Trong nhóm của",
+    "noTeam": "Không ai, trực tiếp dưới bạn",
+    "canConnect": "Có thể kết nối và gỡ tài khoản của mình",
+    "canPost": "Có thể tạo và lên lịch bài đăng",
+    "saved": "Đã lưu",
+    "invite": "Thêm thành viên nhóm"
   },
   "compose": {
     "where": "Đăng ở đâu?",
@@ -93,6 +102,35 @@
     "title": "Mới trong {{n}} ngày qua",
     "perDay": "Mới mỗi ngày: {{metric}}",
     "before": "{{p}} so với {{n}} ngày trước đó",
-    "allTime": "Tổng từ trước đến nay"
+    "allTime": "Tổng từ trước đến nay",
+    "byPerson": "Theo từng người, {{n}} ngày qua",
+    "posts": "Bài đăng"
+  },
+  "team": {
+    "nobodyTomorrow": "Chưa có kế hoạch cho ngày mai: {{names}}",
+    "allReady": "Mọi người đều có bài đăng cho ngày mai",
+    "drafts": "Bản nháp có thể lấp ngày trống tuần này: {{n}}",
+    "fill": "Lấp ngày trống",
+    "fillIntro": "Các bản nháp này chưa có ngày trong tuần này. Không có gì thay đổi cho đến khi bạn xác nhận.",
+    "fillGo": "Lên lịch các bài này",
+    "fillDone": "Đã lên lịch: {{n}}",
+    "fillFailed": "Không thể lên lịch: {{names}}. Mở bản nháp để xem lý do.",
+    "week": "Tuần của mọi người",
+    "hint": "Kéo bài đăng sang ngày khác. Nhấp vào ngày trống để thêm bài.",
+    "person": "Người",
+    "empty": "Ngày trống: {{n}}",
+    "full": "Tuần đã đủ",
+    "showAll": "Hiện tất cả: {{n}}",
+    "addFor": "Bài đăng mới cho {{name}} vào {{date}}",
+    "outToday": "Còn đăng hôm nay",
+    "posted": "Đã đăng: {{n}}",
+    "planned": "Đã lên lịch, 7 ngày tới",
+    "waiting": "Bản nháp: {{n}}",
+    "views": "Lượt xem, 7 ngày qua",
+    "most": "Nhiều lượt xem nhất tuần này",
+    "happened": "Những gì đã diễn ra",
+    "nothing": "Chưa có gì.",
+    "published": "\"{{title}}\" đã được đăng",
+    "added": "\"{{title}}\" đã được thêm"
   }
 }

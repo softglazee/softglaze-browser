@@ -54,11 +54,16 @@ function createPostStore(prisma) {
     },
     async getPost(id) { return postRow(await posts().findUnique({ where: { id: Number(id) }, include })); },
     // scope: a Prisma filter on profileId (access.js), or null for everyone.
-    async listPosts({ profileId = null, from = null, to = null, scope = null } = {}) {
+    async listPosts({ profileId = null, from = null, to = null, scope = null, overview = false } = {}) {
       const where = scope ? { AND: [scope] } : {};
       if (profileId != null) where.profileId = Number(profileId);
       if (from || to) where.scheduledAt = { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lt: new Date(to) } : {}) };
-      const rows = await posts().findMany({ where, include, orderBy: [{ scheduledAt: 'asc' }, { id: 'asc' }], take: 2000 });
+      // overview (Home): the time range, plus every draft and whatever was added since `from`.
+      if (overview && from && to) {
+        const range = where.scheduledAt; delete where.scheduledAt;
+        where.OR = [{ scheduledAt: range }, { status: 'draft' }, { createdAt: { gte: new Date(from) } }];
+      }
+      const rows = await posts().findMany({ where, include, orderBy: overview ? [{ id: 'desc' }] : [{ scheduledAt: 'asc' }, { id: 'asc' }], take: 2000 });
       return rows.map(postRow);
     },
     async updatePost(id, data) {

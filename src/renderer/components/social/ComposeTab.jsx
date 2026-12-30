@@ -213,6 +213,7 @@ export default function ComposeTab({ accounts, profiles, editing, startDay, onDo
     const six = `${startDay.day}T18:00`; const soon = new Date(Date.now() + 60 * 60000);
     const when = new Date(six) > new Date() ? six : new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     setForm((f) => ({ ...f, mode: 'schedule', when }));
+    if (startDay.person) setPerson(String(startDay.person));
   }, [startDay, editing]);
 
   // Live validation (debounced). Only the latest answer counts.

@@ -5,7 +5,8 @@
     "compose": "Nouvelle publication",
     "bulk": "Import groupé",
     "posts": "Résultats",
-    "accounts": "Comptes"
+    "accounts": "Comptes",
+    "people": "Personnes"
   },
   "home": {
     "today": "Aujourd'hui, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Personne",
     "belongsHint": "Ce membre peut ouvrir ce profil, connecter ses comptes et y publier. Il ne voit que ses propres personnes et sa propre équipe.",
     "profile": "Profil : {{name}}",
-    "taken": "Ce compte est déjà connecté pour une autre personne. Demandez au propriétaire de l'espace de travail."
+    "taken": "Ce compte est déjà connecté pour une autre personne. Demandez au propriétaire de l'espace de travail.",
+    "can": "Ce que {{name}} peut faire",
+    "role": "Rôle",
+    "team": "Dans l'équipe de",
+    "noTeam": "Personne, directement sous vous",
+    "canConnect": "Peut connecter et retirer ses propres comptes",
+    "canPost": "Peut créer et programmer des publications",
+    "saved": "Enregistré",
+    "invite": "Ajouter un membre"
   },
   "compose": {
     "where": "Où publier ?",
@@ -93,6 +102,35 @@
     "title": "Nouveau sur les {{n}} derniers jours",
     "perDay": "Nouveau chaque jour : {{metric}}",
     "before": "{{p}} par rapport aux {{n}} jours précédents",
-    "allTime": "Totaux depuis le début"
+    "allTime": "Totaux depuis le début",
+    "byPerson": "Par personne, {{n}} derniers jours",
+    "posts": "Publications"
+  },
+  "team": {
+    "nobodyTomorrow": "Rien de prévu pour demain : {{names}}",
+    "allReady": "Tout le monde a une publication prévue pour demain",
+    "drafts": "Brouillons pouvant remplir des jours vides cette semaine : {{n}}",
+    "fill": "Remplir les jours vides",
+    "fillIntro": "Ces brouillons n'ont pas de jour cette semaine. Rien ne change avant votre confirmation.",
+    "fillGo": "Programmer ces brouillons",
+    "fillDone": "Programmées : {{n}}",
+    "fillFailed": "Impossible de programmer : {{names}}. Ouvrez le brouillon pour voir pourquoi.",
+    "week": "La semaine de chacun",
+    "hint": "Faites glisser une publication vers un autre jour. Cliquez sur un jour vide pour en ajouter une.",
+    "person": "Personne",
+    "empty": "Jours vides : {{n}}",
+    "full": "Semaine complète",
+    "showAll": "Afficher tout le monde : {{n}}",
+    "addFor": "Nouvelle publication pour {{name}} le {{date}}",
+    "outToday": "Encore à publier aujourd'hui",
+    "posted": "Déjà publiées : {{n}}",
+    "planned": "Programmées, 7 prochains jours",
+    "waiting": "Brouillons : {{n}}",
+    "views": "Vues, 7 derniers jours",
+    "most": "Le plus de vues cette semaine",
+    "happened": "Ce qui s'est passé",
+    "nothing": "Rien pour le moment.",
+    "published": "\"{{title}}\" a été publié",
+    "added": "\"{{title}}\" a été ajouté"
   }
 }

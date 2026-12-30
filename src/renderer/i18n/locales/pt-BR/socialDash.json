@@ -5,7 +5,8 @@
     "compose": "Nova publicação",
     "bulk": "Envio em massa",
     "posts": "Resultados",
-    "accounts": "Contas"
+    "accounts": "Contas",
+    "people": "Pessoas"
   },
   "home": {
     "today": "Hoje, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Ninguém",
     "belongsHint": "Este membro pode abrir este perfil, conectar as contas dele e publicar nelas. Ele vê só as próprias pessoas e a própria equipe.",
     "profile": "Perfil: {{name}}",
-    "taken": "Esta conta já está conectada para outra pessoa. Fale com o proprietário do espaço de trabalho."
+    "taken": "Esta conta já está conectada para outra pessoa. Fale com o proprietário do espaço de trabalho.",
+    "can": "O que {{name}} pode fazer",
+    "role": "Função",
+    "team": "Na equipe de",
+    "noTeam": "Ninguém, diretamente com você",
+    "canConnect": "Pode conectar e remover as próprias contas",
+    "canPost": "Pode criar e agendar publicações",
+    "saved": "Salvo",
+    "invite": "Adicionar membro da equipe"
   },
   "compose": {
     "where": "Onde publicar?",
@@ -93,6 +102,35 @@
     "title": "Novo nos últimos {{n}} dias",
     "perDay": "Novo por dia: {{metric}}",
     "before": "{{p}} em relação aos {{n}} dias anteriores",
-    "allTime": "Totais desde o início"
+    "allTime": "Totais desde o início",
+    "byPerson": "Por pessoa, últimos {{n}} dias",
+    "posts": "Publicações"
+  },
+  "team": {
+    "nobodyTomorrow": "Nada planejado para amanhã: {{names}}",
+    "allReady": "Todos têm uma publicação planejada para amanhã",
+    "drafts": "Rascunhos que podem preencher dias vazios nesta semana: {{n}}",
+    "fill": "Preencher dias vazios",
+    "fillIntro": "Estes rascunhos não têm dia nesta semana. Nada muda até você confirmar.",
+    "fillGo": "Agendar estes",
+    "fillDone": "Agendadas: {{n}}",
+    "fillFailed": "Não foi possível agendar: {{names}}. Abra o rascunho para ver o motivo.",
+    "week": "A semana de todos",
+    "hint": "Arraste uma publicação para outro dia. Clique em um dia vazio para adicionar uma.",
+    "person": "Pessoa",
+    "empty": "Dias vazios: {{n}}",
+    "full": "Semana completa",
+    "showAll": "Mostrar todos: {{n}}",
+    "addFor": "Nova publicação para {{name}} em {{date}}",
+    "outToday": "Ainda para sair hoje",
+    "posted": "Já publicadas: {{n}}",
+    "planned": "Agendadas, próximos 7 dias",
+    "waiting": "Rascunhos: {{n}}",
+    "views": "Visualizações, últimos 7 dias",
+    "most": "Mais visualizações na semana",
+    "happened": "O que aconteceu",
+    "nothing": "Nada ainda.",
+    "published": "\"{{title}}\" foi publicada",
+    "added": "\"{{title}}\" foi adicionada"
   }
 }

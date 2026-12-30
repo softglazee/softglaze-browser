@@ -179,6 +179,15 @@ function Totals({ totals, locale, days, t }) {
         </div>
         <DayBars data={totals.gained.map((g) => ({ day: g.day, value: g.totals[metric] }))} label={chart} locale={locale} />
       </div>
+      {Object.keys(totals.gainedByPerson).length > 1 && (
+        <div className="overflow-x-auto relative">
+          <p className="text-[13px] font-semibold text-foreground mb-1">{td('results.byPerson', { n: days })}</p>
+          <table className="w-full text-start"><thead><tr className="text-[12px] text-muted-foreground"><th scope="col" className="py-1.5 pe-3 text-start font-medium">{td('team.person')}</th><th scope="col" className="py-1.5 ps-3 text-end font-medium">{td('results.posts')}</th>{['views', 'likes', 'comments', 'shares'].map((k) => <th key={k} scope="col" className={`py-1.5 ps-3 text-end font-medium ${k === 'comments' || k === 'shares' ? 'hidden sm:table-cell' : ''}`}>{t(`library.stats.${k}`)}</th>)}</tr></thead>
+            <tbody>{Object.entries(totals.gainedByPerson).sort((a, b) => b[1].totals.views - a[1].totals.views).map(([id, p]) => (
+              <tr key={id} className="border-t border-border"><th scope="row" className="py-2 pe-3 text-start text-[13px] font-semibold text-foreground max-w-40 sm:max-w-none truncate">{p.person || t('library.totals.noPerson')}</th><td className="py-2 ps-3 text-end text-[13px] tabular-nums">{(totals.postsByPerson[id] || {}).n || 0}</td>
+                {['views', 'likes', 'comments', 'shares'].map((k) => <td key={k} className={`py-2 ps-3 text-end text-[13px] tabular-nums ${k === 'comments' || k === 'shares' ? 'hidden sm:table-cell' : ''}`}>{new Intl.NumberFormat(locale).format(p.totals[k])}</td>)}</tr>))}</tbody></table>
+        </div>
+      )}
       <p className="text-[13px] font-semibold text-foreground pt-1">{td('results.allTime')}</p>
       <div className="grid gap-5 md:grid-cols-2">
         <TotalsTable title={t('library.totals.byPlatform')} map={totals.byPlatform} locale={locale} t={t} platforms />

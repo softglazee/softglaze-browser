@@ -13128,7 +13128,22 @@ async function updateMember(payload) {
     }
     data.role = role;
   }
+  // "In the team of": who this member is under. Only the Owner moves people between teams.
+  if (input.parentMemberId !== undefined) {
+    await requirePermission('members.delete');
+    const all = await db.member.findMany();
+    const parentId = input.parentMemberId == null || input.parentMemberId === '' ? null : parseId(input.parentMemberId);
+    const parent = parentId == null ? null : all.find((x) => x.id === parentId);
+    if (parentId != null && !parent) throw new Error('Member not found.');
+    const denied = permissions.teamMoveDenial(all, await getActiveMember(), { ...target, role: data.role || target.role }, parent);
+    if (denied) throw Object.assign(new Error(denied), { code: 'FORBIDDEN' });
+    data.parentMemberId = parentId;
+  }
   const m = await db.member.update({ where: { id }, data });
+  // An Operator has no team: the people below them move up one level, or they would still see them.
+  if (data.role === 'OPERATOR' && target.role !== 'OPERATOR') {
+    await db.member.updateMany({ where: { parentMemberId: id }, data: { parentMemberId: m.parentMemberId ?? null } });
+  }
   // The member dialog sends every field, its status included, on each save. Log what actually changed:
   // a status change as 'member.status' (the same row as Block / Suspend, setMemberStatus), any other
   // change as 'member.update' with only the fields that changed.

@@ -56,3 +56,23 @@ test('every language has the new texts, with the same keys as English', () => {
   const keys = (c) => { const j = JSON.parse(fs.readFileSync(path.join(dir, c, 'socialDash.json'), 'utf8')); return Object.entries(j).flatMap(([a, o]) => Object.keys(o).map((b) => `${a}.${b}`)); };
   for (const c of fs.readdirSync(dir)) assert.deepStrictEqual(keys(c), keys('en'), c);
 });
+
+test('the week board: empty days, and drafts that could fill them', async () => {
+  const { weekOf, fillIdeas, recentEvents } = await load();
+  const days = ['2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'];
+  const at = (d, h) => new Date(2027, 0, d, h).toISOString();
+  const T = (id, status = 'queued') => [{ socialAccountId: id, status, platform: 'x' }];
+  const P = (id, profileId, status, d, targets) => ({ id, profileId, status, scheduledAt: d == null ? null : at(d, 9), videoPath: 'v', targets });
+  const posts = [P(1, 10, 'scheduled', 2, T(1)), P(2, 10, 'draft', null, T(1)), P(3, 10, 'draft', 20, T(1)), P(4, 11, 'draft', null, T(2)), P(5, 10, 'draft', 3, T(1)), P(6, 11, 'failed', 2, T(2, 'failed')), P(7, 10, 'draft', null, []), P(8, 12, 'draft', null, T(3, 'published'))];
+  const week = weekOf([{ id: 10 }, { id: 11 }, { id: 12 }], posts, days);
+  assert.deepStrictEqual(week.map((w) => w.empty), [['2027-01-03', '2027-01-04'], ['2027-01-02', '2027-01-03', '2027-01-04'], ['2027-01-02', '2027-01-03', '2027-01-04']], 'today is not counted; drafts and failed posts do not fill a day');
+  const acc = new Map([[1, { status: 'connected' }], [2, { status: 'needs_reconnect' }], [3, { status: 'connected' }]]);
+  const ideas = fillIdeas(week, posts, acc, days);
+  assert.deepStrictEqual(ideas.map((i) => [i.post.id, i.at]), [[2, at(3, 18)], [3, at(4, 9)]], 'no reconnect-first account, no half-posted draft, no draft already on this week');
+  assert.deepStrictEqual(recentEvents([{ ...posts[5], createdAt: at(1, 1) }]).map((e) => e.kind), ['failed', 'added']);
+});
+
+test('a member switch stores only what is off, so a later promotion is not held back', async () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'src/renderer/components/social/MemberAccess.jsx'), 'utf8');
+  assert.match(src, /v === false && rankOf\(member\.role\) >= \(ACTION_MIN_RANK\[k\] \|\| 0\)/);
+});

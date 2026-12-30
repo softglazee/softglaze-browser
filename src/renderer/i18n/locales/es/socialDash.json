@@ -5,7 +5,8 @@
     "compose": "Nueva publicación",
     "bulk": "Subida múltiple",
     "posts": "Resultados",
-    "accounts": "Cuentas"
+    "accounts": "Cuentas",
+    "people": "Personas"
   },
   "home": {
     "today": "Hoy, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Nadie",
     "belongsHint": "Este miembro puede abrir este perfil, conectar sus cuentas y publicar en ellas. Solo ve a sus propias personas y a su propio equipo.",
     "profile": "Perfil: {{name}}",
-    "taken": "Esta cuenta ya está conectada para otra persona. Pregunta al propietario del espacio de trabajo."
+    "taken": "Esta cuenta ya está conectada para otra persona. Pregunta al propietario del espacio de trabajo.",
+    "can": "Qué puede hacer {{name}}",
+    "role": "Rol",
+    "team": "En el equipo de",
+    "noTeam": "Nadie, directamente contigo",
+    "canConnect": "Puede conectar y quitar sus propias cuentas",
+    "canPost": "Puede crear y programar publicaciones",
+    "saved": "Guardado",
+    "invite": "Añadir miembro del equipo"
   },
   "compose": {
     "where": "¿Dónde se publica?",
@@ -93,6 +102,35 @@
     "title": "Nuevo en los últimos {{n}} días",
     "perDay": "Nuevo cada día: {{metric}}",
     "before": "{{p}} frente a los {{n}} días anteriores",
-    "allTime": "Totales de siempre"
+    "allTime": "Totales de siempre",
+    "byPerson": "Por persona, últimos {{n}} días",
+    "posts": "Publicaciones"
+  },
+  "team": {
+    "nobodyTomorrow": "Nada previsto para mañana: {{names}}",
+    "allReady": "Todos tienen una publicación prevista para mañana",
+    "drafts": "Borradores que podrían llenar días vacíos esta semana: {{n}}",
+    "fill": "Llenar días vacíos",
+    "fillIntro": "Estos borradores no tienen día esta semana. Nada cambia hasta que confirmes.",
+    "fillGo": "Programar estos",
+    "fillDone": "Programadas: {{n}}",
+    "fillFailed": "No se pudieron programar: {{names}}. Abre el borrador para ver el motivo.",
+    "week": "La semana de todos",
+    "hint": "Arrastra una publicación a otro día. Haz clic en un día vacío para añadir una.",
+    "person": "Persona",
+    "empty": "Días vacíos: {{n}}",
+    "full": "Semana completa",
+    "showAll": "Mostrar a todos: {{n}}",
+    "addFor": "Nueva publicación para {{name}} el {{date}}",
+    "outToday": "Aún por publicar hoy",
+    "posted": "Ya publicadas: {{n}}",
+    "planned": "Programadas, próximos 7 días",
+    "waiting": "Borradores: {{n}}",
+    "views": "Visualizaciones, últimos 7 días",
+    "most": "Más visualizaciones esta semana",
+    "happened": "Qué ha pasado",
+    "nothing": "Todavía nada.",
+    "published": "Se publicó \"{{title}}\"",
+    "added": "Se añadió \"{{title}}\""
   }
 }

@@ -5,7 +5,8 @@
     "compose": "新貼文",
     "bulk": "批次上傳",
     "posts": "結果",
-    "accounts": "帳號"
+    "accounts": "帳號",
+    "people": "人員"
   },
   "home": {
     "today": "今天，{{date}}",
@@ -75,7 +76,15 @@
     "nobody": "無",
     "belongsHint": "該成員可以開啟此設定檔、連結其帳號並發佈貼文。他們只能看到自己的人員和自己的團隊。",
     "profile": "設定檔：{{name}}",
-    "taken": "此帳號已為其他人連結。請聯絡工作區擁有者。"
+    "taken": "此帳號已為其他人連結。請聯絡工作區擁有者。",
+    "can": "{{name}} 可以做什麼",
+    "role": "角色",
+    "team": "所屬團隊",
+    "noTeam": "無，直接由你管理",
+    "canConnect": "可以連結和移除自己的帳號",
+    "canPost": "可以建立和排程貼文",
+    "saved": "已儲存",
+    "invite": "新增團隊成員"
   },
   "compose": {
     "where": "發佈到哪裡？",
@@ -93,6 +102,35 @@
     "title": "過去 {{n}} 天新增",
     "perDay": "每天新增：{{metric}}",
     "before": "與之前 {{n}} 天相比 {{p}}",
-    "allTime": "歷史總計"
+    "allTime": "歷史總計",
+    "byPerson": "依人員，過去 {{n}} 天",
+    "posts": "貼文"
+  },
+  "team": {
+    "nobodyTomorrow": "明天還沒有安排：{{names}}",
+    "allReady": "每個人明天都有排好的貼文",
+    "drafts": "可以填補本週空檔的草稿：{{n}}",
+    "fill": "填補空檔",
+    "fillIntro": "這些草稿本週還沒有日期。在你確認之前不會有任何變化。",
+    "fillGo": "排程這些草稿",
+    "fillDone": "已排程：{{n}}",
+    "fillFailed": "無法排程：{{names}}。開啟草稿查看原因。",
+    "week": "所有人的一週",
+    "hint": "將貼文拖到另一天。點擊空檔新增貼文。",
+    "person": "人員",
+    "empty": "空檔天數：{{n}}",
+    "full": "整週已排滿",
+    "showAll": "顯示所有人：{{n}}",
+    "addFor": "為 {{name}} 在 {{date}} 新增貼文",
+    "outToday": "今天還要發佈",
+    "posted": "已發佈：{{n}}",
+    "planned": "已排程，未來 7 天",
+    "waiting": "草稿：{{n}}",
+    "views": "觀看次數，過去 7 天",
+    "most": "本週觀看次數最高",
+    "happened": "最近動態",
+    "nothing": "還沒有內容。",
+    "published": "「{{title}}」已發佈",
+    "added": "「{{title}}」已新增"
   }
 }

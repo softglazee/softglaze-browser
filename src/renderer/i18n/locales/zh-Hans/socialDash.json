@@ -5,7 +5,8 @@
     "compose": "新帖子",
     "bulk": "批量上传",
     "posts": "结果",
-    "accounts": "账号"
+    "accounts": "账号",
+    "people": "人员"
   },
   "home": {
     "today": "今天，{{date}}",
@@ -75,7 +76,15 @@
     "nobody": "无",
     "belongsHint": "该成员可以打开此配置文件、连接其账号并发布帖子。他们只能看到自己的人员和自己的团队。",
     "profile": "配置文件：{{name}}",
-    "taken": "此账号已为其他人连接。请联系工作区所有者。"
+    "taken": "此账号已为其他人连接。请联系工作区所有者。",
+    "can": "{{name}} 可以做什么",
+    "role": "角色",
+    "team": "所属团队",
+    "noTeam": "无，直接由你管理",
+    "canConnect": "可以连接和移除自己的账号",
+    "canPost": "可以创建和安排帖子",
+    "saved": "已保存",
+    "invite": "添加团队成员"
   },
   "compose": {
     "where": "发布到哪里？",
@@ -93,6 +102,35 @@
     "title": "过去 {{n}} 天新增",
     "perDay": "每天新增：{{metric}}",
     "before": "与之前 {{n}} 天相比 {{p}}",
-    "allTime": "历史总计"
+    "allTime": "历史总计",
+    "byPerson": "按人员，过去 {{n}} 天",
+    "posts": "帖子"
+  },
+  "team": {
+    "nobodyTomorrow": "明天还没有安排：{{names}}",
+    "allReady": "每个人明天都有安排好的帖子",
+    "drafts": "可以填补本周空闲日的草稿：{{n}}",
+    "fill": "填补空闲日",
+    "fillIntro": "这些草稿本周还没有日期。在你确认之前不会有任何变化。",
+    "fillGo": "安排这些草稿",
+    "fillDone": "已安排：{{n}}",
+    "fillFailed": "无法安排：{{names}}。打开草稿查看原因。",
+    "week": "所有人的一周",
+    "hint": "将帖子拖到另一天。点击空闲日添加帖子。",
+    "person": "人员",
+    "empty": "空闲日：{{n}}",
+    "full": "整周已排满",
+    "showAll": "显示所有人：{{n}}",
+    "addFor": "为 {{name}} 在 {{date}} 新建帖子",
+    "outToday": "今天还要发布",
+    "posted": "已发布：{{n}}",
+    "planned": "已安排，未来 7 天",
+    "waiting": "草稿：{{n}}",
+    "views": "播放量，过去 7 天",
+    "most": "本周播放量最高",
+    "happened": "最近动态",
+    "nothing": "还没有内容。",
+    "published": "“{{title}}”已发布",
+    "added": "“{{title}}”已添加"
   }
 }

@@ -53,12 +53,20 @@ function aggregate(snapshots, metaOf, { days, nowMs }) {
     for (const list of byTarget.values()) add(totals, gainBetween(list, endOf(days - k), endOf(days - 1 - k)));
     return { day, totals };
   });
+  // The same gains per person (profile id, '' = none), so the people always add up to the total.
+  const gainedByPerson = {};
+  for (const [id, list] of byTarget) {
+    const m = metaOf.get(id);
+    if (!m) continue;
+    const p = gainedByPerson[m.profileId ?? ''] ||= { person: m.person || '', totals: empty(), views: keys.map(() => 0) };
+    keys.forEach((_, k) => { const g = gainBetween(list, endOf(days - k), endOf(days - 1 - k)); add(p.totals, g); p.views[k] += g.views; });
+  }
   const gainedTotal = empty(); const previous = empty();
   for (const g of gained) add(gainedTotal, g.totals);
   for (let i = 2 * days - 1; i >= days; i -= 1) for (const list of byTarget.values()) add(previous, gainBetween(list, endOf(i + 1), endOf(i)));
   // Nothing was recorded before the period: there is nothing to compare with.
   const hasPrevious = snapshots.some((s) => new Date(s.capturedAt).getTime() <= endOf(days));
-  return { days: keys, series, byPerson, byPlatform, gained, gainedTotal, previous: hasPrevious ? previous : null };
+  return { days: keys, series, byPerson, byPlatform, gained, gainedTotal, gainedByPerson, previous: hasPrevious ? previous : null };
 }
 
 function createLibraryService(deps) {
@@ -184,14 +192,16 @@ function createLibraryService(deps) {
     const tNow = now();
     const rows = await store.listPublished({ profileId: profileId != null && profileId !== '' ? Number(profileId) : null, scope });
     const ids = rows.map((r) => r.id);
-    const accounts = new Map((await listAccounts()).map((a) => [a.id, a]));
     const pids = [...new Set(rows.map((r) => r.post.profileId).filter((v) => v != null))];
     const titles = pids.length ? await profileTitles(pids) : new Map();
-    const metaOf = new Map(rows.map((r) => [r.id, { person: r.post.profileId != null ? (titles.get(r.post.profileId) || `#${r.post.profileId}`) : '', platform: r.platform }]));
-    void accounts;
+    const metaOf = new Map(rows.map((r) => [r.id, { person: r.post.profileId != null ? (titles.get(r.post.profileId) || `#${r.post.profileId}`) : '', profileId: r.post.profileId ?? null, platform: r.platform }]));
     const snaps = ids.length ? await store.statHistory({ targetIds: ids, from: tNow - (n + 1) * DAY - 366 * DAY }) : [];
     const agg = aggregate(snaps, metaOf, { days: n, nowMs: tNow });
-    return { ...agg, posts: rows.length, withStats: new Set(snaps.map((s) => s.targetId)).size };
+    // Posts that went out in the period, per person.
+    const since = new Date(`${agg.days[0]}T00:00:00`).getTime();
+    const postsByPerson = {};
+    for (const r of rows) if (r.publishedAt && new Date(r.publishedAt).getTime() >= since) { const k = r.post.profileId ?? ''; (postsByPerson[k] ||= { person: metaOf.get(r.id).person, ids: new Set() }).ids.add(r.postId); }
+    return { ...agg, postsByPerson: Object.fromEntries(Object.entries(postsByPerson).map(([k, v]) => [k, { person: v.person, n: v.ids.size }])), posts: rows.length, withStats: new Set(snaps.map((s) => s.targetId)).size };
   }
 
   // The history of one target for its sparkline.

@@ -5,7 +5,8 @@
     "compose": "Neuer Beitrag",
     "bulk": "Mehrere hochladen",
     "posts": "Ergebnisse",
-    "accounts": "Konten"
+    "accounts": "Konten",
+    "people": "Personen"
   },
   "home": {
     "today": "Heute, {{date}}",
@@ -75,7 +76,15 @@
     "nobody": "Niemand",
     "belongsHint": "Dieses Mitglied kann dieses Profil öffnen, seine Konten verbinden und darauf posten. Es sieht nur die eigenen Personen und das eigene Team.",
     "profile": "Profil: {{name}}",
-    "taken": "Dieses Konto ist bereits für eine andere Person verbunden. Frage den Inhaber des Arbeitsbereichs."
+    "taken": "Dieses Konto ist bereits für eine andere Person verbunden. Frage den Inhaber des Arbeitsbereichs.",
+    "can": "Was {{name}} darf",
+    "role": "Rolle",
+    "team": "Im Team von",
+    "noTeam": "Niemand, direkt unter dir",
+    "canConnect": "Darf eigene Konten verbinden und entfernen",
+    "canPost": "Darf Beiträge erstellen und planen",
+    "saved": "Gespeichert",
+    "invite": "Teammitglied hinzufügen"
   },
   "compose": {
     "where": "Wohin soll der Beitrag?",
@@ -93,6 +102,35 @@
     "title": "Neu in den letzten {{n}} Tagen",
     "perDay": "Neu pro Tag: {{metric}}",
     "before": "{{p}} gegenüber den {{n}} Tagen davor",
-    "allTime": "Gesamt seit Beginn"
+    "allTime": "Gesamt seit Beginn",
+    "byPerson": "Nach Person, letzte {{n}} Tage",
+    "posts": "Beiträge"
+  },
+  "team": {
+    "nobodyTomorrow": "Für morgen nichts geplant: {{names}}",
+    "allReady": "Alle haben für morgen einen Beitrag geplant",
+    "drafts": "Entwürfe, die diese Woche leere Tage füllen könnten: {{n}}",
+    "fill": "Leere Tage füllen",
+    "fillIntro": "Diese Entwürfe haben diese Woche keinen Tag. Es ändert sich nichts, bis du bestätigst.",
+    "fillGo": "Diese planen",
+    "fillDone": "Geplant: {{n}}",
+    "fillFailed": "Konnte nicht geplant werden: {{names}}. Öffne den Entwurf, um den Grund zu sehen.",
+    "week": "Die Woche aller Personen",
+    "hint": "Ziehe einen Beitrag auf einen anderen Tag. Klicke auf einen leeren Tag, um einen hinzuzufügen.",
+    "person": "Person",
+    "empty": "Leere Tage: {{n}}",
+    "full": "Volle Woche",
+    "showAll": "Alle anzeigen: {{n}}",
+    "addFor": "Neuer Beitrag für {{name}} am {{date}}",
+    "outToday": "Geht heute noch raus",
+    "posted": "Schon veröffentlicht: {{n}}",
+    "planned": "Geplant, nächste 7 Tage",
+    "waiting": "Entwürfe: {{n}}",
+    "views": "Aufrufe, letzte 7 Tage",
+    "most": "Meiste Aufrufe diese Woche",
+    "happened": "Was passiert ist",
+    "nothing": "Noch nichts.",
+    "published": "\"{{title}}\" wurde veröffentlicht",
+    "added": "\"{{title}}\" wurde hinzugefügt"
   }
 }
