@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "Đã đạt giới hạn hằng ngày của TikTok cho tài khoản này. Hãy thử lại vào ngày mai.",
     "TIKTOK_BANNED": "TikTok hiện không cho tài khoản này đăng bài.",
     "TIKTOK_APP_CAP": "Đã đạt giới hạn hằng ngày của TikTok cho SoftGlaze. Sẽ thử lại sau.",
-    "TIKTOK_UNAUDITED": "TikTok chỉ cho phép bài đăng riêng tư cho đến khi SoftGlaze vượt qua đợt xét duyệt của TikTok. Hãy chọn tùy chọn riêng tư.",
+    "TIKTOK_UNAUDITED": "Cho đến khi TikTok phê duyệt SoftGlaze, TikTok chỉ nhận bài đăng từ tài khoản riêng tư. Hãy đặt tài khoản này ở chế độ riêng tư trong ứng dụng TikTok rồi thử lại.",
     "TIKTOK_PRIVACY_MISMATCH": "Tài khoản TikTok này hiện không có mức riêng tư đã chọn. Hãy mở bài đăng và chọn lại.",
     "TIKTOK_OPTION_DISABLED": "Một tùy chọn bình luận, duet hoặc stitch bạn đã cho phép đang bị tắt trong tài khoản TikTok này.",
     "TIKTOK_TOO_LONG": "Video dài hơn mức tài khoản TikTok này có thể đăng.",

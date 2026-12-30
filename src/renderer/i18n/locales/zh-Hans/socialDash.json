@@ -85,7 +85,8 @@
     "canConnect": "可以连接和移除自己的账号",
     "canPost": "可以创建和安排帖子",
     "saved": "已保存",
-    "invite": "添加团队成员"
+    "invite": "添加团队成员",
+    "igHelp": "在 Meta 的页面上选择“继续使用 Instagram”。还没有账号？请在 Instagram 上创建，切换为创作者账号，然后在这里连接。"
   },
   "compose": {
     "where": "发布到哪里？",

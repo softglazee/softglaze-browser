@@ -85,7 +85,8 @@
     "canConnect": "Can connect and remove their own accounts",
     "canPost": "Can create and schedule posts",
     "saved": "Saved",
-    "invite": "Add team member"
+    "invite": "Add team member",
+    "igHelp": "Choose \"Continue with Instagram\" on Meta's page. No account yet? Create one on Instagram, switch it to Creator, then connect it here."
   },
   "compose": {
     "where": "Where should it go?",

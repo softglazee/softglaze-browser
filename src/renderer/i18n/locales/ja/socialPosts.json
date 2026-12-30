@@ -255,7 +255,7 @@
     "TIKTOK_DAILY_LIMIT": "このアカウントのTikTokの1日の上限に達しました。明日もう一度お試しください。",
     "TIKTOK_BANNED": "現在、TikTokはこのアカウントの投稿を許可していません。",
     "TIKTOK_APP_CAP": "SoftGlazeのTikTok 1日の上限に達しました。後でもう一度試します。",
-    "TIKTOK_UNAUDITED": "SoftGlazeがTikTokの審査を通過するまで、TikTokでは非公開の投稿のみ可能です。非公開の項目を選んでください。",
+    "TIKTOK_UNAUDITED": "TikTok が SoftGlaze を承認するまでは、非公開アカウントからの投稿だけが受け付けられます。TikTok アプリでこのアカウントを非公開にして、もう一度お試しください。",
     "TIKTOK_PRIVACY_MISMATCH": "このTikTokアカウントでは、選んだ公開範囲が現在利用できません。投稿を開いて選び直してください。",
     "TIKTOK_OPTION_DISABLED": "許可したコメント、デュエット、スティッチのいずれかが、このTikTokアカウントでオフになっています。",
     "TIKTOK_TOO_LONG": "動画がこのTikTokアカウントで投稿できる長さを超えています。",

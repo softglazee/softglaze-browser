@@ -96,6 +96,7 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
             ) : null}
           </div>
         )) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : t('actions.comingSoon')}</span>)}
+        {platform === 'instagram' && accounts.length === 0 && bought !== false && mode.kind === 'relay' && (mode.variants || []).includes('facebook') ? <p className="text-[12px] text-muted-foreground leading-relaxed max-w-md">{i18next.t('socialDash:people.igHelp')}</p> : null}
         {platform === 'facebook' && accounts.length === 0 && bought !== false && (mode.kind === 'relay') ? <FacebookNote /> : null}
       </div>
     </li>

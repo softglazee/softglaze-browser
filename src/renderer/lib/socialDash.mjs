@@ -115,9 +115,9 @@ export function recentEvents(posts, max = 6) {
   const out = [];
   for (const p of posts) {
     const went = p.targets.filter((t) => t.status === 'published' && t.publishedAt).map((t) => t.publishedAt).sort();
-    if (went.length) out.push({ kind: 'published', at: went[went.length - 1], post: p });
-    if (p.targets.some((t) => t.status === 'failed') && p.scheduledAt) out.push({ kind: 'failed', at: p.scheduledAt, post: p });
-    if (p.createdAt) out.push({ kind: 'added', at: p.createdAt, post: p });
+    if (went.length) out.push({ kind: 'published', at: went[went.length - 1], post: p, platforms: [...new Set(p.targets.filter((t) => t.status === 'published').map((t) => t.platform))] });
+    if (p.targets.some((t) => t.status === 'failed') && p.scheduledAt) out.push({ kind: 'failed', at: p.scheduledAt, post: p, platforms: [...new Set(p.targets.filter((t) => t.status === 'failed').map((t) => t.platform))] });
+    if (p.createdAt) out.push({ kind: 'added', at: p.createdAt, post: p, platforms: postPlatforms(p) });
   }
   return out.sort((a, b) => String(b.at).localeCompare(String(a.at))).slice(0, max);
 }

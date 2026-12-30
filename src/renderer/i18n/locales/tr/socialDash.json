@@ -85,7 +85,8 @@
     "canConnect": "Kendi hesaplarını bağlayıp kaldırabilir",
     "canPost": "Gönderi oluşturup zamanlayabilir",
     "saved": "Kaydedildi",
-    "invite": "Ekip üyesi ekle"
+    "invite": "Ekip üyesi ekle",
+    "igHelp": "Meta'nın sayfasında \"Instagram ile devam et\"i seçin. Henüz hesabınız yok mu? Instagram'da bir hesap açın, İçerik Üreticisi yapın, sonra buradan bağlayın."
   },
   "compose": {
     "where": "Nerede yayınlansın?",

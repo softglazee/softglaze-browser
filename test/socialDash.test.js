@@ -69,7 +69,7 @@ test('the week board: empty days, and drafts that could fill them', async () => 
   const acc = new Map([[1, { status: 'connected' }], [2, { status: 'needs_reconnect' }], [3, { status: 'connected' }]]);
   const ideas = fillIdeas(week, posts, acc, days);
   assert.deepStrictEqual(ideas.map((i) => [i.post.id, i.at]), [[2, at(3, 18)], [3, at(4, 9)]], 'no reconnect-first account, no half-posted draft, no draft already on this week');
-  assert.deepStrictEqual(recentEvents([{ ...posts[5], createdAt: at(1, 1) }]).map((e) => e.kind), ['failed', 'added']);
+  assert.deepStrictEqual(recentEvents([{ ...posts[5], createdAt: at(1, 1) }]).map((e) => [e.kind, e.platforms.join()]), [['failed', 'x'], ['added', 'x']]);
 });
 
 test('a member switch stores only what is off, so a later promotion is not held back', async () => {

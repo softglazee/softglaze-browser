@@ -85,7 +85,8 @@
     "canConnect": "可以連結和移除自己的帳號",
     "canPost": "可以建立和排程貼文",
     "saved": "已儲存",
-    "invite": "新增團隊成員"
+    "invite": "新增團隊成員",
+    "igHelp": "在 Meta 的頁面上選擇「繼續使用 Instagram」。還沒有帳號？請在 Instagram 上建立，切換為創作者帳號，然後在這裡連結。"
   },
   "compose": {
     "where": "發佈到哪裡？",

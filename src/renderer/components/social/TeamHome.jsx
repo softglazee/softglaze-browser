@@ -186,8 +186,9 @@ export function TeamNews({ posts, members, t, locale, onGo }) {
           {list.map((e) => (
             <li key={`${e.kind}${e.post.id}`}><button type="button" onClick={() => onGo('calendar', { open: e.post.id })} className="w-full text-start flex items-center gap-3 px-4 py-2.5 hover:bg-secondary/50">
               <span className="h-2 w-2 rounded-full shrink-0" style={{ background: e.kind === 'failed' ? 'var(--destructive)' : e.kind === 'published' ? 'var(--success)' : 'var(--primary)' }} aria-hidden="true" />
-              <span className="min-w-0"><span className="block text-[13.5px] text-foreground line-clamp-2 [overflow-wrap:anywhere]">{e.kind === 'failed' ? t('home.failed', { title: postName(e.post) }) : t(`team.${e.kind}`, { title: postName(e.post) })}</span>
-                <span className="block text-[12.5px] text-muted-foreground">{[e.post.personTitle, when(e.at), e.kind === 'added' ? who.get(e.post.createdBy) : null].filter(Boolean).join(' · ')}</span></span></button></li>
+              <span className="min-w-0 flex-1"><span className="block text-[13.5px] text-foreground line-clamp-2 [overflow-wrap:anywhere]">{e.kind === 'failed' ? t('home.failed', { title: postName(e.post) }) : t(`team.${e.kind}`, { title: postName(e.post) })}</span>
+                <span className="block text-[12.5px] text-muted-foreground">{[e.post.personTitle, when(e.at), e.kind === 'added' ? who.get(e.post.createdBy) : null].filter(Boolean).join(' · ')}</span></span>
+              <span className="flex gap-1 shrink-0">{e.platforms.map((x) => <PlatformBadge key={x} platform={x} size="xs" />)}</span></button></li>
           ))}
         </ul>
       )}
