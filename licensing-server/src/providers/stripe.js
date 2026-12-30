@@ -181,11 +181,8 @@ async function createCheckout({ secretKey, tenantId, plan, installId, account, w
   };
   if (recurring) params.subscription_data = { metadata };
   else params.payment_intent_data = { metadata };
-  // Lifetime plans: required checkbox for the 7 day refund + withdrawal waiver (src/lifetimeTerms.js). Never dropped.
-  if (isLifetimePlan(plan)) {
-    params.consent_collection = { ...CONSENT_PARAMS.consent_collection };
-    params.custom_text = { terms_of_service_acceptance: { ...CONSENT_PARAMS.custom_text.terms_of_service_acceptance } };
-  }
+  // Lifetime plans: required terms checkbox (src/lifetimeTerms.js). Never dropped. No custom_text: Managed Payments refuses it.
+  if (isLifetimePlan(plan)) params.consent_collection = { ...CONSENT_PARAMS.consent_collection };
   if ((web || customerId) && account) params.customer_email = account;
 
   const session = await createWithRecovery(stripe, params);
