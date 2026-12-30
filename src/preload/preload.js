@@ -189,6 +189,7 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_POLL: 'social:addon-poll',
   SOCIAL_PEOPLE_LIST: 'social:people-list',
   SOCIAL_PERSON_RENAME: 'social:person-rename',
+  SOCIAL_PUBLIC_TIKTOK: 'social:public-tiktok',
   SOCIAL_POSTS_META: 'social:posts-meta',
   SOCIAL_POSTS_LIST: 'social:posts-list',
   SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
@@ -827,6 +828,7 @@ const api = Object.freeze({
     addonPoll: (payload) => invoke(CHANNELS.SOCIAL_ADDON_POLL, payload),
     listPeople: () => invoke(CHANNELS.SOCIAL_PEOPLE_LIST),
     renamePerson: (payload) => invoke(CHANNELS.SOCIAL_PERSON_RENAME, payload),
+    publicTikTok: (payload) => invoke(CHANNELS.SOCIAL_PUBLIC_TIKTOK, payload),
     // Composer, queue, plan import, tag lists, queue settings and the run-in-background setting.
     postsMeta: () => invoke(CHANNELS.SOCIAL_POSTS_META),
     listPosts: (payload) => invoke(CHANNELS.SOCIAL_POSTS_LIST, payload),

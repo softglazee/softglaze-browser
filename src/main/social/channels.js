@@ -17,13 +17,14 @@ const SOCIAL_CHANNELS = Object.freeze({
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
   SOCIAL_PEOPLE_LIST: 'social:people-list',
-  SOCIAL_PERSON_RENAME: 'social:person-rename'
+  SOCIAL_PERSON_RENAME: 'social:person-rename',
+  SOCIAL_PUBLIC_TIKTOK: 'social:public-tiktok'
 });
 
 // Channels that change something; "Visible features" (featureGate.js) refuses them for a member who has the
 // page turned off. Reads stay open so the page can show its locked state.
 const SOCIAL_ACTION_CHANNELS = Object.freeze([
-  'social:connect', 'social:connect-cancel', 'social:reconnect', 'social:disconnect', 'social:credentials-set', 'social:person-rename',
+  'social:connect', 'social:connect-cancel', 'social:reconnect', 'social:disconnect', 'social:credentials-set', 'social:person-rename', 'social:public-tiktok',
   ...POST_ACTION_CHANNELS
 ]);
 // Buying an add-on belongs to the Add-ons page (its own "Visible features" switch), not to the Social Publisher page.

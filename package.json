@@ -25,6 +25,7 @@
     "test": "node --test \"test/**/*.test.js\" \"test/**/*.test.mjs\"",
     "postinstall": "prisma generate",
     "build:testing": "node scripts/check-tenant-baked.js && prisma generate && electron-builder --win --x64 --config electron-builder.testing.js",
+    "build:owner": "node scripts/check-tenant-baked.js && prisma generate && vite build && electron-builder --win --x64 --dir --config electron-builder.owner.js",
     "build:store": "node scripts/build-store.js"
   },
   "dependencies": {
