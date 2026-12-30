@@ -88,7 +88,7 @@
     "PLAN": "Tu plan en el proveedor no incluye la API.",
     "CREDIT": "No hay saldo suficiente en el proveedor. Añade dinero allí e inténtalo de nuevo.",
     "ACCOUNT": "El proveedor rechazó la cuenta. Comprueba allí su estado y su saldo.",
-    "IP_LIST": "El proveedor solo acepta direcciones IP de su lista. Añade la dirección IP de este PC en los ajustes de su API.",
+    "IP_LIST": "El proveedor solo acepta direcciones IP de su lista. Añade la dirección IP de este PC en la configuración de su API.",
     "CLOCK": "El reloj de este PC no está bien. Activa la hora automática en Windows e inténtalo de nuevo.",
     "GONE": "El proveedor ya no conoce este teléfono. Pulsa Actualizar.",
     "EXPIRED": "Este teléfono ha caducado. Renuévalo en el sitio web del proveedor.",
