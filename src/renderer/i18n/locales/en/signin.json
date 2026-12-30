@@ -4,6 +4,7 @@
     "subtitle": "Use an account you already have. No new password.",
     "google": "Continue with Google",
     "microsoft": "Continue with Microsoft",
+    "apple": "Continue with Apple",
     "facebook": "Continue with Facebook",
     "linkedin": "Continue with LinkedIn",
     "allowEmail": "Allow email access and try Facebook again",
@@ -15,10 +16,7 @@
     "haveAccount": "Already have a workspace on this computer?",
     "logIn": "Sign in with its password",
     "signInTitle": "Sign in to SoftGlaze",
-    "signInSubtitle": "Use the account you signed up with. If your plan is on another computer, you can move it here.",
-    "entryLabel": "New or returning",
-    "entryNew": "New account",
-    "entryReturning": "I have an account"
+    "signInSubtitle": "Use the account you signed up with. If your plan is on another computer, you can move it here."
   },
   "unlock": {
     "title": "Welcome back",
@@ -74,6 +72,7 @@
     "signedInAs": "Signed in as {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",

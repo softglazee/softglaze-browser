@@ -287,9 +287,9 @@ test('the Settings page shows workspace sections read-only to members who may no
   assert.match(LINKS, /<GuardedButton deny=\{deny\} variant="primary" size="sm" onClick=\{save\}/);
   assert.match(read('src', 'renderer', 'pages', 'ProfilesPage.jsx'), /canStopAsking=\{!perm\.denyWorkspaceSettings\(\)\}/);
   assert.match(read('src', 'renderer', 'components', 'PreLaunchCheck.jsx'), /\{canStopAsking && \(/);
-  const WIZARD = read('src', 'renderer', 'components', 'OnboardingWizard.jsx');
-  assert.doesNotMatch(WIZARD, /\.\.\.\(g \|\| \{\}\), onboardingDone/, 'the wizard no longer writes the whole settings blob');
-  assert.equal((WIZARD.match(/setGlobal\(\{ onboardingDone: true \}\)/g) || []).length, 2);
+  // The first steps on the Profiles page (they replaced the setup window) set the same per-member flag.
+  const STEPS = read('src', 'renderer', 'components', 'guide', 'FirstSteps.jsx');
+  assert.match(STEPS, /setGlobal\(\{ onboardingDone: true \}\)/);
 });
 
 // ---- 2. Cookie import and export ----

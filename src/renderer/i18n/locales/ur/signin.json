@@ -4,6 +4,7 @@
     "subtitle": "وہ اکاؤنٹ استعمال کریں جو پہلے سے آپ کے پاس ہے۔ کوئی نیا پاس ورڈ نہیں۔",
     "google": "Google کے ساتھ جاری رکھیں",
     "microsoft": "Microsoft کے ساتھ جاری رکھیں",
+    "apple": "Apple کے ساتھ جاری رکھیں",
     "facebook": "Facebook کے ساتھ جاری رکھیں",
     "linkedin": "LinkedIn کے ساتھ جاری رکھیں",
     "allowEmail": "ای میل تک رسائی دیں اور Facebook دوبارہ آزمائیں",
@@ -15,10 +16,7 @@
     "haveAccount": "اس کمپیوٹر پر پہلے سے ورک اسپیس ہے؟",
     "logIn": "اس کے پاس ورڈ سے سائن ان کریں",
     "signInTitle": "SoftGlaze میں سائن ان کریں",
-    "signInSubtitle": "وہی اکاؤنٹ استعمال کریں جس سے آپ نے سائن اپ کیا تھا۔ اگر آپ کا پلان کسی دوسرے کمپیوٹر پر ہے تو آپ اسے یہاں منتقل کر سکتے ہیں۔",
-    "entryLabel": "نیا یا پرانا صارف",
-    "entryNew": "نیا اکاؤنٹ",
-    "entryReturning": "میرا اکاؤنٹ ہے"
+    "signInSubtitle": "وہی اکاؤنٹ استعمال کریں جس سے آپ نے سائن اپ کیا تھا۔ اگر آپ کا پلان کسی دوسرے کمپیوٹر پر ہے تو آپ اسے یہاں منتقل کر سکتے ہیں۔"
   },
   "unlock": {
     "title": "دوبارہ خوش آمدید",
@@ -74,6 +72,7 @@
     "signedInAs": "بطور {{email}} سائن ان",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",

@@ -119,7 +119,10 @@
     "verifyStart": "Confirmer et démarrer l'essai",
     "continueFreeTitle": "Continuer avec Free",
     "continueFreeSubtitle": "Free pour toujours : 25 profils, 1 en cours à la fois. Passez à un forfait supérieur à tout moment.",
-    "trialUsedFree": "L'essai gratuit a déjà été utilisé sur cet ordinateur ou avec cet e-mail. Vous pouvez continuer avec le forfait Free."
+    "trialUsedFree": "L'essai gratuit a déjà été utilisé sur cet ordinateur ou avec cet e-mail. Vous pouvez continuer avec le forfait Free.",
+    "trialUsedTitle": "Vous êtes sur l'offre Free",
+    "trialUsedBody": "L'essai gratuit ne marche qu'une fois. Il a déjà servi sur cet ordinateur, avec cet e-mail ou sur votre connexion internet. Vous gardez 25 profils gratuits, sans limite de temps, et vous pouvez changer d'offre à tout moment.",
+    "trialUsedOpen": "Ouvrir SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "Bon retour, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "25 profils de navigateur gratuits",
-        "body": "Sans carte et sans limite de durée. Chaque nouveau compte peut aussi essayer Pro gratuitement pendant 7 jours.",
+        "body": "Sans carte et sans limite de temps. Si vous êtes nouveau, vous pouvez aussi essayer Pro gratuitement pendant 7 jours.",
         "alt": "La page Profils avec dix profils, leurs proxys et leur dernière utilisation"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Langue : {{lang}}",
     "toLight": "Passer au thème clair",
     "toDark": "Passer au thème sombre"
+  },
+  "start": {
+    "title": "Bienvenue dans SoftGlaze",
+    "body": "Comment voulez-vous commencer ?",
+    "newTitle": "Je suis nouveau ici",
+    "newBody": "Créez un compte gratuit et obtenez 25 profils de navigateur.",
+    "returningTitle": "J'ai déjà un compte",
+    "returningBody": "Connectez-vous et ouvrez votre espace de travail.",
+    "note": "Sans carte. Si vous n'avez jamais eu d'essai gratuit, vous pouvez aussi essayer Pro gratuitement pendant 7 jours."
   }
 }

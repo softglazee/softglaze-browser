@@ -77,13 +77,14 @@ test('sign-in copy: no dashes, no hype words, no invented proof', () => {
 test('Gate layout: two columns, no carousel, both doors call the same sign-in', () => {
   assert.doesNotMatch(GATE, /CarouselPanel|AuthAura|backdrop-blur|shadow-glow|bg-gradient-to/);
   assert.match(GATE, /<AuthProductPanel \/>/);
-  assert.match(GATE, /<SignInPanel purpose="signup" info=\{signin\} onDone=\{afterSignIn\} entry=\{entry\} onEntry=\{setEntry\}/);
+  assert.match(GATE, /<SignInPanel purpose="signup" info=\{signin\} onDone=\{afterSignIn\} entry=\{door\} onBack=\{back\}/);
+  assert.match(GATE, /<StartFlip door=\{entry\} onDoor=\{setEntry\}>/);
   assert.match(GATE, /onPasswordLogin=\{\(\) => \{ setPhase\('login'\); setErr\(''\); \}\}/, 'the password screen stays reachable');
   assert.match(GATE, /onMoreOptions=\{\(\) => \{ setStep\('details'\); setErr\(''\); \}\}/, 'the name + password form stays reachable');
   // Both doors start the same provider sign-in with purpose "signup"; the door only picks the words.
   assert.match(SIGNIN, /const returning = purpose === 'signup' && entry === 'returning';/);
   assert.equal((SIGNIN.match(/softglazeApi\.signin\.start\(/g) || []).length, 1);
-  assert.match(SIGNIN, /aria-pressed=\{entry === k\}/);
+  assert.doesNotMatch(SIGNIN, /aria-pressed=\{entry === k\}|onEntry/, 'the two cards replace the old tabs');
   // Inputs are 16 px and 44 px tall; buttons 44 px. The app's root font is 15 px, so h-11 would be 41 px: exact px.
   assert.match(SIGNIN, /const inputCls = 'w-full h-\[44px\] [^']*text-\[16px\]/);
   assert.match(GATE, /const inputCls = 'w-full h-\[44px\] [^']*text-\[16px\]/);

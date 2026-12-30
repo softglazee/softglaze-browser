@@ -70,6 +70,12 @@
   --linkedin-btn-bg: #0a66c2;
   --linkedin-btn-fg: #ffffff;
   --linkedin-btn-hover: #004182;
+  /* "Continue with Apple": white with black text on the dark theme, black with white text on the light one (Apple's
+     Sign in with Apple guidelines). */
+  --apple-btn-bg: #ffffff;
+  --apple-btn-fg: #000000;
+  --apple-btn-border: #ffffff;
+  --apple-btn-hover: #ececec;
   /* "Continue with Microsoft": Microsoft's sign-in button, dark variant on the dark theme (#2F2F2F, white text,
      the four-square logo). The light theme below uses the light variant. */
   --microsoft-btn-bg: #2f2f2f;
@@ -80,6 +86,10 @@
 
 /* LIGHT - a clean, high-contrast complement (Figma ships dark only) */
 .light {
+  --apple-btn-bg: #000000;
+  --apple-btn-fg: #ffffff;
+  --apple-btn-border: #000000;
+  --apple-btn-hover: #262626;
   /* Microsoft's light sign-in button: white, #8C8C8C border, #5E5E5E text. */
   --microsoft-btn-bg: #ffffff;
   --microsoft-btn-fg: #5e5e5e;
@@ -424,3 +434,9 @@ select option { background-color: var(--popover); color: var(--popover-foregroun
    theme and could not be seen). */
 :root input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) { color-scheme: dark; }
 .light input:is([type="date"], [type="datetime-local"], [type="time"], [type="month"], [type="week"]) { color-scheme: light; }
+
+/* The start page turns over between the two cards and the sign-in buttons (StartFlip.jsx: 160 ms + 240 ms, off with reduced motion). */
+@keyframes sg-turn-out { to { transform: rotateY(88deg); opacity: 0.4; } }
+@keyframes sg-turn-in { from { transform: rotateY(-88deg); opacity: 0.4; } }
+.sg-turn-out { animation: sg-turn-out 160ms ease-in both; }
+.sg-turn-in { animation: sg-turn-in 240ms ease-out both; }

@@ -46,7 +46,9 @@ test('PKCE, the start URL and the protocol result are built and read exactly', (
   assert.throws(() => auth.startUrl({ apiBaseUrl: 'https://api.softglaze.com', tenantId: 't', provider: 'myspace', appRedirect: 'softglaze://auth', codeChallenge: p.challenge, state: st }));
   const g = new URL(auth.startUrl({ apiBaseUrl: 'https://api.softglaze.com', tenantId: 't1', provider: 'google', appRedirect: 'softglaze://auth', codeChallenge: p.challenge, state: st }));
   assert.equal(g.searchParams.get('provider'), 'google');
-  assert.deepEqual(auth.PROVIDERS, ['google', 'microsoft', 'facebook', 'linkedin', 'github']);
+  assert.deepEqual(auth.PROVIDERS, ['google', 'microsoft', 'apple', 'facebook', 'linkedin', 'github']);
+  const apUrl = new URL(auth.startUrl({ apiBaseUrl: 'https://api.softglaze.com', tenantId: 't1', provider: 'apple', appRedirect: 'softglaze://auth', codeChallenge: p.challenge, state: st }));
+  assert.equal(apUrl.searchParams.get('provider'), 'apple');
   const fbUrl = new URL(auth.startUrl({ apiBaseUrl: 'https://api.softglaze.com', tenantId: 't1', provider: 'facebook', appRedirect: 'softglaze://auth', codeChallenge: p.challenge, state: st }));
   assert.equal(fbUrl.searchParams.get('provider'), 'facebook');
   assert.equal(fbUrl.searchParams.get('auth_type'), null);
@@ -701,10 +703,15 @@ test('renderer rules and texts (en and es)', async () => {
   assert.equal(f.canOfferMove({ state: 'elsewhere' }), true);
   assert.equal(f.canOfferMove({ state: 'store' }), false);
   assert.equal(f.moveErrorKey({ code: 'MOVE_LIMIT' }), 'store.result.moveLimit');
-  assert.deepEqual(f.methodRows([{ provider: 'email', email: 'a@x' }, { provider: 'google' }, { provider: 'github', login: 'a' }, { provider: 'facebook' }, { provider: 'linkedin' }, { provider: 'microsoft' }, { provider: 'myspace' }]).map((m) => m.provider), ['google', 'microsoft', 'facebook', 'linkedin', 'github', 'email']);
+  assert.deepEqual(f.methodRows([{ provider: 'email', email: 'a@x' }, { provider: 'google' }, { provider: 'github', login: 'a' }, { provider: 'facebook' }, { provider: 'linkedin' }, { provider: 'microsoft' }, { provider: 'apple' }, { provider: 'myspace' }]).map((m) => m.provider), ['google', 'microsoft', 'apple', 'facebook', 'linkedin', 'github', 'email']);
   assert.equal(f.showGoogle({ tenant: true, providers: ['google', 'github'] }), true);
   assert.equal(f.showGoogle({ tenant: true, providers: ['github'] }), false, 'server without Google keys: hidden');
   assert.deepEqual(f.providerButtons({ tenant: true, providers: ['github', 'linkedin', 'google', 'microsoft', 'facebook', 'myspace'] }), ['google', 'microsoft', 'facebook', 'linkedin', 'github'], 'known providers, Google first');
+  const all = { tenant: true, providers: ['github', 'linkedin', 'google', 'microsoft', 'facebook', 'apple'] };
+  assert.deepEqual(f.providerButtons(all, 'Windows'), ['google', 'microsoft', 'apple', 'facebook', 'linkedin', 'github'], 'Apple sits between the others');
+  assert.deepEqual(f.providerButtons(all, 'macOS'), ['apple', 'google', 'microsoft', 'facebook', 'linkedin', 'github'], 'on a Mac Apple comes first');
+  assert.deepEqual(f.providerButtons({ tenant: true, providers: ['google'] }, 'macOS'), ['google'], 'server without Apple keys: hidden, also on a Mac');
+  assert.equal(f.showApple({ tenant: false, providers: ['apple'] }), false);
   assert.equal(f.showMicrosoft({ tenant: true, providers: ['google'] }), false, 'server without Microsoft keys: hidden');
   assert.equal(f.showLinkedin({ tenant: true, providers: ['google'] }), false, 'server without LinkedIn keys: hidden');
   assert.equal(f.showFacebook({ tenant: true, providers: ['google'] }), false, 'server without Facebook keys: hidden');

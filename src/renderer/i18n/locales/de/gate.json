@@ -119,7 +119,10 @@
     "verifyStart": "Bestätigen und Testphase starten",
     "continueFreeTitle": "Weiter mit Free",
     "continueFreeSubtitle": "Für immer kostenlos: 25 Profile, 1 gleichzeitig aktiv. Jederzeit upgraden.",
-    "trialUsedFree": "Die kostenlose Testphase wurde auf diesem Computer oder mit dieser E-Mail schon genutzt. Sie können mit dem Free-Tarif weitermachen."
+    "trialUsedFree": "Die kostenlose Testphase wurde auf diesem Computer oder mit dieser E-Mail schon genutzt. Sie können mit dem Free-Tarif weitermachen.",
+    "trialUsedTitle": "Sie nutzen jetzt den Free-Plan",
+    "trialUsedBody": "Die kostenlose Testphase gibt es nur einmal. Sie wurde auf diesem Computer, mit dieser E-Mail oder über Ihre Internetverbindung schon genutzt. Sie behalten 25 Profile kostenlos, ohne Zeitlimit, und können jederzeit wechseln.",
+    "trialUsedOpen": "SoftGlaze öffnen"
   },
   "login": {
     "welcomeBackNamed": "Willkommen zurück, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "25 Browserprofile kostenlos",
-        "body": "Keine Karte und kein Zeitlimit. Jedes neue Konto kann Pro außerdem 7 Tage kostenlos testen.",
+        "body": "Keine Karte und kein Zeitlimit. Wenn Sie neu sind, können Sie Pro außerdem 7 Tage kostenlos testen.",
         "alt": "Die Seite „Profile“ mit zehn Profilen, ihren Proxys und dem Zeitpunkt der letzten Nutzung"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Sprache: {{lang}}",
     "toLight": "Zum hellen Design wechseln",
     "toDark": "Zum dunklen Design wechseln"
+  },
+  "start": {
+    "title": "Willkommen bei SoftGlaze",
+    "body": "Wie möchten Sie anfangen?",
+    "newTitle": "Ich bin neu hier",
+    "newBody": "Erstellen Sie ein kostenloses Konto und erhalten Sie 25 Browserprofile.",
+    "returningTitle": "Ich habe ein Konto",
+    "returningBody": "Melden Sie sich an und öffnen Sie Ihren Arbeitsbereich.",
+    "note": "Keine Karte nötig. Wenn Sie noch nie eine Testphase hatten, können Sie Pro auch 7 Tage kostenlos testen."
   }
 }

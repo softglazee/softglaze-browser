@@ -119,7 +119,10 @@
     "verifyStart": "Potwierdź i rozpocznij okres próbny",
     "continueFreeTitle": "Kontynuuj w planie Free",
     "continueFreeSubtitle": "Bezpłatny na zawsze: 25 profili, 1 uruchomiony naraz. Przejdź wyżej w dowolnym momencie.",
-    "trialUsedFree": "Bezpłatny okres próbny został już wykorzystany na tym komputerze lub e-mailu. Możesz dalej korzystać z planu Free."
+    "trialUsedFree": "Bezpłatny okres próbny został już wykorzystany na tym komputerze lub e-mailu. Możesz dalej korzystać z planu Free.",
+    "trialUsedTitle": "Korzystasz z planu Free",
+    "trialUsedBody": "Darmowa próba działa tylko raz. Była już użyta na tym komputerze, z tym adresem e-mail lub w Twoim połączeniu z internetem. Masz nadal 25 profili za darmo, bez limitu czasu, i w każdej chwili możesz zmienić plan.",
+    "trialUsedOpen": "Otwórz SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "Witaj ponownie, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "25 profili przeglądarki za darmo",
-        "body": "Bez karty i bez limitu czasu. Każde nowe konto może też przez 7 dni bezpłatnie wypróbować Pro.",
+        "body": "Bez karty i bez limitu czasu. Jeśli to Twój pierwszy raz, możesz też wypróbować Pro za darmo przez 7 dni.",
         "alt": "Strona Profile z dziesięcioma profilami, ich proxy i czasem ostatniego użycia"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Język: {{lang}}",
     "toLight": "Przełącz na jasny motyw",
     "toDark": "Przełącz na ciemny motyw"
+  },
+  "start": {
+    "title": "Witaj w SoftGlaze",
+    "body": "Jak chcesz zacząć?",
+    "newTitle": "Jestem tu pierwszy raz",
+    "newBody": "Załóż darmowe konto i zyskaj 25 profili przeglądarki.",
+    "returningTitle": "Mam konto",
+    "returningBody": "Zaloguj się i otwórz swoją przestrzeń roboczą.",
+    "note": "Bez karty. Jeśli nigdy nie było u Ciebie darmowej próby, możesz też wypróbować Pro za darmo przez 7 dni."
   }
 }

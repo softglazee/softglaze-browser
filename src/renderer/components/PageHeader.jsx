@@ -1,15 +1,15 @@
 import React from 'react';
+import PageGuideButton from '@/components/guide/PageGuideButton.jsx';
 
 export default function PageHeader({ eyebrow, title, description, actions, className = '' }) {
   return (
-    <div className={`flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border/50 pb-6 mb-6 ${className}`}>
+    <div data-guide="page" className={`flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border/50 pb-6 mb-6 ${className}`}>
       {/* Min width keeps the title readable; a long action bar wraps instead of squeezing it. */}
       <div className="flex-1 min-w-0 sm:min-w-[16rem]">
-        {eyebrow && (
-          <p className="text-xs font-bold text-primary uppercase tracking-wider mb-1.5">
-            {eyebrow}
-          </p>
-        )}
+        <div className="mb-1 flex flex-wrap items-center gap-x-3">
+          {eyebrow && <p className="text-xs font-bold text-primary uppercase tracking-wider">{eyebrow}</p>}
+          <PageGuideButton />
+        </div>
         <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight truncate font-display">
           {title}
         </h1>

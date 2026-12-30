@@ -1,0 +1,254 @@
+{
+  "menu": "Hướng dẫn",
+  "page": {
+    "button": "Trang này hoạt động thế nào",
+    "when": "Khi nào nên dùng",
+    "on": "Trên trang này",
+    "all": "Mở toàn bộ hướng dẫn",
+    "close": "Đóng",
+    "find": "Chỉ cho tôi chỗ: {{text}}"
+  },
+  "home": {
+    "title": "Hướng dẫn",
+    "body": "Sáu chương ngắn giải thích từng trang. Dừng lúc nào cũng được, bạn luôn có thể quay lại.",
+    "bodyFew": "Các chương ngắn giải thích từng trang bạn dùng được. Dừng lúc nào cũng được, bạn luôn có thể quay lại.",
+    "stepsTitle": "Mở hồ sơ đầu tiên của bạn",
+    "stepsBody": "Ba bước ngắn trên trang Hồ sơ.",
+    "done": "Đã xem"
+  },
+  "tour": {
+    "progress": "{{n}} / {{total}}",
+    "back": "Quay lại",
+    "next": "Tiếp",
+    "finish": "Kết thúc chương",
+    "show": "Chỉ cho tôi",
+    "skip": "Bỏ qua",
+    "nextChapter": "Chương tiếp theo: {{name}}",
+    "label": "Hướng dẫn: {{name}}",
+    "chapterDone": "Đã xong chương",
+    "chapterDoneBody": "Bạn đã biết phần này. Đi tiếp hoặc bắt đầu làm việc.",
+    "work": "Bắt đầu làm việc",
+    "chapters": "Tất cả các chương"
+  },
+  "needs": {
+    "plan": "Cần Pro hoặc Enterprise",
+    "addon": "Cần tiện ích bổ sung"
+  },
+  "chapters": {
+    "start": "Bắt đầu tại đây",
+    "proxies": "Proxy",
+    "browser": "Trình duyệt và công cụ",
+    "time": "Tiết kiệm thời gian",
+    "people": "Đăng bài và nhóm của bạn",
+    "safety": "Gói, cài đặt và an toàn"
+  },
+  "topics": {
+    "dashboard": {
+      "what": "Trang bắt đầu của bạn. Trang cho thấy điều đang diễn ra trong SoftGlaze.",
+      "when": "Mở khi bạn muốn xem nhanh trước khi làm việc.",
+      "points": {
+        "1": "Các thẻ ở trên đếm hồ sơ, phiên đang mở, proxy và nhóm của bạn.",
+        "2": "Phiên đang chạy liệt kê các hồ sơ đang mở. Bạn có thể đóng chúng từ đó.",
+        "3": "Liên kết nhanh đưa bạn đến những trang bạn dùng nhiều nhất."
+      }
+    },
+    "profiles": {
+      "what": "Hồ sơ là một trình duyệt riêng, có cookie, đăng nhập và thông tin thiết bị riêng. Đây là trang chính của SoftGlaze.",
+      "when": "Tạo một hồ sơ cho mỗi tài khoản bạn muốn tách khỏi các tài khoản khác.",
+      "points": {
+        "1": "Hồ sơ mới tạo một hồ sơ. Chỉ cần tên, phần còn lại được điền sẵn.",
+        "2": "Mỗi dòng là một hồ sơ. Nhấn nút của nó để mở hoặc đóng trình duyệt đó.",
+        "3": "Lọc theo nhóm, thẻ, proxy hoặc trạng thái, hoặc tìm theo tên.",
+        "4": "Tạo nhiều hồ sơ cùng lúc, nhập và xuất danh sách, hoặc chuyển giữa các hồ sơ đang mở.",
+        "5": "Các con số cho biết tất cả hồ sơ, bao nhiêu đang mở và bao nhiêu dùng proxy."
+      }
+    },
+    "groups": {
+      "what": "Xếp hồ sơ vào nhóm và gắn thẻ.",
+      "when": "Dùng nhóm khi danh sách dài, ví dụ mỗi khách hàng một nhóm.",
+      "points": {
+        "1": "Tạo, đổi tên và xóa nhóm ở bên trái.",
+        "2": "Một hồ sơ nằm trong một nhóm. Hồ sơ có thể có bao nhiêu thẻ tùy bạn."
+      }
+    },
+    "proxyProviders": {
+      "what": "Kết nối công ty bán proxy cho bạn, và SoftGlaze lấy proxy của bạn từ đó.",
+      "when": "Dùng khi bạn đã có tài khoản ở một công ty proxy.",
+      "points": {
+        "1": "Chọn nhà cung cấp và nhập khóa hoặc đăng nhập của họ.",
+        "2": "Các proxy lấy được sẽ hiện trong Kho proxy."
+      }
+    },
+    "proxies": {
+      "what": "Danh sách proxy của riêng bạn. Proxy cho hồ sơ một địa chỉ internet khác.",
+      "when": "Thêm proxy ở đây một lần, rồi chọn một proxy trong mỗi hồ sơ.",
+      "points": {
+        "1": "Thêm một proxy, hoặc dán nhiều proxy bằng Thêm hàng loạt.",
+        "2": "Kiểm tra để biết proxy nào chạy được và ở nước nào.",
+        "3": "Không có proxy, hồ sơ dùng địa chỉ internet bình thường của bạn."
+      }
+    },
+    "freeProxies": {
+      "what": "Tìm proxy công cộng miễn phí trên internet và thử giúp bạn.",
+      "when": "Tốt để thử nhanh. Không dành cho tài khoản thật.",
+      "points": {
+        "1": "Đừng bao giờ đăng nhập, nhập mật khẩu hay thanh toán qua proxy miễn phí. Người lạ vận hành chúng.",
+        "2": "Chúng chậm và thường ngừng chạy sau vài giờ.",
+        "3": "Chúng được để riêng với danh sách proxy của bạn."
+      }
+    },
+    "browsers": {
+      "what": "Tải các phiên bản Chromium và Firefox mà hồ sơ của bạn dùng để mở.",
+      "when": "Vào đây khi hồ sơ cần phiên bản khác, hoặc khi không tìm thấy trình duyệt trên máy.",
+      "points": {
+        "1": "Nhấn Tải xuống bên cạnh một phiên bản. Nó được cài vào SoftGlaze.",
+        "2": "Sau đó bạn chọn trình duyệt trong từng hồ sơ."
+      }
+    },
+    "extensions": {
+      "what": "Thêm tiện ích Chrome vào SoftGlaze để dùng trong hồ sơ.",
+      "when": "Dùng khi nhiều hồ sơ cần cùng một tiện ích.",
+      "points": {
+        "1": "Dán địa chỉ của một tiện ích từ Chrome Web Store.",
+        "2": "Tiện ích chỉ chạy trong hồ sơ Chromium có đánh dấu \"Tải tiện ích SoftGlaze\", từ lần mở tiếp theo."
+      }
+    },
+    "startLinks": {
+      "what": "Các liên kết hiện trên trang bắt đầu của mọi hồ sơ.",
+      "when": "Thêm những trang web bạn mở mỗi ngày.",
+      "points": {
+        "1": "Thêm một liên kết, hoặc dán nhiều liên kết bằng Thêm hàng loạt.",
+        "2": "Liên kết mở qua proxy của hồ sơ đó."
+      }
+    },
+    "tools": {
+      "what": "Những công cụ nhỏ cho công việc quanh hồ sơ của bạn.",
+      "when": "Dùng khi danh sách sai định dạng, hoặc khi bạn muốn kiểm tra một hồ sơ.",
+      "points": {
+        "1": "Kiểm tra hồ sơ này cho biết trang web thấy gì và điều gì không khớp với nước của proxy.",
+        "2": "Các bộ chuyển đổi đưa danh sách proxy và cookie về định dạng bạn cần.",
+        "3": "Bạn cũng có thể khớp múi giờ, tạo tên người dùng và chuẩn bị tệp nhập."
+      }
+    },
+    "batchImport": {
+      "what": "Tạo nhiều hồ sơ trong một lần.",
+      "when": "Dùng khi bạn cần nhiều hơn vài hồ sơ.",
+      "points": {
+        "1": "Nhập từ tệp đọc danh sách Excel hoặc CSV và chỉ ra lỗi trước khi lưu.",
+        "2": "Tạo nhanh tạo hồ sơ đánh số mà không cần tệp. Gói của bạn quyết định số lượng."
+      }
+    },
+    "automation": {
+      "what": "Để SoftGlaze lặp lại thao tác nhấp và gõ giúp bạn. Danh sách bước đã lưu gọi là macro.",
+      "when": "Dùng cho việc bạn làm đi làm lại theo cùng một cách.",
+      "points": {
+        "1": "Ghi lại việc bạn làm trong hồ sơ, hoặc tự tạo các bước.",
+        "2": "Chạy macro bằng tay hoặc theo hẹn giờ.",
+        "3": "Chạy song song hoạt động trong nhiều hồ sơ: 1 với Free, tối đa 3 với Pro và tối đa 10 với Enterprise.",
+        "4": "Làm nóng cookie ghé thăm các trang web trong hồ sơ để hồ sơ có chút lịch sử."
+      }
+    },
+    "ai": {
+      "what": "Để ứng dụng AI như Claude, Cursor hoặc ChatGPT làm việc với hồ sơ của bạn.",
+      "when": "Dùng khi bạn muốn yêu cầu bằng lời của mình thay vì nhấp chuột.",
+      "points": {
+        "1": "Có ba bước: bật máy chủ AI, tạo token, kết nối ứng dụng AI của bạn.",
+        "2": "Bạn quyết định bao lâu một thay đổi cần bạn duyệt.",
+        "3": "Mọi thứ được ghi lại trong Hoạt động, và bạn có thể dừng toàn bộ AI bất cứ lúc nào."
+      }
+    },
+    "dataVault": {
+      "what": "Danh sách tên, địa chỉ và thông tin khác mà SoftGlaze có thể điền vào biểu mẫu.",
+      "when": "Dùng khi bạn hay điền cùng một loại biểu mẫu.",
+      "points": {
+        "1": "Thêm thông tin bằng tay hoặc nhập tệp Excel hay CSV.",
+        "2": "Mỗi mục nhớ các trang web nó đã được dùng."
+      }
+    },
+    "social": {
+      "what": "Lên lịch video và đăng lên Instagram, TikTok, YouTube, Trang Facebook, X và LinkedIn.",
+      "when": "Dùng khi bạn đăng cho nhiều tài khoản hoặc nhiều người.",
+      "points": {
+        "1": "Kết nối mỗi tài khoản một lần. Trang cho phép mở trong hồ sơ của người đó.",
+        "2": "Lên lịch bài đăng theo ngày giờ, và xem chúng trong Hàng đợi và Bài đăng.",
+        "3": "TikTok chỉ cho đăng bài riêng tư cho đến khi duyệt SoftGlaze."
+      }
+    },
+    "addons": {
+      "what": "Phần thêm bạn mua ngoài gói. Hiện nay đó là các nền tảng của Social Publisher.",
+      "when": "Vào đây để mua hoặc gia hạn tiện ích bổ sung.",
+      "points": {
+        "1": "Chỉ mua nền tảng bạn dùng, hoặc mua cả sáu với giá rẻ hơn.",
+        "2": "Mua lại cùng tiện ích sẽ cộng thời gian sau ngày hết hạn hiện tại."
+      }
+    },
+    "team": {
+      "what": "Trò chuyện với nhóm ngay trong SoftGlaze, bên cạnh các hồ sơ đang làm.",
+      "when": "Dùng khi có hơn một người làm việc trong không gian của bạn.",
+      "points": {
+        "1": "Viết trong kênh, gửi tin nhắn riêng và chia sẻ công việc.",
+        "2": "Để lại ghi chú cho người tiếp theo khi bạn nghỉ.",
+        "3": "Tin nhắn được thấy khi người kia đăng nhập trên máy tính này."
+      }
+    },
+    "members": {
+      "what": "Thêm những người làm việc cùng bạn và quyết định mỗi người được làm gì.",
+      "when": "Dùng khi người khác cần làm việc với một số hồ sơ của bạn.",
+      "points": {
+        "1": "Bốn vai trò: Chủ sở hữu, Quản trị, Quản lý và Nhân viên. Vai trò Nhân viên chỉ dùng những hồ sơ bạn giao.",
+        "2": "Với mỗi người, bạn có thể bật hoặc tắt trang và thao tác.",
+        "3": "Free dành cho 1 người. Pro có 3 thành viên và Enterprise có 25, tính cả bạn."
+      }
+    },
+    "billing": {
+      "what": "Gói, giá và biên lai của bạn.",
+      "when": "Vào đây để xem gói, nâng cấp hoặc nhập mã mua hàng.",
+      "points": {
+        "1": "So sánh Free, Pro và Enterprise cạnh nhau.",
+        "2": "Biên lai của bạn nằm trên cùng trang."
+      }
+    },
+    "settings": {
+      "what": "Mọi thứ giống nhau cho tất cả hồ sơ, cùng với an toàn và sao lưu.",
+      "when": "Hầu hết mọi người có thể bắt đầu mà không cần đổi gì ở đây.",
+      "points": {
+        "1": "Chọn ngôn ngữ và cách trình duyệt mở.",
+        "2": "Bảo vệ dữ liệu: quy tắc đăng nhập, mã hóa cơ sở dữ liệu, sao lưu và khôi phục.",
+        "3": "Chỉ cần cài đặt email nếu SoftGlaze phải gửi email từ địa chỉ của bạn."
+      }
+    },
+    "trash": {
+      "what": "Các hồ sơ đã xóa chờ ở đây.",
+      "when": "Vào đây khi bạn lỡ xóa một hồ sơ.",
+      "points": {
+        "1": "Khôi phục đưa hồ sơ trở lại nguyên vẹn.",
+        "2": "Xóa vĩnh viễn cũng xóa cookie và đăng nhập khỏi máy tính này. Không thể hoàn tác."
+      }
+    }
+  },
+  "steps": {
+    "title": "Mở hồ sơ đầu tiên của bạn",
+    "body": "Việc này không cần proxy và không cần cài đặt email.",
+    "done": "Xong",
+    "hide": "Ẩn",
+    "finish": "Hoàn tất",
+    "tour": "Xem phần còn lại của SoftGlaze",
+    "make": {
+      "title": "Tạo một hồ sơ",
+      "body": "Đặt tên và lưu. Phần còn lại được điền sẵn.",
+      "ok": "\"{{name}}\" đã sẵn sàng."
+    },
+    "open": {
+      "title": "Mở hồ sơ",
+      "body": "Một cửa sổ trình duyệt mới mở ra. Nó không biết gì về trình duyệt thường của bạn.",
+      "ok": "Bạn đã mở hồ sơ đầu tiên.",
+      "button": "Mở \"{{name}}\""
+    },
+    "second": {
+      "title": "Tạo hồ sơ thứ hai",
+      "body": "Dùng cho tài khoản khác trên cùng trang web. Hai hồ sơ không bao giờ dùng chung đăng nhập.",
+      "ok": "Hồ sơ thứ hai đã sẵn sàng.",
+      "button": "Tạo hồ sơ thứ hai"
+    }
+  }
+}

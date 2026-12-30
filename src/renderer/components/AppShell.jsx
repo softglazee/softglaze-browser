@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard,
-  Trash2, Settings, Users, ChevronsUpDown, Sun, Moon,
-  ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2,
-  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare } from 'lucide-react';
+  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard, Trash2, Settings, Users, ChevronsUpDown, Sun, Moon, ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2, CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare, BookOpen
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { renderFooterNodes, footerTextFor } from '@/lib/footerText.jsx';
 import { getStoredTheme, setTheme as applyThemeChoice } from '@/lib/theme.js';
 import ResilienceToasts from '@/components/ResilienceToasts.jsx';
 import CommandPalette from '@/components/CommandPalette.jsx';
-import OnboardingWizard from '@/components/OnboardingWizard.jsx';
+import GuideHost from '@/components/guide/GuideHost.jsx';
+import { openGuide } from '@/lib/guide.mjs';
 import UserMenuPopover from '@/components/UserMenuPopover.jsx';
 import { PROVIDERS } from '@/components/ProxyProviders.jsx';
 import { LicenseNoticeBanner, LicenseTrialChip } from '@/components/LicenseNotice.jsx';
@@ -22,7 +21,7 @@ import AiApprovalDialog from '@/components/ai/AiApprovalDialog.jsx';
 import { PlanLimitPrompt, FreeWelcomeDialog, ChooseOpenableDialog } from '@/components/FreePlan.jsx';
 import { useAiApprovals } from '@/components/ai/AiApprovalsProvider.jsx';
 import { canManageAi } from '@/lib/aiCore.mjs';
-import { canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
+import { can, canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
 import { useTeamSummary } from '@/lib/useTeam.js';
 import { HandoffCompose, HandoffInbound } from '@/components/team/HandoffDialog.jsx';
 
@@ -395,6 +394,10 @@ export default function AppShell({ children }) {
           <div className="border-t border-sidebar-border pt-2.5 space-y-0.5 relative" ref={ref}>
             <LicenseTrialChip notice={licenseNotice} collapsed={collapsed} onOpen={() => navigate('/billing')} />
             <ThemeToggle collapsed={collapsed} />
+            <button type="button" onClick={() => openGuide('home')} title={collapsed ? t('guide:menu') : undefined} aria-label={collapsed ? t('guide:menu') : undefined}
+              className="w-full flex items-center gap-3 px-3 py-2.5 [@media(max-height:1120px)]:py-2 rounded-lg border border-transparent text-[13px] font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors">
+              <BookOpen className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />{!collapsed && t('guide:menu')}
+            </button>
             {canSee('billing') && <NavItem path="/billing" label={t('nav.billing')} icon={CreditCard} collapsed={collapsed} />}
             {canSee('settings') && <NavItem path="/settings" label={t('nav.settings')} icon={Settings} collapsed={collapsed} />}
 
@@ -462,7 +465,7 @@ export default function AppShell({ children }) {
       {freeWelcome && <FreeWelcomeDialog usage={freeWelcome} onDone={() => setFreeWelcome(null)} />}
       {chooseOpen && <ChooseOpenableDialog onClose={() => setChooseOpen(false)} />}
       <CommandPalette />
-      <OnboardingWizard />
+      <GuideHost who={{ plan: Boolean(license && (license.isPaid || license.isExempt || license.isTrial)) }} canSteps={canSee('profiles') && can(me, 'profiles.create')} />
     </div>
   );
 }
