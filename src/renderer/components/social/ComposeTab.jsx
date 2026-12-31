@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, CalendarClock, FileVideo, ImageIcon, Loader2, Save, Send, X as XIcon } from 'lucide-react';
+import { AlertTriangle, CalendarClock, FileVideo, FolderOpen, ImageIcon, Loader2, Save, Send, X as XIcon } from 'lucide-react';
 import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { PLATFORM_ORDER, formToPayload, newFormState, postToForm, previewText, xWeightedLength } from '@/lib/socialPosts.mjs';
 import TagPicker from './TagPicker.jsx';
-import PlanImport from './PlanImport.jsx';
+import PlatformBadge from './PlatformBadge.jsx';
+import { splitByPerson } from '@/lib/socialDash.mjs';
 import { areaCls, dangerStyle, fieldCls, hintCls, issueText, labelCls, primaryBtn, secondaryBtn } from './ui.js';
 
 // The current minute as a datetime-local value: the picker then greys out times that are already past.
@@ -168,7 +169,8 @@ function VideoPreview({ url, frameMs, onFrame, onDuration = () => {}, mode, t })
   );
 }
 
-export default function ComposeTab({ accounts, profiles, editing, onDone, onClearEditing }) {
+export default function ComposeTab({ accounts, profiles, editing, startDay, onDone, onLibrary, onClearEditing }) {
+  const td = useTranslation('socialDash').t;
   const { t } = useTranslation('socialPosts');
   const [meta, setMeta] = useState(null);
   const [form, setForm] = useState(newFormState());
@@ -176,7 +178,7 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [section, setSection] = useState('single');
+  const [person, setPerson] = useState(''); // whose accounts are listed ('' = everyone)
   const [videoDuration, setVideoDuration] = useState(0);
   const timer = useRef(null);
   const seq = useRef(0);
@@ -188,34 +190,50 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
     const ids = new Set(accounts.filter((a) => a.profileId != null).map((a) => a.profileId));
     return profiles.filter((p) => ids.has(p.id));
   }, [accounts, profiles]);
-  const personAccounts = useMemo(() => accounts
-    .filter((a) => String(a.profileId) === String(form.profileId))
-    .sort((a, b) => PLATFORM_ORDER.indexOf(a.platform) - PLATFORM_ORDER.indexOf(b.platform)), [accounts, form.profileId]);
+  const titleOf = useMemo(() => new Map(profiles.map((p) => [p.id, p.title])), [profiles]);
+  // An edited post stays with its person; a new one can go to accounts of several people (one copy per person).
+  const listed = useMemo(() => accounts
+    .filter((a) => a.profileId != null && (editing ? a.profileId === editing.profileId : (!person || String(a.profileId) === person || (form.platforms[a.id] || {}).on)))
+    .sort((a, b) => String(titleOf.get(a.profileId) || '').localeCompare(String(titleOf.get(b.profileId) || '')) || PLATFORM_ORDER.indexOf(a.platform) - PLATFORM_ORDER.indexOf(b.platform)), [accounts, editing, person, titleOf, form.platforms]);
+  const groups = useMemo(() => splitByPerson(form.platforms, accountsById), [form.platforms, accountsById]);
+  const payloads = useCallback((f) => splitByPerson(f.platforms, accountsById).map((g) => formToPayload({ ...f, profileId: g.profileId, platforms: g.platforms })), [accountsById]);
 
   // Editing a post from the queue.
   useEffect(() => {
     if (!editing) return;
     const f = postToForm(editing, accountsById);
-    setForm(f); setSection('single'); setNotice(''); setError('');
+    setForm(f); setNotice(''); setError('');
     if (f.videoPath) softglazeApi.social.mediaUrl({ path: f.videoPath }).then((r) => r && r.url && setForm((c) => ({ ...c, videoUrl: r.url }))).catch(() => {});
     if (f.coverPath) softglazeApi.social.mediaUrl({ path: f.coverPath }).then((r) => r && r.url && setForm((c) => ({ ...c, coverUrl: r.url }))).catch(() => {});
   }, [editing, accountsById]);
 
-  // A person with exactly one profile choice starts selected.
-  useEffect(() => { if (!form.profileId && people.length === 1 && !editing) setForm((f) => ({ ...f, profileId: String(people[0].id) })); }, [people, form.profileId, editing]);
+  // Started from a day in the Calendar or on Home: that day at 18:00, or within the hour when that has passed today.
+  useEffect(() => {
+    if (startDay && startDay.video && !editing) {
+      const { path, name } = startDay.video;
+      setForm((f) => ({ ...f, videoPath: path, videoName: name, videoUrl: '', coverFrameMs: 0, title: f.title || name }));
+      softglazeApi.social.mediaUrl({ path }).then((r) => r && r.url && setForm((f) => (f.videoPath === path ? { ...f, videoUrl: r.url } : f))).catch(() => {});
+    }
+    if (startDay && startDay.person && !editing) setPerson(String(startDay.person));
+    if (!startDay || !startDay.day || editing) return;
+    const six = `${startDay.day}T18:00`; const soon = new Date(Date.now() + 60 * 60000);
+    const when = new Date(six) > new Date() ? six : new Date(soon.getTime() - soon.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    setForm((f) => ({ ...f, mode: 'schedule', when }));
+  }, [startDay, editing]);
 
   // Live validation (debounced). Only the latest answer counts.
-  const hasInput = Boolean(form.videoPath || form.title || form.caption || Object.values(form.platforms).some((p) => p && p.on));
+  const hasInput = groups.length > 0;
+  const mergeIssues = (list) => { const seen = new Set(); return list.flat().filter((i) => { const k = `${i.platform}|${i.code}|${JSON.stringify(i.params || {})}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
   useEffect(() => {
     if (!hasInput) { setIssues([]); return undefined; }
     clearTimeout(timer.current);
     const mine = ++seq.current;
     timer.current = setTimeout(() => {
-      softglazeApi.social.validatePost(formToPayload({ ...form, mode: form.mode === 'now' ? 'now' : form.when ? 'schedule' : 'draft' }))
-        .then((r) => { if (mine === seq.current) setIssues(r.issues || []); }).catch(() => {});
+      Promise.all(payloads({ ...form, mode: form.mode === 'now' ? 'now' : form.when ? 'schedule' : 'draft' }).map((p) => softglazeApi.social.validatePost(p)))
+        .then((rs) => { if (mine === seq.current) setIssues(mergeIssues(rs.map((r) => r.issues || []))); }).catch(() => {});
     }, 350);
     return () => clearTimeout(timer.current);
-  }, [form, hasInput]);
+  }, [form, hasInput, payloads]);
 
   const set = useCallback((patch) => setForm((f) => ({ ...f, ...patch })), []);
   const setPlatform = (id, value) => setForm((f) => ({ ...f, platforms: { ...f.platforms, [id]: value } }));
@@ -234,11 +252,28 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
   async function submit(mode) {
     setBusy(true); setError(''); setNotice('');
     try {
-      const payload = formToPayload({ ...form, mode });
-      const r = editing ? await softglazeApi.social.updatePost({ id: editing.id, ...payload }) : await softglazeApi.social.createPost(payload);
-      if (!r.ok) { setIssues(r.issues || []); setError(t('compose.fixFirst')); return; }
+      const list = payloads({ ...form, mode });
+      let r = null;
+      if (editing) {
+        r = await softglazeApi.social.updatePost({ id: editing.id, ...list[0] });
+        if (!r.ok) { setIssues(r.issues || []); setError(t('compose.fixFirst')); return; }
+      } else {
+        // Everyone's copy is checked before the first one is saved.
+        const checks = (await Promise.all(list.map((p) => softglazeApi.social.validatePost(p)))).map((c) => c.issues || []);
+        if (checks.some((c) => c.length)) { setIssues(mergeIssues(checks)); setError(t('compose.fixFirst')); return; }
+        const saved = []; const bad = [];
+        for (const p of list) { r = await softglazeApi.social.createPost(p); if (r.ok) saved.push(p); else bad.push(r.issues || []); }
+        if (bad.length) {
+          // What was saved is switched off, so trying again does not post it twice.
+          const done = new Set(saved.flatMap((p) => p.targets.map((x) => String(x.socialAccountId))));
+          setForm((f) => ({ ...f, platforms: Object.fromEntries(Object.entries(f.platforms).map(([id, v]) => [id, done.has(id) ? { ...v, on: false } : v])) }));
+          setIssues(mergeIssues(bad)); setError(saved.length ? td('compose.partly', { n: saved.length, total: list.length }) : t('compose.fixFirst'));
+          if (saved.length && onDone) onDone();
+          return;
+        }
+      }
       setNotice(mode === 'draft' ? t('compose.savedDraft') : mode === 'now' ? t('compose.postingNow') : t('compose.scheduled'));
-      setForm({ ...newFormState(), profileId: form.profileId });
+      setForm(newFormState());
       setIssues([]);
       if (editing && onClearEditing) onClearEditing();
       if (onDone) onDone(r.post);
@@ -249,22 +284,15 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
   // TikTok: promotion switched on but neither "your brand" nor "branded content" chosen -> the post button stays off.
   const tiktokChoiceMissing = Object.entries(form.platforms).some(([id, p]) => p && p.on && (accountsById.get(Number(id)) || {}).platform === 'tiktok'
     && p.options && p.options.commercialContent === true && p.options.yourBrand !== true && p.options.brandedContent !== true);
-  const canQueue = Object.values(form.platforms).some((p) => p && p.on) && form.videoPath && form.profileId && !tiktokChoiceMissing;
+  const canQueue = groups.length > 0 && form.videoPath && !tiktokChoiceMissing;
+  const previews = listed.filter((a) => (form.platforms[a.id] || {}).on);
   const general = issues.filter((i) => !i.platform);
   const byPlatform = (p) => issues.filter((i) => i.platform === p);
   const xUsed = xWeightedLength(previewText(form, 'x'));
 
   return (
     <div className="space-y-6">
-      <div role="tablist" aria-label={t('compose.modeLabel')} className="inline-flex rounded-lg border border-border p-0.5 bg-card">
-        {['single', 'plan'].map((s) => (
-          <button key={s} type="button" role="tab" aria-selected={section === s} onClick={() => setSection(s)}
-            className={`min-h-9 px-3 rounded-md text-[13px] font-semibold ${section === s ? 'bg-primary text-white' : 'text-muted-foreground hover:text-foreground'}`}>{t(`compose.mode.${s}`)}</button>
-        ))}
-      </div>
-
-      {section === 'plan' ? <PlanImport onDone={onDone} /> : (
-        <form className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] items-start" onSubmit={(e) => { e.preventDefault(); submit(form.mode === 'now' ? 'now' : 'schedule'); }} noValidate>
+        <form className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] items-start" onSubmit={(e) => { e.preventDefault(); submit(form.mode === 'now' ? 'now' : 'schedule'); }} noValidate>
           <div className="space-y-6 min-w-0">
             {editing && (
               <p role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2.5 text-[13px] text-foreground">
@@ -274,46 +302,39 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
             )}
 
             <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4" aria-labelledby="c-person">
-              <h3 id="c-person" className="text-[15px] font-semibold text-foreground">{t('compose.person.title')}</h3>
-              {people.length === 0 ? <p className={hintCls}>{t('compose.person.none')}</p> : (
-                <>
-                  <div className="sm:max-w-xs">
-                    <label className={labelCls} htmlFor="c-person-sel">{t('compose.person.label')}</label>
-                    <select id="c-person-sel" className={fieldCls} value={form.profileId} onChange={(e) => set({ profileId: e.target.value, platforms: {} })}>
-                      <option value="">{t('compose.person.choose')}</option>
-                      {people.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
-                    </select>
-                  </div>
-                  {form.profileId && (
-                    <fieldset>
-                      <legend className={labelCls}>{t('compose.person.platforms')}</legend>
-                      <ul className="flex flex-wrap gap-2">
-                        {personAccounts.map((a) => {
-                          const usable = a.status === 'connected' && meta.postable.includes(a.platform);
-                          const on = Boolean((form.platforms[a.id] || {}).on);
-                          return (
-                            <li key={a.id}>
-                              <label className={`inline-flex items-center gap-2 min-h-10 px-3 rounded-lg border text-[13px] ${on ? 'border-primary bg-primary/5' : 'border-border'} ${usable ? 'cursor-pointer' : 'opacity-60'}`}>
-                                <input type="checkbox" className="h-4 w-4 accent-[var(--primary)]" disabled={!usable} checked={on} onChange={(e) => togglePlatform(a, e.target.checked)} />
-                                <PlatformIcon platform={a.platform} className="w-4 h-4 text-muted-foreground" />
-                                <span className="[overflow-wrap:anywhere]">{PLATFORM_NAMES[a.platform]} <span className="text-muted-foreground">{a.handle || ''}</span></span>
-                                {!usable && <span className={hintCls}>{a.status !== 'connected' ? t('compose.person.reconnect') : t('compose.person.soon')}</span>}
-                              </label>
-                            </li>
-                          );
-                        })}
-                        {personAccounts.length === 0 && <li className={hintCls}>{t('compose.person.noAccounts')}</li>}
-                      </ul>
-                    </fieldset>
-                  )}
-                </>
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h3 id="c-person" className="text-[15px] font-semibold text-foreground">{td('compose.where')}</h3>
+                {people.length > 1 && !editing && (
+                  <label className="flex items-center gap-2 text-[12.5px] text-muted-foreground w-full sm:w-auto"><span className="shrink-0">{td('compose.show')}</span>
+                    <select className={`${fieldCls} sm:w-52`} value={person} onChange={(e) => setPerson(e.target.value)}><option value="">{td('compose.everyone')}</option>{people.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
+                )}
+              </div>
+              {listed.length === 0 ? <p className={hintCls}>{td('compose.none')}</p> : (
+                <ul className="flex flex-wrap gap-2 max-h-72 overflow-y-auto">
+                  {listed.map((a) => {
+                    const usable = a.status === 'connected' && meta.postable.includes(a.platform);
+                    const on = Boolean((form.platforms[a.id] || {}).on);
+                    return (
+                      <li key={a.id} className="max-w-full min-w-0">
+                        <label className={`flex items-center gap-2.5 max-w-full min-h-12 px-3 py-1.5 rounded-lg border text-[13px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary ${on ? 'border-primary bg-primary/10' : 'border-border hover:bg-secondary/50'} ${usable ? 'cursor-pointer' : 'opacity-60'}`}>
+                          <input type="checkbox" className="h-4 w-4 shrink-0 accent-[var(--primary)]" disabled={!usable} checked={on} onChange={(e) => togglePlatform(a, e.target.checked)} />
+                          <PlatformBadge platform={a.platform} />
+                          <span className="min-w-0"><span className="block truncate font-semibold text-foreground">{a.handle || a.displayName || PLATFORM_NAMES[a.platform]}</span>
+                            <span className="block truncate text-[12px] text-muted-foreground">{!usable ? (a.status !== 'connected' ? t('compose.person.reconnect') : t('compose.person.soon')) : people.length > 1 ? titleOf.get(a.profileId) : PLATFORM_NAMES[a.platform]}</span></span>
+                        </label>
+                      </li>
+                    );
+                  })}
+                </ul>
               )}
+              {groups.length > 1 && <p className={hintCls}>{td('compose.several')}</p>}
             </section>
 
             <section className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4" aria-labelledby="c-video">
               <h3 id="c-video" className="text-[15px] font-semibold text-foreground">{t('compose.video.title')}</h3>
               <div className="flex flex-wrap items-center gap-3">
                 <button type="button" className={secondaryBtn} onClick={() => pick('video')}><FileVideo className="w-4 h-4" aria-hidden="true" />{form.videoPath ? t('compose.video.change') : t('compose.video.choose')}</button>
+                {onLibrary && <button type="button" className={secondaryBtn} onClick={onLibrary}><FolderOpen className="w-4 h-4" aria-hidden="true" />{td('lib.choose')}</button>}
                 <span className="text-[13px] text-foreground [overflow-wrap:anywhere] min-w-0">{form.videoName || <span className={hintCls}>{t('compose.video.none')}</span>}</span>
               </div>
               <VideoPreview url={form.videoUrl} frameMs={form.coverFrameMs} onFrame={(ms) => set({ coverFrameMs: ms })} onDuration={setVideoDuration} mode={form.coverMode} t={t} />
@@ -365,7 +386,8 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
             })}
           </div>
 
-          <aside className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4 lg:sticky lg:top-4" aria-labelledby="c-when">
+          <div className="space-y-6 min-w-0 lg:sticky lg:top-4">
+          <aside className="rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4" aria-labelledby="c-when">
             <h3 id="c-when" className="text-[15px] font-semibold text-foreground inline-flex items-center gap-2"><CalendarClock className="w-4 h-4 text-primary" aria-hidden="true" />{t('compose.when.title')}</h3>
             <fieldset className="space-y-2">
               <legend className="sr-only">{t('compose.when.title')}</legend>
@@ -389,12 +411,26 @@ export default function ComposeTab({ accounts, profiles, editing, onDone, onClea
             {notice && <p role="status" className="text-[12.5px] text-foreground">{notice}</p>}
             <div className="flex flex-col gap-2">
               <button type="submit" className={primaryBtn} disabled={busy || !canQueue} title={tiktokChoiceMissing ? t('compose.tiktok.chooseCommercial') : undefined}>{busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}{form.mode === 'now' ? t('compose.postNow') : t('compose.schedule')}</button>
-              <button type="button" className={secondaryBtn} disabled={busy || !form.videoPath || !form.profileId} onClick={() => submit('draft')}><Save className="w-4 h-4" aria-hidden="true" />{t('compose.saveDraft')}</button>
+              <button type="button" className={secondaryBtn} disabled={busy || !form.videoPath || groups.length === 0} onClick={() => submit('draft')}><Save className="w-4 h-4" aria-hidden="true" />{t('compose.saveDraft')}</button>
             </div>
             <p className={hintCls}>{t('compose.pcOn')}</p>
           </aside>
+          <section className="rounded-xl border border-border bg-card p-4 sm:p-5" aria-labelledby="c-prev">
+            <h3 id="c-prev" className="text-[15px] font-semibold text-foreground">{td('compose.preview')}</h3>
+            {previews.length === 0 || !form.videoUrl ? <p className={`${hintCls} mt-2`}>{td('compose.previewEmpty')}</p> : (
+              <ul className="mt-3 space-y-4">
+                {previews.filter((a, i) => previews.findIndex((b) => b.platform === a.platform) === i).map((a) => (
+                  <li key={a.id} className="rounded-xl border border-border overflow-hidden mx-auto max-w-64">
+                    <p className="flex items-center gap-2 px-3 py-2 text-[13px] font-semibold text-foreground"><PlatformBadge platform={a.platform} /><span className="truncate">{a.handle || a.displayName}</span></p>
+                    {form.coverMode === 'image' && form.coverUrl ? <img src={form.coverUrl} alt="" className="w-full aspect-[9/14] object-cover bg-black" /> : <video key={form.videoUrl} src={`${form.videoUrl}#t=${Math.max(0.1, (form.coverFrameMs || 0) / 1000)}`} muted playsInline preload="metadata" className="w-full aspect-[9/14] object-cover bg-black" aria-hidden="true" />}
+                    <p className="px-3 py-2 text-[12.5px] text-foreground whitespace-pre-line [overflow-wrap:anywhere] line-clamp-5">{previewText(form, a.platform, form.platforms[a.id] || {})}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+          </div>
         </form>
-      )}
     </div>
   );
 }

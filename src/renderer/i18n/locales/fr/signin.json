@@ -88,7 +88,8 @@
     "signInWorkspace": "Cet espace de travail s'ouvre avec votre connexion. Ajoutez un mot de passe ci-dessus si vous voulez aussi vous connecter sans internet.",
     "linked": "Connecté. Vos méthodes de connexion sont ci-dessous.",
     "loading": "Chargement des méthodes de connexion...",
-    "notAvailable": "La connexion en un clic nécessite le serveur de licences SoftGlaze, que ce build n'utilise pas."
+    "notAvailable": "La connexion en un clic nécessite le serveur de licences SoftGlaze, que ce build n'utilise pas.",
+    "signOutSocial": "Si Social Publisher a été acheté avec ce compte, il s'arrête sur ce PC après la déconnexion."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Connectez-vous à internet pour vous connecter.",

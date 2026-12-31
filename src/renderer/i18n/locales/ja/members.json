@@ -27,6 +27,7 @@
   "actionCategories": {
     "Profiles": "プロファイル",
     "Proxies": "プロキシ",
+    "Social Publisher": "Social Publisher",
     "Automation": "自動化",
     "Workspace": "ワークスペース",
     "Team": "チーム",
@@ -42,6 +43,8 @@
     "profiles_purge": "プロファイルを完全に消去",
     "proxies_manage": "プロキシの追加 / 編集 / 削除",
     "proxies_reveal": "プロキシの認証情報を表示",
+    "social_connect": "ソーシャルアカウントを接続する",
+    "social_post": "ソーシャル投稿を作成、変更、削除する",
     "automation_run": "自動化 / マクロを実行",
     "extensions_manage": "チームの拡張機能を管理",
     "settings_manage": "ワークスペースの設定を変更",

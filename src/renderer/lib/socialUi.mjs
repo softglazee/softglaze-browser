@@ -10,13 +10,12 @@ export const PLATFORM_ORDER = ['instagram', 'tiktok', 'youtube', 'facebook', 'x'
 export function groupByProfile(accounts, profiles, extraIds = []) {
   const titles = new Map((Array.isArray(profiles) ? profiles : []).map((p) => [p.id, p.title]));
   const people = new Map();
-  const slot = (profileId) => {
-    if (!people.has(profileId)) people.set(profileId, { profileId, title: profileId == null ? '' : (titles.get(profileId) || `#${profileId}`), byPlatform: {}, count: 0 });
+  const slot = (profileId, known) => {
+    if (!people.has(profileId)) people.set(profileId, { profileId, title: profileId == null ? '' : (titles.get(profileId) || known || `#${profileId}`), byPlatform: {}, count: 0 });
     return people.get(profileId);
   };
   for (const a of Array.isArray(accounts) ? accounts : []) {
-    const person = slot(a.profileId == null ? null : a.profileId);
-    if (!person.title && a.profileTitle) person.title = a.profileTitle;
+    const person = slot(a.profileId == null ? null : a.profileId, a.profileTitle);
     (person.byPlatform[a.platform] ||= []).push(a);
     person.count += 1;
   }

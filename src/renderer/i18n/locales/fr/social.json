@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Accès propriétaire",
     "body": "Vous êtes le super administrateur. Social Publisher est inclus dans cette version sans limite de comptes, il n'y a rien à acheter."
+  },
+  "trial": {
+    "title": "Inclus dans votre essai gratuit jusqu’au {{date}}",
+    "body": "Vous pouvez publier sur {{platforms}}. Après cette date, rien n’est envoyé sauf si vous achetez Social Publisher.",
+    "buy": "Acheter Social Publisher"
+  },
+  "ended": {
+    "title": "Votre essai gratuit s’est terminé le {{date}}",
+    "off": "Social Publisher est désactivé. Vous ne pouvez plus connecter de compte ni créer de publication, et les publications prévues ne sont pas envoyées.",
+    "kept": "Rien n’a été supprimé. Vos comptes, brouillons et calendrier sont conservés et fonctionnent de nouveau après l’achat.",
+    "accounts": "Comptes connectés : {{n}}",
+    "drafts": "Brouillons : {{n}}",
+    "postsTitle": "Publications prévues",
+    "stopped": "Non envoyée : l’essai gratuit était terminé.",
+    "waiting": "Ne sera pas envoyée sauf si vous achetez avant cette heure.",
+    "untitled": "Publication sans titre",
+    "more": "Et {{n}} de plus."
   }
 }

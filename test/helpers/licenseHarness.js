@@ -156,6 +156,7 @@ function buildMain(opts = {}) {
     licensePolicy: require(path.join(ROOT, 'src', 'main', 'licensePolicy.js')),
     tierPolicy: require(path.join(ROOT, 'src', 'main', 'tierPolicy.js')),
     freePlan: require(path.join(ROOT, 'src', 'main', 'freePlan.js')),
+    addonAccount: require(path.join(ROOT, 'src', 'main', 'social', 'addonAccount.js')),
     listAllSessions: () => (opts.sessions || []).map((id) => ({ sessionId: String(id) })),
     licenseClient,
     secretStore: { seal: (s) => `sealed:${s}`, open: (s) => (String(s).startsWith('sealed:') ? String(s).slice(7) : '') },

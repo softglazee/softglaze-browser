@@ -371,6 +371,23 @@ test('scheduler: arms ONE timer for the exact time, then posts when it fires', a
   sched.stop();
 });
 
+test('scheduler: when the start cannot be saved nothing is sent, and the post is tried again instead of staying stuck', async () => {
+  const log = [];
+  const { clock, store, sched } = await schedulerRig({ publishers: { youtube: okPublisher(log) }, posts: [mkPost({ scheduledAt: new Date(T0 - 1000) })] });
+  const save = store.updateTarget;
+  store.updateTarget = async () => { throw new Error('database is busy'); };
+  await sched.start();
+  await settleAll();
+  assert.strictEqual(log.length, 0, 'nothing was sent');
+  assert.strictEqual(sched.runningCount(), 0, 'and it does not look busy');
+  store.updateTarget = save;
+  clock.advance(61 * 1000); // past the gap between two starts on one account
+  await sched.tick();
+  await settleAll();
+  assert.strictEqual(log.length, 1);
+  sched.stop();
+});
+
 test('scheduler: nothing runs while the add-on is off', async () => {
   const log = [];
   const { clock, store, sched } = await schedulerRig({ publishers: { youtube: okPublisher(log) }, active: false, posts: [mkPost({ scheduledAt: new Date(T0 - 1000) })] });

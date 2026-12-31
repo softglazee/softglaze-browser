@@ -41,6 +41,9 @@ const ACTION_CATALOG = [
   { key: 'profiles.purge', label: 'Permanently purge profiles', category: 'Profiles', minRank: 4 },
   { key: 'proxies.manage', label: 'Add / edit / delete proxies', category: 'Proxies', minRank: 1 },
   { key: 'proxies.reveal', label: 'Reveal raw proxy credentials', category: 'Proxies', minRank: 2 },
+  // Social Publisher. Both only reach the people (profiles) the member has access to (social/access.js).
+  { key: 'social.connect', label: 'Connect social accounts', category: 'Social Publisher', minRank: 1 },
+  { key: 'social.post', label: 'Create, change and delete social posts', category: 'Social Publisher', minRank: 1 },
   { key: 'automation.run', label: 'Run automation / macros', category: 'Automation', minRank: 1 },
   { key: 'extensions.manage', label: 'Manage team extensions', category: 'Workspace', minRank: 3 },
   // Workspace settings (the Settings page, start-page links) hold one value for every member, and most
@@ -226,6 +229,20 @@ function visibleMemberIds(members, viewer) {
   return ids;
 }
 
+// May `actor` put `target` in the team of `parent` (null = directly under the workspace)? A team belongs to a higher role,
+// both people must be ones the actor manages, and nobody can end up below themselves. -> null when allowed, else why not.
+function teamMoveDenial(members, actor, target, parent) {
+  if (!target || target.role === 'OWNER' || target.role === 'SUPER_ADMIN') return 'An Owner has no team above them.';
+  const all = !actor || actor.role === 'SUPER_ADMIN';
+  const visible = all ? null : visibleMemberIds(members, actor);
+  if (visible && (!visible.has(target.id) || target.id === actor.id)) return 'You can only manage members you created.';
+  if (!parent) return all ? null : 'Choose whose team this member belongs to.';
+  if (visible && !visible.has(parent.id)) return 'You can only use teams you manage.';
+  if (parent.id === target.id || descendantIds(members, target.id).has(parent.id)) return 'A member cannot be in their own team.';
+  if (rankOf(parent.role) <= rankOf(target.role)) return 'The team must belong to someone with a higher role.';
+  return null;
+}
+
 // Shared-profile ACL, DB-free for unit tests. Owner and assignee always get edit access;
 // a ProfileAccess grant to a visible member adds access at its level.
 const ACCESS_LEVEL_RANK = { use: 1, edit: 2 };
@@ -255,6 +272,7 @@ module.exports = {
   canCreateRole,
   childCapFor,
   visibleMemberIds,
+  teamMoveDenial,
   accessLevelRank,
   profileRowAccessible,
   SUPER_ADMIN,

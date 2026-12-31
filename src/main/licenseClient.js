@@ -216,7 +216,8 @@ const api = {
   checkout: ({ planKey, installId, account, provider }) => postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, planKey, installId, account, provider }),
   // license() resolving means this machine is accepted, so any machine_mismatch is cleared.
   // usage (1.0.27, optional): { aiActionsToday, profiles, running }, so the server can check the Free limits daily.
-  license: ({ installId, installSecret, usage }) => postJson('/v1/license', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), appVersion: appVersion(), channel: installChannel(), ...(usage ? { usage } : {}) })
+  // socialTrial (1.1.0): this app shows and ends the Social Publisher trial, so the server may put it in the trial lease.
+  license: ({ installId, installSecret, usage }) => postJson('/v1/license', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), appVersion: appVersion(), channel: installChannel(), ...(usage ? { usage } : {}), socialTrial: true })
     .then((r) => { clearLicenseIssue(); return r; }),
   // Self-service move to this PC: install secret + proof of purchase (redeemed code or
   // payment reference), at most 2 per licence per 30 days (server-enforced).
@@ -234,7 +235,7 @@ const api = {
   // -> { verified: true, customerId }; links this install to the verified customer.
   verifyCheck: ({ installId, installSecret, email, code }) => postJson('/v1/account/verify/check', { tenantId: tenantConfig().tenantId, installId, installSecret, email, code, ...refField() }).then(afterSignUp),
   // The trial ledger: one free trial per computer and per email. -> the signed trial lease, or 409 trial_used.
-  trialStart: ({ installId, installSecret, email }) => postJson('/v1/trial/start', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), email, appVersion: appVersion(), channel: installChannel() }),
+  trialStart: ({ installId, installSecret, email }) => postJson('/v1/trial/start', { tenantId: tenantConfig().tenantId, installId, installSecret, machineHash: machineHash(), email, appVersion: appVersion(), channel: installChannel(), socialTrial: true }),
   // -> { verified, email? }: does this install have a customer whose email the server verified? Asked on
   // every start (signupConfirm.js), so it gives up quickly when the server cannot be reached.
   accountStatus: ({ installId, installSecret }) => requestJson('POST', '/v1/account/status', { tenantId: tenantConfig().tenantId, installId, installSecret, appVersion: appVersion(), channel: installChannel() }, { timeoutMs: 6000 }),

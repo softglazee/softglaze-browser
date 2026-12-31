@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Owner access",
     "body": "You are the Super Admin. Social Publisher is included on this build with no account limit, so there is nothing to buy."
+  },
+  "trial": {
+    "title": "Included in your free trial until {{date}}",
+    "body": "You can post to {{platforms}}. After that date nothing is sent unless you buy Social Publisher.",
+    "buy": "Buy Social Publisher"
+  },
+  "ended": {
+    "title": "Your free trial ended on {{date}}",
+    "off": "Social Publisher is off. You cannot connect accounts or make new posts, and planned posts are not sent.",
+    "kept": "Nothing was deleted. Your accounts, drafts and calendar are kept and work again after you buy.",
+    "accounts": "Connected accounts: {{n}}",
+    "drafts": "Drafts: {{n}}",
+    "postsTitle": "Planned posts",
+    "stopped": "Not sent: the free trial had ended.",
+    "waiting": "Will not be sent unless you buy before this time.",
+    "untitled": "Post without a title",
+    "more": "And {{n}} more."
   }
 }

@@ -63,7 +63,7 @@ test('limits.social: locked without the add-on, on with it, exempt owner unlimit
   assert.deepStrictEqual(limitsForLicense({ type: 'paid', tier: 'pro', addons: [{ key: 'social', maxAccounts: null, exp }] }).social, { enabled: true, maxAccounts: null, platforms: ALL, expires: allExp(exp) });
   assert.deepStrictEqual(limitsForLicense({ type: 'source-owner', tier: 'enterprise', isExempt: true }).social, { enabled: true, maxAccounts: null, platforms: ALL, expires: {} });
   assert.deepStrictEqual(limitsForLicense({ type: 'free', addons: [{ key: 'social', maxAccounts: 5, exp }] }).social, off);
-  // The trial follows the same rule: the add-on is a purchase, not a trial perk.
+  // A trial has it only when the server signed the add-on into the trial lease (socialTrial.test.js).
   assert.strictEqual(limitsForLicense({ type: 'trial', tier: 'enterprise' }).social.enabled, false);
   assert.strictEqual(limitsForLicense({ type: 'trial', tier: 'enterprise', addons: [{ key: 'social', maxAccounts: 5, exp }] }).social.enabled, true);
   // an expired claim on a long-lived view does not unlock

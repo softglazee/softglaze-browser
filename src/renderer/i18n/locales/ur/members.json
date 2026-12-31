@@ -29,6 +29,7 @@
   "actionCategories": {
     "Profiles": "پروفائلز",
     "Proxies": "پراکسیز",
+    "Social Publisher": "Social Publisher",
     "Automation": "آٹومیشن",
     "Workspace": "ورک اسپیس",
     "Team": "ٹیم",
@@ -44,6 +45,8 @@
     "profiles_purge": "پروفائلز ہمیشہ کے لیے ختم کریں",
     "proxies_manage": "پراکسیز شامل / ایڈٹ / ڈیلیٹ کریں",
     "proxies_reveal": "پراکسی کی اصل لاگ ان تفصیلات دکھائیں",
+    "social_connect": "سوشل اکاؤنٹس جوڑنا",
+    "social_post": "سوشل پوسٹس بنانا، بدلنا اور حذف کرنا",
     "automation_run": "آٹومیشن / میکروز چلائیں",
     "extensions_manage": "ٹیم ایکسٹینشنز سنبھالیں",
     "settings_manage": "ورک اسپیس سیٹنگز تبدیل کریں",

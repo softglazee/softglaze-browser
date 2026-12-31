@@ -29,6 +29,7 @@
   "actionCategories": {
     "Profiles": "Hồ sơ",
     "Proxies": "Proxy",
+    "Social Publisher": "Social Publisher",
     "Automation": "Tự động hóa",
     "Workspace": "Không gian làm việc",
     "Team": "Nhóm",
@@ -44,6 +45,8 @@
     "profiles_purge": "Xóa vĩnh viễn hồ sơ",
     "proxies_manage": "Thêm / sửa / xóa proxy",
     "proxies_reveal": "Hiện thông tin đăng nhập proxy gốc",
+    "social_connect": "Kết nối tài khoản mạng xã hội",
+    "social_post": "Tạo, sửa và xóa bài đăng mạng xã hội",
     "automation_run": "Chạy tự động hóa / macro",
     "extensions_manage": "Quản lý tiện ích của nhóm",
     "settings_manage": "Thay đổi cài đặt không gian làm việc",

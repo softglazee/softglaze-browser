@@ -88,7 +88,8 @@
     "signInWorkspace": "This workspace opens with your sign-in. Add a password above if you also want to sign in without the internet.",
     "linked": "Signed in. Your sign-in methods are below.",
     "loading": "Loading sign-in methods...",
-    "notAvailable": "One-click sign-in needs the SoftGlaze licensing server, which this build does not use."
+    "notAvailable": "One-click sign-in needs the SoftGlaze licensing server, which this build does not use.",
+    "signOutSocial": "If Social Publisher was bought on this account, it stops on this PC after you sign out."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Connect to the internet to sign in.",

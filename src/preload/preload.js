@@ -187,6 +187,9 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_ADDON_MOVE: 'social:addon-move',
+  SOCIAL_PEOPLE_LIST: 'social:people-list',
+  SOCIAL_PERSON_RENAME: 'social:person-rename',
   SOCIAL_POSTS_META: 'social:posts-meta',
   SOCIAL_POSTS_LIST: 'social:posts-list',
   SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
@@ -218,6 +221,11 @@ const CHANNELS = Object.freeze({
   SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
+  SOCIAL_MEDIA_LIST: 'social:media-list',
+  SOCIAL_MEDIA_FOLDER_ADD: 'social:media-folder-add',
+  SOCIAL_MEDIA_FOLDER_UPDATE: 'social:media-folder-update',
+  SOCIAL_MEDIA_FOLDER_REMOVE: 'social:media-folder-remove',
+  SOCIAL_MEDIA_RIGHTS: 'social:media-rights',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -818,6 +826,9 @@ const api = Object.freeze({
     addonMethods: () => invoke(CHANNELS.SOCIAL_ADDON_METHODS),
     addonBuy: (payload) => invoke(CHANNELS.SOCIAL_ADDON_BUY, payload),
     addonPoll: (payload) => invoke(CHANNELS.SOCIAL_ADDON_POLL, payload),
+    addonMove: () => invoke(CHANNELS.SOCIAL_ADDON_MOVE),
+    listPeople: () => invoke(CHANNELS.SOCIAL_PEOPLE_LIST),
+    renamePerson: (payload) => invoke(CHANNELS.SOCIAL_PERSON_RENAME, payload),
     // Composer, queue, plan import, tag lists, queue settings and the run-in-background setting.
     postsMeta: () => invoke(CHANNELS.SOCIAL_POSTS_META),
     listPosts: (payload) => invoke(CHANNELS.SOCIAL_POSTS_LIST, payload),
@@ -850,6 +861,11 @@ const api = Object.freeze({
     tiktokCreator: (payload) => invoke(CHANNELS.SOCIAL_TIKTOK_CREATOR, payload),
     getLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, payload),
     setLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, payload),
+    listMedia: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_LIST, payload),
+    addMediaFolder: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_FOLDER_ADD, payload),
+    updateMediaFolder: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_FOLDER_UPDATE, payload),
+    removeMediaFolder: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_FOLDER_REMOVE, payload),
+    setMediaRights: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_RIGHTS, payload),
     // Live progress of the queue: { type: 'target' | 'post', postId, targetId?, status, percent?, ... }.
     onPostEvent: (callback) => {
       const listener = (_event, data) => { try { callback(data); } catch (e) { /* ignore */ } };

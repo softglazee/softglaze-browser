@@ -127,5 +127,22 @@
   "owner": {
     "badge": "擁有者權限",
     "body": "你是超級管理員。此版本已包含 Social Publisher,且不限帳號數量,無需購買。"
+  },
+  "trial": {
+    "title": "包含在您的免費試用中，有效期至{{date}}",
+    "body": "您可以發布到{{platforms}}。過了這個時間，除非購買 Social Publisher，否則不會傳送任何內容。",
+    "buy": "購買 Social Publisher"
+  },
+  "ended": {
+    "title": "您的免費試用已於{{date}}結束",
+    "off": "Social Publisher 已關閉。無法連結帳號或建立新貼文，已排程的貼文也不會傳送。",
+    "kept": "沒有刪除任何內容。您的帳號、草稿和行事曆都會保留，購買後即可繼續使用。",
+    "accounts": "已連結帳號：{{n}}",
+    "drafts": "草稿：{{n}}",
+    "postsTitle": "已排程的貼文",
+    "stopped": "未傳送：免費試用已結束。",
+    "waiting": "除非在此時間之前購買，否則不會傳送。",
+    "untitled": "無標題貼文",
+    "more": "還有 {{n}} 則。"
   }
 }

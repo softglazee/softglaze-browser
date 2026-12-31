@@ -26,7 +26,9 @@ export default function SignInMethodsCard({ isOwner }) {
   function load() {
     return softglazeApi.signin.account().then((a) => setAcct(a || null)).catch(() => setAcct(null));
   }
+  const [social, setSocial] = useState(false); // a Social Publisher add-on is active here: signing out may end it on this PC
   useEffect(() => { if (isOwner) load(); }, [isOwner]);
+  useEffect(() => { if (isOwner) softglazeApi.social.status().then((s) => setSocial(Boolean(s && s.addon && !s.owner))).catch(() => {}); }, [isOwner]);
 
   if (!isOwner) return null;
   if (acct === undefined) {
@@ -35,7 +37,7 @@ export default function SignInMethodsCard({ isOwner }) {
   if (acct === null) return null;
 
   async function signOut() {
-    if (!window.confirm(t('account.signOutConfirm'))) return;
+    if (!window.confirm([t('account.signOutConfirm'), social ? t('account.signOutSocial') : ''].filter(Boolean).join('\n\n'))) return;
     setBusy(true); setErr('');
     try { await softglazeApi.signin.signOut(); } catch (e) { /* the reload shows the Gate either way */ }
     window.location.reload();
@@ -74,6 +76,7 @@ export default function SignInMethodsCard({ isOwner }) {
               </li>
             ))}
           </ul>
+          {social && <p className="text-[12px] text-muted-foreground leading-relaxed">{t('account.signOutSocial')}</p>}
           {acct.signInWorkspace && <p className="text-[11.5px] text-muted-foreground leading-relaxed">{t('account.signInWorkspace')}</p>}
           <button type="button" onClick={signOut} disabled={busy} className="inline-flex items-center gap-2 h-10 px-4 rounded-lg text-[13px] font-medium text-foreground border border-border hover:bg-secondary disabled:opacity-60">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />} {busy ? t('account.signingOut') : t('account.signOut')}

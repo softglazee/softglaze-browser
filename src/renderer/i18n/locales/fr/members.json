@@ -31,6 +31,7 @@
   "actionCategories": {
     "Profiles": "Profils",
     "Proxies": "Proxys",
+    "Social Publisher": "Social Publisher",
     "Automation": "Automatisation",
     "Workspace": "Espace de travail",
     "Team": "Équipe",
@@ -46,6 +47,8 @@
     "profiles_purge": "Purger définitivement des profils",
     "proxies_manage": "Ajouter / modifier / supprimer des proxys",
     "proxies_reveal": "Afficher les identifiants bruts des proxys",
+    "social_connect": "Connecter des comptes sociaux",
+    "social_post": "Créer, modifier et supprimer des publications sociales",
     "automation_run": "Exécuter l'automatisation / les macros",
     "extensions_manage": "Gérer les extensions de l'équipe",
     "settings_manage": "Modifier les paramètres de l'espace de travail",

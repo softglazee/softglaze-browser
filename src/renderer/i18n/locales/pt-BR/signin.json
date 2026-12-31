@@ -88,7 +88,8 @@
     "signInWorkspace": "Este espaço de trabalho abre com seu login. Adicione uma senha acima se também quiser entrar sem internet.",
     "linked": "Conectado. Suas formas de login estão abaixo.",
     "loading": "Carregando formas de login...",
-    "notAvailable": "O login com um clique precisa do servidor de licenças do SoftGlaze, que esta versão não usa."
+    "notAvailable": "O login com um clique precisa do servidor de licenças do SoftGlaze, que esta versão não usa.",
+    "signOutSocial": "Se o Social Publisher foi comprado com esta conta, ele para neste PC depois que você sair."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Conecte-se à internet para entrar.",

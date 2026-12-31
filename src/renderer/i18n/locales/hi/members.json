@@ -29,6 +29,7 @@
   "actionCategories": {
     "Profiles": "प्रोफ़ाइल",
     "Proxies": "प्रॉक्सी",
+    "Social Publisher": "Social Publisher",
     "Automation": "ऑटोमेशन",
     "Workspace": "वर्कस्पेस",
     "Team": "टीम",
@@ -44,6 +45,8 @@
     "profiles_purge": "प्रोफ़ाइल हमेशा के लिए मिटाएं",
     "proxies_manage": "प्रॉक्सी जोड़ें / एडिट करें / मिटाएं",
     "proxies_reveal": "प्रॉक्सी के असली क्रेडेंशियल दिखाएं",
+    "social_connect": "सोशल खाते जोड़ना",
+    "social_post": "सोशल पोस्ट बनाना, बदलना और हटाना",
     "automation_run": "ऑटोमेशन / मैक्रो चलाएं",
     "extensions_manage": "टीम एक्सटेंशन मैनेज करें",
     "settings_manage": "वर्कस्पेस सेटिंग्स बदलें",

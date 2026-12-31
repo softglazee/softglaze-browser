@@ -6,8 +6,13 @@ const { createSocialService } = require('./service');
 const { createCredentialStore } = require('./credentials');
 const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
-const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons');
+const { normalizeAddons, platformAllowed, boughtPart, SOCIAL_PLATFORMS } = require('./addons');
+const accessMemory = require('./accessMemory');
+const { createPostStore } = require('./posts/store');
 const { createOwnerAccess } = require('./ownerAccess');
+const { createAddonAccount, pageError } = require('./addonAccount');
+const { openAccess } = require('./access');
+const { createPeople } = require('./people');
 
 function sanitizeOffers(list) {
   if (!Array.isArray(list)) return [];
@@ -35,7 +40,11 @@ function createSocialHandlers(ctx) {
     // The connect service and in-app purchase of the add-on (all optional: a build without them shows "coming soon").
     licenseClient = null, ensureBackendInstall = null, refreshBackendLease = null, getBackendEntitlement = null, listPaymentMethods = null, requirePurchaser = async () => {},
     // Owner build (Super Admin, no tenant config): async () => { ownerCert, machineHash } | null, null unless owner.cert is valid.
-    ownerRelayAuth = async () => null
+    ownerRelayAuth = async () => null,
+    // Which people (profiles) the signed-in member may see and change (access.js).
+    access = openAccess,
+    // The licence's clock (ms), which does not go back when the PC's clock is turned back.
+    licenseNow = async () => Date.now()
   } = ctx;
 
   // The Super Admin's connect service address and certificate (ownerAccess.js). Used by the social relay only.
@@ -51,12 +60,13 @@ function createSocialHandlers(ctx) {
     owner: ownerAccess.relayContext
   }) : null;
 
-  // The Social Publisher entry of the signed lease: { maxAccounts, exp (unix s), platforms: [{ id, exp }] } or null.
-  // An entry from a server that predates per-platform add-ons has every platform, ending at exp.
+  // What was bought or given in the Social Publisher entry of the signed lease (never the free trial's part):
+  // { maxAccounts, exp (unix s), platforms: [{ id, exp }] } or null. An entry from a server that predates per-platform
+  // add-ons has every platform, ending at exp.
   async function addonEntry() {
     if (!getBackendEntitlement) return null;
     const ent = await getBackendEntitlement().catch(() => null);
-    const e = normalizeAddons(ent && ent.addons).find((a) => a.key === 'social');
+    const e = boughtPart(normalizeAddons(ent && ent.addons).find((a) => a.key === 'social'));
     return e ? { maxAccounts: e.maxAccounts, exp: e.exp, platforms: e.platforms || SOCIAL_PLATFORMS.map((id) => ({ id, exp: e.exp })) } : null;
   }
   const entryView = (e) => (e ? {
@@ -73,6 +83,10 @@ function createSocialHandlers(ctx) {
     defaultGoogle: () => { const t = tenantConfig(); return { clientId: t.googleYoutubeClientId || '', clientSecret: t.googleYoutubeClientSecret || '' }; }
   });
 
+  const addonAccount = createAddonAccount({ settings: { read: readSetting, write: writeSetting }, licenseClient, ensureBackendInstall, tenantId: () => tenantConfig().tenantId });
+
+  const people = createPeople({ getPrisma, settings: { read: readSetting, write: writeSetting }, access });
+
   const service = createSocialService({
     prisma: getPrisma,
     secretStore,
@@ -84,10 +98,9 @@ function createSocialHandlers(ctx) {
     newState,
     planLimitError,
     relay,
-    profileTitles: async (ids) => {
-      const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
-      return new Map(rows.map((r) => [r.id, r.title]));
-    },
+    profileTitles: (ids) => people.titles(ids),
+    // An account that is already connected for someone else is not moved by a member who cannot reach that person.
+    mayTake: async (row) => { const s = await access.scope(); return !s || s.allows(row.profileId, { edit: true }); },
     // The Allow page opens inside the chosen profile (launching it first when needed), so the right logged-in
     // account gives consent. With no profile, or when it cannot open there, the system browser is used only
     // for the no-profile case: a profile that fails to open is an error the person should see.
@@ -121,9 +134,10 @@ function createSocialHandlers(ctx) {
     if (!VARIANTS.includes(v)) throw new TypeError('variant must be facebook or instagram.');
     return v;
   };
-  const gated = (handler, { manage = false } = {}) => async (payload) => {
+  const gated = (handler, { manage = false, connect = false } = {}) => async (payload) => {
     await assertPlanAllows('social');
     if (manage) await requirePermission('settings.manage');
+    if (connect) await requirePermission('social.connect');
     return handler(payload || {});
   };
 
@@ -131,19 +145,51 @@ function createSocialHandlers(ctx) {
   const isOwner = async () => (await currentPlanLimits()).exempt === true;
   const connectView = async () => ((await isOwner()) ? { connect: await ownerAccess.view() } : {});
 
+  // After the free trial: what is kept, and the posts that did not go out. Only what this member may see.
+  async function endedView() {
+    const until = accessMemory.trialEndedAt(await Promise.resolve(readSetting(accessMemory.KEY, null)).catch(() => null), await licenseNow());
+    if (!until) return null;
+    const out = { at: new Date(until * 1000).toISOString(), accounts: 0, drafts: 0, posts: [] };
+    try {
+      out.accounts = (await access.filter(await service.list())).length;
+      const scope = await access.scope();
+      const rows = await createPostStore(getPrisma).listPosts({ scope: scope ? scope.where : null });
+      out.drafts = rows.filter((p) => p.status === 'draft').length;
+      for (const p of rows) {
+        if (p.status === 'draft') continue;
+        for (const t of p.targets) {
+          const stopped = t.status === 'failed' && t.errorCode === 'TRIAL_ENDED';
+          // Still waiting: it is stopped at its time unless the person buys first.
+          const waiting = t.status === 'queued' && ['scheduled', 'publishing'].includes(p.status);
+          if (!stopped && !waiting) continue;
+          out.posts.push({ id: t.id, title: p.title || p.caption || '', platform: t.platform, at: p.scheduledAt ? new Date(p.scheduledAt).toISOString() : null, stopped });
+        }
+      }
+      out.posts.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    } catch (_) { /* the notice still shows without the list */ }
+    return out;
+  }
+
   const status = async () => {
     const limits = await currentPlanLimits();
     const l = limits.social || { enabled: false, maxAccounts: 0, platforms: [], expires: {} };
     const owner = limits.exempt === true; // the certified Super Admin: Owner access, no add-on to buy
     const c = await credentials.view();
     const entry = l.enabled ? await addonEntry() : null;
+    const trialIds = (l.trial && l.trial.platforms) || [];
     const available = relay ? await relay.platforms() : null; // null = not known (offline or an older server)
     return {
       enabled: l.enabled === true,
       addon: entryView(entry),
+      // The free trial: { until, platforms } while some platform comes from it alone, else null.
+      trial: !owner && l.enabled && l.trial ? { until: new Date(l.trial.until * 1000).toISOString(), platforms: trialIds } : null,
+      // After it: { at, accounts, drafts, posts: [{ id, title, platform, at, stopped }] }, else null.
+      ended: !owner && l.enabled !== true ? await endedView() : null,
+      // { maxPcs } when the account's purchase is in use on two other PCs, else null.
+      blocked: owner ? null : await addonAccount.blocked(),
       // Per platform: bought and not ended? (the owner build has all of them, with no end date.) The Add-ons page and the
       // Social Publisher page read this to show "Add TikTok Auto Poster" instead of Connect.
-      access: Object.fromEntries(SOCIAL_PLATFORMS.map((id) => [id, { active: platformAllowed(l, id), expiresAt: l.expires && l.expires[id] ? new Date(l.expires[id] * 1000).toISOString() : null }])),
+      access: Object.fromEntries(SOCIAL_PLATFORMS.map((id) => [id, { active: platformAllowed(l, id), expiresAt: l.expires && l.expires[id] ? new Date(l.expires[id] * 1000).toISOString() : null, ...(trialIds.includes(id) ? { trial: true } : {}) }])),
       owner,
       canBuy: !owner && Boolean(relay && tenantConfig().enabled),
       relayAvailable: available,
@@ -161,7 +207,8 @@ function createSocialHandlers(ctx) {
     await requirePurchaser('buy an add-on');
     if (!listPaymentMethods || !tenantConfig().enabled) return { methods: [], current: entryView(await addonEntry()) };
     const all = await listPaymentMethods().catch(() => ({ methods: [] }));
-    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(await addonEntry()) };
+    const entry = await addonEntry();
+    return { methods: (all.methods || []).filter((m) => m.kind === 'automated').map((m) => ({ id: String(m.id), label: String(m.label || m.id) })), current: entryView(entry), canMove: Boolean(entry) && await addonAccount.canMove() };
   }
   // -> { url, ref, provider, addonKey, before }: open `url`, then poll addonPoll({ before }) until the licence shows it.
   async function addonBuy(p) {
@@ -176,7 +223,11 @@ function createSocialHandlers(ctx) {
     const install = await ensureBackendInstall();
     if (!install) throw Object.assign(new Error('Could not register this install with the licensing server.'), { code: 'SOCIAL_OFFLINE' });
     const before = await addonEntry();
-    const r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider });
+    let r;
+    // addonOwner: the purchase goes on the signed-in account, so it works in both apps. An older server ignores it and sells
+    // to this install, as before.
+    try { r = await licenseClient.postJson('/v1/checkout', { tenantId: tenantConfig().tenantId, addonKey: key, installId: install.installId, provider, addonOwner: 'account' }); } catch (e) { throw pageError(e); }
+    await addonAccount.bought(Boolean(before));
     if (!r || typeof r.url !== 'string' || !/^https:\/\//i.test(r.url)) throw Object.assign(new Error('The payment page did not open.'), { code: 'SOCIAL_PAY_FAILED' });
     return { url: r.url, ref: r.ref || null, provider: r.provider || provider, addonKey: key, before };
   }
@@ -191,16 +242,33 @@ function createSocialHandlers(ctx) {
     return { paid, addon: entryView(now) };
   }
 
+  // The account must belong to a person the member may change. A missing account is left to the service's own answer.
+  async function assertAccount(id) {
+    const a = (await service.list()).find((r) => r.id === id);
+    if (a) await access.assertPerson(a.profileId, { edit: true });
+  }
+
+  // "Use it in both apps": what this install bought goes to the signed-in account. -> { moved: number, addon }
+  async function addonMove() {
+    await requirePurchaser('move an add-on');
+    if (!relay || !tenantConfig().enabled) throw Object.assign(new Error('Moving an add-on is not available in this build.'), { code: 'SOCIAL_UNAVAILABLE' });
+    const moved = await addonAccount.move();
+    if (refreshBackendLease) await refreshBackendLease().catch(() => null);
+    return { moved, addon: entryView(await addonEntry()) };
+  }
+
   const handlers = {
     status,
-    addonMethods, addonBuy, addonPoll,
+    addonMethods, addonBuy, addonPoll, addonMove,
     offers: async () => ({ offers: sanitizeOffers(await fetchOffers()) }),
-    accountsList: gated(async () => ({ accounts: await service.list() })),
+    accountsList: gated(async () => ({ accounts: await access.filter(await service.list()) })),
+    peopleList: gated(async () => ({ people: await people.list() })),
+    personRename: gated(async (p) => people.rename(idOf({ id: p.profileId }), p.name), { connect: true }),
     // When the platform page is done (connected or not), the SoftGlaze window comes back to the front.
-    connect: gated(async (p) => { try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { manage: true }),
-    connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { manage: true }),
-    reconnect: gated(async (p) => { try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { manage: true }),
-    disconnect: gated(async (p) => service.disconnect({ id: idOf(p) }), { manage: true }),
+    connect: gated(async (p) => { await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.connect({ platform: String(p.platform || ''), profileId: profileIdOf(p), variant: variantOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
+    connectCancel: gated(async () => ({ cancelled: service.cancelConnect() }), { connect: true }),
+    reconnect: gated(async (p) => { await assertAccount(idOf(p)); if (profileIdOf(p) != null) await access.assertPerson(profileIdOf(p), { edit: true }); try { return { account: await service.reconnect({ id: idOf(p), profileId: profileIdOf(p) }) }; } finally { try { focusApp(); } catch (_) { /* no window */ } } }, { connect: true }),
+    disconnect: gated(async (p) => { const id = idOf(p); await assertAccount(id); return service.disconnect({ id }); }, { connect: true }),
     credentialsGet: gated(async () => ({ ...(await credentials.view()), ...(await connectView()) })),
     credentialsSet: gated(async (p) => {
       if ('connectAddress' in p) {
@@ -216,7 +284,7 @@ function createSocialHandlers(ctx) {
   };
 
   service.startScheduler();
-  return { handlers, service, credentials, relay };
+  return { handlers, service, credentials, relay, people };
 }
 
 module.exports = { createSocialHandlers, sanitizeOffers };

@@ -19,6 +19,8 @@ export const ACTION_MIN_RANK = Object.freeze({
   'profiles.purge': 4,
   'proxies.manage': 1,
   'proxies.reveal': 2,
+  'social.connect': 1,
+  'social.post': 1,
   'automation.run': 1,
   'extensions.manage': 3,
   'settings.manage': 3,

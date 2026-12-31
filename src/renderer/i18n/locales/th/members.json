@@ -27,6 +27,7 @@
   "actionCategories": {
     "Profiles": "โปรไฟล์",
     "Proxies": "พร็อกซี",
+    "Social Publisher": "Social Publisher",
     "Automation": "ระบบอัตโนมัติ",
     "Workspace": "พื้นที่ทำงาน",
     "Team": "ทีม",
@@ -42,6 +43,8 @@
     "profiles_purge": "ลบโปรไฟล์อย่างถาวร",
     "proxies_manage": "เพิ่ม / แก้ไข / ลบพร็อกซี",
     "proxies_reveal": "แสดงข้อมูลรับรองพร็อกซีแบบดิบ",
+    "social_connect": "เชื่อมต่อบัญชีโซเชียล",
+    "social_post": "สร้าง แก้ไข และลบโพสต์โซเชียล",
     "automation_run": "เรียกใช้ระบบอัตโนมัติ / มาโคร",
     "extensions_manage": "จัดการส่วนขยายของทีม",
     "settings_manage": "เปลี่ยนการตั้งค่าพื้นที่ทำงาน",

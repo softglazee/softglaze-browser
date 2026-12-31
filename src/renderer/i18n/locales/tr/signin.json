@@ -88,7 +88,8 @@
     "signInWorkspace": "Bu çalışma alanı girişinizle açılır. İnternet olmadan da giriş yapmak istiyorsanız yukarıdan bir parola ekleyin.",
     "linked": "Giriş yapıldı. Giriş yöntemleriniz aşağıda.",
     "loading": "Giriş yöntemleri yükleniyor...",
-    "notAvailable": "Tek tıkla giriş, bu sürümün kullanmadığı SoftGlaze lisans sunucusunu gerektirir."
+    "notAvailable": "Tek tıkla giriş, bu sürümün kullanmadığı SoftGlaze lisans sunucusunu gerektirir.",
+    "signOutSocial": "Social Publisher bu hesapla alındıysa, çıkış yaptıktan sonra bu bilgisayarda durur."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Giriş yapmak için internete bağlanın.",

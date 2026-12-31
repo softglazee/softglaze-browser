@@ -88,7 +88,8 @@
     "signInWorkspace": "Dieser Arbeitsbereich öffnet sich mit Ihrer Anmeldung. Legen Sie oben ein Passwort fest, wenn Sie sich auch ohne Internet anmelden möchten.",
     "linked": "Angemeldet. Ihre Anmeldemethoden stehen unten.",
     "loading": "Anmeldemethoden werden geladen...",
-    "notAvailable": "Die Ein-Klick-Anmeldung braucht den SoftGlaze-Lizenzserver, den dieser Build nicht nutzt."
+    "notAvailable": "Die Ein-Klick-Anmeldung braucht den SoftGlaze-Lizenzserver, den dieser Build nicht nutzt.",
+    "signOutSocial": "Wenn Social Publisher mit diesem Konto gekauft wurde, endet es auf diesem PC nach dem Abmelden."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Verbinden Sie sich mit dem Internet, um sich anzumelden.",

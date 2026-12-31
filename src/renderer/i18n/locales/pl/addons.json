@@ -16,6 +16,7 @@
     "noPrice": "Brak ceny",
     "active": "Aktywny",
     "activeUntil": "Aktywny do {{date}}",
+    "trialUntil": "W okresie próbnym do {{date}}",
     "notActive": "Nieaktywny",
     "ownerIncluded": "W zestawie (Właściciel)",
     "yearSaving": "To o {{amount}} mniej niż dwanaście płatności miesięcznych."
@@ -110,6 +111,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "Dodatek {{platform}} nie jest aktywny. Dodaj go na stronie Dodatki.",
     "SOCIAL_NO_FACEBOOK_PAGE": "Nie zezwolono na żadną stronę Facebooka. Połącz ponownie i wybierz strony.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "Nie możesz publikować na tych stronach. Administrator strony musi nadać Ci zadanie Tworzenie treści, a potem połącz ponownie.",
-    "PLATFORM_NOT_BOUGHT": "Dodatek {{platform}} nie jest aktywny. Dodaj go na stronie Dodatki."
+    "PLATFORM_NOT_BOUGHT": "Dodatek {{platform}} nie jest aktywny. Dodaj go na stronie Dodatki.",
+    "SOCIAL_NOT_IN_APP": "Ten dodatek nie jest jeszcze sprzedawany w tej aplikacji.",
+    "SOCIAL_CONTACT": "Ten komputer nie może teraz kupować. Skontaktuj się z pomocą."
+  },
+  "account": {
+    "signInTitle": "Najpierw się zaloguj",
+    "signInBody": "Zakup jest zapisany na Twoim koncie SoftGlaze, więc działa w SoftGlaze Browser i w aplikacji Social Publisher.",
+    "moveTitle": "Używaj w obu aplikacjach",
+    "moveBody": "Przenieś zakup na swoje konto SoftGlaze. Będzie działać w SoftGlaze Browser i w aplikacji Social Publisher, na 2 komputerach.",
+    "moved": "Gotowe. Zakup jest na Twoim koncie. Zaloguj się w drugiej aplikacji na to samo konto.",
+    "pcLimit": "Twój zakup jest już używany na {{max}} komputerach. Wyloguj się z konta SoftGlaze na jednym z nich, aby użyć go tutaj."
   }
 }

@@ -52,12 +52,23 @@ function createPostStore(prisma) {
       });
       return postRow(row);
     },
+    // Which files are already in a post: [path, 'posted' | 'planned'] (drafts and failed posts do not count).
+    async usedVideos() {
+      const rows = await posts().findMany({ where: { status: { notIn: ['draft', 'failed'] } }, select: { videoPath: true, status: true }, orderBy: { id: 'desc' }, take: 10000 });
+      return rows.filter((r) => r.videoPath).map((r) => [r.videoPath, r.status === 'done' || r.status === 'partial' ? 'posted' : 'planned']);
+    },
     async getPost(id) { return postRow(await posts().findUnique({ where: { id: Number(id) }, include })); },
-    async listPosts({ profileId = null, from = null, to = null } = {}) {
-      const where = {};
+    // scope: a Prisma filter on profileId (access.js), or null for everyone.
+    async listPosts({ profileId = null, from = null, to = null, scope = null, overview = false } = {}) {
+      const where = scope ? { AND: [scope] } : {};
       if (profileId != null) where.profileId = Number(profileId);
       if (from || to) where.scheduledAt = { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lt: new Date(to) } : {}) };
-      const rows = await posts().findMany({ where, include, orderBy: [{ scheduledAt: 'asc' }, { id: 'asc' }], take: 2000 });
+      // overview (Home): the time range, plus every draft and whatever was added since `from`.
+      if (overview && from && to) {
+        const range = where.scheduledAt; delete where.scheduledAt;
+        where.OR = [{ scheduledAt: range }, { status: 'draft' }, { createdAt: { gte: new Date(from) } }];
+      }
+      const rows = await posts().findMany({ where, include, orderBy: overview ? [{ id: 'desc' }] : [{ scheduledAt: 'asc' }, { id: 'asc' }], take: 2000 });
       return rows.map(postRow);
     },
     async updatePost(id, data) {
@@ -108,11 +119,11 @@ function createPostStore(prisma) {
     },
     // ---- Posts library --------------------------------------------------------------------------------------
     // Published targets, newest first, each with its post: { ...target, post }.
-    async listPublished({ profileId = null, platform = null, from = null, to = null, take = 2000 } = {}) {
+    async listPublished({ profileId = null, platform = null, from = null, to = null, take = 2000, scope = null } = {}) {
       const where = { status: 'published' };
       if (platform) where.platform = platform;
       if (from || to) where.publishedAt = { ...(from ? { gte: new Date(from) } : {}), ...(to ? { lt: new Date(to) } : {}) };
-      if (profileId != null) where.post = { profileId: Number(profileId) };
+      if (profileId != null || scope) where.post = { ...(scope ? { AND: [scope] } : {}), ...(profileId != null ? { profileId: Number(profileId) } : {}) };
       const rows = await targets().findMany({ where, include: { post: true }, orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }], take });
       return rows.map((r) => ({ ...targetRow(r), post: postRow(r.post) }));
     },

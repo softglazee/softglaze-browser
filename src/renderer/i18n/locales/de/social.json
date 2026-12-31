@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Inhaberzugang",
     "body": "Du bist Super-Admin. Social Publisher ist in diesem Build ohne Kontolimit enthalten, du musst nichts kaufen."
+  },
+  "trial": {
+    "title": "In deiner kostenlosen Testphase bis {{date}} enthalten",
+    "body": "Du kannst auf {{platforms}} posten. Nach diesem Datum wird nichts gesendet, außer du kaufst Social Publisher.",
+    "buy": "Social Publisher kaufen"
+  },
+  "ended": {
+    "title": "Deine kostenlose Testphase ist am {{date}} abgelaufen",
+    "off": "Social Publisher ist aus. Du kannst keine Konten verbinden und keine neuen Beiträge erstellen, und geplante Beiträge werden nicht gesendet.",
+    "kept": "Nichts wurde gelöscht. Deine Konten, Entwürfe und dein Kalender bleiben erhalten und funktionieren nach dem Kauf wieder.",
+    "accounts": "Verbundene Konten: {{n}}",
+    "drafts": "Entwürfe: {{n}}",
+    "postsTitle": "Geplante Beiträge",
+    "stopped": "Nicht gesendet: Die Testphase war abgelaufen.",
+    "waiting": "Wird nicht gesendet, außer du kaufst vor diesem Zeitpunkt.",
+    "untitled": "Beitrag ohne Titel",
+    "more": "Und {{n}} weitere."
   }
 }

@@ -33,6 +33,7 @@
   "actionCategories": {
     "Profiles": "Profile",
     "Proxies": "Proxy",
+    "Social Publisher": "Social Publisher",
     "Automation": "Automatyzacja",
     "Workspace": "Obszar roboczy",
     "Team": "Zespół",
@@ -48,6 +49,8 @@
     "profiles_purge": "Trwałe usuwanie profili",
     "proxies_manage": "Dodawanie / edycja / usuwanie proxy",
     "proxies_reveal": "Podgląd surowych danych logowania proxy",
+    "social_connect": "Łączenie kont społecznościowych",
+    "social_post": "Tworzenie, zmienianie i usuwanie postów społecznościowych",
     "automation_run": "Uruchamianie automatyzacji / makr",
     "extensions_manage": "Zarządzanie rozszerzeniami zespołu",
     "settings_manage": "Zmiana ustawień obszaru roboczego",

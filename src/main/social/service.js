@@ -26,7 +26,9 @@ function err(message, code) { return Object.assign(new Error(message), { code })
 function createSocialService(deps) {
   const {
     prisma, secretStore, fetch: fetchFn, credentials, getLimits, startLoopback, newPkce, newState,
-    openAuthUrl, planLimitError, relay = null, profileTitles = async () => new Map(), now = () => Date.now()
+    openAuthUrl, planLimitError, relay = null, profileTitles = async () => new Map(), now = () => Date.now(),
+    // async (row) => boolean: may the signed-in member take over this already connected account?
+    mayTake = async () => true
   } = deps;
   if (!prisma || !secretStore || !fetchFn || !credentials || !getLimits || !startLoopback || !newPkce || !newState || !openAuthUrl || !planLimitError) {
     throw new Error('createSocialService: missing dependency.');
@@ -169,6 +171,7 @@ function createSocialService(deps) {
       variant,
       ...(profileId != null ? { profileId: Number(profileId) } : {})
     };
+    if (existing && !(await mayTake(existing))) throw err('This account is already connected for another person. Ask the workspace owner.', 'SOCIAL_ACCOUNT_TAKEN');
     if (existing) return relinkPosts(await db().update({ where: { id: existing.id }, data }));
     // maxAccounts: null = unlimited. A reconnect (above) never counts as a new account.
     const used = await count();

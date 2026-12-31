@@ -88,7 +88,8 @@
     "signInWorkspace": "Không gian làm việc này mở bằng thông tin đăng nhập của bạn. Hãy thêm mật khẩu ở trên nếu bạn cũng muốn đăng nhập khi không có internet.",
     "linked": "Đã đăng nhập. Các phương thức đăng nhập của bạn ở bên dưới.",
     "loading": "Đang tải phương thức đăng nhập...",
-    "notAvailable": "Đăng nhập một chạm cần máy chủ cấp phép SoftGlaze, nhưng bản dựng này không dùng máy chủ đó."
+    "notAvailable": "Đăng nhập một chạm cần máy chủ cấp phép SoftGlaze, nhưng bản dựng này không dùng máy chủ đó.",
+    "signOutSocial": "Nếu Social Publisher được mua bằng tài khoản này, nó sẽ dừng trên máy tính này sau khi bạn đăng xuất."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Hãy kết nối internet để đăng nhập.",

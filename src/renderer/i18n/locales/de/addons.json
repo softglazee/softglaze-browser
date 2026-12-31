@@ -16,6 +16,7 @@
     "noPrice": "Kein Preis verfügbar",
     "active": "Aktiv",
     "activeUntil": "Aktiv bis {{date}}",
+    "trialUntil": "In deiner Testphase bis {{date}}",
     "notActive": "Nicht aktiv",
     "ownerIncluded": "Enthalten (Inhaber)",
     "yearSaving": "Das sind {{amount}} weniger als zwölf Monatszahlungen."
@@ -110,6 +111,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "Das Add-on für {{platform}} ist nicht aktiv. Füge es auf der Add-ons-Seite hinzu.",
     "SOCIAL_NO_FACEBOOK_PAGE": "Es wurde keine Facebook-Seite freigegeben. Verbinde erneut und wähle die Seiten aus.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "Du kannst auf diesen Seiten nichts veröffentlichen. Ein Seitenadmin muss dir die Aufgabe „Inhalte erstellen“ geben, dann verbinde erneut.",
-    "PLATFORM_NOT_BOUGHT": "Das Add-on für {{platform}} ist nicht aktiv. Füge es auf der Add-ons-Seite hinzu."
+    "PLATFORM_NOT_BOUGHT": "Das Add-on für {{platform}} ist nicht aktiv. Füge es auf der Add-ons-Seite hinzu.",
+    "SOCIAL_NOT_IN_APP": "Dieses Add-on wird in dieser App noch nicht verkauft.",
+    "SOCIAL_CONTACT": "Dieser PC kann gerade nichts kaufen. Bitte wende dich an den Support."
+  },
+  "account": {
+    "signInTitle": "Zuerst anmelden",
+    "signInBody": "Dein Kauf wird in deinem SoftGlaze-Konto gespeichert. So funktioniert er in SoftGlaze Browser und in der App Social Publisher.",
+    "moveTitle": "In beiden Apps nutzen",
+    "moveBody": "Verschiebe deinen Kauf in dein SoftGlaze-Konto. Dann funktioniert er in SoftGlaze Browser und in der App Social Publisher, auf 2 PCs.",
+    "moved": "Fertig. Dein Kauf ist in deinem Konto. Melde dich in der anderen App mit demselben Konto an.",
+    "pcLimit": "Dein Kauf wird schon auf {{max}} PCs genutzt. Melde dich auf einem davon von deinem SoftGlaze-Konto ab, um ihn hier zu nutzen."
   }
 }

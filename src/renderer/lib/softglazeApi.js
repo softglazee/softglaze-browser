@@ -340,6 +340,9 @@ export const softglazeApi = {
     addonMethods: () => socialCall((m) => m.addonMethods()),
     addonBuy: (payload) => socialCall((m) => m.addonBuy(payload)),
     addonPoll: (payload) => socialCall((m) => m.addonPoll(payload)),
+    addonMove: () => socialCall((m) => m.addonMove()),
+    listPeople: () => socialCall((m) => m.listPeople()),
+    renamePerson: (payload) => socialCall((m) => m.renamePerson(payload)),
     postsMeta: () => socialCall((m) => m.postsMeta()),
     listPosts: (payload) => socialCall((m) => m.listPosts(payload)),
     validatePost: (payload) => socialCall((m) => m.validatePost(payload)),
@@ -370,6 +373,11 @@ export const softglazeApi = {
     tiktokCreator: (payload) => socialCall((m) => m.tiktokCreator(payload)),
     getLibrarySettings: (payload) => socialCall((m) => m.getLibrarySettings(payload)),
     setLibrarySettings: (payload) => socialCall((m) => m.setLibrarySettings(payload)),
+    listMedia: (payload) => socialCall((m) => m.listMedia(payload)),
+    addMediaFolder: (payload) => socialCall((m) => m.addMediaFolder(payload)),
+    updateMediaFolder: (payload) => socialCall((m) => m.updateMediaFolder(payload)),
+    removeMediaFolder: (payload) => socialCall((m) => m.removeMediaFolder(payload)),
+    setMediaRights: (payload) => socialCall((m) => m.setMediaRights(payload)),
     onPostEvent: (callback) => {
       const m = window.softglaze && window.softglaze.social;
       return m && typeof m.onPostEvent === 'function' ? m.onPostEvent(callback) : () => {};

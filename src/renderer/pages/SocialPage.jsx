@@ -4,16 +4,24 @@ import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { Check, Copy, KeyRound, Loader2, Lock, Plus, RefreshCw, Sparkles, Trash2, UserRound, X as XIcon } from 'lucide-react';
 import PageHeader from '@/components/PageHeader.jsx';
-import { PlatformIcon, PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
+import { PLATFORM_NAMES } from '@/components/SocialIcons.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import AddonsLinkCard from '@/components/addons/AddonsLinkCard.jsx';
+import { PcLimitNotice } from '@/components/addons/AddonCards.jsx';
 import PlatformBuyButton, { FacebookNote } from '@/components/addons/PlatformBuyButton.jsx';
 import SocialTabs from '@/components/social/SocialTabs.jsx';
 import ComposeTab from '@/components/social/ComposeTab.jsx';
-import QueueTab from '@/components/social/QueueTab.jsx';
+import HomeTab from '@/components/social/HomeTab.jsx';
+import CalendarTab from '@/components/social/CalendarTab.jsx';
+import LibraryTab from '@/components/social/LibraryTab.jsx';
+import PeopleView from '@/components/social/PeopleView.jsx';
+import PlatformBadge from '@/components/social/PlatformBadge.jsx';
+import PlanImport from '@/components/social/PlanImport.jsx';
+import { usePermissions } from '@/lib/usePermissions.js';
 import PostsTab from '@/components/social/PostsTab.jsx';
 import { ConnectAddressField, OwnerAccessCard } from '@/components/SocialOwnerAccess.jsx';
 import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
+import { TrialBanner, TrialEnded } from '@/components/social/TrialNotice.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
 const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
@@ -63,7 +71,7 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 py-3 border-t border-border first:border-t-0">
       <span className="flex items-center gap-2 w-32 shrink-0 text-[13px] font-medium text-foreground">
-        <PlatformIcon platform={platform} className="w-4 h-4 text-muted-foreground" />{name}
+        <PlatformBadge platform={platform} />{name}
       </span>
       <div className="flex-1 min-w-0 basis-56 space-y-2">
         {accounts.map((a) => (
@@ -74,7 +82,7 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
               {a.handle && a.displayName ? <p className="text-[12px] text-muted-foreground [overflow-wrap:anywhere]">{a.displayName}</p> : null}
               <StatusDot status={a.status} label={t(`status.${a.status}`)} />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {a.status !== 'connected' && (
                 <button type="button" className={secondaryBtn} disabled={busy} onClick={() => onReconnect(a)}><RefreshCw className="w-4 h-4" aria-hidden="true" />{t('actions.reconnect')}</button>
               )}
@@ -90,6 +98,7 @@ function PlatformSlot({ platform, accounts, mode, busy, full, bought = true, off
             ) : null}
           </div>
         )) : <span className="text-[12px] text-muted-foreground">{mode.kind === 'notSetUp' ? t('actions.notSetUp') : t('actions.comingSoon')}</span>)}
+        {platform === 'instagram' && accounts.length === 0 && bought !== false && mode.kind === 'relay' && (mode.variants || []).includes('facebook') ? <p className="text-[12px] text-muted-foreground leading-relaxed max-w-md">{i18next.t('socialDash:people.igHelp')}</p> : null}
         {platform === 'facebook' && accounts.length === 0 && bought !== false && (mode.kind === 'relay') ? <FacebookNote /> : null}
       </div>
     </li>
@@ -221,7 +230,11 @@ function LockedState({ offers, status, t }) {
 }
 
 export default function SocialPage() {
-  const { t, i18n } = useTranslation('social');
+  const { t } = useTranslation('social');
+  const navigate = useNavigate();
+  const td = useTranslation('socialDash').t;
+  const perm = usePermissions();
+  const denyConnect = perm.deny('social.connect');
   const [status, setStatus] = useState(null);
   const [accounts, setAccounts] = useState([]);
   const [profiles, setProfiles] = useState([]);
@@ -232,7 +245,11 @@ export default function SocialPage() {
   const [error, setError] = useState('');
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
-  const [tab, setTab] = useState('accounts');
+  const [tab, setTab] = useState('home');
+  const [members, setMembers] = useState([]); // team members a profile can be handed to; [] when there is no team
+  const [selected, setSelected] = useState(undefined); // the person shown on Accounts
+  const [openPost, setOpenPost] = useState(null); // a post to open in the Calendar
+  const [newDay, setNewDay] = useState(null); // { day, person? } for New post
   const [editing, setEditing] = useState(null);
   const [queueKey, setQueueKey] = useState(0);
   const [confirmAcc, setConfirmAcc] = useState(null); // the account waiting for "Disconnect?"
@@ -242,11 +259,12 @@ export default function SocialPage() {
   const errText = useCallback((e) => {
     const code = e && e.code;
     const known = ['SOCIAL_NEEDS_CLIENT_ID', 'SOCIAL_COMING_SOON', 'SOCIAL_DENIED', 'SOCIAL_TIMEOUT', 'SOCIAL_CANCELLED', 'SOCIAL_PORT_BUSY', 'SOCIAL_BUSY', 'SOCIAL_WRONG_ACCOUNT', 'SOCIAL_NO_REFRESH', 'SOCIAL_NO_CHANNEL', 'SOCIAL_PROFILE_OPEN_FAILED', 'SOCIAL_NOT_SET_UP', 'SOCIAL_NO_INSTAGRAM_ACCOUNT', 'SOCIAL_INSTAGRAM_NOT_PROFESSIONAL', 'SOCIAL_PLATFORM_REFUSED', 'SOCIAL_OFFLINE', 'SOCIAL_HANDOFF_EXPIRED', 'SOCIAL_OWNER_REFUSED', 'SOCIAL_BAD_ADDRESS'];
+    if (code === 'SOCIAL_ACCOUNT_TAKEN') return td('people.taken');
     if (known.includes(code)) return t(`errors.${code}`);
     // Per-platform add-ons and Facebook Pages: the wording lives in the Add-ons namespace.
     if (['SOCIAL_PLATFORM_NOT_BOUGHT', 'SOCIAL_NO_FACEBOOK_PAGE', 'SOCIAL_FACEBOOK_NO_RIGHTS'].includes(code)) return i18next.t(`addons:errors.${code}`, { platform: PLATFORM_NAMES[e.platform] || e.platform || '' });
     return (e && e.message) || t('errors.generic');
-  }, [t]);
+  }, [t, td]);
 
   const load = useCallback(async () => {
     setLoadError('');
@@ -257,16 +275,35 @@ export default function SocialPage() {
       const o = await softglazeApi.social.offers().catch(() => ({ offers: [] }));
       if (live.current) setOffers((o && o.offers) || []);
       if (s.enabled) {
-        const [a, p] = await Promise.all([softglazeApi.social.listAccounts(), softglazeApi.profiles.list({}).catch(() => [])]);
+        const [a, p] = await Promise.all([softglazeApi.social.listAccounts(), softglazeApi.social.listPeople()]);
         if (!live.current) return;
         setAccounts(a.accounts || []);
-        setProfiles(Array.isArray(p) ? p.map((r) => ({ id: r.id, title: r.title })) : []);
+        setProfiles(p.people || []);
       }
     } catch (e) { if (live.current) setLoadError(errText(e)); }
   }, [errText]);
   useEffect(() => { load(); }, [load]);
+  // The trial can end while this page is open: read the status again at that moment. After it, posts still waiting are
+  // stopped at their own time, so the list is read again every minute.
+  const trialUntil = status && status.trial ? status.trial.until : null;
+  const waitingPosts = Boolean(status && status.ended && status.ended.posts.some((p) => !p.stopped));
+  useEffect(() => {
+    if (!trialUntil) return undefined;
+    const timer = setTimeout(load, Math.min(2147000000, Math.max(1000, new Date(trialUntil).getTime() - Date.now() + 1500)));
+    return () => clearTimeout(timer);
+  }, [trialUntil, load]);
+  useEffect(() => {
+    if (!waitingPosts) return undefined;
+    const timer = setInterval(load, 60000);
+    return () => clearInterval(timer);
+  }, [waitingPosts, load]);
 
   const people = useMemo(() => groupByProfile(accounts, profiles, extraIds), [accounts, profiles, extraIds]);
+  const infos = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
+  const postable = useMemo(() => { const has = new Set(accounts.map((a) => a.profileId)); return profiles.filter((p) => has.has(p.id)).sort((a, b) => String(a.title).localeCompare(String(b.title))); }, [accounts, profiles]);
+  const canManageTeam = perm.can('members.manage');
+  const loadMembers = useCallback(() => { if (canManageTeam) softglazeApi.members.list().then((l) => { const on = (Array.isArray(l) ? l : []).filter((m) => m.status === 'active'); if (live.current) setMembers(on.length > 1 || (on.length && perm.me && !on.some((m) => m.id === perm.me.id)) ? on : []); }).catch(() => {}); }, [canManageTeam, perm.me]);
+  useEffect(() => { loadMembers(); }, [loadMembers]);
   const shownIds = new Set(people.map((p) => p.profileId));
   const addable = profiles.filter((p) => !shownIds.has(p.id));
   const usage = status ? usageLabel(status.used, status.maxAccounts) : null;
@@ -290,6 +327,13 @@ export default function SocialPage() {
     setConfirmAcc(null);
     if (a) run('disconnect', () => softglazeApi.social.disconnect({ id: a.id }));
   };
+  // Opens a tab: go('calendar', { open: postId }), go('compose', { day: 'YYYY-MM-DD' }).
+  const go = (next, o) => {
+    setOpenPost(next === 'calendar' && o && o.open ? o.open : null);
+    if (next === 'compose' && o) { setEditing(null); setNewDay(o.day || o.video ? { day: o.day || null, person: o.person || null, video: o.video || null } : null); }
+    setTab(next);
+  };
+  const edit = (p) => { setNewDay(null); setEditing(p); setTab('compose'); };
   const cancel = () => { softglazeApi.social.cancelConnect().catch(() => {}); };
 
   const header = <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('subtitle')} />;
@@ -299,20 +343,40 @@ export default function SocialPage() {
   return (
     <div className="p-4 sm:p-8">
       {header}
-      {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
+      {status.blocked ? <div className="mb-6"><PcLimitNotice blocked={status.blocked} t={i18next.getFixedT(null, 'addons')} /></div> : null}
+      {!status.enabled ? (status.ended ? (
         <div className="space-y-6">
-          <SocialTabs tab={tab} onChange={setTab} />
-          {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
-          {tab === 'posts' && <PostsTab profiles={profiles} refreshKey={queueKey} />}
-          {tab === 'queue' && <QueueTab profiles={profiles} refreshKey={queueKey} onEdit={(p) => { setEditing(p); setTab('compose'); }} />}
+          <TrialEnded ended={status.ended} />
+          <AddonsLinkCard status={status} offers={offers} locked />
+        </div>
+      ) : <LockedState offers={offers} status={status} t={t} />) : (
+        <div className="space-y-6">
+          {status.trial ? <TrialBanner trial={status.trial} /> : null}
+          <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />
+          {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
+            <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">
+              <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" aria-hidden="true" />
+              <span className="flex-1 basis-60">{t('actions.waiting', { platform: PLATFORM_NAMES[busy] })}</span>
+              <button type="button" className={secondaryBtn} onClick={cancel}><XIcon className="w-4 h-4" aria-hidden="true" />{t('actions.cancel')}</button>
+            </div>
+          )}
+          {error && <p role="alert" className="rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>{error}</p>}
+          {notice && <p role="status" className="text-[13px] text-foreground">{notice}</p>}
+          {tab === 'home' && <HomeTab accounts={accounts} people={postable} members={members} canPost={!perm.deny('social.post')} onPerson={(id) => { setSelected(id); go('accounts'); }} refreshKey={queueKey} busy={Boolean(busy)} denyConnect={denyConnect} onGo={go} onReconnect={onReconnect} />}
+          {tab === 'calendar' && <CalendarTab people={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} openId={openPost} onEdit={edit} onNew={(day) => go('compose', { day })} />}
+          {tab === 'library' && <LibraryTab people={profiles.filter((p) => shownIds.has(p.id))} owner={!perm.me || ['OWNER', 'SUPER_ADMIN'].includes(perm.me.role)} canPost={!perm.deny('social.post')} onUse={(v) => go('compose', { video: { path: v.path, name: v.name }, person: accounts.some((a) => a.profileId === v.profileId) ? v.profileId : null })} />}
+          {tab === 'bulk' && <PlanImport onDone={() => setQueueKey((k) => k + 1)} />}
+          {tab === 'compose' && <ComposeTab accounts={accounts} profiles={profiles} editing={editing} startDay={newDay} onLibrary={() => go('library')} onClearEditing={() => setEditing(null)} onDone={() => setQueueKey((k) => k + 1)} />}
+          {tab === 'posts' && <PostsTab profiles={profiles.filter((p) => shownIds.has(p.id))} refreshKey={queueKey} />}
           <div className={tab === 'accounts' ? 'space-y-6' : 'hidden'}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-[13px] text-foreground" aria-live="polite">
               {usage.limit == null ? t('usage.unlimited', { used: usage.used }) : t('usage.of', { used: usage.used, max: usage.limit })}
               {usage.full ? <span className="ms-2 text-muted-foreground">{t('usage.full')}</span> : null}
             </p>
-            {addable.length > 0 && (
-              <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (pick) { setExtraIds((c) => [...c, Number(pick)]); setPick(''); } }}>
+            {canManageTeam && <button type="button" className={`${secondaryBtn} ms-auto`} onClick={() => navigate('/members')}><UserRound className="w-4 h-4" aria-hidden="true" />{td('people.invite')}</button>}
+            {addable.length > 0 && !denyConnect && (
+              <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (pick) { setExtraIds((c) => [...c, Number(pick)]); setSelected(Number(pick)); setPick(''); } }}>
                 <label className="sr-only" htmlFor="social-add-person">{t('people.addLabel')}</label>
                 <select id="social-add-person" className="min-h-10 px-3 rounded-lg border border-border bg-background text-[13px] text-foreground w-full sm:w-64" value={pick} onChange={(e) => setPick(e.target.value)}>
                   <option value="">{t('people.addPlaceholder')}</option>
@@ -323,32 +387,21 @@ export default function SocialPage() {
             )}
           </div>
 
-          {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
-            <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">
-              <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" aria-hidden="true" />
-              <span className="flex-1 basis-60">{t('actions.waiting', { platform: PLATFORM_NAMES[busy] })}</span>
-              <button type="button" className={secondaryBtn} onClick={cancel}><XIcon className="w-4 h-4" aria-hidden="true" />{t('actions.cancel')}</button>
-            </div>
-          )}
-          {error && <p role="alert" className="rounded-lg border px-4 py-3 text-[13px]" style={{ color: 'var(--destructive)', borderColor: 'color-mix(in srgb, var(--destructive) 40%, transparent)' }}>{error}</p>}
-          {notice && <p role="status" className="text-[13px] text-foreground">{notice}</p>}
-
           {people.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border bg-card/60 p-8 text-center">
               <h2 className="text-[15px] font-semibold text-foreground">{t('people.emptyTitle')}</h2>
               <p className="mt-2 mx-auto max-w-md text-[13px] text-muted-foreground leading-relaxed">{t('people.emptyBody')}</p>
             </div>
           ) : (
-            <div className={people.length === 1 ? '' : 'columns-[34rem] gap-4 [&>*]:mb-4 [&>*]:break-inside-avoid'}>
-              {people.map((p) => (
-                <PersonCard key={p.profileId == null ? 'none' : p.profileId} person={p} status={status} offers={offers} busy={Boolean(busy)} full={usage.full} wide={people.length === 1}
+            <PeopleView people={people} infos={infos} members={members} me={perm.me} canChangeRole={perm.can('members.delete')} canRename={!denyConnect} onChanged={() => { load(); loadMembers(); }} selectedId={selected} onSelect={setSelected}
+              renderCard={(p) => (
+                <PersonCard person={p} status={status} offers={offers} busy={Boolean(busy) || Boolean(denyConnect) || Boolean(infos.get(p.profileId) && !infos.get(p.profileId).canEdit)} full={usage.full} wide={people.length === 1}
                   onConnect={onConnect} onReconnect={onReconnect} onDisconnect={onDisconnect} t={t} />
-              ))}
-            </div>
+              )} />
           )}
           <div className="grid gap-4 lg:grid-cols-2 items-start">
             {status.owner ? <OwnerAccessCard t={t} /> : <AddonsLinkCard status={status} offers={offers} />}
-            <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />
+            {perm.can('settings.manage') && <DeveloperKeys status={status} onSaved={load} t={t} errText={errText} />}
           </div>
           </div>
           <ConfirmDialog open={Boolean(confirmAcc)} title={confirmAcc ? t(confirmAcc.platform === 'youtube' ? 'actions.confirmDisconnectYoutube' : 'actions.confirmDisconnect', { name: confirmAcc.handle || confirmAcc.displayName || PLATFORM_NAMES[confirmAcc.platform] }) : ''}
