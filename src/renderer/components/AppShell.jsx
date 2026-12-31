@@ -16,6 +16,7 @@ import { PROVIDERS } from '@/components/ProxyProviders.jsx';
 import { LicenseNoticeBanner, LicenseTrialChip } from '@/components/LicenseNotice.jsx';
 import { pickLicenseNotice } from '@/lib/licenseNotice.mjs';
 import PromoBanner from '@/components/PromoBanner.jsx';
+import ElevationNotice from '@/components/ElevationNotice.jsx';
 import { pickPromo, isPromoDismissed, dismissPromo, isPromoAudience, activePromo } from '@/lib/promoBanner.mjs';
 import AiApprovalDialog from '@/components/ai/AiApprovalDialog.jsx';
 import { PlanLimitPrompt, FreeWelcomeDialog, ChooseOpenableDialog } from '@/components/FreePlan.jsx';
@@ -481,6 +482,7 @@ export default function AppShell({ children }) {
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-background">
         {/* The one licence notice (lib/licenseNotice.mjs picks it by priority). It sits in the
             column flow above the scrolling page, so it never covers page content. */}
+        <ElevationNotice />
         <LicenseNoticeBanner notice={licenseNotice} onAction={() => navigate('/billing')} onDismiss={() => setBannerDismissed(true)} />
         <PromoBanner promo={promo} onDismiss={() => { dismissPromo(promo.id); setPromoHidden((s) => new Set([...s, promo.id])); }} />
         <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-6">{children}</div>

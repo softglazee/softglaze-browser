@@ -331,5 +331,9 @@
     "body": "Phần còn lại của ứng dụng vẫn đang chạy. Hãy thử lại hoặc mở trang khác từ thanh bên.",
     "retry": "Thử lại",
     "unknown": "Lỗi không xác định"
+  },
+  "elevation": {
+    "text": "SoftGlaze đang chạy với quyền quản trị viên. Hãy đóng lại và mở theo cách thông thường: các cửa sổ trình duyệt mà nó mở cũng sẽ có quyền quản trị viên, và như vậy kém an toàn hơn.",
+    "dismiss": "Đóng thông báo"
   }
 }

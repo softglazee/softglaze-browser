@@ -331,5 +331,9 @@
     "body": "Der Rest der App läuft weiter. Versuchen Sie es erneut oder öffnen Sie eine andere Seite über die Seitenleiste.",
     "retry": "Wiederholen",
     "unknown": "Unbekannter Fehler"
+  },
+  "elevation": {
+    "text": "SoftGlaze läuft als Administrator. Schließen Sie es und starten Sie es normal: Die Browserfenster, die es öffnet, hätten ebenfalls Administratorrechte, und das ist weniger sicher.",
+    "dismiss": "Hinweis schließen"
   }
 }

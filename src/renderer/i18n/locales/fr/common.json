@@ -344,5 +344,9 @@
     "body": "Le reste de l'application fonctionne toujours. Réessayez ou ouvrez une autre page depuis la barre latérale.",
     "retry": "Réessayer",
     "unknown": "Erreur inconnue"
+  },
+  "elevation": {
+    "text": "SoftGlaze s'exécute en tant qu'administrateur. Fermez-le et lancez-le normalement : les fenêtres de navigateur qu'il ouvre auraient aussi les droits d'administrateur, ce qui est moins sûr.",
+    "dismiss": "Fermer l'avis"
   }
 }

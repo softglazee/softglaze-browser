@@ -331,5 +331,9 @@
     "body": "El resto de la app sigue funcionando. Vuelve a intentarlo o abre otra página desde la barra lateral.",
     "retry": "Reintentar",
     "unknown": "Error desconocido"
+  },
+  "elevation": {
+    "text": "SoftGlaze se está ejecutando como administrador. Ciérralo y ábrelo de forma normal: las ventanas del navegador que abra también tendrían permisos de administrador, y eso es menos seguro.",
+    "dismiss": "Cerrar aviso"
   }
 }

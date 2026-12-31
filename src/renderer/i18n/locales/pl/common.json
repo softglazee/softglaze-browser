@@ -357,5 +357,9 @@
     "body": "Reszta aplikacji nadal działa. Spróbuj ponownie lub otwórz inną stronę z paska bocznego.",
     "retry": "Spróbuj ponownie",
     "unknown": "Nieznany błąd"
+  },
+  "elevation": {
+    "text": "SoftGlaze działa jako administrator. Zamknij go i uruchom normalnie: otwierane przez niego okna przeglądarki też miałyby uprawnienia administratora, a to mniej bezpieczne.",
+    "dismiss": "Zamknij powiadomienie"
   }
 }

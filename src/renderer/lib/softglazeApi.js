@@ -675,6 +675,9 @@ export const softglazeApi = {
       return c.onChanged(cb);
     }
   },
+  system: {
+    elevation: () => getSoftglazeApi().system.elevation()
+  },
   updater: {
     getState: () => getSoftglazeApi().updater.getState(),
     install: () => getSoftglazeApi().updater.install(),

@@ -572,7 +572,8 @@ const CHANNELS = Object.freeze({
   UPDATER_VERSION_INFO: 'updater:version-info',
   UPDATER_CHECK_RELEASE: 'updater:check-release',
   UPDATER_OPEN_LINK: 'updater:open-link',
-  UPDATER_PLAY_QR: 'updater:play-qr'
+  UPDATER_PLAY_QR: 'updater:play-qr',
+  APP_ELEVATION: 'app:elevation', // Windows: running as administrator? (elevation.js)
 });
 
 // HTTPS is a proxy reached over TLS (Chrome's https:// proxy scheme); since 1.0.26 it is kept as HTTPS.
@@ -18820,6 +18821,8 @@ function registerIpcHandlers() {
     payload && typeof payload === 'object' ? payload.key : undefined,
     (url) => require('electron').shell.openExternal(url)
   ));
+  const isElevated = require('./elevation').createElevationCheck();
+  registerHandler(CHANNELS.APP_ELEVATION, async () => ({ elevated: await isElevated() }));
   registerHandler(CHANNELS.UPDATER_PLAY_QR, () => ({ dataUrl: require('./mobile/qr').qrDataUrl(versionInfo.LINKS.googlePlay) }));
   // Broadcast updater events to every window - owned here so the channel definition
   // and its emit live alongside the rest of the renderer comms.

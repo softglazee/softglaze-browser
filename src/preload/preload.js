@@ -385,7 +385,8 @@ const CHANNELS = Object.freeze({
   UPDATER_VERSION_INFO: 'updater:version-info',
   UPDATER_CHECK_RELEASE: 'updater:check-release',
   UPDATER_OPEN_LINK: 'updater:open-link',
-  UPDATER_PLAY_QR: 'updater:play-qr'
+  UPDATER_PLAY_QR: 'updater:play-qr',
+  APP_ELEVATION: 'app:elevation',
 });
 
 // SoftGlaze AI (spec §10). A separate map, not part of CHANNELS: main registers these from
@@ -1207,6 +1208,9 @@ const api = Object.freeze({
       ipcRenderer.on(CLOUD_SYNC_CHANNELS.CHANGED, listener);
       return () => ipcRenderer.removeListener(CLOUD_SYNC_CHANNELS.CHANGED, listener);
     }
+  }),
+  system: Object.freeze({
+    elevation: () => invoke(CHANNELS.APP_ELEVATION)
   }),
   updater: Object.freeze({
     getState: () => invoke(CHANNELS.UPDATER_GET_STATE),
