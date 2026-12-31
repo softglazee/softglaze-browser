@@ -15,6 +15,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn, spawnSync } = require('node:child_process');
 const { resolveSearchEngine } = require('../src/main/searchEngines');
+const { NO_RELAUNCH_ARG } = require('../src/main/launchEndpoint');
 const engine = require('../src/main/browserEngine');
 
 function findBinaries() {
@@ -42,7 +43,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function withBrowser(exe, userDataDir, extDir, fn) {
   const puppeteer = require('puppeteer-core');
   const args = [`--user-data-dir=${userDataDir}`, '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
-    '--test-type', `--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, 'about:blank'];
+    // Without NO_RELAUNCH_ARG a run from an elevated shell shows "Profile error occurred" on screen.
+    '--test-type', NO_RELAUNCH_ARG, '--window-position=-4000,0', '--mute-audio', `--disable-extensions-except=${extDir}`, `--load-extension=${extDir}`, 'about:blank'];
   // A previous launch of the same profile leaves its port file behind: never read that one.
   try { fs.unlinkSync(path.join(userDataDir, 'DevToolsActivePort')); } catch (e) { /* none */ }
   const proc = spawn(exe, args, { stdio: 'ignore' });
