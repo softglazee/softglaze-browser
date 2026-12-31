@@ -1,3 +1,5 @@
+import { withCodes } from './errorCodes.mjs';
+
 // Returns a stub whose every call rejects instead of throwing synchronously: a sync throw happens
 // before any promise exists, so the per-call .catch() guards would never fire.
 function apiUnavailableError() {
@@ -671,3 +673,6 @@ export const softglazeApi = {
     onEvent: (callback) => getSoftglazeApi().updater.onEvent(callback)
   }
 };
+
+// Errors of these groups keep their code (see errorCodes.mjs and the end of src/preload/preload.js).
+for (const name of ['account', 'license', 'signin']) softglazeApi[name] = withCodes(softglazeApi[name]);

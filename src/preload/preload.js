@@ -1209,4 +1209,12 @@ const api = Object.freeze({
   })
 });
 
-contextBridge.exposeInMainWorld('softglaze', api);
+// contextBridge drops `code` from an Error, so these groups reject with a plain { message, code } object instead;
+// src/renderer/lib/errorCodes.mjs makes it an Error again. The sign-in and trial screens decide by the code.
+function withCodes(group) {
+  return Object.freeze(Object.fromEntries(Object.entries(group).map(([name, fn]) => [name, (...args) => fn(...args).catch((e) => {
+    throw { message: String((e && e.message) || 'IPC request failed.'), code: (e && e.code) || 'IPC_ERROR' }; // eslint-disable-line no-throw-literal
+  })])));
+}
+
+contextBridge.exposeInMainWorld('softglaze', Object.freeze({ ...api, account: withCodes(api.account), license: withCodes(api.license), signin: withCodes(api.signin) }));
