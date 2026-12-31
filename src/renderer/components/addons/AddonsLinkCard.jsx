@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { PackagePlus } from 'lucide-react';
 import { PlatformIcon } from '@/components/SocialIcons.jsx';
-import { ADDON_PLATFORMS, bundleSaving, groupOffers, money } from '@/lib/addonsUi.mjs';
+import { bundleSaving, comingSoon, groupOffers, money, saleOrder } from '@/lib/addonsUi.mjs';
 import { formatDate, primaryBtn, secondaryBtn } from './AddonCards.jsx';
 
 // The Social Publisher page's add-on card: what is active now and where to add more. The shop itself is the Add-ons page.
@@ -10,7 +10,8 @@ export default function AddonsLinkCard({ status, offers, locked = false }) {
   const { t, i18n } = useTranslation('addons');
   const navigate = useNavigate();
   const g = groupOffers(offers);
-  const one = g.platforms.tiktok && g.platforms.tiktok.month;
+  const order = saleOrder(offers);
+  const one = g.platforms[order[0]] && g.platforms[order[0]].month;
   const bundle = g.bundle.month;
   const saving = bundleSaving(g, 'month');
   const access = (status && status.access) || {};
@@ -28,14 +29,14 @@ export default function AddonsLinkCard({ status, offers, locked = false }) {
       </div>
       {!owner ? (
         <ul className="mt-4 grid gap-2 grid-cols-[repeat(auto-fill,minmax(min(100%,13rem),1fr))]">
-          {ADDON_PLATFORMS.map((id) => {
+          {order.map((id) => {
             const a = access[id] || {};
             return (
               <li key={id} className="flex items-center gap-2 rounded-lg border border-border px-3 py-2 min-h-11">
                 <PlatformIcon platform={id} className="w-4 h-4 text-muted-foreground shrink-0" />
                 <span className="min-w-0 text-[12.5px] text-foreground">
                   <span className="block font-medium">{t(`platform.${id}.short`)}</span>
-                  <span className="block text-muted-foreground">{a.active ? (a.trial && a.expiresAt ? t('card.trialUntil', { date: formatDate(a.expiresAt, i18n.language) }) : a.expiresAt ? t('card.activeUntil', { date: formatDate(a.expiresAt, i18n.language) }) : t('card.active')) : t('card.notActive')}</span>
+                  <span className="block text-muted-foreground">{a.active ? (a.trial && a.expiresAt ? t('card.trialUntil', { date: formatDate(a.expiresAt, i18n.language) }) : a.expiresAt ? t('card.activeUntil', { date: formatDate(a.expiresAt, i18n.language) }) : t('card.active')) : t(comingSoon(offers, id) ? 'card.soon' : 'card.notActive')}</span>
                 </span>
               </li>
             );

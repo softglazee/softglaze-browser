@@ -20,6 +20,19 @@ export function groupOffers(offers) {
   return out;
 }
 
+// The server decides what is on sale: a platform it has no offer for is "coming soon" (TikTok, for example, until it has
+// approved public posts). Without any offer at all (no internet) nothing is known, so nothing is called "soon".
+export function comingSoon(offers, platform) {
+  const { bundle, platforms } = groupOffers(offers);
+  if (!Object.keys(bundle).length && !Object.keys(platforms).length) return false;
+  return !platforms[platform];
+}
+
+// The page's order: platforms on sale first, then the ones to come.
+export function saleOrder(offers) {
+  return [...ADDON_PLATFORMS].sort((a, b) => Number(comingSoon(offers, a)) - Number(comingSoon(offers, b)));
+}
+
 // What the bundle saves against buying each platform on its own, in the same interval.
 // -> { sum, saved, percent } (cents, whole percent) or null when the bundle or any platform has no price for it.
 export function bundleSaving(grouped, interval) {

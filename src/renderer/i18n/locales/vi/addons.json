@@ -1,7 +1,7 @@
 {
   "eyebrow": "Tiện ích bổ sung",
   "title": "Tiện ích bổ sung",
-  "subtitle": "Phần mở rộng cho gói của bạn. Chỉ trả tiền cho nền tảng bạn dùng, hoặc lấy cả sáu với giá rẻ hơn.",
+  "subtitle": "Phần mở rộng cho gói của bạn. Chỉ trả tiền cho nền tảng bạn dùng.",
   "loading": "Đang tải tiện ích bổ sung...",
   "interval": {
     "label": "Chu kỳ thanh toán",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Mua",
     "buyMore": "Mua thêm thời gian",
+    "soon": "Sắp có",
     "noPrice": "Chưa có giá",
     "active": "Đang hoạt động",
     "activeUntil": "Hoạt động đến {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Tiện ích bổ sung",
-    "lockedBody": "Social Publisher bán theo từng nền tảng. Chọn nền tảng bạn cần, hoặc lấy cả sáu với giá rẻ hơn.",
+    "lockedBody": "Social Publisher bán theo từng nền tảng. Chọn nền tảng bạn cần.",
     "activeBody": "Các nền tảng bạn đã thêm được liệt kê ở đây. Thêm hoặc gia hạn trên trang Tiện ích bổ sung.",
     "from": "Từ {{price}} mỗi tháng cho mỗi nền tảng.",
     "bundle": "Cả sáu chỉ {{price}} mỗi tháng.",

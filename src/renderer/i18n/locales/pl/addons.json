@@ -1,7 +1,7 @@
 {
   "eyebrow": "Dodatki",
   "title": "Dodatki",
-  "subtitle": "Dodatki do Twojego planu. Płać tylko za platformy, z których korzystasz, albo weź wszystkie sześć taniej.",
+  "subtitle": "Dodatki do Twojego planu. Płać tylko za platformy, z których korzystasz.",
   "loading": "Wczytywanie dodatków...",
   "interval": {
     "label": "Okres rozliczeniowy",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Kup",
     "buyMore": "Kup więcej czasu",
+    "soon": "Wkrótce",
     "noPrice": "Brak ceny",
     "active": "Aktywny",
     "activeUntil": "Aktywny do {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Dodatki",
-    "lockedBody": "Social Publisher jest sprzedawany według platform. Wybierz potrzebne platformy albo weź wszystkie sześć taniej.",
+    "lockedBody": "Social Publisher jest sprzedawany według platform. Wybierz potrzebne platformy.",
     "activeBody": "Tu widać dodane platformy. Dodaj kolejne lub odnów je na stronie Dodatki.",
     "from": "Od {{price}} miesięcznie za platformę.",
     "bundle": "Wszystkie sześć za {{price}} miesięcznie.",

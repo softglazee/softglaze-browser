@@ -1,7 +1,7 @@
 {
   "eyebrow": "Complementos",
   "title": "Complementos",
-  "subtitle": "Extras para tu plan. Paga solo las plataformas que uses, o lleva las seis por menos.",
+  "subtitle": "Extras para tu plan. Paga solo las plataformas que uses.",
   "loading": "Cargando complementos...",
   "interval": {
     "label": "Periodo de facturación",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Comprar",
     "buyMore": "Comprar más tiempo",
+    "soon": "Próximamente",
     "noPrice": "Sin precio disponible",
     "active": "Activo",
     "activeUntil": "Activo hasta el {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Complementos",
-    "lockedBody": "Social Publisher se vende por plataforma. Elige las plataformas que necesitas, o lleva las seis por menos.",
+    "lockedBody": "Social Publisher se vende por plataforma. Elige las plataformas que necesitas.",
     "activeBody": "Aquí aparecen las plataformas que añadiste. Añade más o renuévalas en la página de Complementos.",
     "from": "Desde {{price}} al mes por plataforma.",
     "bundle": "Las seis por {{price}} al mes.",

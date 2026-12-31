@@ -1,7 +1,7 @@
 {
   "eyebrow": "附加组件",
   "title": "附加组件",
-  "subtitle": "为你的套餐增加功能。只为用到的平台付费，或以更低价格获得全部六个。",
+  "subtitle": "为你的套餐增加功能。只为用到的平台付费。",
   "loading": "正在加载附加组件...",
   "interval": {
     "label": "计费周期",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "购买",
     "buyMore": "购买更多时长",
+    "soon": "即将推出",
     "noPrice": "暂无价格",
     "active": "已启用",
     "activeUntil": "有效期至 {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "附加组件",
-    "lockedBody": "Social Publisher 按平台销售。选择你需要的平台，或以更低价格获得全部六个。",
+    "lockedBody": "Social Publisher 按平台销售。选择你需要的平台。",
     "activeBody": "你已添加的平台列在这里。请在“附加组件”页面添加更多或续期。",
     "from": "每个平台每月 {{price}} 起。",
     "bundle": "全部六个每月 {{price}}。",

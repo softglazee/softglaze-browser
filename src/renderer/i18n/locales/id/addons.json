@@ -1,7 +1,7 @@
 {
   "eyebrow": "Add-on",
   "title": "Add-on",
-  "subtitle": "Tambahan untuk paket Anda. Bayar hanya platform yang dipakai, atau ambil keenamnya dengan harga lebih murah.",
+  "subtitle": "Tambahan untuk paket Anda. Bayar hanya platform yang dipakai.",
   "loading": "Memuat add-on...",
   "interval": {
     "label": "Periode tagihan",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Beli",
     "buyMore": "Beli waktu tambahan",
+    "soon": "Segera hadir",
     "noPrice": "Harga tidak tersedia",
     "active": "Aktif",
     "activeUntil": "Aktif hingga {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Add-on",
-    "lockedBody": "Social Publisher dijual per platform. Pilih platform yang Anda perlukan, atau ambil keenamnya dengan harga lebih murah.",
+    "lockedBody": "Social Publisher dijual per platform. Pilih platform yang Anda perlukan.",
     "activeBody": "Platform yang Anda tambahkan tercantum di sini. Tambah lagi atau perpanjang di halaman Add-on.",
     "from": "Mulai {{price}} per bulan untuk setiap platform.",
     "bundle": "Keenamnya {{price}} per bulan.",

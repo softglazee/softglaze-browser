@@ -1,7 +1,7 @@
 {
   "eyebrow": "附加元件",
   "title": "附加元件",
-  "subtitle": "為你的方案增加功能。只為用到的平台付費，或以更低價格取得全部六個。",
+  "subtitle": "為你的方案增加功能。只為用到的平台付費。",
   "loading": "正在載入附加元件...",
   "interval": {
     "label": "計費週期",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "購買",
     "buyMore": "購買更多時間",
+    "soon": "即將推出",
     "noPrice": "暫無價格",
     "active": "已啟用",
     "activeUntil": "有效期至 {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "附加元件",
-    "lockedBody": "Social Publisher 按平台銷售。選擇你需要的平台，或以更低價格取得全部六個。",
+    "lockedBody": "Social Publisher 按平台銷售。選擇你需要的平台。",
     "activeBody": "你已加入的平台列在這裡。請在「附加元件」頁面加入更多或續期。",
     "from": "每個平台每月 {{price}} 起。",
     "bundle": "全部六個每月 {{price}}。",

@@ -190,7 +190,7 @@
       "what": "Extras, die Sie zusätzlich zu einem Plan kaufen. Heute sind das die Plattformen von Social Publisher.",
       "when": "Kommen Sie hierher, um ein Add-on zu kaufen oder zu verlängern.",
       "points": {
-        "1": "Kaufen Sie nur die Plattformen, die Sie nutzen, oder alle sechs zusammen günstiger.",
+        "1": "Kaufen Sie nur die Plattformen, die Sie nutzen.",
         "2": "Kaufen Sie dasselbe Add-on noch einmal, wird die Zeit an das aktuelle Enddatum angehängt."
       }
     },

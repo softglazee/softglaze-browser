@@ -190,7 +190,7 @@
       "what": "Extras that you buy on top of a plan. Today these are the Social Publisher platforms.",
       "when": "Come here to buy or renew an add-on.",
       "points": {
-        "1": "Buy only the platforms you use, or all six together for less.",
+        "1": "Buy only the platforms you use.",
         "2": "Buying the same add-on again adds its time after the current end date."
       }
     },
