@@ -75,7 +75,8 @@ export const softglazeApi = {
   system: {
     getInfo: () => getSoftglazeApi().system.getInfo(),
     listBrowsers: () => getSoftglazeApi().system.listBrowsers(),
-    humanType: (payload) => getSoftglazeApi().system.humanType(payload)
+    humanType: (payload) => getSoftglazeApi().system.humanType(payload),
+    elevation: () => getSoftglazeApi().system.elevation()
   },
   browsers: {
     listAvailable: () => getSoftglazeApi().browsers.listAvailable(),
@@ -674,9 +675,6 @@ export const softglazeApi = {
       if (!c || typeof c.onChanged !== 'function') return () => {};
       return c.onChanged(cb);
     }
-  },
-  system: {
-    elevation: () => getSoftglazeApi().system.elevation()
   },
   updater: {
     getState: () => getSoftglazeApi().updater.getState(),
