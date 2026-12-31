@@ -1,0 +1,266 @@
+{
+  "menu": "Panduan",
+  "page": {
+    "button": "Cara kerja halaman ini",
+    "when": "Kapan dipakai",
+    "on": "Di halaman ini",
+    "all": "Buka seluruh panduan",
+    "close": "Tutup",
+    "find": "Tunjukkan letaknya: {{text}}"
+  },
+  "home": {
+    "title": "Panduan",
+    "body": "Enam bab singkat menjelaskan setiap halaman. Berhenti kapan saja, Anda selalu bisa kembali.",
+    "bodyFew": "Bab singkat menjelaskan setiap halaman yang bisa Anda pakai. Berhenti kapan saja, Anda selalu bisa kembali.",
+    "stepsTitle": "Buka profil pertama Anda",
+    "stepsBody": "Tiga langkah singkat di halaman Profil.",
+    "done": "Sudah dilihat"
+  },
+  "tour": {
+    "progress": "{{n}} dari {{total}}",
+    "back": "Kembali",
+    "next": "Lanjut",
+    "finish": "Selesaikan bab",
+    "show": "Tunjukkan",
+    "skip": "Lewati",
+    "nextChapter": "Bab berikutnya: {{name}}",
+    "label": "Panduan: {{name}}",
+    "chapterDone": "Bab selesai",
+    "chapterDoneBody": "Anda sudah mengenal bagian ini. Lanjutkan, atau mulai bekerja.",
+    "work": "Mulai bekerja",
+    "chapters": "Semua bab"
+  },
+  "needs": {
+    "plan": "Perlu Pro atau Enterprise",
+    "addon": "Perlu add-on"
+  },
+  "chapters": {
+    "start": "Mulai di sini",
+    "proxies": "Proxy",
+    "browser": "Browser dan alat",
+    "time": "Hemat waktu",
+    "people": "Posting dan tim Anda",
+    "safety": "Paket, pengaturan, dan keamanan"
+  },
+  "topics": {
+    "dashboard": {
+      "what": "Halaman awal Anda. Menunjukkan apa yang terjadi di SoftGlaze saat ini.",
+      "when": "Buka untuk melihat sekilas sebelum mulai bekerja.",
+      "points": {
+        "1": "Kartu di atas menghitung profil, sesi terbuka, proxy, dan grup Anda.",
+        "2": "Sesi aktif menampilkan profil yang sedang terbuka. Anda bisa menutupnya dari sana.",
+        "3": "Tautan cepat membawa Anda ke halaman yang paling sering dipakai."
+      }
+    },
+    "profiles": {
+      "what": "Profil adalah browser tersendiri, dengan cookie, login, dan data perangkat sendiri. Ini halaman utama SoftGlaze.",
+      "when": "Buat satu profil untuk setiap akun yang ingin Anda pisahkan dari yang lain.",
+      "points": {
+        "1": "Profil baru membuat profil. Cukup beri nama, sisanya diisi untuk Anda.",
+        "2": "Setiap baris adalah satu profil. Tekan tombolnya untuk membuka atau menutup browser itu.",
+        "3": "Saring menurut grup, tag, proxy, atau status, atau cari menurut nama.",
+        "4": "Buat banyak sekaligus, impor dan ekspor daftar, atau berpindah antar profil yang terbuka.",
+        "5": "Angka menunjukkan semua profil Anda, berapa yang terbuka, dan berapa yang memakai proxy."
+      }
+    },
+    "groups": {
+      "what": "Masukkan profil ke grup dan beri tag.",
+      "when": "Pakai grup saat daftarnya panjang, misalnya satu grup untuk setiap klien.",
+      "points": {
+        "1": "Buat, ganti nama, dan hapus grup di sebelah kiri.",
+        "2": "Satu profil ada di satu grup. Tag-nya boleh sebanyak yang Anda mau."
+      }
+    },
+    "cloudPhones": {
+      "what": "Ponsel Android di cloud, dari akun Anda sendiri di penyedia ponsel.",
+      "when": "Pakai saat sebuah akun harus dipakai di aplikasi ponsel.",
+      "points": {
+        "1": "Hubungkan penyedia ponsel sekali dengan kuncinya.",
+        "2": "Jalankan ponsel dan buka layarnya. Ponsel yang dibayar per menit terus dikenai biaya sampai Anda menghentikannya.",
+        "3": "Beri ponsel proxy dari daftar proxy Anda dan tautkan ke sebuah profil."
+      }
+    },
+    "proxyProviders": {
+      "what": "Hubungkan perusahaan tempat Anda membeli proxy, lalu SoftGlaze mengambil proxy Anda dari sana.",
+      "when": "Pakai jika Anda sudah punya akun di perusahaan proxy.",
+      "points": {
+        "1": "Pilih penyedia Anda dan masukkan kunci atau login-nya.",
+        "2": "Proxy yang didapat muncul di Kumpulan proxy."
+      }
+    },
+    "proxies": {
+      "what": "Daftar proxy Anda sendiri. Proxy memberi profil alamat internet yang berbeda.",
+      "when": "Tambahkan proxy di sini sekali, lalu pilih satu di setiap profil.",
+      "points": {
+        "1": "Tambahkan satu proxy, atau tempel banyak dengan Tambah massal.",
+        "2": "Periksa untuk melihat mana yang berfungsi dan di negara mana.",
+        "3": "Tanpa proxy, profil memakai alamat internet Anda yang biasa."
+      }
+    },
+    "freeProxies": {
+      "what": "Mencari proxy publik gratis di internet dan mengujinya untuk Anda.",
+      "when": "Bagus untuk coba cepat. Bukan untuk akun sungguhan.",
+      "points": {
+        "1": "Jangan pernah masuk ke akun, mengetik kata sandi, atau membayar lewat proxy gratis. Orang tak dikenal menjalankannya.",
+        "2": "Proxy ini lambat dan sering berhenti dalam beberapa jam.",
+        "3": "Proxy ini terpisah dari daftar proxy Anda sendiri."
+      }
+    },
+    "browsers": {
+      "what": "Unduh versi Chromium dan Firefox yang dipakai profil Anda.",
+      "when": "Buka halaman ini saat profil butuh versi lain, atau saat tidak ada browser di PC Anda.",
+      "points": {
+        "1": "Tekan Unduh di samping sebuah versi. Versi itu dipasang ke SoftGlaze.",
+        "2": "Lalu Anda memilih browser di setiap profil."
+      }
+    },
+    "extensions": {
+      "what": "Tambahkan ekstensi Chrome ke SoftGlaze untuk dipakai di profil Anda.",
+      "when": "Pakai saat beberapa profil butuh ekstensi yang sama.",
+      "points": {
+        "1": "Tempel alamat ekstensi dari Chrome Web Store.",
+        "2": "Hanya dimuat di profil Chromium dengan \"Muat ekstensi SoftGlaze\" dicentang, mulai saat dibuka berikutnya."
+      }
+    },
+    "startLinks": {
+      "what": "Tautan yang muncul di halaman awal setiap profil.",
+      "when": "Tambahkan situs yang Anda buka setiap hari.",
+      "points": {
+        "1": "Tambahkan satu tautan, atau tempel banyak dengan Tambah massal.",
+        "2": "Tautan dibuka lewat proxy profil itu."
+      }
+    },
+    "tools": {
+      "what": "Alat bantu kecil untuk pekerjaan seputar profil Anda.",
+      "when": "Pakai saat format daftar salah, atau saat ingin memeriksa profil.",
+      "points": {
+        "1": "Test this profile menunjukkan apa yang dilihat situs dan apa yang tidak cocok dengan negara proxy.",
+        "2": "Konverter mengubah daftar proxy dan cookie ke format yang Anda perlukan.",
+        "3": "Anda juga bisa mencocokkan zona waktu, membuat nama pengguna, dan menyiapkan file impor."
+      }
+    },
+    "batchImport": {
+      "what": "Buat banyak profil sekaligus.",
+      "when": "Pakai saat Anda butuh lebih dari beberapa profil.",
+      "points": {
+        "1": "Impor dari file membaca daftar Excel atau CSV Anda dan menunjukkan kesalahan sebelum disimpan.",
+        "2": "Buat cepat membuat profil bernomor tanpa file. Paket Anda menentukan jumlahnya."
+      }
+    },
+    "automation": {
+      "what": "Biarkan SoftGlaze mengulang klik dan ketikan untuk Anda. Daftar langkah yang disimpan disebut makro.",
+      "when": "Pakai untuk pekerjaan yang selalu Anda lakukan dengan cara sama.",
+      "points": {
+        "1": "Rekam apa yang Anda lakukan di profil, atau susun langkahnya sendiri.",
+        "2": "Jalankan makro sendiri atau dengan pengatur waktu.",
+        "3": "Proses paralel bekerja di beberapa profil: 1 di Free, hingga 3 di Pro, dan hingga 10 di Enterprise.",
+        "4": "Pemanas cookie mengunjungi situs di sebuah profil agar punya sedikit riwayat."
+      }
+    },
+    "ai": {
+      "what": "Biarkan aplikasi AI seperti Claude, Cursor, atau ChatGPT bekerja dengan profil Anda.",
+      "when": "Pakai saat Anda lebih suka meminta dengan kata sendiri daripada mengeklik.",
+      "points": {
+        "1": "Ada tiga langkah: nyalakan server AI, buat token, hubungkan aplikasi AI Anda.",
+        "2": "Anda menentukan seberapa sering perubahan perlu persetujuan Anda.",
+        "3": "Semuanya dicatat di Aktivitas, dan Anda bisa menghentikan semua AI kapan saja."
+      }
+    },
+    "dataVault": {
+      "what": "Daftar nama, alamat, dan data lain yang bisa diisikan SoftGlaze ke formulir.",
+      "when": "Pakai jika Anda sering mengisi jenis formulir yang sama.",
+      "points": {
+        "1": "Tambahkan data sendiri atau impor file Excel atau CSV.",
+        "2": "Setiap entri mengingat situs tempat ia sudah dipakai."
+      }
+    },
+    "social": {
+      "what": "Rencanakan video dan posting ke Instagram, TikTok, YouTube, Halaman Facebook, X, dan LinkedIn.",
+      "when": "Pakai saat Anda memposting untuk beberapa akun atau orang. Masa uji coba gratis mencakup Instagram dan Facebook.",
+      "points": {
+        "1": "Beranda: yang perlu Anda perhatikan, yang tayang hari ini dan 7 hari ke depan, serta tayangan baru Anda.",
+        "2": "Kalender: semua postingan terjadwal per bulan. Seret ke hari lain untuk memindahkannya.",
+        "3": "Postingan baru membuat satu postingan, Unggah massal menjadwalkan banyak sekaligus. TikTok hanya mengizinkan postingan privat sampai menyetujui SoftGlaze.",
+        "4": "Pustaka: video dari folder Anda di PC ini. Video bertanda \"Belum yakin\" tidak bisa diposting.",
+        "5": "Hasil: tayangan dan angka lain, per hari dan per orang.",
+        "6": "Akun (atau Orang): hubungkan setiap akun sekali. Halaman izin terbuka di profil orang itu."
+      }
+    },
+    "addons": {
+      "what": "Tambahan yang dibeli di atas paket. Saat ini berupa platform Social Publisher.",
+      "when": "Buka halaman ini untuk membeli atau memperpanjang add-on.",
+      "points": {
+        "1": "Beli hanya platform yang Anda pakai, atau keenamnya sekaligus lebih murah.",
+        "2": "Membeli add-on yang sama lagi menambah waktunya setelah tanggal akhir saat ini."
+      }
+    },
+    "team": {
+      "what": "Bicara dengan tim di dalam SoftGlaze, di samping profil yang dikerjakan.",
+      "when": "Pakai saat lebih dari satu orang bekerja di ruang kerja Anda.",
+      "points": {
+        "1": "Tulis di kanal, kirim pesan pribadi, dan bagikan tugas.",
+        "2": "Tinggalkan catatan untuk orang berikutnya saat Anda selesai bekerja.",
+        "3": "Pesan terlihat saat orang lain itu masuk di komputer ini."
+      }
+    },
+    "members": {
+      "what": "Tambahkan orang yang bekerja dengan Anda, dan tentukan apa yang boleh dilakukan.",
+      "when": "Pakai saat orang lain perlu bekerja dengan sebagian profil Anda.",
+      "points": {
+        "1": "Empat peran: Pemilik, Admin, Manajer, dan Operator. Peran Operator hanya memakai profil yang Anda berikan.",
+        "2": "Untuk setiap orang Anda bisa menyalakan atau mematikan halaman dan tindakan.",
+        "3": "Free untuk 1 orang. Pro punya 3 anggota dan Enterprise 25, termasuk Anda."
+      }
+    },
+    "billing": {
+      "what": "Paket, harga, dan tanda terima Anda.",
+      "when": "Buka halaman ini untuk melihat paket, meningkatkannya, atau memasukkan kode pembelian.",
+      "points": {
+        "1": "Bandingkan Free, Pro, dan Enterprise berdampingan.",
+        "2": "Tanda terima Anda ada di halaman yang sama."
+      }
+    },
+    "settings": {
+      "what": "Semua yang sama untuk semua profil, ditambah keamanan dan cadangan.",
+      "when": "Kebanyakan orang bisa mulai tanpa mengubah apa pun di sini.",
+      "points": {
+        "1": "Pilih bahasa dan cara browser dibuka.",
+        "2": "Lindungi data Anda: aturan masuk, enkripsi basis data, cadangan, dan pemulihan.",
+        "3": "Pengaturan email hanya perlu jika SoftGlaze harus mengirim email dari alamat Anda sendiri."
+      }
+    },
+    "trash": {
+      "what": "Profil yang dihapus menunggu di sini.",
+      "when": "Buka halaman ini jika Anda tidak sengaja menghapus profil.",
+      "points": {
+        "1": "Pulihkan mengembalikan profil tanpa perubahan.",
+        "2": "Hapus permanen juga menghapus cookie dan login-nya dari komputer ini. Ini tidak bisa dibatalkan."
+      }
+    }
+  },
+  "steps": {
+    "title": "Buka profil pertama Anda",
+    "body": "Untuk ini tidak perlu proxy dan pengaturan email.",
+    "done": "Selesai",
+    "hide": "Sembunyikan",
+    "finish": "Selesaikan",
+    "tour": "Lihat bagian lain SoftGlaze",
+    "make": {
+      "title": "Buat profil",
+      "body": "Beri nama dan simpan. Sisanya diisi untuk Anda.",
+      "ok": "\"{{name}}\" sudah siap."
+    },
+    "open": {
+      "title": "Buka",
+      "body": "Jendela browser baru terbuka. Jendela itu tidak tahu apa pun tentang browser biasa Anda.",
+      "ok": "Anda sudah membuka profil pertama.",
+      "button": "Buka \"{{name}}\""
+    },
+    "second": {
+      "title": "Buat yang kedua",
+      "body": "Pakai untuk akun lain di situs yang sama. Keduanya tidak pernah berbagi login.",
+      "ok": "Profil kedua Anda sudah siap.",
+      "button": "Buat profil kedua"
+    }
+  }
+}

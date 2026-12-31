@@ -4,6 +4,7 @@
     "subtitle": "お持ちのアカウントを使用します。新しいパスワードは不要です。",
     "google": "Googleで続行",
     "microsoft": "Microsoftで続行",
+    "apple": "Appleで続行",
     "facebook": "Facebookで続行",
     "linkedin": "LinkedInで続行",
     "allowEmail": "メールへのアクセスを許可してFacebookを再試行",
@@ -15,10 +16,7 @@
     "haveAccount": "このコンピューターにすでにワークスペースがありますか？",
     "logIn": "パスワードでサインイン",
     "signInTitle": "SoftGlaze にサインイン",
-    "signInSubtitle": "登録したアカウントを使用してください。プランが別のコンピューターにある場合は、このコンピューターに移行できます。",
-    "entryLabel": "新規または既存",
-    "entryNew": "新規アカウント",
-    "entryReturning": "アカウントをお持ちの方"
+    "signInSubtitle": "登録したアカウントを使用してください。プランが別のコンピューターにある場合は、このコンピューターに移行できます。"
   },
   "unlock": {
     "title": "おかえりなさい",
@@ -74,6 +72,7 @@
     "signedInAs": "{{email}}としてサインイン中",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",
@@ -89,7 +88,8 @@
     "signInWorkspace": "このワークスペースはサインインで開きます。インターネットなしでもサインインしたい場合は、上でパスワードを追加してください。",
     "linked": "サインインしました。サインイン方法は下に表示されます。",
     "loading": "サインイン方法を読み込み中...",
-    "notAvailable": "ワンクリックサインインにはSoftGlazeライセンスサーバーが必要ですが、このビルドでは使用していません。"
+    "notAvailable": "ワンクリックサインインにはSoftGlazeライセンスサーバーが必要ですが、このビルドでは使用していません。",
+    "signOutSocial": "Social Publisher をこのアカウントで購入した場合、サインアウトするとこの PC では使えなくなります。"
   },
   "errors": {
     "SIGNIN_OFFLINE": "サインインするにはインターネットに接続してください。",

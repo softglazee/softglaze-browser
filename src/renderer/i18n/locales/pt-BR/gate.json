@@ -119,7 +119,10 @@
     "verifyStart": "Confirmar e começar o teste",
     "continueFreeTitle": "Continuar no Free",
     "continueFreeSubtitle": "Grátis para sempre: 25 perfis, 1 aberto por vez. Assine quando quiser.",
-    "trialUsedFree": "O teste grátis já foi usado neste computador ou e-mail. Você pode continuar no plano Free."
+    "trialUsedFree": "O teste grátis já foi usado neste computador ou e-mail. Você pode continuar no plano Free.",
+    "trialUsedTitle": "Você está no plano Free",
+    "trialUsedBody": "O teste grátis só funciona uma vez. Ele já foi usado neste computador, com este e-mail ou na sua conexão de internet. Você continua com 25 perfis grátis, sem limite de tempo, e pode mudar de plano quando quiser.",
+    "trialUsedOpen": "Abrir o SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "Que bom ver você de novo, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "Comece com 25 perfis de navegador, grátis",
-        "body": "Sem cartão e sem limite de tempo. Toda conta nova também pode testar o Pro grátis por 7 dias.",
+        "body": "Sem cartão e sem limite de tempo. Se você é novo aqui, também pode testar o Pro grátis por 7 dias.",
         "alt": "A página Perfis com dez perfis, seus proxies e quando cada um foi usado pela última vez"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Idioma: {{lang}}",
     "toLight": "Mudar para o tema claro",
     "toDark": "Mudar para o tema escuro"
+  },
+  "start": {
+    "title": "Boas-vindas ao SoftGlaze",
+    "body": "Como você quer começar?",
+    "newTitle": "É minha primeira vez",
+    "newBody": "Crie uma conta grátis e ganhe 25 perfis de navegador.",
+    "returningTitle": "Eu tenho uma conta",
+    "returningBody": "Entre e abra seu espaço de trabalho.",
+    "note": "Sem cartão. Se você nunca fez um teste grátis, também pode testar o Pro grátis por 7 dias."
   }
 }

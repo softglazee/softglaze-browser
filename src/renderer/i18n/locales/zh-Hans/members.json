@@ -29,6 +29,7 @@
   "actionCategories": {
     "Profiles": "配置文件",
     "Proxies": "代理",
+    "Social Publisher": "Social Publisher",
     "Automation": "自动化",
     "Workspace": "工作区",
     "Team": "团队",
@@ -44,6 +45,8 @@
     "profiles_purge": "永久清除配置文件",
     "proxies_manage": "添加/编辑/删除代理",
     "proxies_reveal": "显示原始代理凭据",
+    "social_connect": "连接社交账号",
+    "social_post": "创建、修改和删除社交帖子",
     "automation_run": "运行自动化/宏",
     "extensions_manage": "管理团队扩展程序",
     "settings_manage": "更改工作区设置",

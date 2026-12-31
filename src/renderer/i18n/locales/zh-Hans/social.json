@@ -127,5 +127,22 @@
   "owner": {
     "badge": "所有者权限",
     "body": "你是超级管理员。此版本已包含 Social Publisher,且不限账号数量,无需购买。"
+  },
+  "trial": {
+    "title": "包含在您的免费试用中，有效期至{{date}}",
+    "body": "您可以发布到{{platforms}}。过了这个时间，除非购买 Social Publisher，否则不会发送任何内容。",
+    "buy": "购买 Social Publisher"
+  },
+  "ended": {
+    "title": "您的免费试用已于{{date}}结束",
+    "off": "Social Publisher 已关闭。无法连接账号或新建帖子，已排期的帖子也不会发送。",
+    "kept": "没有删除任何内容。您的账号、草稿和日历都会保留，购买后即可继续使用。",
+    "accounts": "已连接账号：{{n}}",
+    "drafts": "草稿：{{n}}",
+    "postsTitle": "已排期的帖子",
+    "stopped": "未发送：免费试用已结束。",
+    "waiting": "除非在此时间之前购买，否则不会发送。",
+    "untitled": "无标题帖子",
+    "more": "还有 {{n}} 条。"
   }
 }

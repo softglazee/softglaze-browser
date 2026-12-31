@@ -1,3 +1,5 @@
+import { withCodes } from './errorCodes.mjs';
+
 // Returns a stub whose every call rejects instead of throwing synchronously: a sync throw happens
 // before any promise exists, so the per-call .catch() guards would never fire.
 function apiUnavailableError() {
@@ -43,6 +45,12 @@ function mobileCall(run) {
   const m = window.softglaze && window.softglaze.mobile;
   if (!m) return Promise.reject(Object.assign(new Error('Phones are not available in this build.'), { code: 'MOBILE_UNAVAILABLE' }));
   try { return Promise.resolve(run(m)); } catch (e) { return Promise.reject(e); }
+}
+
+function cloudPhonesCall(op, args) {
+  const m = window.softglaze && window.softglaze.cloudPhones;
+  if (!m) return Promise.reject(Object.assign(new Error('Cloud phones are not available in this build.'), { code: 'PHONES_OFF' }));
+  try { return Promise.resolve(m.call(op, args)); } catch (e) { return Promise.reject(e); }
 }
 
 function cloudCall(run) {
@@ -338,6 +346,9 @@ export const softglazeApi = {
     addonMethods: () => socialCall((m) => m.addonMethods()),
     addonBuy: (payload) => socialCall((m) => m.addonBuy(payload)),
     addonPoll: (payload) => socialCall((m) => m.addonPoll(payload)),
+    addonMove: () => socialCall((m) => m.addonMove()),
+    listPeople: () => socialCall((m) => m.listPeople()),
+    renamePerson: (payload) => socialCall((m) => m.renamePerson(payload)),
     postsMeta: () => socialCall((m) => m.postsMeta()),
     listPosts: (payload) => socialCall((m) => m.listPosts(payload)),
     validatePost: (payload) => socialCall((m) => m.validatePost(payload)),
@@ -368,6 +379,11 @@ export const softglazeApi = {
     tiktokCreator: (payload) => socialCall((m) => m.tiktokCreator(payload)),
     getLibrarySettings: (payload) => socialCall((m) => m.getLibrarySettings(payload)),
     setLibrarySettings: (payload) => socialCall((m) => m.setLibrarySettings(payload)),
+    listMedia: (payload) => socialCall((m) => m.listMedia(payload)),
+    addMediaFolder: (payload) => socialCall((m) => m.addMediaFolder(payload)),
+    updateMediaFolder: (payload) => socialCall((m) => m.updateMediaFolder(payload)),
+    removeMediaFolder: (payload) => socialCall((m) => m.removeMediaFolder(payload)),
+    setMediaRights: (payload) => socialCall((m) => m.setMediaRights(payload)),
     onPostEvent: (callback) => {
       const m = window.softglaze && window.softglaze.social;
       return m && typeof m.onPostEvent === 'function' ? m.onPostEvent(callback) : () => {};
@@ -604,6 +620,7 @@ export const softglazeApi = {
   },
   // Phones (Settings > Phones). An older preload has no `mobile` namespace: calls reject with
   // MOBILE_UNAVAILABLE and the section says so.
+  cloudPhones: { call: cloudPhonesCall },
   mobile: {
     status: () => mobileCall((m) => m.status()),
     setEnabled: (on) => mobileCall((m) => m.setEnabled(on)),
@@ -658,6 +675,9 @@ export const softglazeApi = {
       return c.onChanged(cb);
     }
   },
+  system: {
+    elevation: () => getSoftglazeApi().system.elevation()
+  },
   updater: {
     getState: () => getSoftglazeApi().updater.getState(),
     install: () => getSoftglazeApi().updater.install(),
@@ -671,3 +691,6 @@ export const softglazeApi = {
     onEvent: (callback) => getSoftglazeApi().updater.onEvent(callback)
   }
 };
+
+// Errors of these groups keep their code (see errorCodes.mjs and the end of src/preload/preload.js).
+for (const name of ['account', 'license', 'signin']) softglazeApi[name] = withCodes(softglazeApi[name]);

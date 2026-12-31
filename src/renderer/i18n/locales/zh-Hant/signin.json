@@ -4,6 +4,7 @@
     "subtitle": "使用已有帳號，無需新密碼。",
     "google": "使用 Google 繼續",
     "microsoft": "使用 Microsoft 繼續",
+    "apple": "使用 Apple 繼續",
     "facebook": "使用 Facebook 繼續",
     "linkedin": "使用 LinkedIn 繼續",
     "allowEmail": "允許存取電子郵件並重試 Facebook",
@@ -15,10 +16,7 @@
     "haveAccount": "這台電腦上已有工作區？",
     "logIn": "使用密碼登入",
     "signInTitle": "登入 SoftGlaze",
-    "signInSubtitle": "請使用註冊時的帳號。如果你的方案在另一台電腦上，可以將其轉移到這台電腦。",
-    "entryLabel": "新使用者或舊使用者",
-    "entryNew": "新帳號",
-    "entryReturning": "我已有帳號"
+    "signInSubtitle": "請使用註冊時的帳號。如果你的方案在另一台電腦上，可以將其轉移到這台電腦。"
   },
   "unlock": {
     "title": "歡迎回來",
@@ -74,6 +72,7 @@
     "signedInAs": "已登入為 {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",
@@ -89,7 +88,8 @@
     "signInWorkspace": "此工作區透過你的登入開啟。如果你還想在沒有網路時登入，請在上方新增密碼。",
     "linked": "已登入。你的登入方式如下。",
     "loading": "正在載入登入方式...",
-    "notAvailable": "一鍵登入需要 SoftGlaze 授權伺服器，而此版本不使用該伺服器。"
+    "notAvailable": "一鍵登入需要 SoftGlaze 授權伺服器，而此版本不使用該伺服器。",
+    "signOutSocial": "如果 Social Publisher 是用此帳號購買的，登出後將在這台電腦上停止使用。"
   },
   "errors": {
     "SIGNIN_OFFLINE": "請連線網際網路後再登入。",

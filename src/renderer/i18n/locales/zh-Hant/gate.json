@@ -119,7 +119,10 @@
     "verifyStart": "確認並開始試用",
     "continueFreeTitle": "繼續使用免費方案",
     "continueFreeSubtitle": "永久免費：25 個設定檔，同時執行 1 個。隨時可以升級。",
-    "trialUsedFree": "這台電腦或該電子郵件已使用過免費試用。你可以繼續使用免費方案。"
+    "trialUsedFree": "這台電腦或該電子郵件已使用過免費試用。你可以繼續使用免費方案。",
+    "trialUsedTitle": "您正在使用 Free 方案",
+    "trialUsedBody": "免費試用只能使用一次。它已在這台電腦、此電子郵件或您的網路連線上使用過。您仍可免費使用 25 個設定檔，沒有時間限制，並可隨時升級。",
+    "trialUsedOpen": "開啟 SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "歡迎回來，{{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "免費使用 25 個瀏覽器設定檔",
-        "body": "無需綁卡，沒有時間限制。每個新帳號還可以免費試用 Pro 7 天。",
+        "body": "不需要信用卡，沒有時間限制。如果您是新使用者，還可以免費試用 Pro 7 天。",
         "alt": "設定檔頁面，顯示十個設定檔、各自的代理和最近使用時間"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "語言：{{lang}}",
     "toLight": "切換到淺色主題",
     "toDark": "切換到深色主題"
+  },
+  "start": {
+    "title": "歡迎使用 SoftGlaze",
+    "body": "您想如何開始？",
+    "newTitle": "我是新使用者",
+    "newBody": "建立免費帳號，獲得 25 個瀏覽器設定檔。",
+    "returningTitle": "我已有帳號",
+    "returningBody": "登入並開啟您的工作區。",
+    "note": "不需要信用卡。如果您從未用過免費試用，還可以免費試用 Pro 7 天。"
   }
 }

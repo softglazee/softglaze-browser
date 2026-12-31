@@ -318,5 +318,9 @@
     "body": "Bagian lain aplikasi masih berjalan. Coba lagi, atau buka halaman lain dari sidebar.",
     "retry": "Coba lagi",
     "unknown": "Galat tidak dikenal"
+  },
+  "elevation": {
+    "text": "SoftGlaze berjalan sebagai administrator. Tutup lalu jalankan secara biasa: jendela browser yang dibukanya juga akan memiliki hak administrator, dan itu kurang aman.",
+    "dismiss": "Tutup pemberitahuan"
   }
 }

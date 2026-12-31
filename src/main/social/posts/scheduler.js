@@ -14,6 +14,8 @@
 //     closed run when `runMissed` is on and they are less than `missedWindowMs` late, otherwise they are marked
 //     failed (MISSED) so the person can retry them on purpose
 //   - nothing runs while the add-on is off (isActive() false)
+//   - access that ran out (the free trial, or an add-on): a post that falls due is marked failed with the reason
+//     (stopReason), so it is never silent and never goes out late after a purchase. Retry is the person's choice
 const { PublishError, redact, detailJson } = require('../publishers/errors');
 
 const DEFAULTS = Object.freeze({ concurrency: 3, spacingMs: 60 * 1000, runMissed: true, missedWindowMs: 24 * 60 * 60 * 1000 });
@@ -69,7 +71,11 @@ function createScheduler(deps) {
     emit = () => {}, now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (h) => clearTimeout(h),
     accountOf, log = () => {},
     // async (platform) => boolean: is the platform's add-on still active? A target whose platform ran out is failed, not started.
-    platformActive = null
+    platformActive = null,
+    // async (target, allowedNow) => error code when this due target must be stopped because access ran out, else null.
+    stopReason = null,
+    // async () => void: called after a pass, to remember what access there is now (../accessMemory.js).
+    remember = null
   } = deps;
   if (!store || !publishers || !getAccessToken || !accountOf) throw new Error('createScheduler: missing dependency.');
 
@@ -109,9 +115,12 @@ function createScheduler(deps) {
     emit({ type: 'target', postId: target.postId, targetId: target.id, status: 'failed', error: err.code || 'PUBLISH_FAILED' });
   }
 
-  // The platform's add-on ended before this target could start: say so plainly. Retry works again once it is renewed.
-  async function failExpired(target) {
-    await failTarget(target, new PublishError(`The ${target.platform} add-on is not active. Renew it on the Add-ons page, then retry.`, { code: 'PLATFORM_NOT_BOUGHT' }));
+  // The trial or the platform's add-on ended before this target could start: say so plainly. Retry works again after buying.
+  async function failExpired(target, code = 'PLATFORM_NOT_BOUGHT') {
+    const message = code === 'TRIAL_ENDED'
+      ? 'The free trial ended before this post was due. Buy Social Publisher, then retry.'
+      : `The ${target.platform} add-on is not active. Renew it on the Add-ons page, then retry.`;
+    await failTarget(target, new PublishError(message, { code }));
     await refreshPost(target.postId).catch(() => {});
   }
 
@@ -121,7 +130,13 @@ function createScheduler(deps) {
     running.set(target.id, { accountId, controller });
     lastStart.set(accountId, now());
     const attempts = (target.attempts || 0) + 1;
-    await store.updateTarget(target.id, { status: 'uploading', startedAt: new Date(now()), attempts, error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
+    // Nothing has been sent yet: when this cannot be saved, let go of the target, or it would look busy until a restart.
+    try {
+      await store.updateTarget(target.id, { status: 'uploading', startedAt: new Date(now()), attempts, error: null, errorCode: null, errorDetail: null, nextAttemptAt: null });
+    } catch (e) {
+      running.delete(target.id);
+      throw e; // logged by tick(); the safety tick tries again
+    }
     emit({ type: 'target', postId: post.id, targetId: target.id, status: 'uploading', percent: 0, attempts });
     await refreshPost(post.id);
     try {
@@ -177,7 +192,7 @@ function createScheduler(deps) {
     try {
       do {
         again = false;
-        if (!(await isActive())) { arm(null); continue; }
+        if (!(await isActive())) { arm(await stopDue()); continue; }
         const cfg = await settings();
         const t0 = now();
         const pending = await store.pendingTargets(); // queued targets of scheduled/publishing posts, each with .post
@@ -193,7 +208,9 @@ function createScheduler(deps) {
         ready.sort((a, b) => a.at - b.at || a.tg.id - b.tg.id);
         for (const { tg } of ready) {
           const acct = tg.socialAccountId;
-          if (platformActive && !(await platformActive(tg.platform))) { await failExpired(tg); continue; }
+          const allowed = !platformActive || (await platformActive(tg.platform));
+          const stop = stopReason ? await stopReason(tg, allowed) : null;
+          if (stop || !allowed) { await failExpired(tg, stop || undefined); continue; }
           if (running.size >= cfg.concurrency) { next = Math.min(next, t0 + 5000); break; } // a finishing upload re-ticks; this is a backstop
           if (accountsBusy.has(acct)) continue; // that account's own finish re-ticks
           const last = lastStart.get(acct);
@@ -203,9 +220,25 @@ function createScheduler(deps) {
           runTarget(tg, tg.post).catch((e) => log('run failed', e && e.message));
         }
         arm(next === Infinity ? null : next);
+        if (remember) await remember();
       } while (again);
     } finally { ticking = false; }
     return { started: startedNow };
+  }
+
+  // The add-on is off: stop what is due because access ran out, and say when to look again. Anything else waits.
+  async function stopDue() {
+    if (!stopReason) return null;
+    let next = Infinity;
+    const t0 = now();
+    for (const tg of await store.pendingTargets()) {
+      if (running.has(tg.id)) continue;
+      const at = runAtOf(tg, tg.post, t0);
+      if (at > t0) { next = Math.min(next, at); continue; }
+      const stop = await stopReason(tg, false);
+      if (stop) await failExpired(tg, stop);
+    }
+    return next === Infinity ? null : next;
   }
 
   // Marks overdue queued targets failed (MISSED) when missed runs are off or too old. Run at start only.
@@ -214,6 +247,11 @@ function createScheduler(deps) {
     const t0 = now();
     const out = { missed: 0, resumed: 0 };
     for (const tg of await store.pendingTargets()) {
+      // Due after access ran out: that is the reason to show, and it must not run now as a missed post.
+      if (stopReason && runAtOf(tg, tg.post, t0) <= t0) {
+        const stop = await stopReason(tg, !platformActive || (await platformActive(tg.platform)));
+        if (stop) { await failExpired(tg, stop); continue; }
+      }
       const sched = tg.post.scheduledAt ? new Date(tg.post.scheduledAt).getTime() : t0;
       const late = t0 - sched;
       if (late <= MISSED_GRACE_MS) continue;

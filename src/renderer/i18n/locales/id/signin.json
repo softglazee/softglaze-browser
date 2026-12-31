@@ -4,6 +4,7 @@
     "subtitle": "Gunakan akun yang sudah Anda punya. Tanpa kata sandi baru.",
     "google": "Lanjut dengan Google",
     "microsoft": "Lanjut dengan Microsoft",
+    "apple": "Lanjut dengan Apple",
     "facebook": "Lanjut dengan Facebook",
     "linkedin": "Lanjut dengan LinkedIn",
     "allowEmail": "Izinkan akses email dan coba Facebook lagi",
@@ -15,10 +16,7 @@
     "haveAccount": "Sudah punya ruang kerja di komputer ini?",
     "logIn": "Masuk dengan kata sandi",
     "signInTitle": "Masuk ke SoftGlaze",
-    "signInSubtitle": "Gunakan akun yang Anda pakai saat mendaftar. Jika paket Anda ada di komputer lain, Anda bisa memindahkannya ke sini.",
-    "entryLabel": "Baru atau sudah punya akun",
-    "entryNew": "Akun baru",
-    "entryReturning": "Saya sudah punya akun"
+    "signInSubtitle": "Gunakan akun yang Anda pakai saat mendaftar. Jika paket Anda ada di komputer lain, Anda bisa memindahkannya ke sini."
   },
   "unlock": {
     "title": "Selamat datang kembali",
@@ -74,6 +72,7 @@
     "signedInAs": "Masuk sebagai {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",
@@ -89,7 +88,8 @@
     "signInWorkspace": "Ruang kerja ini terbuka dengan akun masuk Anda. Tambahkan kata sandi di atas jika Anda juga ingin masuk tanpa internet.",
     "linked": "Sudah masuk. Metode masuk Anda ada di bawah.",
     "loading": "Memuat metode masuk...",
-    "notAvailable": "Masuk sekali klik memerlukan server lisensi SoftGlaze, yang tidak dipakai build ini."
+    "notAvailable": "Masuk sekali klik memerlukan server lisensi SoftGlaze, yang tidak dipakai build ini.",
+    "signOutSocial": "Jika Social Publisher dibeli dengan akun ini, Social Publisher berhenti di PC ini setelah Anda keluar."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Sambungkan ke internet untuk masuk.",

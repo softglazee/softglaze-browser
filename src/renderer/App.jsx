@@ -30,6 +30,7 @@ const ProviderStatusPage = lazy(() => import('@/pages/ProviderStatusPage.jsx'));
 const AiPage = lazy(() => import('@/pages/AiPage.jsx'));
 const SocialPage = lazy(() => import('@/pages/SocialPage.jsx'));
 const AddonsPage = lazy(() => import('@/pages/AddonsPage.jsx'));
+const CloudPhonesPage = lazy(() => import('@/pages/CloudPhonesPage.jsx'));
 const TeamPage = lazy(() => import('@/pages/TeamPage.jsx'));
 const ToolsHubPage = lazy(() => import('@/pages/tools/ToolsHubPage.jsx'));
 const ProfileTestPage = lazy(() => import('@/pages/tools/ProfileTestPage.jsx'));
@@ -66,6 +67,7 @@ export default function App() {
                   <Route path="/addons" element={<FeatureRoute feature="addons"><AddonsPage /></FeatureRoute>} />
                   <Route path="/start-links" element={<StartLinksPage />} />
                   <Route path="/profiles" element={<FeatureRoute feature="profiles"><ProfilesPage /></FeatureRoute>} />
+                  <Route path="/cloud-phones" element={<CloudPhonesPage />} />
                   <Route path="/groups" element={<FeatureRoute feature="groups"><GroupsPage /></FeatureRoute>} />
                   <Route path="/proxies" element={<FeatureRoute feature="proxies"><ProxyPoolPage /></FeatureRoute>} />
                   <Route path="/free-proxies" element={<FeatureRoute feature="proxies"><FreeProxiesPage /></FeatureRoute>} />

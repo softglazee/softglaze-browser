@@ -33,6 +33,7 @@
   "actionCategories": {
     "Profiles": "Профили",
     "Proxies": "Прокси",
+    "Social Publisher": "Social Publisher",
     "Automation": "Автоматизация",
     "Workspace": "Пространство",
     "Team": "Команда",
@@ -48,6 +49,8 @@
     "profiles_purge": "Окончательное удаление профилей",
     "proxies_manage": "Добавление / изменение / удаление прокси",
     "proxies_reveal": "Просмотр учётных данных прокси",
+    "social_connect": "Подключать аккаунты соцсетей",
+    "social_post": "Создавать, изменять и удалять публикации в соцсетях",
     "automation_run": "Запуск автоматизации / макросов",
     "extensions_manage": "Управление расширениями команды",
     "settings_manage": "Изменение настроек пространства",

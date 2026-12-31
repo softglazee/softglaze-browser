@@ -119,7 +119,10 @@
     "verifyStart": "Xác nhận và bắt đầu dùng thử",
     "continueFreeTitle": "Tiếp tục với gói Miễn phí",
     "continueFreeSubtitle": "Miễn phí mãi mãi: 25 hồ sơ, mỗi lần chạy 1 hồ sơ. Nâng cấp bất cứ lúc nào.",
-    "trialUsedFree": "Máy tính hoặc email này đã dùng bản dùng thử miễn phí. Bạn có thể tiếp tục với gói Miễn phí."
+    "trialUsedFree": "Máy tính hoặc email này đã dùng bản dùng thử miễn phí. Bạn có thể tiếp tục với gói Miễn phí.",
+    "trialUsedTitle": "Bạn đang dùng gói Free",
+    "trialUsedBody": "Bản dùng thử chỉ dùng được một lần. Nó đã được dùng trên máy tính này, với email này hoặc trên kết nối internet của bạn. Bạn vẫn có 25 hồ sơ miễn phí, không giới hạn thời gian, và có thể nâng cấp bất cứ lúc nào.",
+    "trialUsedOpen": "Mở SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "Chào mừng trở lại, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "Bắt đầu miễn phí với 25 hồ sơ trình duyệt",
-        "body": "Không cần thẻ, không giới hạn thời gian. Mọi tài khoản mới cũng được dùng thử Pro miễn phí trong 7 ngày.",
+        "body": "Không cần thẻ và không giới hạn thời gian. Nếu là người mới, bạn cũng có thể dùng thử Pro miễn phí 7 ngày.",
         "alt": "Trang Hồ sơ với mười hồ sơ, proxy của từng hồ sơ và thời điểm dùng gần nhất"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Ngôn ngữ: {{lang}}",
     "toLight": "Chuyển sang giao diện sáng",
     "toDark": "Chuyển sang giao diện tối"
+  },
+  "start": {
+    "title": "Chào mừng bạn đến với SoftGlaze",
+    "body": "Bạn muốn bắt đầu thế nào?",
+    "newTitle": "Tôi là người mới",
+    "newBody": "Tạo tài khoản miễn phí và nhận 25 hồ sơ trình duyệt.",
+    "returningTitle": "Tôi đã có tài khoản",
+    "returningBody": "Đăng nhập và mở không gian làm việc của bạn.",
+    "note": "Không cần thẻ. Nếu chưa từng dùng thử miễn phí, bạn cũng có thể dùng thử Pro miễn phí 7 ngày."
   }
 }

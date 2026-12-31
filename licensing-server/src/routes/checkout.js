@@ -5,6 +5,10 @@
 // trial or Free install gets 409 paid_plan_required, an unknown or inactive add-on 404 unknown_addon, no installId
 // 400 install_required (an add-on is never sold on the website). Same providers, same Payment row (method 'addon');
 // the webhook then writes the grant. Prices come from the Addon table (GET /v1/addons/public).
+// addonOwner: 'account' (newer apps) puts the add-on on the account the install is signed in to, so it works in both
+// apps; 409 sign_in_required when it is not signed in. Without it the add-on belongs to the install, as before.
+// app: 'social' (the separate desktop app): no Pro plan needed, always on the account, and only add-ons for the
+// platforms open in that app (409 addon_not_in_app). 409 install_revoked after an admin revoke: it would get no lease.
 // Uses the tenant's own sealed provider keys and records a pending Payment for the webhook to claim.
 // GET /v1/checkout/methods?tenantId=... (no auth) -> { providers: [{ id, label, kind }], store: { salesEnabled } }:
 // the payment methods the app offers (src/providers/checkoutProviders.js). CORS open, cached 60 s.
@@ -92,7 +96,7 @@ function webCheckoutGate(req, res, next) {
 }
 
 router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
-  const { tenantId, planKey, installId, addonKey } = req.body || {};
+  const { tenantId, planKey, installId, addonKey, addonOwner, app } = req.body || {};
   let { account } = req.body || {};
   const provider = String((req.body && req.body.provider) || 'stripe').toLowerCase();
   const isAddon = addonKey !== undefined && addonKey !== null && addonKey !== '';
@@ -120,12 +124,20 @@ router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
   if (!tenant || tenant.status !== 'active') return res.status(404).json({ error: 'Unknown tenant.' });
 
   let plan;
+  let ownerCustomerId = null; // an add-on bought for the account
   if (isAddon) {
     const addon = await prisma.addon.findUnique({ where: { tenantId_key: { tenantId: tenant.id, key: String(addonKey) } } });
     if (!addonsService.isPurchasableAddon(addon)) return res.status(404).json({ error: 'unknown_addon', message: 'Unknown or inactive add-on.' });
     const install = await prisma.install.findUnique({ where: { id: String(installId) } });
     if (!install || install.tenantId !== tenant.id) return res.status(404).json({ error: 'unknown_install', message: 'Unknown install.' });
-    if (!(await addonsService.paidLicenceFor(prisma, tenant.id, install))) {
+    const socialApp = app === addonsService.SOCIAL_APP;
+    if (socialApp && !addonsService.sellsInSocialApp(addon)) return res.status(409).json({ error: 'addon_not_in_app', message: 'This add-on is not sold in this app yet.' });
+    if (socialApp || addonOwner === 'account') {
+      ownerCustomerId = await addonsService.signedInCustomerId(prisma, tenant.id, install.id);
+      if (!ownerCustomerId) return res.status(409).json({ error: 'sign_in_required', message: 'Sign in to your SoftGlaze account first. The purchase is saved on your account.' });
+    }
+    if (socialApp && await addonsService.isRevoked(prisma, tenant.id, install.id)) return res.status(409).json({ error: 'install_revoked', message: 'This install cannot buy. Please contact support.' });
+    if (!socialApp && !(await addonsService.paidLicenceFor(prisma, tenant.id, install))) {
       return res.status(409).json({ error: 'paid_plan_required', message: 'Add-ons need an active paid Pro or Enterprise plan. Buy a plan first (a trial does not count).' });
     }
     plan = addonsService.asCheckoutPlan(addon);
@@ -200,7 +212,8 @@ router.post('/', webCheckoutGate, asyncHandler(async (req, res) => {
   await prisma.payment.create({
     data: {
       tenantId: tenant.id, provider, providerRef: ref ? String(ref) : null, amount: plan.amount, currency: plan.currency,
-      status: 'pending', account: account ? String(account) : null, plan: plan.key, installId: installId ? String(installId) : null,
+      status: 'pending', account: account ? String(account) : null, plan: plan.key,
+      installId: ownerCustomerId ? addonsService.accountGrantId(ownerCustomerId) : installId ? String(installId) : null, ...(ownerCustomerId ? { customerId: ownerCustomerId } : {}),
       ...(web ? { method: WEB_METHOD } : isAddon ? { method: addonsService.ADDON_METHOD } : {})
     }
   });

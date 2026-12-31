@@ -4,6 +4,7 @@
     "subtitle": "Zaten sahip olduğunuz bir hesabı kullanın. Yeni parola gerekmez.",
     "google": "Google ile devam et",
     "microsoft": "Microsoft ile devam et",
+    "apple": "Apple ile devam et",
     "facebook": "Facebook ile devam et",
     "linkedin": "LinkedIn ile devam et",
     "allowEmail": "E-posta erişimine izin verin ve Facebook'u tekrar deneyin",
@@ -15,10 +16,7 @@
     "haveAccount": "Bu bilgisayarda zaten bir çalışma alanınız var mı?",
     "logIn": "Parolasıyla giriş yap",
     "signInTitle": "SoftGlaze'e giriş yapın",
-    "signInSubtitle": "Kaydolduğunuz hesabı kullanın. Planınız başka bir bilgisayardaysa buraya taşıyabilirsiniz.",
-    "entryLabel": "Yeni veya kayıtlı",
-    "entryNew": "Yeni hesap",
-    "entryReturning": "Hesabım var"
+    "signInSubtitle": "Kaydolduğunuz hesabı kullanın. Planınız başka bir bilgisayardaysa buraya taşıyabilirsiniz."
   },
   "unlock": {
     "title": "Tekrar hoş geldiniz",
@@ -74,6 +72,7 @@
     "signedInAs": "{{email}} olarak giriş yapıldı",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",
@@ -89,7 +88,8 @@
     "signInWorkspace": "Bu çalışma alanı girişinizle açılır. İnternet olmadan da giriş yapmak istiyorsanız yukarıdan bir parola ekleyin.",
     "linked": "Giriş yapıldı. Giriş yöntemleriniz aşağıda.",
     "loading": "Giriş yöntemleri yükleniyor...",
-    "notAvailable": "Tek tıkla giriş, bu sürümün kullanmadığı SoftGlaze lisans sunucusunu gerektirir."
+    "notAvailable": "Tek tıkla giriş, bu sürümün kullanmadığı SoftGlaze lisans sunucusunu gerektirir.",
+    "signOutSocial": "Social Publisher bu hesapla alındıysa, çıkış yaptıktan sonra bu bilgisayarda durur."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Giriş yapmak için internete bağlanın.",

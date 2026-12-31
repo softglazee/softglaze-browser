@@ -4,6 +4,7 @@
     "subtitle": "Usa una cuenta que ya tienes. Sin contraseña nueva.",
     "google": "Continuar con Google",
     "microsoft": "Continuar con Microsoft",
+    "apple": "Continuar con Apple",
     "facebook": "Continuar con Facebook",
     "linkedin": "Continuar con LinkedIn",
     "allowEmail": "Permitir acceso al correo y reintentar con Facebook",
@@ -15,10 +16,7 @@
     "haveAccount": "¿Ya tienes un espacio de trabajo en este equipo?",
     "logIn": "Inicia sesión con su contraseña",
     "signInTitle": "Inicia sesión en SoftGlaze",
-    "signInSubtitle": "Usa la cuenta con la que te registraste. Si tu plan está en otro equipo, puedes traerlo a este.",
-    "entryLabel": "Cuenta nueva o existente",
-    "entryNew": "Cuenta nueva",
-    "entryReturning": "Ya tengo cuenta"
+    "signInSubtitle": "Usa la cuenta con la que te registraste. Si tu plan está en otro equipo, puedes traerlo a este."
   },
   "unlock": {
     "title": "Hola de nuevo",
@@ -74,6 +72,7 @@
     "signedInAs": "Sesión iniciada como {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",
@@ -89,7 +88,8 @@
     "signInWorkspace": "Este espacio de trabajo se abre con tu inicio de sesión. Añade una contraseña arriba si también quieres entrar sin internet.",
     "linked": "Sesión iniciada. Tus métodos de inicio de sesión están abajo.",
     "loading": "Cargando métodos de inicio de sesión...",
-    "notAvailable": "El inicio de sesión con un clic necesita el servidor de licencias de SoftGlaze, que esta versión no usa."
+    "notAvailable": "El inicio de sesión con un clic necesita el servidor de licencias de SoftGlaze, que esta versión no usa.",
+    "signOutSocial": "Si Social Publisher se compró con esta cuenta, dejará de funcionar en este PC cuando cierres la sesión."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Conéctate a internet para iniciar sesión.",

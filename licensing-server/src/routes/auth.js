@@ -2,17 +2,18 @@
 // One-click sign-in (app 1.0.26). The flow and the security checks are described in src/auth/flow.js.
 //
 // Browser leg (HTML pages, never JSON):
-//   GET /auth/start?provider=github|google|microsoft|facebook|linkedin&tenant=<tenantId>&app_redirect=softglaze://auth|http://127.0.0.1:<port>/auth
+//   GET /auth/start?provider=github|google|apple|microsoft|facebook|linkedin&tenant=<tenantId>&app_redirect=softglaze://auth|http://127.0.0.1:<port>/auth
 //       &code_challenge=<S256>&code_challenge_method=S256&state=<app state>[&auth_type=rerequest]  -> 302 to the provider
 //       (auth_type=rerequest: Facebook asks again for the email permission the person declined)
 //   GET /auth/callback/github|google|microsoft|facebook|linkedin?code&state  -> the app's redirect with ?code=<one-time code>&state=<app state>,
 //       or ?error=cancelled|email_not_verified|email_missing|disposable_email|failed&state=<app state>
 //       (email_missing: a Facebook account that shared no email and is not linked yet; the app offers
-//       "Allow email access", Google or email). The same callback serves
-//       the phone and web clients (src/routes/mobileAuth.js, webAuth.js): their AuthState names the client
+//       "Allow email access", Google or email).
+//       POST /auth/callback/apple (form: code, state, user? or error, state): the same, because Apple posts its answer.
+//       Both callbacks serve the phone and web clients (src/routes/mobileAuth.js, webAuth.js): their AuthState names the client
 //       and the result goes to that client's redirect with a plain 302.
 // App calls (JSON, install-authenticated like /v1/account: tenantId, installId, installSecret):
-//   GET  /auth/providers?tenantId=..                       -> { providers: ['google', 'microsoft', 'facebook', 'linkedin', 'github'], email: true }
+//   GET  /auth/providers?tenantId=..                       -> { providers: ['google', 'apple', 'microsoft', 'facebook', 'linkedin', 'github'], email: true }
 //        (only the providers whose keys are set on the server)
 //   POST /auth/exchange { code, codeVerifier, expectCustomerId? } -> the sign-in (below), or 400 invalid_grant,
 //        403 email_not_verified, 409 account_mismatch
@@ -39,7 +40,7 @@ const { getProvider, availableProviders } = require('../auth/providers');
 const flow = require('../auth/flow');
 const accounts = require('../auth/accounts');
 const facebookDeletion = require('../auth/facebookDeletion');
-const { sendPage, readCookies, secureCookies, ipHashOf, setNonceCookie, redirectTo, PAGE_CSP } = require('./authHttp');
+const { sendPage, readCookies, ipHashOf, setNonceCookie, nonceCookieOptions, redirectTo, PAGE_CSP } = require('./authHttp');
 
 const router = express.Router();
 
@@ -77,17 +78,28 @@ router.get('/start', asyncHandler(async (req, res) => {
   redirectTo(res, r.location);
 }));
 
-router.get('/callback/:provider', asyncHandler(async (req, res) => {
-  if (!getProvider(req.params.provider)) return sendPage(res, 404, 'invalid');
-  const r = await flow.finishCallback(prisma, req.params.provider, req.query, readCookies(req));
+async function callback(req, res, input) {
+  const r = await flow.finishCallback(prisma, req.params.provider, input, readCookies(req));
   if (r.kind === 'page') return sendPage(res, r.status, r.page);
   // The used nonce cookie is cleared either way.
-  for (const name of Object.keys(readCookies(req))) res.clearCookie(name, { path: '/auth/callback', httpOnly: true, secure: secureCookies(), sameSite: 'lax' });
+  for (const name of Object.keys(readCookies(req))) res.clearCookie(name, nonceCookieOptions(getProvider(req.params.provider).crossSitePost === true));
   // A loopback listener, the phone's auth session (ASWebAuthenticationSession / Custom Tabs, which catch the
   // redirect to its scheme) and the web app take a plain redirect; the desktop protocol gets a page with a
   // button too, because the browser may ask before opening the app.
   if (r.redirectKind === 'loopback' || r.redirectKind === 'client') return redirectTo(res, r.url);
   return sendPage(res, 200, r.outcome === 'signed_in' ? 'signed_in' : r.outcome, r.url);
+}
+
+// Each provider answers in one way only: a redirect (GET), or Apple's form (POST).
+router.get('/callback/:provider', asyncHandler(async (req, res) => {
+  const p = getProvider(req.params.provider);
+  if (!p || p.crossSitePost) return sendPage(res, 404, 'invalid');
+  return callback(req, res, req.query);
+}));
+router.post('/callback/:provider', express.urlencoded({ extended: false, limit: '16kb' }), asyncHandler(async (req, res) => {
+  const p = getProvider(req.params.provider);
+  if (!p || !p.crossSitePost) return sendPage(res, 404, 'invalid');
+  return callback(req, res, req.body || {});
 }));
 
 // The JSON routes below authenticate the install first (tenantId, installId, installSecret).

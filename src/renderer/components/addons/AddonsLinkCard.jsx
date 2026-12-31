@@ -35,7 +35,7 @@ export default function AddonsLinkCard({ status, offers, locked = false }) {
                 <PlatformIcon platform={id} className="w-4 h-4 text-muted-foreground shrink-0" />
                 <span className="min-w-0 text-[12.5px] text-foreground">
                   <span className="block font-medium">{t(`platform.${id}.short`)}</span>
-                  <span className="block text-muted-foreground">{a.active ? (a.expiresAt ? t('card.activeUntil', { date: formatDate(a.expiresAt, i18n.language) }) : t('card.active')) : t('card.notActive')}</span>
+                  <span className="block text-muted-foreground">{a.active ? (a.trial && a.expiresAt ? t('card.trialUntil', { date: formatDate(a.expiresAt, i18n.language) }) : a.expiresAt ? t('card.activeUntil', { date: formatDate(a.expiresAt, i18n.language) }) : t('card.active')) : t('card.notActive')}</span>
                 </span>
               </li>
             );

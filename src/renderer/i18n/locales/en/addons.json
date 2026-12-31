@@ -16,6 +16,7 @@
     "noPrice": "No price available",
     "active": "Active",
     "activeUntil": "Active until {{date}}",
+    "trialUntil": "In your free trial until {{date}}",
     "notActive": "Not active",
     "ownerIncluded": "Included (Owner)",
     "yearSaving": "That is {{amount}} less than twelve monthly payments."
@@ -110,6 +111,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "The {{platform}} add-on is not active. Add it on the Add-ons page.",
     "SOCIAL_NO_FACEBOOK_PAGE": "No Facebook Page was allowed. Connect again and choose the Pages to use.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "You cannot post on those Pages. A Page admin must give you the Create content task, then connect again.",
-    "PLATFORM_NOT_BOUGHT": "The {{platform}} add-on is not active. Add it on the Add-ons page."
+    "PLATFORM_NOT_BOUGHT": "The {{platform}} add-on is not active. Add it on the Add-ons page.",
+    "SOCIAL_NOT_IN_APP": "This add-on is not sold in this app yet.",
+    "SOCIAL_CONTACT": "This PC cannot buy right now. Please contact support."
+  },
+  "account": {
+    "signInTitle": "Sign in first",
+    "signInBody": "Your purchase is saved on your SoftGlaze account, so it works in SoftGlaze Browser and in the Social Publisher app.",
+    "moveTitle": "Use it in both apps",
+    "moveBody": "Move your purchase to your SoftGlaze account. Then it works in SoftGlaze Browser and in the Social Publisher app, on 2 PCs.",
+    "moved": "Done. Your purchase is on your account. Sign in to the other app with the same account.",
+    "pcLimit": "Your purchase is already in use on {{max}} PCs. Sign out of your SoftGlaze account on one of them to use it here."
   }
 }

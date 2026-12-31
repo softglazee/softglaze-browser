@@ -16,6 +16,7 @@ const { exportCsv, planImport, mergeForUpdate } = require('../../customers/csvIO
 const { resetTrials } = require('../trialReset');
 const { asJson } = require('../../util/json');
 const { methodsFor } = require('../../auth/accounts');
+const { accountGrantId, accountPcs, publicGrant, MAX_ACCOUNT_PCS } = require('../../addons/service');
 
 const router = express.Router();
 const ADMIN_SOURCES = ['manual', 'import', 'invoice', 'website'];
@@ -191,6 +192,11 @@ router.get('/:id', asyncHandler(async (req, res) => {
     prisma.identity.findMany({ where, orderBy: { createdAt: 'asc' } }),
     prisma.authSession.findMany({ where, orderBy: { createdAt: 'desc' }, take: 50 })
   ]);
+  // Add-ons on the account (both apps) and on the customer's installs, and the computers a bought one works on.
+  const [addonRows, pcs] = await Promise.all([
+    prisma.addonGrant.findMany({ where: { tenantId, installId: { in: [accountGrantId(c.id), ...installs.map((i) => i.id)] } }, orderBy: { createdAt: 'desc' } }),
+    accountPcs(prisma, tenantId, c.id)
+  ]);
   const timeline = [
     ...events.map((e) => ({ at: e.at, kind: 'event', type: e.type, data: asJson(e.data) })),
     ...installs.map((i) => ({ at: i.createdAt, kind: 'install', type: 'install_registered', data: { installId: i.id, appVersion: i.appVersion } })),
@@ -204,6 +210,8 @@ router.get('/:id', asyncHandler(async (req, res) => {
     trials: trials.map(({ machineLock, emailLock, emailKeyHash, ...t }) => ({ ...t, machineLocked: Boolean(machineLock), emailLocked: Boolean(emailLock) })),
     licenses,
     payments,
+    addons: addonRows.map(publicGrant),
+    addonPcs: pcs.map((p, i) => ({ installIds: [...p.installIds], signedInAt: new Date(p.since), lastSeenAt: new Date(p.seen), hasPlace: i < MAX_ACCOUNT_PCS })),
     emails: emails.map(({ html, text, ...m }) => m),
     // One-click sign-in (app 1.0.26): the linked methods, plus "email" when the email is verified, and the
     // latest sign-ins (never the session token, only where and when).

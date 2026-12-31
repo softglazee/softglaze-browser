@@ -58,9 +58,25 @@ function cleanNotes(raw) {
   return s || null;
 }
 
-// release.json text -> { version, url, releasedOn, sha256, notes }, or null for anything unexpected.
+// The oldest macOS a release runs on, as release.json says it ("13" or "13.5"); anything else: null.
+const cleanMacVersion = (raw) => (typeof raw === 'string' && /^\d{1,3}(\.\d{1,3})?$/.test(raw) ? raw : null);
+
+// False only for a Mac that is older than the release needs: it must not be offered a version it cannot start.
+// Unknown values (not a Mac, no field, an unreadable system version) never hide a release.
+function canRun(release, { platform, systemVersion } = {}) {
+  if (platform !== 'darwin' || !release || !release.minMacOS) return true;
+  const have = /^(\d+)(?:\.(\d+))?/.exec(String(systemVersion || ''));
+  if (!have) return true;
+  const [major, minor = 0] = release.minMacOS.split('.').map(Number);
+  return Number(have[1]) !== major ? Number(have[1]) > major : Number(have[2] || 0) >= minor;
+}
+
+// This computer, as canRun wants it. getSystemVersion is Electron's ("12.7.1" on a Mac).
+const thisSystem = () => ({ platform: process.platform, systemVersion: typeof process.getSystemVersion === 'function' ? process.getSystemVersion() : null });
+
+// release.json text -> { version, url, releasedOn, sha256, notes, minMacOS }, or null for anything unexpected.
 // Expected: { "version": "1.0.24", "releasedOn": "2026-11-20", "url": "https://browser.softglaze.com/download",
-//             "sha256": "<64 hex>", "notes": "short plain text" }; version and url are required.
+//             "sha256": "<64 hex>", "notes": "short plain text", "minMacOS": "13" }; version and url are required.
 function parseRelease(text) {
   if (typeof text !== 'string' || text.length > MAX_BYTES) return null;
   const body = text.replace(/^﻿/, '').trim();
@@ -76,7 +92,8 @@ function parseRelease(text) {
     url,
     releasedOn: typeof d.releasedOn === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d.releasedOn) ? d.releasedOn : null,
     sha256: typeof d.sha256 === 'string' && /^[0-9a-f]{64}$/i.test(d.sha256) ? d.sha256.toLowerCase() : null,
-    notes: cleanNotes(d.notes)
+    notes: cleanNotes(d.notes),
+    ...(cleanMacVersion(d.minMacOS) ? { minMacOS: d.minMacOS } : {})
   };
 }
 
@@ -152,7 +169,7 @@ function startReleaseChecks(deps, { intervalMs = CHECK_EVERY_MS } = {}) {
     if (stopped) return null;
     let release = null;
     try { release = parseRelease(await deps.fetchText()); } catch (e) { release = null; }
-    if (stopped || !release || !isNewer(release.version, deps.currentVersion())) return null;
+    if (stopped || !release || !isNewer(release.version, deps.currentVersion()) || !canRun(release, (deps.system || thisSystem)())) return null;
     try { deps.onNotice(release); } catch (e) { /* the banner is optional */ }
     return release;
   };
@@ -169,6 +186,8 @@ module.exports = {
   parseVersion,
   compareVersions,
   isNewer,
+  canRun,
+  thisSystem,
   safeDownloadUrl,
   parseRelease,
   noticeApplies,

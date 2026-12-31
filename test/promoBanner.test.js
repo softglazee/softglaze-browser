@@ -1,6 +1,6 @@
 'use strict';
 // Holiday Sale offer banner (lib/promoBanner.mjs, components/PromoBanner.jsx): unpaid licences only (Free, trial,
-// grace, ended), inside 9 Dec 2026 19:00 (midnight in Pakistan) to 3 Jan 2027 23:59:59 UTC, prices and state from the server offers,
+// grace, ended), inside 9 Dec 2026 19:00 (midnight in Pakistan) to 10 Jan 2027 23:59:59 UTC, prices and state from the server offers,
 // an honest end date, dismissible, hidden for lifetime holders, drawn by AppShell next to the licence notice.
 
 const test = require('node:test');
@@ -29,7 +29,7 @@ const OFFERS = [
   { key: 'pro-monthly', tier: 'pro', amount: 2900, currency: 'USD', lifetime: false, state: 'open' }
 ];
 
-test('only inside the UTC window: 9 Dec 2026 19:00 (midnight in Pakistan) to 3 Jan 2027 23:59:59', async () => {
+test('only inside the UTC window: 9 Dec 2026 19:00 (midnight in Pakistan) to 10 Jan 2027 23:59:59', async () => {
   const { pickPromo, PROMOS } = await load();
   assert.equal(PROMOS.length, 1);
   assert.equal(pickPromo(L.trial, { now: at('2026-12-09T18:59:59Z') }), null);

@@ -425,10 +425,12 @@ await killOrphanedBrowsers(); // must finish before any profile launches
   const { registerIpcHandlers, attemptRememberedUnlock, whenSessionReady } = require('./ipcHandlers');
   initSocialBackground();
   registerIpcHandlers();
+  // The two messages outside ipcHandlers' registerHandler follow its rule too: only the top page of the app is heard.
+  const fromApp = (event) => windowGuard.isTrustedSender(event, { isDev, devUrl: process.env.VITE_DEV_SERVER_URL });
   // Hand keyboard focus back after native confirm()/alert() dialogs (see dialogFocus.js).
-  require('./dialogFocus').registerDialogRefocus(ipcMain, () => mainWindow);
+  require('./dialogFocus').registerDialogRefocus(ipcMain, () => mainWindow, fromApp);
   // Native menus and file dialogs follow the app language the renderer reports.
-  require('./i18nMain').registerLanguageChannel(ipcMain);
+  require('./i18nMain').registerLanguageChannel(ipcMain, fromApp);
 
   // 1st: wait for the saved member session to restore before the window loads.
 try {

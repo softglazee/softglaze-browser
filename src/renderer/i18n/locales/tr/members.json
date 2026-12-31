@@ -29,6 +29,7 @@
   "actionCategories": {
     "Profiles": "Profiller",
     "Proxies": "Proxy'ler",
+    "Social Publisher": "Social Publisher",
     "Automation": "Otomasyon",
     "Workspace": "Çalışma alanı",
     "Team": "Ekip",
@@ -44,6 +45,8 @@
     "profiles_purge": "Profilleri kalıcı olarak silme",
     "proxies_manage": "Proxy ekleme / düzenleme / silme",
     "proxies_reveal": "Ham proxy kimlik bilgilerini görme",
+    "social_connect": "Sosyal hesapları bağla",
+    "social_post": "Sosyal gönderileri oluştur, değiştir ve sil",
     "automation_run": "Otomasyon / makro çalıştırma",
     "extensions_manage": "Ekip uzantılarını yönetme",
     "settings_manage": "Çalışma alanı ayarlarını değiştirme",

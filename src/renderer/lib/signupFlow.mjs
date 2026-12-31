@@ -89,6 +89,11 @@ export function trialNeedsCode(err) {
   return Boolean(err && err.code === 'TRIAL_VERIFY_EMAIL');
 }
 
+// This computer, email or network had its free trial: the plan step goes on to the Free plan by itself and says so.
+export function trialAlreadyUsed(err) {
+  return Boolean(err && err.code === 'TRIAL_USED');
+}
+
 // license.startTrial payload: the code only when one was asked for.
 export function trialPayload({ codeFor, code }) {
   const c = String(code || '').replace(/\D/g, '');

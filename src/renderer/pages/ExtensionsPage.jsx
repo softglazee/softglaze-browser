@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
+import PageGuideButton from '@/components/guide/PageGuideButton.jsx';
 
 // Members at ADMIN and above may install / toggle / remove team extensions.
 const MANAGE_ROLES = new Set(['ADMIN', 'OWNER', 'SUPER_ADMIN']);
@@ -118,9 +119,9 @@ export default function ExtensionsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div data-guide="page" className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary mb-1">{t('header.eyebrow')}</p>
+          <div className="mb-1 flex flex-wrap items-center gap-x-3"><p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">{t('header.eyebrow')}</p><PageGuideButton /></div>
           <h1 className="text-2xl sm:text-3xl font-bold text-foreground font-display tracking-tight">{t('header.title')}</h1>
           <p className="text-xs text-muted-foreground mt-1">
             {t('header.summary', { count: totalCount, enabled: enabledCount })}

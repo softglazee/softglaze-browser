@@ -7,7 +7,7 @@ import { USE_CASES, LEAD_LIMITS } from '@/lib/signupLead.mjs';
 import { signInErrorText, providerButtons, PROVIDER_NAMES, offerEmailRerequest, sixDigits, canOfferMove, moveErrorKey } from '@/lib/signInFlow.mjs';
 
 // One-click sign-in (1.0.26): "Continue with Google", "Continue with Microsoft", "Continue with Facebook",
-// "Continue with LinkedIn" and "Continue with GitHub" (the system browser, then back to the app) and "Continue with email" (a 6-digit code). Used by the Gate for a new workspace (purpose 'signup') and for a one-click
+// "Continue with Apple", "Continue with LinkedIn" and "Continue with GitHub" (the system browser, then back to the app) and "Continue with email" (a 6-digit code). Used by the Gate for a new workspace (purpose 'signup') and for a one-click
 // workspace after Sign out ('unlock'), and by Settings > Account ('link'). Main does the work and keeps the
 // session token; this only draws the steps.
 
@@ -27,6 +27,10 @@ const microsoftBtn = `${bigBtn} border border-[var(--microsoft-btn-border)] bg-[
 const facebookBtn = `${bigBtn} bg-[var(--facebook-btn-bg)] text-[var(--facebook-btn-fg)] hover:bg-[var(--facebook-btn-hover)]`;
 // LinkedIn's brand button: LinkedIn blue, the white "in" logo, white text. The colours are the --linkedin-btn-* tokens.
 const linkedinBtn = `${bigBtn} bg-[var(--linkedin-btn-bg)] text-[var(--linkedin-btn-fg)] hover:bg-[var(--linkedin-btn-hover)]`;
+// Sign in with Apple (Apple's guidelines): black with white text on the light theme, white with black text on the dark
+// one. The colours are the --apple-btn-* tokens.
+const appleBtn = `${bigBtn} border border-[var(--apple-btn-border)] bg-[var(--apple-btn-bg)] text-[var(--apple-btn-fg)] hover:bg-[var(--apple-btn-hover)]`;
+const PROVIDER_BTN = { google: googleBtn, microsoft: microsoftBtn, apple: appleBtn, facebook: facebookBtn, linkedin: linkedinBtn, github: githubBtn };
 const emailBtn = `${bigBtn} border border-border-strong bg-transparent text-foreground hover:bg-secondary`;
 const primaryBtn = 'mt-5 w-full h-[44px] rounded-lg bg-[var(--auth-cta)] hover:bg-[var(--auth-cta-hover)] text-primary-foreground font-semibold text-[15px] flex items-center justify-center gap-2 disabled:bg-secondary disabled:text-muted-foreground disabled:cursor-default transition-colors duration-150';
 const linkBtn = 'min-h-[44px] inline-flex items-center justify-center text-[14px] text-muted-foreground hover:text-foreground underline underline-offset-4 decoration-border-strong hover:decoration-primary transition-colors disabled:no-underline disabled:cursor-default disabled:hover:text-muted-foreground';
@@ -90,20 +94,31 @@ export function LinkedinMark({ className = 'w-[18px] h-[18px]', onBlue = false }
   );
 }
 
-export function ProviderMark({ provider, className }) {
+// The Apple logo (Sign in with Apple guidelines: the plain logo in the colour of the text, not redrawn).
+export function AppleMark({ className = 'w-[18px] h-[18px]' }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className} fill="currentColor">
+      <path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
+    </svg>
+  );
+}
+
+// onBrand: on the provider's own button (Facebook and LinkedIn use their white logo there).
+export function ProviderMark({ provider, className, onBrand = false }) {
   if (provider === 'google') return <GoogleMark className={className} />;
   if (provider === 'microsoft') return <MicrosoftMark className={className} />;
-  if (provider === 'facebook') return <FacebookMark className={className} />;
-  if (provider === 'linkedin') return <LinkedinMark className={className} />;
+  if (provider === 'facebook') return <FacebookMark className={className} onBlue={onBrand} />;
+  if (provider === 'linkedin') return <LinkedinMark className={className} onBlue={onBrand} />;
+  if (provider === 'apple') return <AppleMark className={className} />;
   return <GithubMark className={className} />;
 }
 
 // purpose: 'signup' | 'unlock' | 'link'. info: signin.info() ({ tenant, providers, account }). lockedEmail: the
 // workspace's own address (unlock). onDone(result) after a successful sign-in. onMoreOptions: the old form.
-// entry / onEntry (Gate, purpose 'signup'): 'new' | 'returning'. Only the words change: one-click sign-in creates
-// the account or finds the existing one, so both doors call the same sign-in. onPasswordLogin: the password screen
+// entry (Gate, purpose 'signup'): 'new' | 'returning', chosen on the start page (StartFlip.jsx); onBack goes back to it.
+// Only the words change: one-click sign-in creates the account or finds the existing one, so both call the same sign-in. onPasswordLogin: the password screen
 // for a workspace made with a password (shown on the 'returning' door).
-export default function SignInPanel({ purpose, info, lockedEmail = '', onDone, onMoreOptions, compact = false, heading = true, entry = 'new', onEntry = null, onPasswordLogin = null }) {
+export default function SignInPanel({ purpose, info, lockedEmail = '', onDone, onMoreOptions, compact = false, heading = true, entry = 'new', onBack = null, onPasswordLogin = null }) {
   const { t } = useTranslation('signin');
   const { t: tg } = useTranslation('gate');
   const [step, setStep] = useState('choose'); // choose | email | code | waiting
@@ -117,7 +132,7 @@ export default function SignInPanel({ purpose, info, lockedEmail = '', onDone, o
   const [provider, setProvider] = useState('github'); // the provider of the browser sign-in in progress
   const attempt = useRef(0); // only the newest provider attempt may change the screen
   const live = useRef(true);
-  const buttons = providerButtons(info);
+  const buttons = providerButtons(info, window.softglaze?.hostOs);
 
   useEffect(() => () => { live.current = false; }, []);
   useEffect(() => { if (lockedEmail) setEmail(lockedEmail); }, [lockedEmail]);
@@ -245,15 +260,10 @@ export default function SignInPanel({ purpose, info, lockedEmail = '', onDone, o
   const returning = purpose === 'signup' && entry === 'returning';
   return (
     <div>
-      {purpose === 'signup' && onEntry && (
-        <div role="group" aria-label={t('choose.entryLabel')} className="mb-6 [@media(max-height:800px)]:mb-4 grid grid-cols-2 gap-1 rounded-lg border border-border-strong p-1">
-          {['new', 'returning'].map((k) => (
-            <button key={k} type="button" aria-pressed={entry === k} onClick={() => { if (entry !== k) { setErr(''); setRerequest(false); onEntry(k); } }}
-              className={`h-[44px] rounded-md text-[14px] font-semibold transition-colors ${entry === k ? 'bg-secondary text-foreground shadow-[inset_0_0_0_1px_var(--border-strong),inset_0_-2px_0_var(--primary)]' : 'text-muted-foreground hover:text-foreground'}`}>
-              {k === 'new' ? t('choose.entryNew') : t('choose.entryReturning')}
-            </button>
-          ))}
-        </div>
+      {onBack && (
+        <button type="button" onClick={onBack} className="-ms-1 mb-4 [@media(max-height:800px)]:mb-2 min-h-[44px] px-1 inline-flex items-center gap-1.5 text-[14px] text-muted-foreground hover:text-foreground">
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" /> {t('back')}
+        </button>
       )}
       {heading && purpose === 'signup' && (
         <>
@@ -262,31 +272,11 @@ export default function SignInPanel({ purpose, info, lockedEmail = '', onDone, o
         </>
       )}
       <div className="flex flex-col gap-2.5 [@media(max-height:800px)]:gap-2">
-        {buttons.includes('google') && (
-          <button type="button" onClick={() => startProvider('google', 'auto')} className={googleBtn}>
-            <GoogleMark /> {t('choose.google')}
+        {buttons.map((p) => (
+          <button key={p} type="button" onClick={() => startProvider(p, 'auto')} className={PROVIDER_BTN[p]}>
+            <ProviderMark provider={p} onBrand /> {t(`choose.${p}`)}
           </button>
-        )}
-        {buttons.includes('microsoft') && (
-          <button type="button" onClick={() => startProvider('microsoft', 'auto')} className={microsoftBtn}>
-            <MicrosoftMark /> {t('choose.microsoft')}
-          </button>
-        )}
-        {buttons.includes('facebook') && (
-          <button type="button" onClick={() => startProvider('facebook', 'auto')} className={facebookBtn}>
-            <FacebookMark onBlue /> {t('choose.facebook')}
-          </button>
-        )}
-        {buttons.includes('linkedin') && (
-          <button type="button" onClick={() => startProvider('linkedin', 'auto')} className={linkedinBtn}>
-            <LinkedinMark onBlue /> {t('choose.linkedin')}
-          </button>
-        )}
-        {buttons.includes('github') && (
-          <button type="button" onClick={() => startProvider('github', 'auto')} className={githubBtn}>
-            <GithubMark /> {t('choose.github')}
-          </button>
-        )}
+        ))}
         <button type="button" onClick={() => { setErr(''); setStep('email'); }} className={emailBtn}>
           <Mail className="w-[18px] h-[18px]" aria-hidden="true" /> {t('choose.email')}
         </button>

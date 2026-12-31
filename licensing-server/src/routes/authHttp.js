@@ -37,10 +37,15 @@ const ipHashOf = (req) => { const ip = clientIp(req); return ip ? ipHash(ip) : n
 
 // The nonce cookie binds the callback to the browser that started the sign-in. Lax, so the provider's
 // top-level redirect back carries it; HttpOnly, only for the callback path, gone after 10 minutes.
+// cookie.crossSite (Apple): the provider's page POSTs the answer from its own site, and browsers leave Lax cookies out of a
+// cross-site POST. That one cookie is SameSite=None (which browsers accept only with Secure). The protection stays: a page
+// that posts somebody else's code and state into this browser finds no cookie for that state here, because its value was
+// only ever set in the browser that started that sign-in (flow.finishCallback compares it with the stored hash).
+const nonceCookieOptions = (crossSite) => ({
+  httpOnly: true, secure: crossSite || secureCookies(), sameSite: crossSite ? 'none' : 'lax', path: '/auth/callback'
+});
 function setNonceCookie(res, cookie) {
-  res.cookie(cookie.name, cookie.value, {
-    httpOnly: true, secure: secureCookies(), sameSite: 'lax', path: '/auth/callback', maxAge: cookie.maxAgeSec * 1000
-  });
+  res.cookie(cookie.name, cookie.value, { ...nonceCookieOptions(cookie.crossSite === true), maxAge: cookie.maxAgeSec * 1000 });
 }
 
 function redirectTo(res, url) {
@@ -94,6 +99,6 @@ function readWebRefreshCookie(req) {
 }
 
 module.exports = {
-  PAGE_CSP, sendPage, readCookies, secureCookies, ipHashOf, setNonceCookie, redirectTo, webCors,
+  PAGE_CSP, sendPage, readCookies, secureCookies, ipHashOf, setNonceCookie, nonceCookieOptions, redirectTo, webCors,
   WEB_REFRESH_COOKIE, WEB_REFRESH_PATH, setWebRefreshCookie, clearWebRefreshCookie, readWebRefreshCookie
 };

@@ -5,6 +5,8 @@
 // the install has bought, each with its own end date, so each expires on its own; an entry WITHOUT `platforms` (a
 // server from before per-platform add-ons) means all platforms until `exp`. `exp` is the latest platform date.
 // null maxAccounts = unlimited. Absent or [] = no add-ons. Pure: no Electron, DB or globals.
+// Free trial: the server signs the same entry into the trial lease, ending with the trial, and marks every platform that
+// only the trial covers with `trial: true`. A bought or given platform is never marked.
 
 // The platforms the Social Publisher knows, in the order the app lists them (same ids as the server's add-on catalogue).
 const SOCIAL_PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
@@ -40,7 +42,7 @@ function normalizeAddons(raw, nowSec = Math.floor(Date.now() / 1000)) {
         if (!p || typeof p !== 'object' || typeof p.id !== 'string' || !KEY_RE.test(p.id) || seen.has(p.id)) continue;
         if (typeof p.exp !== 'number' || !Number.isInteger(p.exp) || p.exp <= 0 || p.exp < nowSec) continue;
         seen.add(p.id);
-        list.push({ id: p.id, exp: p.exp });
+        list.push({ id: p.id, exp: p.exp, ...(p.trial === true ? { trial: true } : {}) });
       }
       if (!list.length) continue;
       entry.platforms = list;
@@ -56,6 +58,7 @@ function normalizeAddons(raw, nowSec = Math.floor(Date.now() / 1000)) {
 //   Free                            -> off
 //   trial and paid                  -> on only with a valid 'social' add-on (bought on top of Pro or Enterprise); platforms
 //                                      = the ones bought and not yet ended (all of them for an entry without `platforms`)
+//   trial: { platforms: [ids], until: unix s }, only when some platform comes from the free trial alone
 // `enabled` means at least one platform is active. Use platformAllowed() for a single platform, with the live clock.
 function socialLimits(license, nowSec = Math.floor(Date.now() / 1000)) {
   const lic = (license && typeof license === 'object') ? license : {};
@@ -66,7 +69,19 @@ function socialLimits(license, nowSec = Math.floor(Date.now() / 1000)) {
   const list = entry.platforms || SOCIAL_PLATFORMS.map((id) => ({ id, exp: entry.exp }));
   const expires = {};
   for (const p of list) expires[p.id] = p.exp;
-  return { enabled: list.length > 0, maxAccounts: entry.maxAccounts, platforms: list.map((p) => p.id), expires };
+  const fromTrial = list.filter((p) => p.trial === true);
+  return {
+    enabled: list.length > 0, maxAccounts: entry.maxAccounts, platforms: list.map((p) => p.id), expires,
+    ...(fromTrial.length ? { trial: { platforms: fromTrial.map((p) => p.id), until: Math.max(...fromTrial.map((p) => p.exp)) } } : {})
+  };
+}
+
+// The same entry without what only the trial gives: what was bought or given, or null. The buy flow looks at this, so the
+// trial is never taken for a purchase.
+function boughtPart(entry) {
+  if (!entry || !entry.platforms) return entry || null;
+  const platforms = entry.platforms.filter((p) => p.trial !== true);
+  return platforms.length ? { ...entry, platforms, exp: Math.max(...platforms.map((p) => p.exp)) } : null;
 }
 
 // Is this platform usable right now under limits.social? Checks the platform's own end date against the live clock, so a
@@ -79,4 +94,4 @@ function platformAllowed(social, platform, nowMs = Date.now()) {
   return exp == null || exp * 1000 > nowMs;
 }
 
-module.exports = { SOCIAL_PLATFORMS, normalizeAddons, socialLimits, platformAllowed };
+module.exports = { SOCIAL_PLATFORMS, normalizeAddons, socialLimits, platformAllowed, boughtPart };

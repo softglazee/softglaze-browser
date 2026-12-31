@@ -14,7 +14,7 @@
 const crypto = require('node:crypto');
 const { sha256Hex, randomToken, isChallenge, isVerifier, isAppState, verifierMatches } = require('../auth/tokens');
 const { seal, open } = require('../crypto/secrets');
-const { leaseAddons } = require('../addons/service');
+const { addonState, runningTrialEnd, withTrial } = require('../addons/service');
 const P = require('./platforms');
 const { publicBaseUrl } = require('../env');
 
@@ -30,9 +30,17 @@ function fail(status, error, message) { return Object.assign(new Error(message |
 // that unlocks that platform (the all-in-one bundle unlocks all). 403 addon_required (nothing bought) or
 // platform_not_bought (something bought, not this platform; `platform` says which).
 async function requireAddon(db, tenantId, installId, now, platform = null) {
-  const entry = (await leaseAddons(db, tenantId, installId, now)).find((a) => a.key === 'social');
+  const state = await addonState(db, tenantId, installId, now);
+  const { blocked } = state;
+  // A running free trial counts for the platforms it includes (addons/service.js withTrial), as in the signed lease.
+  const addons = withTrial(state.addons, await runningTrialEnd(db, tenantId, installId, now), now);
+  const entry = addons.find((a) => a.key === 'social');
+  // The same error as "nothing bought" (older apps know it); `reason` tells newer ones that it is in use on two other PCs.
+  if (!entry && blocked) throw Object.assign(fail(403, 'addon_required', `Your purchase is in use on ${blocked.maxPcs} PCs. Sign out on one of them to use it here.`), { reason: blocked.code });
   if (!entry) throw fail(403, 'addon_required', 'Social Publisher is not active for this install.');
   if (platform && !entry.platforms.some((p) => p.id === platform)) {
+    // Only the trial is left because the account's purchase is in use on two other PCs: say that, not "not bought".
+    if (blocked) throw Object.assign(fail(403, 'addon_required', `Your purchase is in use on ${blocked.maxPcs} PCs. Sign out on one of them to use it here.`), { reason: blocked.code });
     throw Object.assign(fail(403, 'platform_not_bought', `The ${platform} add-on is not active for this install.`), { platform });
   }
 }

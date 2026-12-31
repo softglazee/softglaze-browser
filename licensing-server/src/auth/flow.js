@@ -73,7 +73,7 @@ async function createAuthState(db, tenant, provider, { codeChallenge, appState, 
   const location = provider.authorizeUrl({
     state, codeChallenge: challengeOf(providerVerifier(state)), redirectUri: callbackUrl(provider.id), nonce, rerequest
   });
-  return { ok: true, location, cookie: { name: nonceCookieName(row.id), value: nonce, maxAgeSec: STATE_TTL_MS / 1000 } };
+  return { ok: true, location, cookie: { name: nonceCookieName(row.id), value: nonce, maxAgeSec: STATE_TTL_MS / 1000, crossSite: provider.crossSitePost === true } };
 }
 
 // "Allow email access" after a Facebook sign-in without an email: the app starts again with auth_type=rerequest,
@@ -119,7 +119,7 @@ async function startClientSignIn(db, tenant, query, expectClient, { ipHash = nul
   if (!tenant) return back('server_error');
   if (q.response_type !== 'code' || q.code_challenge_method !== 'S256' || !isChallenge(q.code_challenge)) return back('invalid_request');
   const provider = getProvider(q.provider);
-  if (!provider) return back(q.provider === 'apple' ? 'provider_not_configured' : 'invalid_request');
+  if (!provider) return back('invalid_request');
   const r = await createAuthState(db, tenant, provider, {
     codeChallenge: q.code_challenge, appState: q.state, appRedirect: redirect.uri, clientId: expectClient, ipHash, rerequest: wantsRerequest(q), now, ref: q.ref
   });
@@ -127,7 +127,8 @@ async function startClientSignIn(db, tenant, query, expectClient, { ipHash = nul
   return r;
 }
 
-// GET /auth/callback/:provider. cookies: { name: value } from the request.
+// GET /auth/callback/:provider, or its POST for a provider with crossSitePost (Apple; `query` is then the form).
+// cookies: { name: value } from the request.
 // -> { kind: 'page', status, page } (no trusted app redirect: a forged, replayed or expired callback), or
 //    { kind: 'app', url, redirectKind, outcome } with outcome 'signed_in' | an error code for the app.
 async function finishCallback(db, providerId, query, cookies, { now = Date.now() } = {}) {
@@ -157,7 +158,7 @@ async function finishCallback(db, providerId, query, cookies, { now = Date.now()
 
   let profile;
   try {
-    profile = await provider.completeSignIn({ code, codeVerifier: providerVerifier(state), redirectUri: callbackUrl(provider.id), nonce });
+    profile = await provider.completeSignIn({ code, codeVerifier: providerVerifier(state), redirectUri: callbackUrl(provider.id), nonce, user: provider.crossSitePost ? q.user : undefined });
   } catch (e) {
     const reason = e instanceof ProviderError && e.code === 'email_not_verified' ? 'email_not_verified' : 'failed';
     if (reason === 'failed') console.warn('[auth] provider sign-in failed:', provider.id, e && (e.detail || e.message));

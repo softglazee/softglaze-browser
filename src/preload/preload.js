@@ -187,6 +187,9 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_ADDON_MOVE: 'social:addon-move',
+  SOCIAL_PEOPLE_LIST: 'social:people-list',
+  SOCIAL_PERSON_RENAME: 'social:person-rename',
   SOCIAL_POSTS_META: 'social:posts-meta',
   SOCIAL_POSTS_LIST: 'social:posts-list',
   SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
@@ -218,6 +221,11 @@ const CHANNELS = Object.freeze({
   SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
+  SOCIAL_MEDIA_LIST: 'social:media-list',
+  SOCIAL_MEDIA_FOLDER_ADD: 'social:media-folder-add',
+  SOCIAL_MEDIA_FOLDER_UPDATE: 'social:media-folder-update',
+  SOCIAL_MEDIA_FOLDER_REMOVE: 'social:media-folder-remove',
+  SOCIAL_MEDIA_RIGHTS: 'social:media-rights',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -253,6 +261,7 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  CLOUD_PHONES_CALL: 'cloud-phones:call',
   TEAM_CALL: 'team:call',
   TEAM_EVENT: 'team:event',
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
@@ -376,7 +385,8 @@ const CHANNELS = Object.freeze({
   UPDATER_VERSION_INFO: 'updater:version-info',
   UPDATER_CHECK_RELEASE: 'updater:check-release',
   UPDATER_OPEN_LINK: 'updater:open-link',
-  UPDATER_PLAY_QR: 'updater:play-qr'
+  UPDATER_PLAY_QR: 'updater:play-qr',
+  APP_ELEVATION: 'app:elevation',
 });
 
 // SoftGlaze AI (spec §10). A separate map, not part of CHANNELS: main registers these from
@@ -804,6 +814,10 @@ const api = Object.freeze({
     partnerDeals: () => invoke(CHANNELS.PARTNER_DEALS_LIST),
     openPartnerDeal: (id) => invoke(CHANNELS.PARTNER_DEALS_OPEN, { id })
   }),
+  // Cloud phones: one request, { op, args }.
+  cloudPhones: Object.freeze({
+    call: (op, args) => invoke(CHANNELS.CLOUD_PHONES_CALL, { op, args })
+  }),
   // Social Publisher add-on: accounts, connect flows and the customer's own developer keys.
   social: Object.freeze({
     status: () => invoke(CHANNELS.SOCIAL_STATUS),
@@ -818,6 +832,9 @@ const api = Object.freeze({
     addonMethods: () => invoke(CHANNELS.SOCIAL_ADDON_METHODS),
     addonBuy: (payload) => invoke(CHANNELS.SOCIAL_ADDON_BUY, payload),
     addonPoll: (payload) => invoke(CHANNELS.SOCIAL_ADDON_POLL, payload),
+    addonMove: () => invoke(CHANNELS.SOCIAL_ADDON_MOVE),
+    listPeople: () => invoke(CHANNELS.SOCIAL_PEOPLE_LIST),
+    renamePerson: (payload) => invoke(CHANNELS.SOCIAL_PERSON_RENAME, payload),
     // Composer, queue, plan import, tag lists, queue settings and the run-in-background setting.
     postsMeta: () => invoke(CHANNELS.SOCIAL_POSTS_META),
     listPosts: (payload) => invoke(CHANNELS.SOCIAL_POSTS_LIST, payload),
@@ -850,6 +867,11 @@ const api = Object.freeze({
     tiktokCreator: (payload) => invoke(CHANNELS.SOCIAL_TIKTOK_CREATOR, payload),
     getLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, payload),
     setLibrarySettings: (payload) => invoke(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, payload),
+    listMedia: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_LIST, payload),
+    addMediaFolder: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_FOLDER_ADD, payload),
+    updateMediaFolder: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_FOLDER_UPDATE, payload),
+    removeMediaFolder: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_FOLDER_REMOVE, payload),
+    setMediaRights: (payload) => invoke(CHANNELS.SOCIAL_MEDIA_RIGHTS, payload),
     // Live progress of the queue: { type: 'target' | 'post', postId, targetId?, status, percent?, ... }.
     onPostEvent: (callback) => {
       const listener = (_event, data) => { try { callback(data); } catch (e) { /* ignore */ } };
@@ -1187,6 +1209,9 @@ const api = Object.freeze({
       return () => ipcRenderer.removeListener(CLOUD_SYNC_CHANNELS.CHANGED, listener);
     }
   }),
+  system: Object.freeze({
+    elevation: () => invoke(CHANNELS.APP_ELEVATION)
+  }),
   updater: Object.freeze({
     getState: () => invoke(CHANNELS.UPDATER_GET_STATE),
     install: () => invoke(CHANNELS.UPDATER_INSTALL),
@@ -1209,4 +1234,12 @@ const api = Object.freeze({
   })
 });
 
-contextBridge.exposeInMainWorld('softglaze', api);
+// contextBridge drops `code` from an Error, so these groups reject with a plain { message, code } object instead;
+// src/renderer/lib/errorCodes.mjs makes it an Error again. The sign-in and trial screens decide by the code.
+function withCodes(group) {
+  return Object.freeze(Object.fromEntries(Object.entries(group).map(([name, fn]) => [name, (...args) => fn(...args).catch((e) => {
+    throw { message: String((e && e.message) || 'IPC request failed.'), code: (e && e.code) || 'IPC_ERROR' }; // eslint-disable-line no-throw-literal
+  })])));
+}
+
+contextBridge.exposeInMainWorld('softglaze', Object.freeze({ ...api, account: withCodes(api.account), license: withCodes(api.license), signin: withCodes(api.signin) }));

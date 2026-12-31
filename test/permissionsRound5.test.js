@@ -512,13 +512,13 @@ test('4: wizard steps a role cannot do are skipped, with the reason main would g
   assert.deepEqual(onboardingStepDenials(me(3, hidden('profiles'))).profile, { kind: 'feature', feature: 'profiles' });
   assert.deepEqual(onboardingStepDenials(me(3, hidden('proxies'))).proxy, { kind: 'feature', feature: 'proxies' });
   assert.deepEqual(onboardingStepDenials(me(3, { status: 'suspended' })), { smtp: { kind: 'inactive' }, proxy: { kind: 'inactive' }, profile: { kind: 'inactive' } });
-  // The wizard: denied steps are skipped and shown greyed out with the reason; the "existing workspace"
-  // shortcut is the Owner's only; the reasons and new strings exist in English and Spanish.
-  const W = read('src', 'renderer', 'components', 'OnboardingWizard.jsx');
-  assert.match(W, /const order = ONBOARDING_STEPS\.filter\(\(k\) => !denied\[k\]\);/);
-  assert.match(W, /if \(ONBOARDING_STEPS\.every\(\(k\) => d\[k\]\)\) \{ if \(live\) setPhase\('hidden'\); return; \}/);
-  assert.match(W, /if \(me === null \|\| \(me && me\.role === 'OWNER'\)\) \{/);
-  assert.match(W, /<li key=\{key\} className="flex items-center gap-2\.5 opacity-50" title=\{why\}>/);
+  // The setup window is gone (31 Dec 2026). The three first steps on the Profiles page replaced it: only for a member who may
+  // create profiles, once, on a workspace without profiles; hiding or finishing them sets the same flag.
+  const F = read('src', 'renderer', 'components', 'guide', 'FirstSteps.jsx');
+  assert.match(F, /if \(!live \|\| !g \|\| g\.onboardingDone\) return;/);
+  assert.match(F, /if \(profiles\.length === 0\)/);
+  assert.match(read('src', 'renderer', 'pages', 'ProfilesPage.jsx'), /<FirstSteps ready=\{loadedOnce && loadedSearch === '' && !perm\.deny\('profiles\.create'\)\}/);
+  assert.doesNotMatch(read('src', 'renderer', 'components', 'AppShell.jsx'), /OnboardingWizard/);
   for (const lang of ['en', 'es']) {
     const common = JSON.parse(read('src', 'renderer', 'i18n', 'locales', lang, 'common.json'));
     assert.ok(common.perm.proxiesHidden && common.perm.profilesHidden, lang);

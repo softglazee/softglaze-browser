@@ -7,7 +7,7 @@ const prisma = require('../../db');
 const asyncHandler = require('../../middleware/asyncHandler');
 const { fail, invalid, notFound } = require('../http');
 const { audit } = require('../audit');
-const { validateAddon, invalidatePublicAddons, grantAddonTerm, cleanPlatforms, accountGrantId } = require('../../addons/service');
+const { validateAddon, invalidatePublicAddons, grantAddonTerm, accountGrantId, publicGrant } = require('../../addons/service');
 
 const router = express.Router();
 const where = (req, key) => ({ tenantId_key: { tenantId: req.tenant.id, key } });
@@ -23,12 +23,6 @@ router.get('/', asyncHandler(async (req, res) => {
 // GET    /grants?installId=<id> | ?customerId=<id>             -> { items: [grant] } (newest first)
 // DELETE /grants/:id                                            -> { grant } (ended now; the lease drops it at its next renewal)
 // Must come before /:key. providerRef = "admin:<note>" marks it as complimentary (payments set a payment reference).
-const publicGrant = (g) => ({
-  id: g.id, installId: g.installId, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts == null ? null : g.maxAccounts, platforms: cleanPlatforms(g.platforms),
-  status: g.status, currentPeriodEnd: g.currentPeriodEnd, complimentary: String(g.providerRef || '').startsWith('admin:'),
-  note: String(g.providerRef || '').startsWith('admin:') ? String(g.providerRef).slice(6) : null, createdAt: g.createdAt, updatedAt: g.updatedAt
-});
-
 router.post('/grants', asyncHandler(async (req, res) => {
   const b = req.body || {};
   const errors = {};

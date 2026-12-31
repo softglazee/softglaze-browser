@@ -16,6 +16,7 @@
     "noPrice": "Harga tidak tersedia",
     "active": "Aktif",
     "activeUntil": "Aktif hingga {{date}}",
+    "trialUntil": "Dalam uji coba gratis sampai {{date}}",
     "notActive": "Tidak aktif",
     "ownerIncluded": "Termasuk (Pemilik)",
     "yearSaving": "Itu {{amount}} lebih murah daripada dua belas kali bayar bulanan."
@@ -110,6 +111,16 @@
     "SOCIAL_PLATFORM_NOT_BOUGHT": "Add-on {{platform}} tidak aktif. Tambahkan di halaman Add-on.",
     "SOCIAL_NO_FACEBOOK_PAGE": "Tidak ada Halaman Facebook yang diizinkan. Hubungkan lagi dan pilih Halaman yang akan dipakai.",
     "SOCIAL_FACEBOOK_NO_RIGHTS": "Anda tidak dapat posting di Halaman itu. Admin Halaman harus memberi Anda tugas Buat konten, lalu hubungkan lagi.",
-    "PLATFORM_NOT_BOUGHT": "Add-on {{platform}} tidak aktif. Tambahkan di halaman Add-on."
+    "PLATFORM_NOT_BOUGHT": "Add-on {{platform}} tidak aktif. Tambahkan di halaman Add-on.",
+    "SOCIAL_NOT_IN_APP": "Add-on ini belum dijual di aplikasi ini.",
+    "SOCIAL_CONTACT": "PC ini belum bisa membeli sekarang. Hubungi dukungan."
+  },
+  "account": {
+    "signInTitle": "Masuk dulu",
+    "signInBody": "Pembelian Anda disimpan di akun SoftGlaze Anda, jadi berlaku di SoftGlaze Browser dan di aplikasi Social Publisher.",
+    "moveTitle": "Pakai di kedua aplikasi",
+    "moveBody": "Pindahkan pembelian Anda ke akun SoftGlaze. Setelah itu berlaku di SoftGlaze Browser dan di aplikasi Social Publisher, di 2 PC.",
+    "moved": "Selesai. Pembelian Anda ada di akun Anda. Masuk ke aplikasi lain dengan akun yang sama.",
+    "pcLimit": "Pembelian Anda sudah dipakai di {{max}} PC. Keluar dari akun SoftGlaze di salah satunya untuk memakainya di sini."
   }
 }

@@ -119,7 +119,10 @@
     "verifyStart": "Onayla ve denemeyi başlat",
     "continueFreeTitle": "Free ile devam et",
     "continueFreeSubtitle": "Sonsuza kadar ücretsiz: 25 profil, aynı anda 1 çalışan. İstediğiniz zaman yükseltin.",
-    "trialUsedFree": "Ücretsiz deneme bu bilgisayarda veya e-postada zaten kullanıldı. Free planla devam edebilirsiniz."
+    "trialUsedFree": "Ücretsiz deneme bu bilgisayarda veya e-postada zaten kullanıldı. Free planla devam edebilirsiniz.",
+    "trialUsedTitle": "Free plandasınız",
+    "trialUsedBody": "Ücretsiz deneme yalnızca bir kez çalışır. Bu bilgisayarda, bu e-postayla veya internet bağlantınızda zaten kullanıldı. 25 profil süre sınırı olmadan ücretsiz kalır ve istediğiniz zaman yükseltebilirsiniz.",
+    "trialUsedOpen": "SoftGlaze'i aç"
   },
   "login": {
     "welcomeBackNamed": "Tekrar hoş geldiniz, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "25 tarayıcı profiliyle ücretsiz başlayın",
-        "body": "Kart yok, süre sınırı yok. Her yeni hesap ayrıca Pro'yu 7 gün ücretsiz deneyebilir.",
+        "body": "Kart yok, süre sınırı yok. Yeniyseniz Pro'yu da 7 gün ücretsiz deneyebilirsiniz.",
         "alt": "On profil, proxy'leri ve son kullanım zamanlarıyla Profiller sayfası"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Dil: {{lang}}",
     "toLight": "Açık temaya geç",
     "toDark": "Koyu temaya geç"
+  },
+  "start": {
+    "title": "SoftGlaze'e hoş geldiniz",
+    "body": "Nasıl başlamak istersiniz?",
+    "newTitle": "Burada yeniyim",
+    "newBody": "Ücretsiz hesap oluşturun ve 25 tarayıcı profili alın.",
+    "returningTitle": "Hesabım var",
+    "returningBody": "Oturum açın ve çalışma alanınızı açın.",
+    "note": "Kart gerekmez. Daha önce ücretsiz deneme kullanmadıysanız Pro'yu da 7 gün ücretsiz deneyebilirsiniz."
   }
 }

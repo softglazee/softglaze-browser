@@ -43,7 +43,30 @@ function aggregate(snapshots, metaOf, { days, nowMs }) {
     add(byPerson[m.person || ''] ||= empty(), last);
     add(byPlatform[m.platform] ||= empty(), last);
   }
-  return { days: keys, series, byPerson, byPlatform };
+  // What was gained: the difference between two days, per post, so a post that goes away never makes a day negative.
+  // `days` days end today; `previous` is the same number of days before that.
+  const at = (list, ms) => { let last = null; for (const s of list) { if (new Date(s.capturedAt).getTime() <= ms) last = s; else break; } return last; };
+  const gainBetween = (list, from, to) => { const a = at(list, from); const b = at(list, to); const out = empty(); if (b) for (const m of METRICS) out[m] = Math.max(0, (Number(b[m]) || 0) - (a ? Number(a[m]) || 0 : 0)); return out; };
+  const endOf = (i) => new Date(`${dayKey(nowMs - i * DAY)}T23:59:59.999`).getTime();
+  const gained = keys.map((day, k) => {
+    const totals = empty();
+    for (const list of byTarget.values()) add(totals, gainBetween(list, endOf(days - k), endOf(days - 1 - k)));
+    return { day, totals };
+  });
+  // The same gains per person (profile id, '' = none), so the people always add up to the total.
+  const gainedByPerson = {};
+  for (const [id, list] of byTarget) {
+    const m = metaOf.get(id);
+    if (!m) continue;
+    const p = gainedByPerson[m.profileId ?? ''] ||= { person: m.person || '', totals: empty(), views: keys.map(() => 0) };
+    keys.forEach((_, k) => { const g = gainBetween(list, endOf(days - k), endOf(days - 1 - k)); add(p.totals, g); p.views[k] += g.views; });
+  }
+  const gainedTotal = empty(); const previous = empty();
+  for (const g of gained) add(gainedTotal, g.totals);
+  for (let i = 2 * days - 1; i >= days; i -= 1) for (const list of byTarget.values()) add(previous, gainBetween(list, endOf(i + 1), endOf(i)));
+  // Nothing was recorded before the period: there is nothing to compare with.
+  const hasPrevious = snapshots.some((s) => new Date(s.capturedAt).getTime() <= endOf(days));
+  return { days: keys, series, byPerson, byPlatform, gained, gainedTotal, gainedByPerson, previous: hasPrevious ? previous : null };
 }
 
 function createLibraryService(deps) {
@@ -95,7 +118,7 @@ function createLibraryService(deps) {
   async function list(filter = {}) {
     const f = filter || {};
     const locale = typeof f.locale === 'string' ? f.locale.slice(0, 16) : 'en';
-    const rows = await store.listPublished({ profileId: f.profileId != null && f.profileId !== '' ? Number(f.profileId) : null, platform: f.platform || null, from: f.from || null, to: f.to || null });
+    const rows = await store.listPublished({ profileId: f.profileId != null && f.profileId !== '' ? Number(f.profileId) : null, platform: f.platform || null, from: f.from || null, to: f.to || null, scope: f.scope || null });
     const accounts = new Map((await listAccounts()).map((a) => [a.id, a]));
     const ids = [...new Set(rows.map((r) => r.post.profileId).filter((v) => v != null))];
     const titles = ids.length ? await profileTitles(ids) : new Map();
@@ -107,9 +130,9 @@ function createLibraryService(deps) {
 
   // ---- links ------------------------------------------------------------------------------------------------
   // ids -> { items: [{ targetId, label, link }], text (labelled list), csv }
-  async function links({ ids, locale = 'en' } = {}) {
+  async function links({ ids, locale = 'en', scope = null } = {}) {
     const want = new Set((Array.isArray(ids) ? ids : []).map(Number));
-    const rows = (await list({ locale })).filter((r) => want.has(r.targetId));
+    const rows = (await list({ locale, scope })).filter((r) => want.has(r.targetId));
     const items = rows.map((r) => ({ targetId: r.targetId, label: r.label, link: r.link }));
     const csv = toCsv(rows.map((r) => ({ person: r.person, platform: r.platform, handle: r.handle, publishedAt: r.publishedAt, caption: r.caption || r.title, link: r.link, ...r.stats })));
     return { items, text: labelledList(items), csv, skipped: items.filter((i) => !i.link).length };
@@ -117,12 +140,12 @@ function createLibraryService(deps) {
 
   // ---- stats ---------------------------------------------------------------------------------------------------
   // opts: { targetIds?, includeX? (default: the setting), force? } -> { checked, updated, unavailable, failed, skippedX }
-  async function refresh({ targetIds = null, includeX = null, windowDays = null } = {}) {
+  async function refresh({ targetIds = null, includeX = null, windowDays = null, scope = null } = {}) {
     const cfg = await getSettings();
     const withX = includeX == null ? cfg.refreshX : includeX === true;
     const tNow = now();
     const from = tNow - (windowDays || cfg.windowDays) * DAY;
-    const all = targetIds ? (await Promise.all(targetIds.map((id) => store.getTargetWithPost(id)))).filter(Boolean).filter((t) => t.status === 'published') : await store.listPublished({ from: new Date(from) });
+    const all = targetIds ? (await Promise.all(targetIds.map((id) => store.getTargetWithPost(id)))).filter(Boolean).filter((t) => t.status === 'published') : await store.listPublished({ from: new Date(from), scope });
     const accounts = new Map((await listAccounts()).map((a) => [a.id, a]));
     const out = { checked: 0, updated: 0, unavailable: 0, failed: 0, skippedX: 0 };
     const byAccount = new Map();
@@ -164,19 +187,21 @@ function createLibraryService(deps) {
   }
 
   // totals: per person, per platform and per day over the last `days` days, from the stored snapshots.
-  async function totals({ days = 30, profileId = null } = {}) {
+  async function totals({ days = 30, profileId = null, scope = null } = {}) {
     const n = clamp(days, 1, 365, 30);
     const tNow = now();
-    const rows = await store.listPublished({ profileId: profileId != null && profileId !== '' ? Number(profileId) : null });
+    const rows = await store.listPublished({ profileId: profileId != null && profileId !== '' ? Number(profileId) : null, scope });
     const ids = rows.map((r) => r.id);
-    const accounts = new Map((await listAccounts()).map((a) => [a.id, a]));
     const pids = [...new Set(rows.map((r) => r.post.profileId).filter((v) => v != null))];
     const titles = pids.length ? await profileTitles(pids) : new Map();
-    const metaOf = new Map(rows.map((r) => [r.id, { person: r.post.profileId != null ? (titles.get(r.post.profileId) || `#${r.post.profileId}`) : '', platform: r.platform }]));
-    void accounts;
+    const metaOf = new Map(rows.map((r) => [r.id, { person: r.post.profileId != null ? (titles.get(r.post.profileId) || `#${r.post.profileId}`) : '', profileId: r.post.profileId ?? null, platform: r.platform }]));
     const snaps = ids.length ? await store.statHistory({ targetIds: ids, from: tNow - (n + 1) * DAY - 366 * DAY }) : [];
     const agg = aggregate(snaps, metaOf, { days: n, nowMs: tNow });
-    return { ...agg, posts: rows.length, withStats: new Set(snaps.map((s) => s.targetId)).size };
+    // Posts that went out in the period, per person.
+    const since = new Date(`${agg.days[0]}T00:00:00`).getTime();
+    const postsByPerson = {};
+    for (const r of rows) if (r.publishedAt && new Date(r.publishedAt).getTime() >= since) { const k = r.post.profileId ?? ''; (postsByPerson[k] ||= { person: metaOf.get(r.id).person, ids: new Set() }).ids.add(r.postId); }
+    return { ...agg, postsByPerson: Object.fromEntries(Object.entries(postsByPerson).map(([k, v]) => [k, { person: v.person, n: v.ids.size }])), posts: rows.length, withStats: new Set(snaps.map((s) => s.targetId)).size };
   }
 
   // The history of one target for its sparkline.

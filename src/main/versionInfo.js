@@ -37,12 +37,15 @@ function detectChannel({ isPackaged, windowsStore, installChannel } = {}) {
 }
 
 // Release file text + running version -> what the card shows. Never throws.
-// status: 'latest' | 'update' | 'ahead' | 'unknown'
-function evaluateRelease(text, currentVersion) {
+// status: 'latest' | 'update' | 'ahead' | 'unknown'. A newer release this Mac is too old for counts as 'latest'.
+function evaluateRelease(text, currentVersion, system = releaseNotice.thisSystem()) {
   const release = releaseNotice.parseRelease(text);
   if (!release) return { status: 'unknown', latest: null, url: null, notes: null, releasedOn: null };
   const cmp = releaseNotice.compareVersions(release.version, currentVersion);
   if (cmp === null) return { status: 'unknown', latest: null, url: null, notes: null, releasedOn: null };
+  if (cmp === 1 && !releaseNotice.canRun(release, system)) {
+    return { status: 'latest', latest: currentVersion, url: null, notes: null, releasedOn: null };
+  }
   return {
     status: cmp === 1 ? 'update' : cmp === 0 ? 'latest' : 'ahead',
     latest: release.version,
@@ -68,7 +71,7 @@ function createChecker(deps) {
       inFlight = (async () => {
         let result;
         try {
-          result = { ok: true, ...evaluateRelease(await deps.fetchText(), deps.currentVersion()) };
+          result = { ok: true, ...evaluateRelease(await deps.fetchText(), deps.currentVersion(), (deps.system || releaseNotice.thisSystem)()) };
           if (result.status === 'unknown') result.ok = false;
         } catch (e) {
           result = { ok: false, status: 'unknown', latest: null, url: null, notes: null, releasedOn: null };

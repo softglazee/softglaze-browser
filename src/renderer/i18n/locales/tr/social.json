@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Sahip erişimi",
     "body": "Süper yöneticisiniz. Social Publisher bu sürümde hesap sınırı olmadan dahildir, satın alınacak bir şey yok."
+  },
+  "trial": {
+    "title": "Ücretsiz denemenize {{date}} tarihine kadar dahil",
+    "body": "{{platforms}} üzerinde paylaşım yapabilirsiniz. Bu tarihten sonra Social Publisher satın almazsanız hiçbir şey gönderilmez.",
+    "buy": "Social Publisher satın al"
+  },
+  "ended": {
+    "title": "Ücretsiz denemeniz {{date}} tarihinde bitti",
+    "off": "Social Publisher kapalı. Hesap bağlayamaz ve yeni gönderi oluşturamazsınız; planlanan gönderiler gönderilmez.",
+    "kept": "Hiçbir şey silinmedi. Hesaplarınız, taslaklarınız ve takviminiz saklanıyor ve satın aldıktan sonra yine çalışır.",
+    "accounts": "Bağlı hesaplar: {{n}}",
+    "drafts": "Taslaklar: {{n}}",
+    "postsTitle": "Planlanan gönderiler",
+    "stopped": "Gönderilmedi: ücretsiz deneme bitmişti.",
+    "waiting": "Bu saatten önce satın almazsanız gönderilmeyecek.",
+    "untitled": "Başlıksız gönderi",
+    "more": "Ve {{n}} tane daha."
   }
 }

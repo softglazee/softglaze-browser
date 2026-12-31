@@ -35,7 +35,7 @@ const PAGE = (title, body) => `<!doctype html><html lang="en"><head><meta charse
 const SECURE = { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" };
 
 function sendError(res, e) {
-  if (e && e.relayError) return res.status(e.status || 400).json({ error: e.relayError, message: e.message, ...(e.platform ? { platform: e.platform } : {}) });
+  if (e && e.relayError) return res.status(e.status || 400).json({ error: e.relayError, message: e.message, ...(e.platform ? { platform: e.platform } : {}), ...(e.reason ? { reason: e.reason } : {}) });
   if (e instanceof P.RelayError) return res.status(e.status || 502).json({ error: e.code, message: e.message, ...(e.oauthError ? { oauthError: e.oauthError } : {}) });
   throw e;
 }

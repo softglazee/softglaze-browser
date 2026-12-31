@@ -56,6 +56,8 @@ const firefoxEngine = require('./firefoxEngine');
 const localApi = require('./localApi');
 const aiActor = require('./ai/actor');
 const { createTeamHandlers } = require('./team/register');
+const { createCloudPhonesHandlers } = require('./cloudPhones/register');
+const { createScreenWindows } = require('./cloudPhones/screenWindow');
 const ai = require('./ai');
 const { registerAiIpc, createWindowEmitter, canAnswerApproval } = require('./ai/ipc');
 const mobile = require('./mobile');
@@ -107,6 +109,8 @@ const rememberStore = require('./rememberStore');
 const { tenantConfig } = require('./tenantConfig');
 const licenseClient = require('./licenseClient');
 const { createSocialHandlers } = require('./social/register');
+const addonAccount = require('./social/addonAccount');
+const { createSocialAccess } = require('./social/access');
 const { createPostHandlers } = require('./social/posts/register');
 const { createMediaTokens } = require('./social/media');
 const oneClickAuth = require('./oneClickAuth');
@@ -358,6 +362,9 @@ const CHANNELS = Object.freeze({
   SOCIAL_ADDON_METHODS: 'social:addon-methods',
   SOCIAL_ADDON_BUY: 'social:addon-buy',
   SOCIAL_ADDON_POLL: 'social:addon-poll',
+  SOCIAL_ADDON_MOVE: 'social:addon-move',
+  SOCIAL_PEOPLE_LIST: 'social:people-list',
+  SOCIAL_PERSON_RENAME: 'social:person-rename',
   SOCIAL_POSTS_META: 'social:posts-meta',
   SOCIAL_POSTS_LIST: 'social:posts-list',
   SOCIAL_POSTS_VALIDATE: 'social:posts-validate',
@@ -389,6 +396,11 @@ const CHANNELS = Object.freeze({
   SOCIAL_TIKTOK_CREATOR: 'social:tiktok-creator',
   SOCIAL_LIBRARY_SETTINGS_GET: 'social:library-settings-get',
   SOCIAL_LIBRARY_SETTINGS_SET: 'social:library-settings-set',
+  SOCIAL_MEDIA_LIST: 'social:media-list',
+  SOCIAL_MEDIA_FOLDER_ADD: 'social:media-folder-add',
+  SOCIAL_MEDIA_FOLDER_UPDATE: 'social:media-folder-update',
+  SOCIAL_MEDIA_FOLDER_REMOVE: 'social:media-folder-remove',
+  SOCIAL_MEDIA_RIGHTS: 'social:media-rights',
   PARTNER_DEALS_LIST: 'partner-deals:list',
   PARTNER_DEALS_OPEN: 'partner-deals:open',
   PAYMENT_CONFIG_GET: 'payment:config-get',
@@ -424,6 +436,7 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  CLOUD_PHONES_CALL: 'cloud-phones:call', // Cloud phones: { op, args } (src/main/cloudPhones/register.js)
   TEAM_CALL: 'team:call', // Team Hub: { op, args } (src/main/team/register.js)
   TEAM_EVENT: 'team:event', // main -> renderer push: something changed in Team Hub
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
@@ -559,7 +572,8 @@ const CHANNELS = Object.freeze({
   UPDATER_VERSION_INFO: 'updater:version-info',
   UPDATER_CHECK_RELEASE: 'updater:check-release',
   UPDATER_OPEN_LINK: 'updater:open-link',
-  UPDATER_PLAY_QR: 'updater:play-qr'
+  UPDATER_PLAY_QR: 'updater:play-qr',
+  APP_ELEVATION: 'app:elevation', // Windows: running as administrator? (elevation.js)
 });
 
 // HTTPS is a proxy reached over TLS (Chrome's https:// proxy scheme); since 1.0.26 it is kept as HTTPS.
@@ -13137,7 +13151,22 @@ async function updateMember(payload) {
     }
     data.role = role;
   }
+  // "In the team of": who this member is under. Only the Owner moves people between teams.
+  if (input.parentMemberId !== undefined) {
+    await requirePermission('members.delete');
+    const all = await db.member.findMany();
+    const parentId = input.parentMemberId == null || input.parentMemberId === '' ? null : parseId(input.parentMemberId);
+    const parent = parentId == null ? null : all.find((x) => x.id === parentId);
+    if (parentId != null && !parent) throw new Error('Member not found.');
+    const denied = permissions.teamMoveDenial(all, await getActiveMember(), { ...target, role: data.role || target.role }, parent);
+    if (denied) throw Object.assign(new Error(denied), { code: 'FORBIDDEN' });
+    data.parentMemberId = parentId;
+  }
   const m = await db.member.update({ where: { id }, data });
+  // An Operator has no team: the people below them move up one level, or they would still see them.
+  if (data.role === 'OPERATOR' && target.role !== 'OPERATOR') {
+    await db.member.updateMany({ where: { parentMemberId: id }, data: { parentMemberId: m.parentMemberId ?? null } });
+  }
   // The member dialog sends every field, its status included, on each save. Log what actually changed:
   // a status change as 'member.status' (the same row as Block / Suspend, setMemberStatus), any other
   // change as 'member.update' with only the fields that changed.
@@ -14591,6 +14620,8 @@ async function signinAccount() { return oneClick().account(); }
 // Sign out of the SoftGlaze account on this computer, then out of the workspace (it locks).
 async function signinSignOut() {
   await oneClick().signOut();
+  // What the account paid for ends on this computer now, not at the next six-hourly licence check.
+  refreshBackendLease().catch(() => {});
   return memberLogout();
 }
 
@@ -14657,6 +14688,34 @@ async function teamGrantAccess({ profileId, memberId, level, grantedBy }) {
 
 // Set when the handlers are registered; afterDbReady runs retention and backup reads the image files.
 let teamHubRuntime = null;
+
+let cloudPhonesRuntime = null; // for the sharing switch-off at quit
+
+// Cloud phones (src/main/cloudPhones): the person's own account at a phone provider. Off in normal builds (flag.js).
+function cloudPhonesDeps() {
+  const { session, net } = require('electron');
+  const screens = createScreenWindows({ BrowserWindow, session });
+  return {
+    isCertifiedOwner: async () => isCertifiedSuperAdmin(await getActiveMember()),
+    settings: { read: readSettingStrict, write: writeSetting },
+    secretStore,
+    fetch: (url, init) => net.fetch(url, { ...init, credentials: 'omit' }),
+    // Owner and Admin: the workspace settings rank.
+    canManage: async () => { try { await requirePermission('settings.manage'); return true; } catch (e) { return false; } },
+    canUseProfile: async (id) => { try { await assertCanAccessProfile(id); return true; } catch (e) { return false; } },
+    profileTitles: async (ids) => new Map(ids.length ? (await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } })).map((p) => [p.id, p.title]) : []),
+    // The proxy with its password, for the provider only (proxySecrets opens it on read).
+    proxyFor: async (id) => {
+      await assertCanAccessProxy(id);
+      const p = await getPrisma().proxy.findUnique({ where: { id } });
+      if (!p) throw new Error('Proxy not found.');
+      return { type: p.type, host: p.host, port: p.port, username: p.username, password: p.password };
+    },
+    openScreen: (s) => screens.show(s),
+    closeScreen: (key) => screens.close(key),
+    focusScreen: (key) => screens.focus(key)
+  };
+}
 
 function teamHubDeps() {
   const { app, BrowserWindow, Notification } = require('electron');
@@ -15745,6 +15804,8 @@ async function refreshBackendLease() {
     const res = await licenseClient.api.license({ installId: install.installId, installSecret: install.installSecret, usage: await planUsageReport() });
     // What the server says about Free (1.0.27): its limits, and whether a revoked or refunded licence locks.
     await writeSetting('freePlanState', freePlan.stateFromServer(res || {}, Date.now())).catch(() => {});
+    // The account's Social Publisher is already in use on its two PCs (social/addonAccount.js).
+    await writeSetting(addonAccount.BLOCKED_KEY, addonAccount.blockedFrom(res)).catch(() => {});
     if (!res || !res.lease) {
       // No active licence server-side. A still-valid trial lease is kept: it ends on its own, and this
       // endpoint may list only paid licences.
@@ -18197,10 +18258,12 @@ function buildAiToolDeps() {
     getPrisma,
     requirePermission,
     // Social Publisher (add-on): the same service the page uses, gated by the add-on here. Never returns a token.
-    listSocialAccounts: async () => { await assertPlanAllows('social'); return socialAccountsService.list(); },
-    listSocialPosts: async (filter) => { await assertPlanAllows('social'); return socialPosts.service.list(filter || {}); },
+    listSocialAccounts: async () => { await assertPlanAllows('social'); return socialAccess.filter(await socialAccountsService.list()); },
+    listSocialPosts: async (filter) => { await assertPlanAllows('social'); const s = await socialAccess.scope(); return socialPosts.service.list({ ...(filter || {}), scope: s ? s.where : null }); },
     scheduleSocialPost: async (input) => {
       await assertPlanAllows('social');
+      await requirePermission('social.post');
+      await socialAccess.assertPerson(input && input.profileId);
       const m = await getActiveMember().catch(() => null);
       return socialPosts.service.create(input, { createdBy: m && m.id != null ? Number(m.id) : null });
     },
@@ -18758,6 +18821,8 @@ function registerIpcHandlers() {
     payload && typeof payload === 'object' ? payload.key : undefined,
     (url) => require('electron').shell.openExternal(url)
   ));
+  const isElevated = require('./elevation').createElevationCheck();
+  registerHandler(CHANNELS.APP_ELEVATION, async () => ({ elevated: await isElevated() }));
   registerHandler(CHANNELS.UPDATER_PLAY_QR, () => ({ dataUrl: require('./mobile/qr').qrDataUrl(versionInfo.LINKS.googlePlay) }));
   // Broadcast updater events to every window - owned here so the channel definition
   // and its emit live alongside the rest of the renderer comms.
@@ -18948,11 +19013,13 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.LICENSE_CHOOSE_FREE, chooseFreePlan);
   registerHandler(CHANNELS.PLAN_USAGE, getPlanUsage);
   const socialApp = createSocialHandlers({
+    access: socialAccess,
     getPrisma, readSetting, writeSetting, secretStore, currentPlanLimits, assertPlanAllows, requirePermission,
     ensureProfileSession, openUrlInSession, openExternal: (url) => require('electron').shell.openExternal(url),
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
     newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
     licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser,
+    licenseNow: async () => (await clampLicenseNow()).effectiveNow,
     focusApp: () => {
       const w = BrowserWindow.getAllWindows().find((x) => x && !x.isDestroyed() && !x.getParentWindow());
       if (!w) return;
@@ -18975,10 +19042,15 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_ADDON_METHODS, social.addonMethods);
   registerHandler(CHANNELS.SOCIAL_ADDON_BUY, social.addonBuy);
   registerHandler(CHANNELS.SOCIAL_ADDON_POLL, social.addonPoll);
+  registerHandler(CHANNELS.SOCIAL_ADDON_MOVE, social.addonMove);
+  registerHandler(CHANNELS.SOCIAL_PEOPLE_LIST, social.peopleList);
+  registerHandler(CHANNELS.SOCIAL_PERSON_RENAME, social.personRename);
   // Composer, queue, plan import and the run-in-background setting (src/main/social/posts).
   socialMedia = socialMedia || createMediaTokens();
   socialAccountsService = socialApp.service;
   socialPosts = createPostHandlers({
+    access: socialAccess, people: socialApp.people,
+    licenseNow: async () => (await clampLicenseNow()).effectiveNow,
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
     accounts: socialApp.service, dialog, getMainWindow: () => (socialBackgroundHost && socialBackgroundHost.getMainWindow()) || BrowserWindow.getAllWindows()[0],
     media: socialMedia, XLSX: require('xlsx'), getActiveMember,
@@ -19017,6 +19089,11 @@ function registerIpcHandlers() {
   registerHandler(CHANNELS.SOCIAL_TIKTOK_CREATOR, socialPosts.handlers.tiktokCreator);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_GET, socialPosts.handlers.librarySettingsGet);
   registerHandler(CHANNELS.SOCIAL_LIBRARY_SETTINGS_SET, socialPosts.handlers.librarySettingsSet);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_LIST, socialPosts.handlers.mediaList);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_FOLDER_ADD, socialPosts.handlers.mediaFolderAdd);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_FOLDER_UPDATE, socialPosts.handlers.mediaFolderUpdate);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_FOLDER_REMOVE, socialPosts.handlers.mediaFolderRemove);
+  registerHandler(CHANNELS.SOCIAL_MEDIA_RIGHTS, socialPosts.handlers.mediaRights);
   socialBackgroundReady = socialPosts.applyBackgroundAtStart().catch(() => null);
   socialPosts.startScheduler();
   registerHandler(CHANNELS.PLAN_ACK_FREE_WELCOME, ackFreeWelcome);
@@ -19060,6 +19137,8 @@ function registerIpcHandlers() {
   const teamHub = createTeamHandlers(teamHubDeps());
   teamHubRuntime = teamHub;
   registerHandler(CHANNELS.TEAM_CALL, teamHub.call);
+  cloudPhonesRuntime = createCloudPhonesHandlers(cloudPhonesDeps());
+  registerHandler(CHANNELS.CLOUD_PHONES_CALL, cloudPhonesRuntime.call);
   registerHandler(CHANNELS.TEAM_REASSIGN_PROFILES, reassignProfiles);
   registerHandler(CHANNELS.TEAM_SEAT_USAGE, getSeatUsage);
   registerHandler(CHANNELS.TEAM_EXPORT_ACTIVITY, exportTeamActivity);
@@ -19142,6 +19221,8 @@ function registerIpcHandlers() {
 // host (tray, start with Windows) is main.js's: setSocialBackgroundHost.
 let socialPosts = null;
 let socialAccountsService = null;
+// Who may see which person's accounts and posts: the page and the AI tools ask the same object.
+const socialAccess = createSocialAccess({ getPrisma, getActiveMember, permissions });
 let socialMedia = null;
 let socialBackgroundHost = null;
 let socialBackgroundReady = Promise.resolve(null);
@@ -19150,6 +19231,8 @@ function setSocialBackgroundHost(host) { socialBackgroundHost = host; }
 function getSocialMedia() { socialMedia = socialMedia || createMediaTokens(); return socialMedia; }
 
 async function shutdownIpcHandlers() {
+  // Cloud phone sharing off first (it needs the database for the key), alongside the rest.
+  const phoneShares = cloudPhonesRuntime ? cloudPhonesRuntime.service.shutdown().catch(() => {}) : null;
   if (socialPosts) socialPosts.stopScheduler();
   stopProxyScheduler();
   stopMacroScheduler();
@@ -19161,6 +19244,7 @@ async function shutdownIpcHandlers() {
   await autofillBridge.stop().catch(() => {});
   await closeAllProfileSessions();
   await firefoxEngine.closeAllFirefoxSessions().catch(() => {});
+  await phoneShares;
   await disconnectPrisma();
 }
 

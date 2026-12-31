@@ -8,12 +8,13 @@ import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { getStoredTheme, setTheme } from '@/lib/theme.js';
 import { getStoredLang, setLang, SUPPORTED_LANGS, filterLangs } from '@/lib/lang.js';
-import { errorText, otpExtras, referralPayload, phaseForLicense, trialNeedsCode, trialPayload, paidPlans, defaultPlanId, formatPrice, confirmPhase, isOurSideError } from '@/lib/signupFlow.mjs';
+import { errorText, otpExtras, referralPayload, phaseForLicense, trialAlreadyUsed, trialNeedsCode, trialPayload, paidPlans, defaultPlanId, formatPrice, confirmPhase, isOurSideError } from '@/lib/signupFlow.mjs';
 import { USE_CASES, leadError, leadPayload, LEAD_LIMITS } from '@/lib/signupLead.mjs';
 import billingEn from '@/i18n/locales/en/billing.json';
 import { isStoreMethod, storeOutcome, storePrice, methodsForPlan, sellablePlans, STORE_POLL } from '@/lib/storePurchase.mjs';
 import { BILLING_PERIODS, billingPeriodOf, hasBothPeriods, plansForPeriod, counterpartPlan, yearlyDeal } from '@/lib/planPeriods.mjs';
 import { noteGatePhase } from '@/lib/storeRating.mjs';
+import StartFlip from '@/components/StartFlip.jsx';
 import SignInPanel, { UseCaseStep, MoveLicenceCard } from '@/components/SignInPanel.jsx';
 import AuthProductPanel from '@/components/AuthProductPanel.jsx';
 import { phaseAfterSignIn } from '@/lib/signInFlow.mjs';
@@ -461,7 +462,7 @@ export default function Gate({ children }) {
   const { t } = useTranslation('gate');
   const { t: tb } = useTranslation('billing');
   const { t: ts } = useTranslation('signin');
-  const [phase, setPhase] = useState('loading'); // loading | register | login | pick | confirm | confirmMember | usecase | plan | licensing | banned | ready
+  const [phase, setPhase] = useState('loading'); // loading | register | login | pick | confirm | confirmMember | usecase | plan | trialUsed | licensing | banned | ready
   const [members, setMembers] = useState([]);
   const [account, setAccount] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -472,8 +473,8 @@ export default function Gate({ children }) {
 
   // register: 'choose' is the one-click first screen (1.0.26); 'details' + 'verify' the old form under More options
   const [step, setStep] = useState('choose'); // choose | details | verify
-  // The first screen's door: 'new' (Create your free account) or 'returning' (Sign in). Words only (SignInPanel).
-  const [entry, setEntry] = useState('new');
+  // The start page (StartFlip): null = the two cards, 'new' (create a free account) or 'returning' (sign in).
+  const [entry, setEntry] = useState(null);
   // One-click sign-in (1.0.26): what the server offers (signin.info) and whether this workspace opens by signing in.
   const [signin, setSignin] = useState(null);
   const [vaultSignIn, setVaultSignIn] = useState(false);
@@ -838,8 +839,17 @@ export default function Gate({ children }) {
     } catch (e) {
       // The code box explains itself; only real failures show in red.
       if (trialNeedsCode(e)) { setTrialCodeFor(account?.email || email.trim().toLowerCase()); setTrialCode(''); setTrialBusy(false); return; }
+      if (trialAlreadyUsed(e)) { await freeAfterUsedTrial(e); return; }
       setTrialErr(errorText(t, e, 'errors.trialFailed')); setTrialBusy(false);
     }
+  }
+
+  // The free trial was used before (this computer, email or network): the workspace goes on to Free by itself, and one
+  // screen says so.
+  async function freeAfterUsedTrial(e) {
+    try { await softglazeApi.license.chooseFree(); setTrialCodeFor(''); setTrialCode(''); setTrialErr(''); setPhase('trialUsed'); }
+    catch (_) { setTrialErr(errorText(t, e, 'errors.trialFailed')); }
+    finally { setTrialBusy(false); }
   }
 
   // Asks the server for a fresh confirmation code: a trial start without a code sends one.
@@ -847,7 +857,7 @@ export default function Gate({ children }) {
     if (trialBusy) return;
     setTrialErr(''); setTrialBusy(true);
     try { await softglazeApi.license.startTrial(); setTrialCodeFor(''); setTrialBusy(false); setPhase('licensing'); }
-    catch (e) { setTrialCode(''); setTrialErr(trialNeedsCode(e) ? '' : errorText(t, e, 'errors.trialFailed')); setTrialBusy(false); }
+    catch (e) { setTrialCode(''); if (trialAlreadyUsed(e)) { await freeAfterUsedTrial(e); return; } setTrialErr(trialNeedsCode(e) ? '' : errorText(t, e, 'errors.trialFailed')); setTrialBusy(false); }
   }
 
   // Free forever (1.0.27): the plan step's "Continue on Free".
@@ -1025,12 +1035,14 @@ export default function Gate({ children }) {
             <div>
 
           {phase === 'register' && step === 'choose' && (
-            <>
-              {/* New and returning people use the same one-click sign-in (the server creates or finds the account);
-                  the switch only changes the words. The password screen stays on the returning side. */}
-              <SignInPanel purpose="signup" info={signin} onDone={afterSignIn} entry={entry} onEntry={setEntry}
-                onMoreOptions={() => { setStep('details'); setErr(''); }} onPasswordLogin={() => { setPhase('login'); setErr(''); }} />
-            </>
+            // Two cards first, then the sign-in buttons for the choice (StartFlip.jsx). New and returning people use the same
+            // one-click sign-in (the server creates or finds the account). The password screen stays on the returning side.
+            <StartFlip door={entry} onDoor={setEntry}>
+              {(door, back) => (
+                <SignInPanel purpose="signup" info={signin} onDone={afterSignIn} entry={door} onBack={back}
+                  onMoreOptions={() => { setStep('details'); setErr(''); }} onPasswordLogin={() => { setPhase('login'); setErr(''); }} />
+              )}
+            </StartFlip>
           )}
 
           {phase === 'usecase' && <UseCaseStep onDone={() => setPhase('licensing')} />}
@@ -1151,6 +1163,14 @@ export default function Gate({ children }) {
             </>
           )}
 
+          {phase === 'trialUsed' && (
+            <>
+              <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">{t('plan.trialUsedTitle')}</h1>
+              <p role="status" className="text-[15px] text-muted-foreground leading-relaxed mt-2">{t('plan.trialUsedBody')}</p>
+              <button type="button" autoFocus onClick={() => setPhase('licensing')} className={primaryBtn}>{t('plan.trialUsedOpen')} <ArrowRight className="w-4 h-4" aria-hidden="true" /></button>
+            </>
+          )}
+
           {phase === 'plan' && tenant && (
             <>
               <h1 className="font-display text-[28px] leading-tight font-semibold tracking-tight">{t('plan.tenantTitle')}</h1>
@@ -1262,7 +1282,7 @@ export default function Gate({ children }) {
               <div className="mt-6 pt-4 border-t border-border">
                 <p className="text-center text-[13px] text-muted-foreground mb-2.5">{t('login.newHere')}</p>
                 <button
-                  onClick={() => { setPhase('register'); setStep('choose'); setErr(''); }}
+                  onClick={() => { setPhase('register'); setStep('choose'); setEntry(null); setErr(''); }}
                   className="w-full h-10 rounded-lg border border-primary/40 bg-primary/5 hover:bg-primary/10 text-primary font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors"
                 >
                   {t('login.createOne')} <ArrowRight className="w-4 h-4" />

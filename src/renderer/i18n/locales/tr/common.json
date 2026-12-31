@@ -331,5 +331,9 @@
     "body": "Uygulamanın geri kalanı çalışmaya devam ediyor. Tekrar deneyin veya kenar çubuğundan başka bir sayfa açın.",
     "retry": "Tekrar dene",
     "unknown": "Bilinmeyen hata"
+  },
+  "elevation": {
+    "text": "SoftGlaze yönetici olarak çalışıyor. Kapatıp normal şekilde başlatın: açtığı tarayıcı pencereleri de yönetici haklarına sahip olur ve bu daha az güvenlidir.",
+    "dismiss": "Uyarıyı kapat"
   }
 }

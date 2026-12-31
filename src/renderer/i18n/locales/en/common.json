@@ -331,5 +331,9 @@
     "body": "The rest of the app is still running. Try again, or open another page from the sidebar.",
     "retry": "Try again",
     "unknown": "Unknown error"
+  },
+  "elevation": {
+    "text": "SoftGlaze is running as administrator. Close it and start it normally: the browser windows it opens would also have administrator rights, and that is less safe.",
+    "dismiss": "Dismiss"
   }
 }

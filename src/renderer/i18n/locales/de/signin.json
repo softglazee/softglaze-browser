@@ -4,6 +4,7 @@
     "subtitle": "Nutzen Sie ein Konto, das Sie schon haben. Kein neues Passwort.",
     "google": "Weiter mit Google",
     "microsoft": "Weiter mit Microsoft",
+    "apple": "Weiter mit Apple",
     "facebook": "Weiter mit Facebook",
     "linkedin": "Weiter mit LinkedIn",
     "allowEmail": "E-Mail-Zugriff erlauben und Facebook erneut versuchen",
@@ -15,10 +16,7 @@
     "haveAccount": "Haben Sie schon einen Arbeitsbereich auf diesem Computer?",
     "logIn": "Mit Passwort anmelden",
     "signInTitle": "Bei SoftGlaze anmelden",
-    "signInSubtitle": "Nutzen Sie das Konto, mit dem Sie sich registriert haben. Liegt Ihr Tarif auf einem anderen Computer, können Sie ihn hierher übertragen.",
-    "entryLabel": "Neu oder wiederkehrend",
-    "entryNew": "Neues Konto",
-    "entryReturning": "Ich habe ein Konto"
+    "signInSubtitle": "Nutzen Sie das Konto, mit dem Sie sich registriert haben. Liegt Ihr Tarif auf einem anderen Computer, können Sie ihn hierher übertragen."
   },
   "unlock": {
     "title": "Willkommen zurück",
@@ -74,6 +72,7 @@
     "signedInAs": "Angemeldet als {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",
@@ -89,7 +88,8 @@
     "signInWorkspace": "Dieser Arbeitsbereich öffnet sich mit Ihrer Anmeldung. Legen Sie oben ein Passwort fest, wenn Sie sich auch ohne Internet anmelden möchten.",
     "linked": "Angemeldet. Ihre Anmeldemethoden stehen unten.",
     "loading": "Anmeldemethoden werden geladen...",
-    "notAvailable": "Die Ein-Klick-Anmeldung braucht den SoftGlaze-Lizenzserver, den dieser Build nicht nutzt."
+    "notAvailable": "Die Ein-Klick-Anmeldung braucht den SoftGlaze-Lizenzserver, den dieser Build nicht nutzt.",
+    "signOutSocial": "Wenn Social Publisher mit diesem Konto gekauft wurde, endet es auf diesem PC nach dem Abmelden."
   },
   "errors": {
     "SIGNIN_OFFLINE": "Verbinden Sie sich mit dem Internet, um sich anzumelden.",

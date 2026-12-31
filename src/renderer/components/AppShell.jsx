@@ -1,28 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard,
-  Trash2, Settings, Users, ChevronsUpDown, Sun, Moon,
-  ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2,
-  CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare } from 'lucide-react';
+  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard, Trash2, Settings, Users, ChevronsUpDown, Sun, Moon, ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2, CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare, BookOpen, Smartphone
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
 import { renderFooterNodes, footerTextFor } from '@/lib/footerText.jsx';
 import { getStoredTheme, setTheme as applyThemeChoice } from '@/lib/theme.js';
 import ResilienceToasts from '@/components/ResilienceToasts.jsx';
 import CommandPalette from '@/components/CommandPalette.jsx';
-import OnboardingWizard from '@/components/OnboardingWizard.jsx';
+import GuideHost from '@/components/guide/GuideHost.jsx';
+import { openGuide } from '@/lib/guide.mjs';
 import UserMenuPopover from '@/components/UserMenuPopover.jsx';
 import { PROVIDERS } from '@/components/ProxyProviders.jsx';
 import { LicenseNoticeBanner, LicenseTrialChip } from '@/components/LicenseNotice.jsx';
 import { pickLicenseNotice } from '@/lib/licenseNotice.mjs';
 import PromoBanner from '@/components/PromoBanner.jsx';
+import ElevationNotice from '@/components/ElevationNotice.jsx';
 import { pickPromo, isPromoDismissed, dismissPromo, isPromoAudience, activePromo } from '@/lib/promoBanner.mjs';
 import AiApprovalDialog from '@/components/ai/AiApprovalDialog.jsx';
 import { PlanLimitPrompt, FreeWelcomeDialog, ChooseOpenableDialog } from '@/components/FreePlan.jsx';
 import { useAiApprovals } from '@/components/ai/AiApprovalsProvider.jsx';
 import { canManageAi } from '@/lib/aiCore.mjs';
-import { canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
+import { can, canManageVault, featureVisible } from '@/lib/memberPermissions.mjs';
 import { useTeamSummary } from '@/lib/useTeam.js';
 import { HandoffCompose, HandoffInbound } from '@/components/team/HandoffDialog.jsx';
 
@@ -68,6 +68,8 @@ const SECTIONS = [
       { path: '/addons', labelKey: 'nav.addons', icon: PackagePlus, featureKey: 'addons' },
       { path: '/start-links', labelKey: 'nav.startLinks', icon: Link2 },
       { path: '/profiles', labelKey: 'nav.profiles', icon: Fingerprint, badgeKey: 'profiles', featureKey: 'profiles' },
+      // Cloud phones: off in normal builds, main says whether it is on (src/main/cloudPhones/flag.js).
+      { path: '/cloud-phones', labelKey: 'cloudPhones:nav', icon: Smartphone, cloudPhones: true },
       { path: '/groups', labelKey: 'nav.groups', icon: Layers, featureKey: 'groups' },
       { path: '/proxy-providers', labelKey: 'nav.proxyProviders', icon: Plug, badgeKey: 'providers', featureKey: 'proxies' },
       { path: '/proxies', labelKey: 'nav.proxies', icon: Globe, featureKey: 'proxies' },
@@ -105,6 +107,21 @@ const SECTIONS = [
   }
 ];
 
+// A window too low for the whole menu (the smallest one is 1180 x 720): the rows under the list become one row of icons
+// and the rows of the list get closer, so more pages show without scrolling.
+const SHORT_WINDOW = '(max-height: 860px)';
+function useShortWindow() {
+  const [short, setShort] = useState(() => Boolean(window.matchMedia && window.matchMedia(SHORT_WINDOW).matches));
+  useEffect(() => {
+    if (!window.matchMedia) return undefined;
+    const mq = window.matchMedia(SHORT_WINDOW);
+    const on = () => setShort(mq.matches);
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return short;
+}
+
 // A nav item is visible unless the active member's permissions explicitly hide it.
 // No member (single-user) or no features map => everything is shown.
 function makeCanSee(me) {
@@ -133,7 +150,7 @@ function NavItem({ path, label, icon: Icon, collapsed, badge, badgeTone, pill, r
     <NavLink to={path} className={reserved ? 'block invisible' : 'block'} aria-hidden={reserved || undefined} tabIndex={reserved ? -1 : undefined} title={collapsed ? label : undefined}>
       {({ isActive }) => (
         <div
-          className={`relative flex items-center gap-3 px-3 py-2.5 [@media(max-height:1120px)]:py-2 rounded-lg text-[13px] font-medium transition-colors ${
+          className={`relative flex items-center gap-3 px-3 py-2.5 [@media(max-height:1120px)]:py-2 [@media(max-height:860px)]:!py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
             isActive ? 'text-foreground' : 'text-muted-foreground hover:bg-sidebar-accent hover:text-foreground'
           }`}
           style={isActive ? { background: 'color-mix(in srgb, var(--primary) 12%, transparent)', border: '1px solid color-mix(in srgb, var(--primary) 24%, transparent)' } : { border: '1px solid transparent' }}
@@ -163,6 +180,7 @@ export default function AppShell({ children }) {
   // Falls back to the English label, then the raw role (SUPER_ADMIN or roles missing from locales).
   const roleLabel = (r) => (r ? t(`roles.${r}`, { defaultValue: ROLE_LABEL[r] || r }) : t('shell.noMember'));
   const [open, setOpen] = useState(false);
+  const short = useShortWindow();
   // Narrow windows start with the icon-only sidebar so pages keep usable width.
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 768);
   // The nav list scrolls when the window is short or the labels wrap (es, de, ru, uk). A fade at its
@@ -171,6 +189,12 @@ export default function AppShell({ children }) {
   const [navMore, setNavMore] = useState(false);
   const [me, setMe] = useState(null);
   // Role-gated items (SoftGlaze AI) stay hidden until the member is known, so they never flash.
+  const [cloudPhonesOn, setCloudPhonesOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    softglazeApi.cloudPhones.call('state').then((s) => { if (live) setCloudPhonesOn(Boolean(s && s.enabled)); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
   const [meLoaded, setMeLoaded] = useState(false);
   const aiApprovals = useAiApprovals();
   const [members, setMembers] = useState([]);
@@ -332,6 +356,7 @@ export default function AppShell({ children }) {
     team: teamSummary && teamSummary.badge > 0 ? (teamSummary.badge > 99 ? '99+' : String(teamSummary.badge)) : ''
   };
   const canSee = makeCanSee(me);
+  const mini = collapsed || short; // the rows under the list show their icon only
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground font-sans overflow-hidden">
@@ -339,7 +364,7 @@ export default function AppShell({ children }) {
         className="bg-sidebar border-e border-sidebar-border flex flex-col shrink-0 transition-[width] duration-300 ease-out"
         style={{ width: collapsed ? 68 : 232 }}
       >
-        <div className="flex items-center gap-3 px-4 py-5 shrink-0 overflow-hidden">
+        <div className="flex items-center gap-3 px-4 py-5 [@media(max-height:860px)]:py-3 shrink-0 overflow-hidden">
           <img
             src="/logos/app-source-512.png"
             alt="SoftGlaze"
@@ -356,7 +381,7 @@ export default function AppShell({ children }) {
 
         {!collapsed && (
           <div
-            className="mx-3 mb-3 flex items-center gap-2 px-3 py-2 rounded-lg animate-fade-in"
+            className="mx-3 mb-3 [@media(max-height:860px)]:mb-0 flex items-center gap-2 px-3 py-2 [@media(max-height:860px)]:py-1 rounded-lg animate-fade-in"
             style={{ background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.18)' }}
           >
             <span className="relative flex h-2 w-2">
@@ -374,12 +399,13 @@ export default function AppShell({ children }) {
         <nav ref={navRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-3">
           {SECTIONS.map((section) => {
             const items = section.items
+              .filter((item) => !item.cloudPhones || cloudPhonesOn)
               .filter((item) => !item.aiOnly || !meLoaded || canManageAi(me))
               .filter((item) => !item.vaultOnly || !meLoaded || canManageVault(me))
               .filter((item) => (item.superOnly ? me?.role === 'SUPER_ADMIN' : canSee(item.featureKey)));
             if (items.length === 0) return null;
             return (
-              <div key={section.labelKey} className="mt-3 [@media(max-height:1120px)]:mt-2">
+              <div key={section.labelKey} className="mt-3 [@media(max-height:1120px)]:mt-2 [@media(max-height:860px)]:!mt-1.5">
                 {!collapsed && <div className="px-3 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.09em] text-muted-foreground/70">{t(section.labelKey)}</div>}
                 <div className="space-y-0.5">
                   {items.map((item) => <NavItem key={item.path} {...item} label={t(item.labelKey)} collapsed={collapsed} badge={item.badgeKey ? badges[item.badgeKey] : undefined} pill={item.pillKey ? t(item.pillKey) : undefined} reserved={(item.aiOnly || item.vaultOnly) && !meLoaded} />)}
@@ -394,18 +420,25 @@ export default function AppShell({ children }) {
         <div className="px-3 pb-3 mt-auto">
           <div className="border-t border-sidebar-border pt-2.5 space-y-0.5 relative" ref={ref}>
             <LicenseTrialChip notice={licenseNotice} collapsed={collapsed} onOpen={() => navigate('/billing')} />
-            <ThemeToggle collapsed={collapsed} />
-            {canSee('billing') && <NavItem path="/billing" label={t('nav.billing')} icon={CreditCard} collapsed={collapsed} />}
-            {canSee('settings') && <NavItem path="/settings" label={t('nav.settings')} icon={Settings} collapsed={collapsed} />}
+            <div className={short && !collapsed ? 'grid grid-flow-col auto-cols-fr items-center [&>button]:justify-center [&>button]:px-0 [&>a>div]:justify-center [&>a>div]:px-0' : 'space-y-0.5'}>
+              <ThemeToggle collapsed={mini} />
+              <button type="button" onClick={() => openGuide('home')} title={mini ? t('guide:menu') : undefined} aria-label={mini ? t('guide:menu') : undefined}
+                className="w-full flex items-center gap-3 px-3 py-2.5 [@media(max-height:1120px)]:py-2 rounded-lg border border-transparent text-[13px] font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors">
+                <BookOpen className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} aria-hidden="true" />{!mini && t('guide:menu')}
+              </button>
+              {canSee('billing') && <NavItem path="/billing" label={t('nav.billing')} icon={CreditCard} collapsed={mini} />}
+              {canSee('settings') && <NavItem path="/settings" label={t('nav.settings')} icon={Settings} collapsed={mini} />}
 
-            <button
-              onClick={() => setCollapsed((c) => !c)}
-              className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors"
-              title={collapsed ? t('shell.expand') : t('shell.collapse')}
-            >
-              {collapsed ? <ChevronRight className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} /> : <ChevronLeft className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />}
-              {!collapsed && <span className="text-[13px] font-medium">{t('shell.collapse')}</span>}
-            </button>
+              <button
+                onClick={() => setCollapsed((c) => !c)}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-muted-foreground hover:bg-sidebar-accent hover:text-foreground transition-colors"
+                title={collapsed ? t('shell.expand') : t('shell.collapse')}
+                aria-label={mini ? (collapsed ? t('shell.expand') : t('shell.collapse')) : undefined}
+              >
+                {collapsed ? <ChevronRight className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} /> : <ChevronLeft className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />}
+                {!mini && <span className="text-[13px] font-medium">{t('shell.collapse')}</span>}
+              </button>
+            </div>
 
             <button
               ref={userBtnRef}
@@ -449,6 +482,7 @@ export default function AppShell({ children }) {
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-background">
         {/* The one licence notice (lib/licenseNotice.mjs picks it by priority). It sits in the
             column flow above the scrolling page, so it never covers page content. */}
+        <ElevationNotice />
         <LicenseNoticeBanner notice={licenseNotice} onAction={() => navigate('/billing')} onDismiss={() => setBannerDismissed(true)} />
         <PromoBanner promo={promo} onDismiss={() => { dismissPromo(promo.id); setPromoHidden((s) => new Set([...s, promo.id])); }} />
         <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-6">{children}</div>
@@ -462,7 +496,7 @@ export default function AppShell({ children }) {
       {freeWelcome && <FreeWelcomeDialog usage={freeWelcome} onDone={() => setFreeWelcome(null)} />}
       {chooseOpen && <ChooseOpenableDialog onClose={() => setChooseOpen(false)} />}
       <CommandPalette />
-      <OnboardingWizard />
+      <GuideHost who={{ plan: Boolean(license && (license.isPaid || license.isExempt || license.isTrial)), trial: Boolean(license && license.isTrial) }} canSteps={canSee('profiles') && can(me, 'profiles.create')} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 {
   "name": "softglaze-browser",
-  "version": "1.0.46",
+  "version": "1.1.0",
   "description": "Local-first desktop app for isolated browser profiles, each with its own fingerprint, proxy and storage",
   "license": "BUSL-1.1",
   "author": "SOFTGLAZE (SMC-PRIVATE) LIMITED <https://softglaze.com>",
@@ -25,6 +25,7 @@
     "test": "node --test \"test/**/*.test.js\" \"test/**/*.test.mjs\"",
     "postinstall": "prisma generate",
     "build:testing": "node scripts/check-tenant-baked.js && prisma generate && electron-builder --win --x64 --config electron-builder.testing.js",
+    "build:owner": "node scripts/check-tenant-baked.js && prisma generate && vite build && electron-builder --win --x64 --dir --config electron-builder.owner.js",
     "build:store": "node scripts/build-store.js"
   },
   "dependencies": {
@@ -90,6 +91,9 @@
       "output": "dist_installer"
     },
     "afterPack": "build/afterPack.js",
+    "releaseInfo": {
+      "releaseNotesFile": "docs/release-notes/1.1.0.md"
+    },
     "electronFuses": {
       "runAsNode": true,
       "enableNodeOptionsEnvironmentVariable": false,
@@ -145,6 +149,7 @@
       ],
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
+      "minimumSystemVersion": "13.0",
       "notarize": true,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",

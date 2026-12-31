@@ -214,7 +214,7 @@ test('buying the add-on: works without the add-on, offers only automated methods
   assert.deepStrictEqual((await h.handlers.addonMethods()).methods, [{ id: 'stripe', label: 'Card' }]);
   const r = await h.handlers.addonBuy({ addonKey: 'social-25', provider: 'stripe' });
   assert.deepStrictEqual([r.url, r.provider, r.addonKey, r.before], ['https://pay.example/c', 'stripe', 'social-25', null]);
-  assert.deepStrictEqual(calls.find((c) => c[1] === '/v1/checkout')[2], { tenantId: 't1', addonKey: 'social-25', installId: 'i1', provider: 'stripe' });
+  assert.deepStrictEqual(calls.find((c) => c[1] === '/v1/checkout')[2], { tenantId: 't1', addonKey: 'social-25', installId: 'i1', provider: 'stripe', addonOwner: 'account' });
   await assert.rejects(h.handlers.addonBuy({ addonKey: 'nope', provider: 'stripe' }), { code: 'SOCIAL_UNKNOWN_ADDON' });
   await assert.rejects(h.handlers.addonBuy({ addonKey: 'social-25', provider: 'microsoft_store' }), { code: 'SOCIAL_NO_METHOD' });
   const st = await h.handlers.status();

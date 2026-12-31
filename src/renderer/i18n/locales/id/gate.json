@@ -119,7 +119,10 @@
     "verifyStart": "Konfirmasi & mulai uji coba",
     "continueFreeTitle": "Lanjut dengan Free",
     "continueFreeSubtitle": "Gratis selamanya: 25 profil, 1 berjalan sekaligus. Tingkatkan kapan saja.",
-    "trialUsedFree": "Uji coba gratis sudah dipakai di komputer atau email ini. Anda bisa lanjut dengan paket Free."
+    "trialUsedFree": "Uji coba gratis sudah dipakai di komputer atau email ini. Anda bisa lanjut dengan paket Free.",
+    "trialUsedTitle": "Anda memakai paket Free",
+    "trialUsedBody": "Uji coba gratis hanya berlaku sekali. Uji coba sudah dipakai di komputer ini, dengan email ini, atau di koneksi internet Anda. Anda tetap punya 25 profil gratis tanpa batas waktu, dan bisa meningkatkan paket kapan saja.",
+    "trialUsedOpen": "Buka SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "Selamat datang kembali, {{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "Mulai dengan 25 profil browser, gratis",
-        "body": "Tanpa kartu dan tanpa batas waktu. Setiap akun baru juga bisa mencoba Pro gratis selama 7 hari.",
+        "body": "Tanpa kartu dan tanpa batas waktu. Jika Anda baru, Anda juga bisa mencoba Pro gratis selama 7 hari.",
         "alt": "Halaman Profil dengan sepuluh profil, proxy masing-masing, dan waktu terakhir dipakai"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "Bahasa: {{lang}}",
     "toLight": "Beralih ke tema terang",
     "toDark": "Beralih ke tema gelap"
+  },
+  "start": {
+    "title": "Selamat datang di SoftGlaze",
+    "body": "Bagaimana Anda ingin mulai?",
+    "newTitle": "Saya baru di sini",
+    "newBody": "Buat akun gratis dan dapatkan 25 profil browser.",
+    "returningTitle": "Saya punya akun",
+    "returningBody": "Masuk dan buka ruang kerja Anda.",
+    "note": "Tanpa kartu. Jika belum pernah memakai uji coba gratis, Anda juga bisa mencoba Pro gratis selama 7 hari."
   }
 }

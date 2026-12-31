@@ -34,7 +34,7 @@ test('the main namespace lives with the renderer locales and is packaged', () =>
 test('the renderer reports its language; dialogs and the context menu use it', () => {
   assert.match(read('src', 'preload', 'preload.js'), /setLanguage: \(code\) => ipcRenderer\.send\(LANGUAGE_CHANNEL, String\(code \|\| ''\)\)/);
   assert.match(read('src', 'preload', 'preload.js'), new RegExp(`const LANGUAGE_CHANNEL = '${i18nMain.LANGUAGE_CHANNEL}';`));
-  assert.match(read('src', 'main', 'main.js'), /require\('\.\/i18nMain'\)\.registerLanguageChannel\(ipcMain\);/);
+  assert.match(read('src', 'main', 'main.js'), /require\('\.\/i18nMain'\)\.registerLanguageChannel\(ipcMain, fromApp\);/);
   assert.match(read('src', 'renderer', 'i18n', 'index.js'), /window\.softglaze\?\.ui\?\.setLanguage\?\.\(code\)/);
   const ipc = read('src', 'main', 'ipcHandlers.js');
   assert.doesNotMatch(ipc, /title: '[A-Z][^']+',\s*\n\s*(defaultPath|properties)/, 'no English-only dialog titles');

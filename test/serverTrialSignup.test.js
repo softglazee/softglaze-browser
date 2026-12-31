@@ -101,6 +101,23 @@ test('tenant: 409 trial_used shows the plain message and stores nothing', async 
   assert.equal((await m.fns.getLicense()).needsPlan, true);
 });
 
+test('tenant: a used trial (computer, email or network) goes on to Free, and stays usable', async () => {
+  for (const reason of ['machine', 'email', 'network']) {
+    const m = buildMain({ tenant: true, members: [owner()], activeMemberId: 1, api: { trialStart: async () => { throw httpError(409, 'trial_used', { reason }); } } });
+    await assert.rejects(m.fns.startTrial(), (e) => e.code === 'TRIAL_USED', reason);
+    // What the Gate does next (freeAfterUsedTrial).
+    const lic = await m.fns.chooseFreePlan();
+    assert.equal(lic.isFree, true, reason);
+    assert.equal(Boolean(lic.needsPlan), false);
+    assert.equal(Boolean(lic.isBanned), false);
+    assert.equal((await m.fns.getLicense()).isFree, true, 'also after a restart');
+    await m.fns.assertNotBanned();
+    // Another press on "Start trial" is refused again and changes nothing.
+    await assert.rejects(m.fns.startTrial(), (e) => e.code === 'TRIAL_USED');
+    assert.equal((await m.fns.getLicense()).isFree, true);
+  }
+});
+
 test('tenant: offline says to connect, whether registering the install or starting the trial', async () => {
   const a = buildMain({ tenant: true, members: [owner()], activeMemberId: 1, api: { trialStart: async () => { throw offlineError(); } } });
   await assert.rejects(a.fns.startTrial(), (e) => e.code === 'TRIAL_OFFLINE' && e.message === 'Connect to the internet to start the free trial.');
