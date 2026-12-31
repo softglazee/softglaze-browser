@@ -149,6 +149,7 @@
       ],
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
+      "minimumSystemVersion": "13.0",
       "notarize": true,
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",

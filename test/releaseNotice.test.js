@@ -242,3 +242,31 @@ test('Dashboard: the notice reuses the update banner with Download and Later', (
   const en = JSON.parse(read('src', 'renderer', 'i18n', 'locales', 'en', 'common.json')).dashboard;
   assert.equal(en.updateNoticeTitle.replace('{{version}}', '1.0.24'), 'SoftGlaze Browser 1.0.24 is available.');
 });
+
+test('a Mac older than the release needs is not offered it; other systems and old release files are unchanged', async () => {
+  const versionInfo = require('../src/main/versionInfo');
+  const text = JSON.stringify({ version: '1.1.0', url: 'https://browser.softglaze.com/download', minMacOS: '13' });
+  const release = rn.parseRelease(text);
+  assert.equal(release.minMacOS, '13');
+  assert.equal(rn.parseRelease(JSON.stringify({ version: '1.1.0', url: 'https://browser.softglaze.com/download', minMacOS: 'soon' })).minMacOS, undefined);
+  const mac = (systemVersion) => ({ platform: 'darwin', systemVersion });
+  assert.equal(rn.canRun(release, mac('12.7.6')), false);
+  assert.equal(rn.canRun(release, mac('13.0')), true);
+  assert.equal(rn.canRun(release, mac('26.1')), true);
+  assert.equal(rn.canRun({ ...release, minMacOS: '13.5' }, mac('13.4')), false);
+  assert.equal(rn.canRun(release, { platform: 'win32', systemVersion: '10.0.19045' }), true);
+  assert.equal(rn.canRun(release, mac(null)), true);
+  for (const [system, offered] of [[mac('12.7.6'), 0], [mac('14.2'), 1]]) {
+    const seen = [];
+    const checks = rn.startReleaseChecks({ fetchText: async () => text, currentVersion: () => '1.0.46', onNotice: (r) => seen.push(r), system: () => system }, { intervalMs: 60000 });
+    await checks.first;
+    checks.stop();
+    assert.equal(seen.length, offered, system.systemVersion);
+  }
+  assert.equal(versionInfo.evaluateRelease(text, '1.0.46', mac('12.7.6')).status, 'latest');
+  assert.equal(versionInfo.evaluateRelease(text, '1.0.46', mac('13.6')).status, 'update');
+});
+
+test('the packaged Mac app says it needs macOS 13', () => {
+  assert.equal(require('../package.json').build.mac.minimumSystemVersion, '13.0');
+});
