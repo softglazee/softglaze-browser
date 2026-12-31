@@ -92,7 +92,7 @@ test('the safeguard becomes --disable-spoofing=canvas in the flags, once', () =>
 
 test('the launcher uses the choice and logs it in the [SG][launch] line', () => {
   const src = read('src', 'main', 'browserEngine.js');
-  assert.match(src, /chooseAntidetectEngine\(profile, browserSettings\.profileEngineVersion, listInstalledAntidetect\(\)\)/);
+  assert.match(src, /chooseAntidetectEngine\(profile, browserSettings\.profileEngineVersion, listInstalledAntidetect\(\),\s+await profileEngineHistory\(profile, userDataDir\)\)/);
   assert.match(src, /disableCanvas: Boolean\(engineChoice && engineChoice\.disableCanvas\)/);
   assert.match(src, /engine=\$\{engineChoice\.version\}/);
   assert.match(src, /console\.warn\(`\[SG\]\[launch\] \$\{engineChoice\.warning\}`\)/);
@@ -151,7 +151,7 @@ test('the new strings exist in all 18 locales and are translated (not the Englis
       assert.ok(v.length > 0);
       if (l !== 'en') assert.notEqual(v, enKeys[i], `${l} key ${i} is translated`);
     });
-    for (const i of [1, 4]) assert.ok(k[i].includes('148') && k[i].includes('150'), `${l} keeps the version numbers`);
+    for (const i of [1, 4]) assert.ok(k[i].includes('148') && k[i].includes('158'), `${l} keeps the version numbers`);
   }
   assert.match(en.p.fp.canvasNoiseDesc, /Off is recommended/);
   assert.match(en.p.advanced.engineVersionHint, /newest engine/);

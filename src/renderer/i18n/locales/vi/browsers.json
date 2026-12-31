@@ -24,9 +24,10 @@
     "installing": "Đang cài",
     "verifying": "Đang xác minh",
     "downloading": "Đang tải",
-    "download": "Tải xuống (~180 MB)",
+    "download": "Tải xuống (~{{size}} MB)",
     "defaultBadge": "Mặc định",
-    "versionsNote": "Các phiên bản engine được cài song song. Hồ sơ ở chế độ Tự động dùng bản mới nhất; hồ sơ bật nhiễu canvas dùng 148, vì nhiễu canvas của 150 làm trang bị treo."
+    "versionsNote": "Các phiên bản engine được cài song song. Ở chế độ Tự động, hồ sơ mới dùng bản mới nhất, còn hồ sơ đã dùng với engine cũ chỉ chuyển sang 158 khi bạn chọn. Khi bật nhiễu canvas, hồ sơ mới dùng 148.",
+    "newerEngine": "Đã có engine mới hơn ({{version}}). Các hồ sơ bạn đang dùng không tự chuyển sang engine này."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "Không có phiên bản nào (bạn đang ngoại tuyến?)."
   },
   "row": {
+    "old": "Cũ",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Sẵn sàng",
     "paused": "Đã tạm dừng",

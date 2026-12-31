@@ -24,9 +24,10 @@
     "installing": "Wird installiert",
     "verifying": "Wird geprüft",
     "downloading": "Wird geladen",
-    "download": "Herunterladen (~180 MB)",
+    "download": "Herunterladen (~{{size}} MB)",
     "defaultBadge": "Standard",
-    "versionsNote": "Engine-Versionen werden nebeneinander installiert. Profile mit Auto nutzen die neueste; Profile mit aktivem Canvas-Rauschen nutzen 148, weil das Canvas-Rauschen von 150 Seiten einfrieren lässt."
+    "versionsNote": "Engine-Versionen werden nebeneinander installiert. Mit Auto nutzen neue Profile die neueste; ein Profil, das schon mit einer älteren Engine benutzt wurde, wechselt nur auf 158, wenn Sie das wählen. Neue Profile mit Canvas-Rauschen nutzen 148.",
+    "newerEngine": "Eine neuere Engine ({{version}}) ist verfügbar. Bereits benutzte Profile wechseln nicht von selbst zu ihr."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "Keine Versionen verfügbar (sind Sie offline?)."
   },
   "row": {
+    "old": "Alt",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Bereit",
     "paused": "Pausiert",

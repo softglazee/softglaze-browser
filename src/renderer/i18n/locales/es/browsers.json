@@ -24,9 +24,10 @@
     "installing": "Instalando",
     "verifying": "Verificando",
     "downloading": "Descargando",
-    "download": "Descargar (~180 MB)",
+    "download": "Descargar (~{{size}} MB)",
     "defaultBadge": "Predeterminada",
-    "versionsNote": "Las versiones del motor se instalan en paralelo. Los perfiles en Auto usan la más reciente; los perfiles con ruido de canvas activado usan 148, porque el ruido de canvas de 150 congela las páginas."
+    "versionsNote": "Las versiones del motor se instalan en paralelo. En Auto, los perfiles nuevos usan la más reciente, y un perfil ya usado con un motor anterior solo pasa a 158 si usted lo elige. Con ruido de canvas activado, los perfiles nuevos usan 148.",
+    "newerEngine": "Hay un motor más reciente ({{version}}). Los perfiles que ya usa no pasan a él por sí solos."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "No hay versiones disponibles (¿estás sin conexión?)."
   },
   "row": {
+    "old": "Antigua",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Listo",
     "paused": "En pausa",

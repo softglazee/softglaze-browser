@@ -24,9 +24,10 @@
     "installing": "Kuruluyor",
     "verifying": "Doğrulanıyor",
     "downloading": "İndiriliyor",
-    "download": "İndir (~180 MB)",
+    "download": "İndir (~{{size}} MB)",
     "defaultBadge": "Varsayılan",
-    "versionsNote": "Motor sürümleri yan yana kurulur. Otomatik modundaki profiller en yenisini kullanır; canvas gürültüsü açık profiller 148 kullanır, çünkü 150'nin canvas gürültüsü sayfaları dondurur."
+    "versionsNote": "Motor sürümleri yan yana kurulur. Otomatik modunda yeni profiller en yenisini kullanır; eski bir motorla kullanılmış bir profil ise yalnızca siz seçerseniz 158'e geçer. Canvas gürültüsü açıksa yeni profiller 148 kullanır.",
+    "newerEngine": "Daha yeni bir motor ({{version}}) var. Kullandığınız profiller ona kendiliğinden geçmez."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "Kullanılabilir sürüm yok (çevrimdışı mısınız?)."
   },
   "row": {
+    "old": "Eski",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Hazır",
     "paused": "Duraklatıldı",

@@ -24,9 +24,10 @@
     "installing": "正在安装",
     "verifying": "正在验证",
     "downloading": "正在下载",
-    "download": "下载（约 180 MB）",
+    "download": "下载（约 {{size}} MB）",
     "defaultBadge": "默认",
-    "versionsNote": "引擎版本并行安装。设为自动的配置文件使用最新版本;开启画布噪声的配置文件使用 148,因为 150 的画布噪声会让页面卡死。"
+    "versionsNote": "引擎版本并行安装。设为自动时,新配置文件使用最新版本;用过旧引擎的配置文件只有在你选择后才会改用 158。开启画布噪声的新配置文件使用 148。",
+    "newerEngine": "有更新的引擎({{version}})。已在使用的配置文件不会自行切换到它。"
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "没有可用的版本（是否处于离线状态？）。"
   },
   "row": {
+    "old": "旧版",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "就绪",
     "paused": "已暂停",

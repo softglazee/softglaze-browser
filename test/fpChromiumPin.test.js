@@ -103,26 +103,31 @@ test('the download flow verifies before extracting and deletes a mismatched arch
   assert.match(body.slice(verifyAt, extractAt), /unlink\(archive\)/, 'a failed verification must delete the archive');
 });
 
-test('the default engine per platform is the newest build it has (150 on Windows/Linux, 148 on macOS)', () => {
-  assert.equal(FP_CHROMIUM_ASSETS.win64.version, '150.0.7871.186');
-  assert.equal(FP_CHROMIUM_ASSETS.linux64.version, '150.0.7871.186');
+test('the default engine per platform is the newest build it has (158 on Windows/Linux, 148 on macOS)', () => {
+  assert.equal(FP_CHROMIUM_ASSETS.win64.version, '158.0.8127.107');
+  assert.equal(FP_CHROMIUM_ASSETS.linux64.version, '158.0.8127.107');
   assert.equal(FP_CHROMIUM_ASSETS['mac-arm64'].version, '148.0.7778.215');
   assert.equal(FP_CHROMIUM_ASSETS['mac-x64'].version, '148.0.7778.215');
   for (const a of Object.values(FP_CHROMIUM_ASSETS)) assert.ok(a.name.includes(a.version), a.name);
   assert.equal(FP_CHROMIUM_VERSION, FP_CHROMIUM_ASSET.version);
 });
 
+const V158 = '158.0.8127.107';
 const V150 = '150.0.7871.186';
 const V148 = '148.0.7778.215';
 
-test('the catalog lists 150 then 148, with the pinned names, sizes and digests', () => {
-  assert.deepEqual(FP_CHROMIUM_CATALOG.map((e) => e.version), [V150, V148], 'newest first');
-  assert.deepEqual(Object.keys(FP_CHROMIUM_CATALOG[0].assets).sort(), ['linux64', 'win64'], '150 has no macOS build');
-  assert.deepEqual(Object.keys(FP_CHROMIUM_CATALOG[1].assets).sort(), ['linux64', 'mac-arm64', 'mac-x64', 'win64']);
-  const a150 = FP_CHROMIUM_CATALOG[0].assets;
+test('the catalog lists 158, 150, 148, with the pinned names, sizes and digests', () => {
+  assert.deepEqual(FP_CHROMIUM_CATALOG.map((e) => e.version), [V158, V150, V148], 'newest first');
+  assert.deepEqual(Object.keys(FP_CHROMIUM_CATALOG[0].assets).sort(), ['linux64', 'win64'], '158 has no macOS build');
+  assert.deepEqual(Object.keys(FP_CHROMIUM_CATALOG[1].assets).sort(), ['linux64', 'win64'], '150 has no macOS build');
+  assert.deepEqual(Object.keys(FP_CHROMIUM_CATALOG[2].assets).sort(), ['linux64', 'mac-arm64', 'mac-x64', 'win64']);
+  const a158 = FP_CHROMIUM_CATALOG[0].assets;
+  assert.deepEqual(a158.win64, { name: 'ungoogled-chromium_158.0.8127.107-1.1_windows_x64.zip', size: 219185550, sha256: 'c075b5a28cb07cf1729bd3d85768c8839b839b4202d70e50a030ac41b367056f' });
+  assert.deepEqual(a158.linux64, { name: 'ungoogled-chromium-158.0.8127.107-1-x86_64_linux.tar.xz', size: 167293320, sha256: 'c2a1f0aae7e04b66a9e3603275399a15c56fc701658fd9a563e0e075c8050963' });
+  const a150 = FP_CHROMIUM_CATALOG[1].assets;
   assert.deepEqual(a150.win64, { name: 'ungoogled-chromium_150.0.7871.186-1.1_windows_x64.zip', size: 193743241, sha256: '4d549c326e51ebbabf562fd365eb5380d9d4a81200da2c60f075c688d9a77e03' });
   assert.deepEqual(a150.linux64, { name: 'ungoogled-chromium-150.0.7871.186-1-x86_64_linux.tar.xz', size: 145806232, sha256: '48eff860053efd9ad498d51370f0a1f59f983df39c02a72ad2a8682cdead4055' });
-  const a148 = FP_CHROMIUM_CATALOG[1].assets;
+  const a148 = FP_CHROMIUM_CATALOG[2].assets;
   assert.equal(a148.win64.sha256, '9ef3f471b7a6641b4224532522b29141ce3746e27d55788d88e2fd951f362579');
   assert.equal(a148['mac-x64'].sha256, 'b72f091e2e1a7583eed389c4b8e3534ed355e568af8c8bbf8fc30a25e23ca679');
   assert.equal(a148.linux64.sha256, '70d239830332e5820aa34dfcb284161cac0429eee25da642830afe04bda717f4');
@@ -133,12 +138,12 @@ test('the catalog lists 150 then 148, with the pinned names, sizes and digests',
   }
 });
 
-test('per-OS availability: 150 on Windows and Linux only, 148 everywhere; the default is the newest', () => {
-  assert.deepEqual(fpChromiumCatalog('win64').map((a) => a.version), [V150, V148]);
-  assert.deepEqual(fpChromiumCatalog('linux64').map((a) => a.version), [V150, V148]);
+test('per-OS availability: 158 and 150 on Windows and Linux only, 148 everywhere; the default is the newest', () => {
+  assert.deepEqual(fpChromiumCatalog('win64').map((a) => a.version), [V158, V150, V148]);
+  assert.deepEqual(fpChromiumCatalog('linux64').map((a) => a.version), [V158, V150, V148]);
   assert.deepEqual(fpChromiumCatalog('mac-arm64').map((a) => a.version), [V148]);
   assert.deepEqual(fpChromiumCatalog('mac-x64').map((a) => a.version), [V148]);
-  assert.equal(defaultFpChromiumVersion('win64'), V150);
+  assert.equal(defaultFpChromiumVersion('win64'), V158);
   assert.equal(defaultFpChromiumVersion('mac-arm64'), V148);
   assert.equal(fpChromiumAssetFor(V150, 'mac-arm64'), null);
   assert.equal(fpChromiumAssetFor('149.0.0.0', 'win64'), null);
@@ -147,7 +152,7 @@ test('per-OS availability: 150 on Windows and Linux only, 148 everywhere; the de
 
 test('listFpChromiumVersions reports version, availability, install state, status and the default', () => {
   const list = listFpChromiumVersions();
-  assert.deepEqual(list.map((e) => e.version), [V150, V148]);
+  assert.deepEqual(list.map((e) => e.version), [V158, V150, V148]);
   for (const e of list) {
     assert.equal(typeof e.available, 'boolean');
     assert.equal(typeof e.installed, 'boolean');

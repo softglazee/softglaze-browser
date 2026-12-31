@@ -23,7 +23,7 @@ function MiniStat({ icon: Icon, label, value, color }) {
 }
 
 // One downloadable/installed engine version row (shared by Chrome + Firefox).
-function VersionRow({ label, versionText, installed, download, accent, onDownload, onPause, onResume }) {
+function VersionRow({ label, versionText, installed, download, accent, old, onDownload, onPause, onResume }) {
   const { t } = useTranslation('browsers');
   const d = rowDownload(installed, download);
   const downloading = d && (d.state === 'downloading' || d.state === 'extracting' || d.state === 'installing' || d.state === 'verifying' || d.state === 'queued');
@@ -42,6 +42,7 @@ function VersionRow({ label, versionText, installed, download, accent, onDownloa
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-foreground">{label}</span>
           <span className="text-[11px] font-mono text-muted-foreground">{versionText}</span>
+          {old && <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">{t('row.old')}</span>}
         </div>
         {(downloading || paused || interrupted) && (
           <div className="mt-1.5 flex items-center gap-2">
@@ -300,13 +301,17 @@ export default function BrowsersPage() {
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] text-muted-foreground shrink-0"><Loader2 className="w-3.5 h-3.5 animate-spin" /> {st.state === 'extracting' ? t('engine.installing') : st.state === 'verifying' ? t('engine.verifying') : t('engine.downloading')}</span>
                   ) : (
                     <button onClick={() => startAntidetectDownload(en.version)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-white shadow-lg shrink-0" style={{ background: 'linear-gradient(135deg, #06b6d4, color-mix(in srgb, #06b6d4 70%, #000))', boxShadow: '0 8px 20px -8px #06b6d4' }}>
-                      <Download className="w-3.5 h-3.5" /> {t('engine.download')}
+                      <Download className="w-3.5 h-3.5" /> {t('engine.download', { size: Math.round((en.size || 0) / 1e6) })}
                     </button>
                   )}
                 </li>
               );
             })}
           </ul>
+          {/* Quiet note while only an older engine is installed. */}
+          {engines.some((e) => e.installed) && engines.some((e) => e.isDefault && !e.installed) && (
+            <p className="text-xs text-foreground mt-3 leading-relaxed" role="status">{t('engine.newerEngine', { version: engines.find((e) => e.isDefault).version })}</p>
+          )}
           <p className="text-xs text-muted-foreground mt-3 leading-relaxed">{t('engine.versionsNote')}</p>
         </div>
       </div>
@@ -344,6 +349,7 @@ export default function BrowsersPage() {
               key={it.major}
               label={t('row.versionLabel', { brand: 'Firefox', major: it.major })}
               versionText={it.version}
+              old={it.old}
               installed={it.installed}
               download={it.download}
               accent="#f59e0b"
