@@ -13242,9 +13242,12 @@ async function deleteMember(payload) {
 
   // dataAction: 'reassign' moves ownership and assignment to another member (or the actor);
   // 'delete' trashes owned profiles and removes their proxies and groups;
-  // unset unassigns them and orphans owned profiles (owner -> null).
+  // unset only unassigns them. In both cases the profiles pass to whoever removes the member: a profile
+  // without an owner is hidden from the Owner (scopedProfileWhere), so it could never be restored.
   const dataAction = String(input.dataAction || '').toLowerCase();
   let reassignedTo = null;
+  const heir = actor && actor.role !== 'SUPER_ADMIN' ? actor : await db.member.findFirst({ where: { role: 'OWNER', id: { not: id } }, orderBy: { id: 'asc' } });
+  const heirId = heir ? heir.id : null;
   if (dataAction === 'reassign') {
     let toId;
     if (input.reassignToMemberId === 'me' || input.reassignToMemberId == null || input.reassignToMemberId === '') {
@@ -13271,7 +13274,9 @@ async function deleteMember(payload) {
     // Owned profiles go to Trash (recoverable, local data kept); assigned-only ones are unassigned.
     // Profiles on a deleted proxy keep "Profile proxy" with no proxy, so they cannot launch on the
     // real IP or on the deleted proxy until one is assigned (detachProfilesFromProxies).
-    await db.profile.updateMany({ where: { ownerMemberId: id, deletedAt: null }, data: { deletedAt: new Date(), assignedMemberId: null, ownerMemberId: null } }).catch(() => {});
+    await db.profile.updateMany({ where: { ownerMemberId: id, deletedAt: null }, data: { deletedAt: new Date(), assignedMemberId: null, ownerMemberId: heirId } }).catch(() => {});
+    // The ones that were in the Trash already.
+    await db.profile.updateMany({ where: { ownerMemberId: id }, data: { ownerMemberId: heirId } }).catch(() => {});
     await db.profile.updateMany({ where: { assignedMemberId: id }, data: { assignedMemberId: null } }).catch(() => {});
     const goneProxies = await db.proxy.findMany({ where: { ownerMemberId: id }, select: { id: true } }).catch(() => []);
     await detachProfilesFromProxies(db, goneProxies.map((p) => p.id)).catch(() => {});
@@ -13280,7 +13285,7 @@ async function deleteMember(payload) {
     await db.proxyGroup.deleteMany({ where: { ownerMemberId: id } }).catch(() => {});
   } else {
     await db.profile.updateMany({ where: { assignedMemberId: id }, data: { assignedMemberId: null } }).catch(() => {});
-    await db.profile.updateMany({ where: { ownerMemberId: id }, data: { ownerMemberId: null } }).catch(() => {});
+    await db.profile.updateMany({ where: { ownerMemberId: id }, data: { ownerMemberId: heirId } }).catch(() => {});
   }
   if (dataAction !== 'reassign') {
     // Profile groups and templates of a removed member become ownerless, which the Owner and Admins
