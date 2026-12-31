@@ -17,6 +17,7 @@ const BATCH = 20;
 const STATUS = { 0: 'setup', 1: 'on', 2: 'off', 3: 'expired', 4: 'overdue', 10: 'starting', 11: 'configuring', 12: 'failed' };
 const PROXY_TYPES = { SOCKS5: 'socks5', HTTP: 'http', HTTPS: 'https' };
 const OURS = 'SoftGlaze ';
+const BUSY = /being configured/i;
 
 // One queue per key and interface, kept outside the client so a new client (key saved again) still waits its turn.
 const lanes = new Map(); // lane -> { tail, last }
@@ -84,9 +85,16 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
     return { done: list.filter((id) => ok.has(id)), failed: list.filter((id) => !ok.has(id)), reasons: d.fail_reason || {} };
   }
   async function proxySwitch(id, status) {
-    const d = await call('cloudPhone/proxySwitch', { image_ids: [id], status });
-    if (!ids(d.fail).includes(id)) return;
-    if (/not turned on/i.test(String((d.fail_reason || {})[id] || ''))) throw new PhoneError('NOT_RUNNING', 'DuoPlus switches a proxy only while the phone is on.');
+    let why = '';
+    for (let i = 0; i < 5; i += 1) {
+      const d = await call('cloudPhone/proxySwitch', { image_ids: [id], status });
+      if (!ids(d.fail).includes(id)) return;
+      why = String((d.fail_reason || {})[id] || '');
+      if (!BUSY.test(why)) break;
+      await sleep(3000); // set up again after a change of its proxy
+    }
+    if (BUSY.test(why)) throw new PhoneError('BUSY', 'DuoPlus is still setting up the phone.');
+    if (/not turned on/i.test(why)) throw new PhoneError('NOT_RUNNING', 'DuoPlus switches a proxy only while the phone is on.');
     throw new PhoneError('PROXY', 'DuoPlus could not switch the proxy.');
   }
   // DuoPlus keeps its own list of proxies; a phone takes one of those by its id. An entry we added is brought up to date, one
@@ -95,12 +103,15 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
     const same = (await pages('proxy/list', {})).filter((p) => address(p.host) === address(proxy.host) && Number(p.port) === Number(proxy.port) && String(p.user || '') === String(proxy.username || ''));
     const ours = same.find((p) => String(p.name || '').startsWith(OURS));
     const fields = { protocol, host: proxy.host, port: Number(proxy.port), user: proxy.username || '', password: proxy.password || '', name: `${OURS}${protocol} ${proxy.host}:${proxy.port}` };
-    if (ours) { await call('proxy/update', { id: String(ours.id), ...fields }); return String(ours.id); }
-    if (same.length) return String(same[0].id);
+    if (ours) {
+      const d = await call('proxy/update', { id: String(ours.id), ...fields });
+      return { id: String(ours.id), on: ids(d.result && d.result.success) }; // the phones that already use it are set up again
+    }
+    if (same.length) return { id: String(same[0].id), on: [] };
     const d = await call('proxy/add', { proxy_list: [fields] });
     const added = (Array.isArray(d.success) ? d.success : [])[0];
     if (!added || !added.id) throw new PhoneError('PROXY', 'DuoPlus did not accept the proxy.');
-    return String(added.id);
+    return { id: String(added.id), on: [] };
   }
   async function share(list, config) {
     return call('cloudPhone/share', { share: [{ image_ids: list, config }] });
@@ -138,8 +149,15 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
         const status = await statusOf(id);
         if (needsSetup(status)) throw new PhoneError('SETUP', 'The phone needs its first set-up at DuoPlus.');
         if (!proxy) { await proxySwitch(id, 0); return; }
-        const d = await call('cloudPhone/update', { images: [{ image_id: id, proxy: { id: await proxyId(proxy, protocol) } }] });
-        if (ids(d.fail).includes(id)) throw new PhoneError('PROXY', 'DuoPlus could not give the phone this proxy.');
+        const px = await proxyId(proxy, protocol);
+        // DuoPlus is busy with a phone that already has it and would refuse a second request.
+        if (!px.on.includes(id)) {
+          const d = await call('cloudPhone/update', { images: [{ image_id: id, proxy: { id: px.id } }] });
+          if (ids(d.fail).includes(id)) {
+            const busy = BUSY.test(String((d.fail_reason || {})[id] || ''));
+            throw busy ? new PhoneError('BUSY', 'DuoPlus is still setting up the phone.') : new PhoneError('PROXY', 'DuoPlus could not give the phone this proxy.');
+          }
+        }
         // It may have been switched off before. A phone that is off refuses the switch and keeps the proxy just given to it.
         if (status === 'on') await proxySwitch(id, 1);
       }, { ...clock, gap: 0 });

@@ -45,11 +45,20 @@ async function fakeDuoPlus(t, { time } = {}) {
       state.proxies.push({ ...x, id, port: String(x.port) });
       return { success: [{ index: 0, id }], fail: [] };
     }
-    if (path === 'proxy/update') { Object.assign(state.proxies.find((p) => p.id === data.id), data, { port: String(data.port) }); return { message: 'success' }; }
-    if (path === 'cloudPhone/update') { const x = data.images[0]; find(x.image_id).proxy = x.proxy.id; return { success: [x.image_id], fail: [] }; }
+    if (path === 'proxy/update') {
+      Object.assign(state.proxies.find((p) => p.id === data.id), data, { port: String(data.port) });
+      const on = state.phones.filter((p) => p.proxy === data.id); // seen 31 Dec 2026: they are set up again at once
+      for (const p of on) p.busy = true;
+      return { message: 'success', result: { success: on.map((p) => p.id), fail: [], fail_reason: {} } };
+    }
+    if (path === 'cloudPhone/update') { const x = data.images[0];
+      if (find(x.image_id).busy) return { success: [], fail: [x.image_id], fail_reason: { [x.image_id]: 'The cloud phone is being configured and cannot be operated, please wait and try again.' } };
+      find(x.image_id).proxy = x.proxy.id; return { success: [x.image_id], fail: [] };
+    }
     if (path === 'cloudPhone/proxySwitch') {
       const p = find(data.image_ids[0]);
       if (p.status !== 1) return { success: [], fail: [p.id], fail_reason: { [p.id]: 'The cloud phone is not turned on yet' } }; // seen 31 Dec 2026
+      if (p.busyFor > 0) { p.busyFor -= 1; return { success: [], fail: [p.id], fail_reason: { [p.id]: 'The cloud phone is being configured and cannot be operated, please wait and try again.' } }; }
       p.proxyOn = data.status; return { success: data.image_ids, fail: [] };
     }
     if (path === 'cloudPhone/share') {
@@ -207,9 +216,16 @@ test('proxy: added once, then found again; one the person added is left as it is
   assert.equal(s.state.phones[0].proxy, 'px1', 'a phone that is off takes the proxy'); assert.equal(s.state.phones[1].proxyOn, 1);
   assert.equal(s.of('cloudPhone/proxySwitch').length, 1, 'only the phone that is on is switched');
   await rejects(s.call('setProxy', { ...phone('d1'), proxyId: null }), 'NOT_RUNNING');
+  s.state.phones[0].proxy = null; // another proxy was chosen while the phone is still being set up
+  await rejects(s.call('setProxy', { ...phone('d1'), proxyId: 4 }), 'BUSY');
+  s.state.phones[0].busy = false; await s.call('setProxy', { ...phone('d1'), proxyId: 4 });
   s.state.phones[0].status = 1;
   await s.call('setProxy', { ...phone('d1'), proxyId: null });
   assert.equal(s.state.phones[0].proxyOn, 0);
+  s.state.phones[0].busyFor = 2;
+  await s.call('setProxy', { ...phone('d1'), proxyId: 4 });
+  assert.equal(s.state.phones[0].proxyOn, 1, 'waits while the phone is set up again');
+  s.state.phones[1].busy = false;
   s.state.proxies = [{ id: 'mine', name: 'my proxy', host: 'PROXY.example', port: '1080', user: 'u' }];
   s.calls.length = 0;
   await s.call('setProxy', { ...phone('d2'), proxyId: 4 });

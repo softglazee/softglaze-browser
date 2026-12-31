@@ -99,7 +99,8 @@ proxy-init, what-is-temporary-startup-and-subscription-startup), read 31 Dec 202
 status, adding a proxy and giving it to a phone work. Not run yet: a started phone, the screen, stop.
 
 Seen with the real API and not in their docs: a wrong key is HTTP 200 with `code` 160000 (160005 = no key); `fail_reason` says why
-("Insufficient balance.", "The cloud phone is not turned on yet"); `proxySwitch` only works while the phone is on; `expired_at` is
+("Insufficient balance.", "The cloud phone is not turned on yet"); `proxySwitch` only works while the phone is on;
+`proxy/update` sets up the phones that use the proxy again, and until that is done they refuse `cloudPhone/update`; `expired_at` is
 Unix seconds; `area` is the country, `region` their data centre. A free phone has 0 startup minutes: Start needs balance.
 
 - `https://openapi.duoplus.net`, POST + JSON, `DuoPlus-API-Key` and `Lang: en`, `code` 200 = fine, 401 = key not accepted. Console:
