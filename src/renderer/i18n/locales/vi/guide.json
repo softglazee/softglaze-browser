@@ -71,6 +71,15 @@
         "2": "Một hồ sơ nằm trong một nhóm. Hồ sơ có thể có bao nhiêu thẻ tùy bạn."
       }
     },
+    "cloudPhones": {
+      "what": "Điện thoại Android trên đám mây, từ tài khoản của chính bạn tại một nhà cung cấp điện thoại.",
+      "when": "Dùng khi một tài khoản phải được dùng trong ứng dụng điện thoại.",
+      "points": {
+        "1": "Kết nối nhà cung cấp một lần bằng khóa của họ.",
+        "2": "Khởi động điện thoại và mở màn hình. Điện thoại tính tiền theo phút sẽ tốn tiền cho đến khi bạn dừng.",
+        "3": "Gán cho điện thoại một proxy trong danh sách của bạn và liên kết nó với một hồ sơ."
+      }
+    },
     "proxyProviders": {
       "what": "Kết nối công ty bán proxy cho bạn, và SoftGlaze lấy proxy của bạn từ đó.",
       "when": "Dùng khi bạn đã có tài khoản ở một công ty proxy.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Lên lịch video và đăng lên Instagram, TikTok, YouTube, Trang Facebook, X và LinkedIn.",
-      "when": "Dùng khi bạn đăng cho nhiều tài khoản hoặc nhiều người.",
+      "when": "Dùng khi bạn đăng cho nhiều tài khoản hoặc nhiều người. Bản dùng thử miễn phí gồm Instagram và Facebook.",
       "points": {
-        "1": "Kết nối mỗi tài khoản một lần. Trang cho phép mở trong hồ sơ của người đó.",
-        "2": "Lên lịch bài đăng theo ngày giờ, và xem chúng trong Hàng đợi và Bài đăng.",
-        "3": "TikTok chỉ cho đăng bài riêng tư cho đến khi duyệt SoftGlaze."
+        "1": "Trang chủ: việc cần bạn xử lý, bài sẽ đăng hôm nay và trong 7 ngày tới, cùng lượt xem mới.",
+        "2": "Lịch: mọi bài đã lên lịch theo tháng. Kéo một bài sang ngày khác để chuyển.",
+        "3": "Bài đăng mới tạo một bài, Tải lên hàng loạt lên lịch nhiều bài cùng lúc. TikTok chỉ cho đăng bài riêng tư cho đến khi duyệt SoftGlaze.",
+        "4": "Thư viện: video trong các thư mục của bạn trên PC này. Video được đánh dấu \"Chưa chắc\" không thể đăng.",
+        "5": "Kết quả: lượt xem và các số liệu khác, theo ngày và theo người.",
+        "6": "Tài khoản (hoặc Mọi người): kết nối mỗi tài khoản một lần. Trang cho phép mở trong hồ sơ của người đó."
       }
     },
     "addons": {

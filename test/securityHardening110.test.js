@@ -125,3 +125,25 @@ test('the Store build script finds makeappx through a function the installed ele
   assert.equal(typeof require('app-builder-lib/out/toolsets/windows').getWindowsKitsBundle, 'function');
   assert.equal(typeof require('builder-util').Arch.x64, 'number');
 });
+
+test('the two messages outside registerHandler are heard only from the app\'s own page', () => {
+  const read = (p) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'src', 'main', p), 'utf8');
+  const calls = [];
+  const bus = { on: (channel, fn) => calls.push(fn) };
+  const i18n = require('../src/main/i18nMain');
+  i18n.setLanguage('en');
+  i18n.registerLanguageChannel(bus, () => false);
+  calls[0]({}, 'de');
+  assert.strictEqual(i18n.getLanguage(), 'en');
+  let focused = 0;
+  const win = { webContents: {}, blur() {}, focus() { focused += 1; } };
+  require('../src/main/dialogFocus').registerDialogRefocus(bus, () => win, () => false);
+  calls[1]({ sender: win.webContents });
+  assert.strictEqual(focused, 0);
+  assert.match(read('main.js'), /const fromApp = \(event\) => windowGuard\.isTrustedSender\(event, /);
+  // Nothing else listens to the window outside ipcHandlers.js.
+  const others = require('node:fs').readdirSync(require('node:path').join(__dirname, '..', 'src', 'main'), { recursive: true })
+    .filter((f) => String(f).endsWith('.js') && /ipcMain\.(on|once|handle|handleOnce)\(/.test(read(String(f))))
+    .map((f) => String(f).replace(/\\/g, '/')).sort();
+  assert.deepStrictEqual(others, ['dialogFocus.js', 'i18nMain.js', 'ipcHandlers.js']);
+});

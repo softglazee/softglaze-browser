@@ -71,6 +71,15 @@
         "2": "Un perfil está en un solo grupo. Puede tener todas las etiquetas que quieras."
       }
     },
+    "cloudPhones": {
+      "what": "Teléfonos Android en la nube, de tu propia cuenta en un proveedor de teléfonos.",
+      "when": "Úsalos cuando una cuenta tenga que usarse en una app del teléfono.",
+      "points": {
+        "1": "Conecta tu proveedor una vez con su clave.",
+        "2": "Inicia un teléfono y abre su pantalla. Un teléfono que se paga por minuto cuesta dinero hasta que lo detengas.",
+        "3": "Asigna a un teléfono un proxy de tu lista y vincúlalo a un perfil."
+      }
+    },
     "proxyProviders": {
       "what": "Conecta la empresa a la que compras proxies y SoftGlaze los trae de allí.",
       "when": "Úsala si ya tienes una cuenta en una empresa de proxies.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Programa vídeos y publícalos en Instagram, TikTok, YouTube, páginas de Facebook, X y LinkedIn.",
-      "when": "Úsala cuando publiques para varias cuentas o personas.",
+      "when": "Úsala cuando publiques para varias cuentas o personas. La prueba gratuita incluye Instagram y Facebook.",
       "points": {
-        "1": "Conecta cada cuenta una vez. La página de permiso se abre en el perfil de esa persona.",
-        "2": "Programa publicaciones para un día y una hora, y míralas en Cola y Publicaciones.",
-        "3": "TikTok solo permite publicaciones privadas hasta que apruebe SoftGlaze."
+        "1": "Inicio: lo que necesita tu atención, lo que se publica hoy y en los próximos 7 días, y tus vistas nuevas.",
+        "2": "Calendario: todas las publicaciones programadas por mes. Arrastra una a otro día para moverla.",
+        "3": "Nueva publicación crea una publicación y Subida múltiple programa muchas a la vez. TikTok solo permite publicaciones privadas hasta que apruebe SoftGlaze.",
+        "4": "Biblioteca: los vídeos de tus carpetas en este PC. Un vídeo marcado como \"No lo sé\" no se puede publicar.",
+        "5": "Resultados: vistas y otras cifras, por día y por persona.",
+        "6": "Cuentas (o Personas): conecta cada cuenta una vez. La página de permiso se abre en el perfil de esa persona."
       }
     },
     "addons": {

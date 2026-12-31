@@ -71,6 +71,15 @@
         "2": "Ein Profil ist in einer Gruppe. Tags kann es beliebig viele haben."
       }
     },
+    "cloudPhones": {
+      "what": "Android-Handys in der Cloud, aus Ihrem eigenen Konto bei einem Handy-Anbieter.",
+      "when": "Nutzen Sie sie, wenn ein Konto in einer Handy-App benutzt werden muss.",
+      "points": {
+        "1": "Verbinden Sie Ihren Handy-Anbieter einmal mit seinem Schlüssel.",
+        "2": "Starten Sie ein Handy und öffnen Sie seinen Bildschirm. Ein Handy mit Minutenpreis kostet Geld, bis Sie es stoppen.",
+        "3": "Geben Sie einem Handy einen Proxy aus Ihrer Liste und verknüpfen Sie es mit einem Profil."
+      }
+    },
     "proxyProviders": {
       "what": "Verbinden Sie die Firma, bei der Sie Proxys kaufen, und SoftGlaze holt Ihre Proxys von dort.",
       "when": "Nutzen Sie sie, wenn Sie schon ein Konto bei einer Proxy-Firma haben.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Planen Sie Videos und posten Sie sie auf Instagram, TikTok, YouTube, Facebook-Seiten, X und LinkedIn.",
-      "when": "Nutzen Sie ihn, wenn Sie für mehrere Konten oder Personen posten.",
+      "when": "Nutzen Sie ihn, wenn Sie für mehrere Konten oder Personen posten. Die kostenlose Testphase enthält Instagram und Facebook.",
       "points": {
-        "1": "Verbinden Sie jedes Konto einmal. Die Seite zum Erlauben öffnet sich im Profil dieser Person.",
-        "2": "Planen Sie Beiträge für Tag und Uhrzeit und sehen Sie sie unter Warteschlange und Beiträge.",
-        "3": "TikTok erlaubt nur private Beiträge, bis es SoftGlaze freigegeben hat."
+        "1": "Start: was Ihre Aufmerksamkeit braucht, was heute und in den nächsten 7 Tagen erscheint, und Ihre neuen Aufrufe.",
+        "2": "Kalender: alle geplanten Beiträge nach Monat. Ziehen Sie einen auf einen anderen Tag, um ihn zu verschieben.",
+        "3": "Neuer Beitrag erstellt einen Beitrag, Mehrere hochladen plant viele auf einmal. TikTok erlaubt nur private Beiträge, bis es SoftGlaze freigegeben hat.",
+        "4": "Mediathek: die Videos aus Ihren Ordnern auf diesem PC. Ein Video mit der Markierung \"Nicht sicher\" kann nicht gepostet werden.",
+        "5": "Ergebnisse: Aufrufe und andere Zahlen, nach Tag und nach Person.",
+        "6": "Konten (oder Personen): Verbinden Sie jedes Konto einmal. Die Seite zum Erlauben öffnet sich im Profil dieser Person."
       }
     },
     "addons": {

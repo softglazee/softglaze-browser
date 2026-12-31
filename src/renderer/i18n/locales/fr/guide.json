@@ -71,6 +71,15 @@
         "2": "Un profil est dans un seul groupe. Il peut avoir autant d'étiquettes que vous voulez."
       }
     },
+    "cloudPhones": {
+      "what": "Des téléphones Android dans le cloud, depuis votre propre compte chez un fournisseur de téléphones.",
+      "when": "Utilisez-les quand un compte doit être utilisé dans une application mobile.",
+      "points": {
+        "1": "Connectez votre fournisseur une fois avec sa clé.",
+        "2": "Démarrez un téléphone et ouvrez son écran. Un téléphone payé à la minute coûte de l'argent tant que vous ne l'arrêtez pas.",
+        "3": "Donnez à un téléphone un proxy de votre liste et liez-le à un profil."
+      }
+    },
     "proxyProviders": {
       "what": "Connectez la société où vous achetez vos proxys, et SoftGlaze les récupère.",
       "when": "Utilisez-la si vous avez déjà un compte chez une société de proxys.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Planifiez des vidéos et publiez-les sur Instagram, TikTok, YouTube, les pages Facebook, X et LinkedIn.",
-      "when": "Utilisez-le quand vous publiez pour plusieurs comptes ou personnes.",
+      "when": "Utilisez-le quand vous publiez pour plusieurs comptes ou personnes. L'essai gratuit comprend Instagram et Facebook.",
       "points": {
-        "1": "Connectez chaque compte une fois. La page d'autorisation s'ouvre dans le profil de cette personne.",
-        "2": "Planifiez des publications pour un jour et une heure, et voyez-les dans File d'attente et Publications.",
-        "3": "TikTok n'autorise que les publications privées tant qu'il n'a pas approuvé SoftGlaze."
+        "1": "Accueil : ce qui demande votre attention, ce qui part aujourd'hui et dans les 7 prochains jours, et vos nouvelles vues.",
+        "2": "Calendrier : toutes les publications prévues, mois par mois. Faites-en glisser une vers un autre jour pour la déplacer.",
+        "3": "Nouvelle publication crée une publication, Import groupé en planifie beaucoup d'un coup. TikTok n'autorise que les publications privées tant qu'il n'a pas approuvé SoftGlaze.",
+        "4": "Bibliothèque : les vidéos de vos dossiers sur ce PC. Une vidéo marquée \"Pas sûr\" ne peut pas être publiée.",
+        "5": "Résultats : les vues et d'autres chiffres, par jour et par personne.",
+        "6": "Comptes (ou Personnes) : connectez chaque compte une fois. La page d'autorisation s'ouvre dans le profil de cette personne."
       }
     },
     "addons": {

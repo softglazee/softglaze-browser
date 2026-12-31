@@ -71,8 +71,8 @@ function t(key, vars, lang) {
 }
 
 // The renderer tells us its language (preload: softglaze.ui.setLanguage).
-function registerLanguageChannel(ipcMain) {
-  ipcMain.on(LANGUAGE_CHANNEL, (_event, code) => { setLanguage(code); });
+function registerLanguageChannel(ipcMain, trusted = () => true) {
+  ipcMain.on(LANGUAGE_CHANNEL, (event, code) => { if (trusted(event)) setLanguage(code); });
 }
 
 module.exports = { t, getLanguage, setLanguage, matchLang, registerLanguageChannel, LANGUAGE_CHANNEL, LOCALES_DIR };

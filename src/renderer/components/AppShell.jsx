@@ -474,7 +474,7 @@ export default function AppShell({ children }) {
       {freeWelcome && <FreeWelcomeDialog usage={freeWelcome} onDone={() => setFreeWelcome(null)} />}
       {chooseOpen && <ChooseOpenableDialog onClose={() => setChooseOpen(false)} />}
       <CommandPalette />
-      <GuideHost who={{ plan: Boolean(license && (license.isPaid || license.isExempt || license.isTrial)) }} canSteps={canSee('profiles') && can(me, 'profiles.create')} />
+      <GuideHost who={{ plan: Boolean(license && (license.isPaid || license.isExempt || license.isTrial)), trial: Boolean(license && license.isTrial) }} canSteps={canSee('profiles') && can(me, 'profiles.create')} />
     </div>
   );
 }

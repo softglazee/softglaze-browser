@@ -122,7 +122,7 @@ test('the preload bridge sends the refocus message on the channel main listens t
 
 test('main registers the listener and the renderer installs the wrapper at startup', () => {
   const mainSrc = fs.readFileSync(path.join(ROOT, 'src', 'main', 'main.js'), 'utf8');
-  assert.match(mainSrc, /require\('\.\/dialogFocus'\)\.registerDialogRefocus\(ipcMain,\s*\(\)\s*=>\s*mainWindow\)/);
+  assert.match(mainSrc, /require\('\.\/dialogFocus'\)\.registerDialogRefocus\(ipcMain,\s*\(\)\s*=>\s*mainWindow,\s*fromApp\)/);
   const entry = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'main.jsx'), 'utf8');
   assert.match(entry, /installDialogFocusFix\(window,/);
   assert.match(entry, /softglaze\?\.ui\?\.refocusAfterDialog/);

@@ -71,6 +71,15 @@
         "2": "Profil jest w jednej grupie. Tagów może mieć tyle, ile chcesz."
       }
     },
+    "cloudPhones": {
+      "what": "Telefony z Androidem w chmurze, z Twojego konta u dostawcy telefonów.",
+      "when": "Użyj, gdy z konta trzeba korzystać w aplikacji na telefonie.",
+      "points": {
+        "1": "Połącz dostawcę raz za pomocą jego klucza.",
+        "2": "Uruchom telefon i otwórz jego ekran. Telefon rozliczany za minuty kosztuje, dopóki go nie zatrzymasz.",
+        "3": "Przypisz telefonowi proxy ze swojej listy i połącz go z profilem."
+      }
+    },
     "proxyProviders": {
       "what": "Połącz firmę, od której kupujesz proxy, a SoftGlaze pobierze je stamtąd.",
       "when": "Użyj, gdy masz już konto w firmie z proxy.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Planuj filmy i publikuj je na Instagramie, TikToku, YouTube, stronach na Facebooku, X i LinkedIn.",
-      "when": "Użyj, gdy publikujesz dla kilku kont lub osób.",
+      "when": "Użyj, gdy publikujesz dla kilku kont lub osób. Bezpłatny okres próbny obejmuje Instagram i Facebook.",
       "points": {
-        "1": "Połącz każde konto raz. Strona zgody otwiera się w profilu tej osoby.",
-        "2": "Planuj posty na dzień i godzinę i oglądaj je w Kolejka i Posty.",
-        "3": "TikTok pozwala tylko na prywatne posty, dopóki nie zatwierdzi SoftGlaze."
+        "1": "Start: co wymaga uwagi, co wyjdzie dziś i w ciągu 7 dni oraz nowe wyświetlenia.",
+        "2": "Kalendarz: wszystkie zaplanowane posty według miesięcy. Przeciągnij post na inny dzień, aby go przenieść.",
+        "3": "Nowy post tworzy jeden post, Dodawanie zbiorcze planuje wiele naraz. TikTok pozwala tylko na prywatne posty, dopóki nie zatwierdzi SoftGlaze.",
+        "4": "Biblioteka: filmy z Twoich folderów na tym komputerze. Filmu oznaczonego \"Nie wiem\" nie można opublikować.",
+        "5": "Wyniki: wyświetlenia i inne liczby, według dni i osób.",
+        "6": "Konta (lub Osoby): połącz każde konto raz. Strona zgody otwiera się w profilu tej osoby."
       }
     },
     "addons": {

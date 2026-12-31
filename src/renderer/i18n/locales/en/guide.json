@@ -71,6 +71,15 @@
         "2": "A profile is in one group. It can have as many tags as you like."
       }
     },
+    "cloudPhones": {
+      "what": "Android phones in the cloud, from your own account at a phone provider.",
+      "when": "Use it when an account has to be used in a phone app.",
+      "points": {
+        "1": "Connect your phone provider once with its key.",
+        "2": "Start a phone and open its screen. A phone paid by the minute costs money until you stop it.",
+        "3": "Give a phone a proxy from your Proxy pool and link it to a profile."
+      }
+    },
     "proxyProviders": {
       "what": "Connect a company you buy proxies from, and SoftGlaze gets your proxies from it.",
       "when": "Use it when you already have an account at a proxy company.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Plan videos and post them to Instagram, TikTok, YouTube, Facebook Pages, X and LinkedIn.",
-      "when": "Use it when you post for several accounts or people.",
+      "when": "Use it when you post for several accounts or people. The free trial includes Instagram and Facebook.",
       "points": {
-        "1": "Connect each account once. The Allow page opens inside that person's profile.",
-        "2": "Plan posts for a date and time, and see them in Queue and Posts.",
-        "3": "TikTok allows only private posts until it has approved SoftGlaze."
+        "1": "Home: what needs you, what goes out today and in the next 7 days, and your new views.",
+        "2": "Calendar: every planned post by month. Drag one to another day to move it.",
+        "3": "New post makes one post, Bulk upload plans many at once. TikTok allows only private posts until it has approved SoftGlaze.",
+        "4": "Library: the videos in your folders on this PC. A video marked \"Not sure\" cannot be posted.",
+        "5": "Results: views and other numbers, by day and by person.",
+        "6": "Accounts (or People): connect each account once. The Allow page opens inside that person's profile."
       }
     },
     "addons": {

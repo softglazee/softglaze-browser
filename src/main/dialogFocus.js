@@ -17,8 +17,9 @@ function refocusAfterDialog(win) {
 }
 
 // Only the app's own window may ask; a message from any other sender is ignored.
-function registerDialogRefocus(ipcMain, getWindow) {
+function registerDialogRefocus(ipcMain, getWindow, trusted = () => true) {
   ipcMain.on(REFOCUS_CHANNEL, (event) => {
+    if (!trusted(event)) return;
     const win = getWindow();
     if (!win || (typeof win.isDestroyed === 'function' && win.isDestroyed())) return;
     if (!event || event.sender !== win.webContents) return;

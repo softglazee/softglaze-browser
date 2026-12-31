@@ -18,11 +18,15 @@ test('every menu item has a topic in exactly one chapter (the vendor page of the
 
 test('every topic has all its words, in simple characters, and the page parts it points at exist', () => {
   const page = read('pages/ProfilesPage.jsx');
+  const tabs = read('components/social/SocialTabs.jsx');
+  const ids = tabs.match(/SOCIAL_TABS = \[([^\]]+)\]/)[1].match(/[a-z]+/g);
+  assert.ok(tabs.includes('data-guide={`social-tab-${id}`}'));
+  const marked = (part) => page.includes(`data-guide="${part}"`) || ids.some((t) => part === `social-tab-${t}`);
   for (const [id, x] of Object.entries(TOPICS)) {
     const w = words.topics[id];
     assert.ok(w.what && w.when, id);
     assert.equal(Object.keys(w.points).length, x.points, id);
-    for (const part of x.parts || []) assert.ok(page.includes(`data-guide="${part}"`), part);
+    for (const part of x.parts || []) assert.ok(marked(part), part);
   }
   assert.doesNotMatch(JSON.stringify(words), /[\u2013\u2014]/);
 });
@@ -31,6 +35,9 @@ test('a member only gets chapters for pages in their menu, and needs follow the 
   assert.deepEqual(chaptersFor((p) => ['/profiles', '/tools'].includes(p)).map((c) => [c.id, c.topics]), [['start', ['profiles']], ['browser', ['tools']]]);
   assert.deepEqual(needsOf('social', { plan: false }), ['plan', 'addon']);
   assert.deepEqual(needsOf('social', { plan: true }), ['addon']);
+  assert.deepEqual(needsOf('social', { plan: true, trial: true }), [], 'the trial includes Social Publisher');
+  assert.deepEqual(needsOf('addons', { plan: true, trial: true }), []);
+  assert.deepEqual(chaptersFor((p) => p === '/cloud-phones').map((c) => c.topics), [['cloudPhones']]);
   assert.deepEqual(needsOf('members', { plan: true }), []);
 });
 

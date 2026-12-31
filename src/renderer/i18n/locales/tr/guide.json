@@ -71,6 +71,15 @@
         "2": "Bir profil tek grupta olur. İstediğiniz kadar etiketi olabilir."
       }
     },
+    "cloudPhones": {
+      "what": "Bir telefon sağlayıcısındaki kendi hesabınızdan, bulutta çalışan Android telefonlar.",
+      "when": "Bir hesabın telefon uygulamasında kullanılması gerektiğinde kullanın.",
+      "points": {
+        "1": "Telefon sağlayıcınızı anahtarıyla bir kez bağlayın.",
+        "2": "Bir telefonu başlatın ve ekranını açın. Dakikayla ücretlenen telefon, siz durdurana kadar para harcar.",
+        "3": "Telefona proxy listenizden bir proxy verin ve onu bir profile bağlayın."
+      }
+    },
     "proxyProviders": {
       "what": "Proxy satın aldığınız şirketi bağlayın, SoftGlaze proxylerinizi oradan alsın.",
       "when": "Bir proxy şirketinde zaten hesabınız varsa kullanın.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Videoları planlayın ve Instagram, TikTok, YouTube, Facebook Sayfaları, X ve LinkedIn'de paylaşın.",
-      "when": "Birkaç hesap veya kişi için paylaşım yapıyorsanız kullanın.",
+      "when": "Birkaç hesap veya kişi için paylaşım yapıyorsanız kullanın. Ücretsiz deneme Instagram ve Facebook'u kapsar.",
       "points": {
-        "1": "Her hesabı bir kez bağlayın. İzin sayfası o kişinin profilinde açılır.",
-        "2": "Gönderileri gün ve saate göre planlayın, Sıra ve Gönderiler bölümlerinde görün.",
-        "3": "TikTok, SoftGlaze'i onaylayana kadar yalnızca gizli gönderilere izin verir."
+        "1": "Ana sayfa: ilgilenmeniz gerekenler, bugün ve sonraki 7 günde yayınlanacaklar ve yeni görüntülenmeleriniz.",
+        "2": "Takvim: planlanan tüm gönderiler ay ay. Taşımak için bir gönderiyi başka güne sürükleyin.",
+        "3": "Yeni gönderi tek gönderi hazırlar, Toplu yükleme bir kerede çok sayıda gönderi planlar. TikTok, SoftGlaze'i onaylayana kadar yalnızca gizli gönderilere izin verir.",
+        "4": "Kitaplık: bu bilgisayardaki klasörlerinizdeki videolar. \"Emin değilim\" olarak işaretlenen video paylaşılamaz.",
+        "5": "Sonuçlar: görüntülenmeler ve diğer sayılar, güne ve kişiye göre.",
+        "6": "Hesaplar (veya Kişiler): her hesabı bir kez bağlayın. İzin sayfası o kişinin profilinde açılır."
       }
     },
     "addons": {

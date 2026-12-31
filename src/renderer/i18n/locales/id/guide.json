@@ -71,6 +71,15 @@
         "2": "Satu profil ada di satu grup. Tag-nya boleh sebanyak yang Anda mau."
       }
     },
+    "cloudPhones": {
+      "what": "Ponsel Android di cloud, dari akun Anda sendiri di penyedia ponsel.",
+      "when": "Pakai saat sebuah akun harus dipakai di aplikasi ponsel.",
+      "points": {
+        "1": "Hubungkan penyedia ponsel sekali dengan kuncinya.",
+        "2": "Jalankan ponsel dan buka layarnya. Ponsel yang dibayar per menit terus dikenai biaya sampai Anda menghentikannya.",
+        "3": "Beri ponsel proxy dari daftar proxy Anda dan tautkan ke sebuah profil."
+      }
+    },
     "proxyProviders": {
       "what": "Hubungkan perusahaan tempat Anda membeli proxy, lalu SoftGlaze mengambil proxy Anda dari sana.",
       "when": "Pakai jika Anda sudah punya akun di perusahaan proxy.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Rencanakan video dan posting ke Instagram, TikTok, YouTube, Halaman Facebook, X, dan LinkedIn.",
-      "when": "Pakai saat Anda memposting untuk beberapa akun atau orang.",
+      "when": "Pakai saat Anda memposting untuk beberapa akun atau orang. Masa uji coba gratis mencakup Instagram dan Facebook.",
       "points": {
-        "1": "Hubungkan setiap akun sekali. Halaman izin terbuka di profil orang itu.",
-        "2": "Rencanakan postingan untuk tanggal dan jam, lalu lihat di Antrean dan Postingan.",
-        "3": "TikTok hanya mengizinkan postingan privat sampai menyetujui SoftGlaze."
+        "1": "Beranda: yang perlu Anda perhatikan, yang tayang hari ini dan 7 hari ke depan, serta tayangan baru Anda.",
+        "2": "Kalender: semua postingan terjadwal per bulan. Seret ke hari lain untuk memindahkannya.",
+        "3": "Postingan baru membuat satu postingan, Unggah massal menjadwalkan banyak sekaligus. TikTok hanya mengizinkan postingan privat sampai menyetujui SoftGlaze.",
+        "4": "Pustaka: video dari folder Anda di PC ini. Video bertanda \"Belum yakin\" tidak bisa diposting.",
+        "5": "Hasil: tayangan dan angka lain, per hari dan per orang.",
+        "6": "Akun (atau Orang): hubungkan setiap akun sekali. Halaman izin terbuka di profil orang itu."
       }
     },
     "addons": {

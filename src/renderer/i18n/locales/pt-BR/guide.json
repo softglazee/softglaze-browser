@@ -71,6 +71,15 @@
         "2": "Um perfil fica em um grupo. Pode ter quantas etiquetas você quiser."
       }
     },
+    "cloudPhones": {
+      "what": "Celulares Android na nuvem, da sua própria conta em um provedor de celulares.",
+      "when": "Use quando uma conta precisa ser usada em um aplicativo de celular.",
+      "points": {
+        "1": "Conecte seu provedor uma vez com a chave dele.",
+        "2": "Inicie um celular e abra a tela. Um celular pago por minuto custa dinheiro até você parar.",
+        "3": "Dê ao celular um proxy da sua lista e vincule-o a um perfil."
+      }
+    },
     "proxyProviders": {
       "what": "Conecte a empresa de quem você compra proxies e o SoftGlaze busca seus proxies lá.",
       "when": "Use quando você já tem conta em uma empresa de proxies.",
@@ -167,11 +176,14 @@
     },
     "social": {
       "what": "Planeje vídeos e publique no Instagram, TikTok, YouTube, páginas do Facebook, X e LinkedIn.",
-      "when": "Use quando publicar para várias contas ou pessoas.",
+      "when": "Use quando publicar para várias contas ou pessoas. O teste grátis inclui Instagram e Facebook.",
       "points": {
-        "1": "Conecte cada conta uma vez. A página de permissão abre no perfil dessa pessoa.",
-        "2": "Planeje publicações para um dia e horário e veja-as em Fila e Publicações.",
-        "3": "O TikTok permite só publicações privadas até aprovar o SoftGlaze."
+        "1": "Início: o que precisa da sua atenção, o que sai hoje e nos próximos 7 dias, e suas novas visualizações.",
+        "2": "Calendário: todas as publicações agendadas por mês. Arraste uma para outro dia para mudar a data.",
+        "3": "Nova publicação cria uma publicação e Envio em massa agenda várias de uma vez. O TikTok permite só publicações privadas até aprovar o SoftGlaze.",
+        "4": "Biblioteca: os vídeos das suas pastas neste PC. Um vídeo marcado como \"Não tenho certeza\" não pode ser publicado.",
+        "5": "Resultados: visualizações e outros números, por dia e por pessoa.",
+        "6": "Contas (ou Pessoas): conecte cada conta uma vez. A página de permissão abre no perfil dessa pessoa."
       }
     },
     "addons": {
