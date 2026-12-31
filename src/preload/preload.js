@@ -525,7 +525,8 @@ const api = Object.freeze({
   system: Object.freeze({
     getInfo: () => invoke(CHANNELS.SYSTEM_GET_INFO),
     listBrowsers: () => invoke(CHANNELS.SYSTEM_LIST_BROWSERS),
-    humanType: (payload) => invoke(CHANNELS.SYSTEM_HUMAN_TYPE, payload)
+    humanType: (payload) => invoke(CHANNELS.SYSTEM_HUMAN_TYPE, payload),
+    elevation: () => invoke(CHANNELS.APP_ELEVATION)
   }),
   browsers: Object.freeze({
     listAvailable: () => invoke(CHANNELS.BROWSER_LIST_AVAILABLE),
@@ -1208,9 +1209,6 @@ const api = Object.freeze({
       ipcRenderer.on(CLOUD_SYNC_CHANNELS.CHANGED, listener);
       return () => ipcRenderer.removeListener(CLOUD_SYNC_CHANNELS.CHANGED, listener);
     }
-  }),
-  system: Object.freeze({
-    elevation: () => invoke(CHANNELS.APP_ELEVATION)
   }),
   updater: Object.freeze({
     getState: () => invoke(CHANNELS.UPDATER_GET_STATE),
