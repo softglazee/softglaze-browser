@@ -27,7 +27,9 @@ The page is called "Cloud phones" because "Phones" already means the paired comp
   pop-ups or downloads, no microphone, camera or location. Screen addresses stay in memory in main for at most 6 hours.
 - **Texts:** no promise about detection or bans.
 
-To turn it on for everybody: set the switch to true, translate the other 16 languages, and decide on a "Visible features" switch for members.
+The page's texts exist in all 18 languages.
+
+To turn it on for everybody: set the switch to true and decide on a "Visible features" switch for members.
 
 ## GeeLark OpenAPI
 
@@ -62,6 +64,32 @@ Source: cloud.vmoscloud.com/vmoscloud/doc/en.
   phone paid by the minute or hour (no `signExpirationTime`, padCode usually `ACN…`); monthly phones have `signExpirationTime`. Used:
   Start and Stop only for "6" (another value shows "Always on"); without the field, their refusal is read as before. They also
   support using the H5 SDK in our app for customers with their own keys.
+
+### VMOS screen in our window: looked at on 31 Dec 2026, not built
+
+Verdict: possible, but not small and not yet shown to be safe, so the page still opens their website.
+
+What it takes:
+
+1. Main asks `stsTokenByPadCode` (`padCode`) for a token that works for that one phone only (not `stsToken`, which their example
+   uses and which is not limited to a phone). `clearStsToken` exists to revoke it when the window closes.
+2. A local page of ours in the screen window with a small preload that hands it the token and padCode, running
+   `ArmcloudEngine` from `armcloud-rtc` with `enableMicrophone: false`, `enableCamera: false` and a random `userId`.
+3. A session rule that allows only the SDK's hosts, and a content security policy to match.
+
+The package (npm `armcloud-rtc` 1.7.3, looked at, not installed):
+
+- One file of 1.9 MB (about 500 KB zipped), minified, three builds. No README beyond a link, no licence file, one publisher account.
+- `package.json` says ISC, but the file carries Volcengine's RTC engine (`@volcengine/rtc`, BSD-3 on npm) and Tencent's cloud gaming
+  SDK (TCGSDK, no notice found). Their licence texts are not in the package: **ask VMOS in writing** for the licence of the whole file.
+- Hosts found in it: `openapi.armcloud.net`, `*.volcvideo.com`, `*.volcvideos.com`, `*.bytedance.com`, `*.crtrcloud.com`,
+  `cgproxy.cloud-gaming.myqcloud.com`. Several are reporting addresses (`web-log-report`, `metrics-cloud-gaming`), and media goes
+  through STUN/TURN servers named at run time. Which of them are needed can only be seen with a real phone.
+- It contains `getUserMedia` / `getDisplayMedia` calls; the window would keep refusing both.
+
+Before building: the licence answer, one real VMOS phone (to learn the needed hosts), and the owner's yes to third-party code
+that reports to ByteDance and Tencent addresses (or a test showing the reporting hosts can be blocked). Then about: the page and
+preload, the token call, the host list, tests, and a note in the privacy text.
 
 ## DuoPlus
 
