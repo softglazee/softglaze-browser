@@ -690,5 +690,5 @@ export const softglazeApi = {
   }
 };
 
-// Errors of these groups keep their code (see errorCodes.mjs and the end of src/preload/preload.js).
-for (const name of ['account', 'license', 'signin']) softglazeApi[name] = withCodes(softglazeApi[name]);
+// Errors keep their code (see errorCodes.mjs and the end of src/preload/preload.js).
+Object.assign(softglazeApi, withCodes(softglazeApi));

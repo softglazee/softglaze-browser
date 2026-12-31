@@ -35,7 +35,7 @@ async function fakeDuoPlus(t, { time } = {}) {
       return { list: rows.slice((page - 1) * size, page * size), page, pagesize: size, total: rows.length, total_page: Math.ceil(rows.length / size) };
     }
     if (path === 'cloudPhone/status') return { list: state.phones.filter((p) => data.image_ids.includes(p.id)).map((p) => ({ id: p.id, name: p.name, status: p.status })) };
-    if (path === 'cloudPhone/powerOn') return split(data.image_ids, 1);
+    if (path === 'cloudPhone/powerOn') return state.poor ? { success: [], fail: data.image_ids, fail_reason: Object.fromEntries(data.image_ids.map((id) => [id, 'Insufficient balance.'])) } : split(data.image_ids, 1);
     if (path === 'cloudPhone/powerOff') { assert.ok(data.image_ids.length <= 20, '20 at most'); return split(data.image_ids, 2); }
     if (path === 'proxy/list') return { list: state.proxies.map(({ password, ...p }) => p), page: 1, total_page: 1 };
     if (path === 'proxy/add') {
@@ -47,7 +47,11 @@ async function fakeDuoPlus(t, { time } = {}) {
     }
     if (path === 'proxy/update') { Object.assign(state.proxies.find((p) => p.id === data.id), data, { port: String(data.port) }); return { message: 'success' }; }
     if (path === 'cloudPhone/update') { const x = data.images[0]; find(x.image_id).proxy = x.proxy.id; return { success: [x.image_id], fail: [] }; }
-    if (path === 'cloudPhone/proxySwitch') { find(data.image_ids[0]).proxyOn = data.status; return { success: data.image_ids, fail: [] }; }
+    if (path === 'cloudPhone/proxySwitch') {
+      const p = find(data.image_ids[0]);
+      if (p.status !== 1) return { success: [], fail: [p.id], fail_reason: { [p.id]: 'The cloud phone is not turned on yet' } }; // seen 31 Dec 2026
+      p.proxyOn = data.status; return { success: data.image_ids, fail: [] };
+    }
     if (path === 'cloudPhone/share') {
       const out = {};
       for (const { image_ids, config } of data.share) {
@@ -141,6 +145,9 @@ test('list: every status of theirs, all pages, the day it is paid until', async 
   assert.equal(phones.length, 129);
   assert.deepEqual(phones.slice(0, 9).map((p) => p.status), ['setup', 'on', 'off', 'expired', 'overdue', 'starting', 'configuring', 'failed', 'unknown']);
   assert.equal(s.of('cloudPhone/list').length, 2);
+  s.state.phones = [{ id: 'S1', name: 'real', status: 2, os: 'Android 15(Pro)', area: 'Australia(AU)', region: 'hk2', expired_at: '1801296280' }]; // a real answer, 31 Dec 2026
+  const [real] = (await s.call('list')).phones;
+  assert.equal(real.expiresAt, '2027-01-30T08:04:40.000Z'); assert.equal(real.country, 'Australia(AU)');
   assert.equal(s.state.tooFast, 0);
 });
 
@@ -170,6 +177,9 @@ test('start and stop, and why a phone was not started', async (t) => {
   }
   s.state.phones[0].status = 2; s.state.refuse.add('d1');
   await rejects(s.call('start', phone('d1')), 'REFUSED');
+  s.state.refuse.clear(); s.state.poor = true;
+  await rejects(s.call('start', phone('d1')), 'CREDIT');
+  s.state.poor = false;
   await rejects(s.call('start', phone('nope')), 'GONE');
 });
 
@@ -194,7 +204,10 @@ test('proxy: added once, then found again; one the person added is left as it is
   assert.equal(s.state.proxies.length, 1, 'no duplicate');
   assert.deepEqual(s.of('proxy/add')[0].data, { proxy_list: [{ protocol: 'socks5', host: 'proxy.example', port: 1080, user: 'u', password: 'proxy-secret', name: 'SoftGlaze socks5 proxy.example:1080' }] });
   assert.equal(s.of('proxy/update').length, 2, 'ours is kept up to date');
-  assert.equal(s.state.phones[0].proxy, 'px1'); assert.equal(s.state.phones[0].proxyOn, 1);
+  assert.equal(s.state.phones[0].proxy, 'px1', 'a phone that is off takes the proxy'); assert.equal(s.state.phones[1].proxyOn, 1);
+  assert.equal(s.of('cloudPhone/proxySwitch').length, 1, 'only the phone that is on is switched');
+  await rejects(s.call('setProxy', { ...phone('d1'), proxyId: null }), 'NOT_RUNNING');
+  s.state.phones[0].status = 1;
   await s.call('setProxy', { ...phone('d1'), proxyId: null });
   assert.equal(s.state.phones[0].proxyOn, 0);
   s.state.proxies = [{ id: 'mine', name: 'my proxy', host: 'PROXY.example', port: '1080', user: 'u' }];

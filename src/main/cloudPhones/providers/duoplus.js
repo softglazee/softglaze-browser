@@ -43,7 +43,7 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
   async function call(name, body) {
     const path = API + name;
     const { status, json } = await inTurn(`${owner}:${name}`, () => post(path, { headers: { 'DuoPlus-API-Key': secrets.apiKey, Lang: 'en' }, body: JSON.stringify(body) }), { ...clock, gap: GAP_MS });
-    if (status === 401 || status === 403 || json.code === 401) throw new PhoneError('KEY', 'DuoPlus refused the API key.', { status });
+    if (status === 401 || status === 403 || [401, 160000, 160005].includes(json.code)) throw new PhoneError('KEY', 'DuoPlus refused the API key.', { status });
     if (json.code !== 200) throw new PhoneError('PROVIDER', `DuoPlus answered ${Number(json.code)}.`, { providerCode: json.code, status });
     return json.data || {};
   }
@@ -60,7 +60,7 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
   const phone = (p) => ({
     id: String(p.id), name: String(p.name || p.id), status: STATUS[p.status] || 'unknown', system: String(p.os || ''), model: '',
     // The list does not say whether a phone starts as "temporary" (paid while on) or "subscription".
-    country: String(p.region || p.area || ''), billing: 'unknown', expiresAt: isoOf(p.expired_at)
+    country: String(p.area || p.region || ''), billing: 'unknown', expiresAt: isoOf(p.expired_at)
   });
   async function statusOf(id) {
     const d = await call('cloudPhone/status', { image_ids: [id] });
@@ -69,8 +69,9 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
     return STATUS[p.status] || 'unknown';
   }
   const needsSetup = (s) => s === 'setup' || s === 'failed';
-  // Why DuoPlus listed a phone under "fail" (it gives no reason for power on and off).
-  async function explain(id, wanted) {
+  // Why DuoPlus listed a phone under "fail". Its own words come first (undocumented `fail_reason`), then the phone's status.
+  async function explain(id, wanted, reason) {
+    if (/balance/i.test(reason)) throw new PhoneError('CREDIT', 'Not enough balance or startup time at DuoPlus.');
     const s = await statusOf(id);
     if (wanted.includes(s)) return;
     if (needsSetup(s)) throw new PhoneError('SETUP', 'The phone needs its first set-up at DuoPlus.');
@@ -80,11 +81,13 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
   async function power(name, list) {
     const d = await call(name, { image_ids: list });
     const ok = new Set(ids(d.success));
-    return { done: list.filter((id) => ok.has(id)), failed: list.filter((id) => !ok.has(id)) };
+    return { done: list.filter((id) => ok.has(id)), failed: list.filter((id) => !ok.has(id)), reasons: d.fail_reason || {} };
   }
   async function proxySwitch(id, status) {
     const d = await call('cloudPhone/proxySwitch', { image_ids: [id], status });
-    if (ids(d.fail).includes(id)) throw new PhoneError('PROXY', 'DuoPlus could not switch the proxy.');
+    if (!ids(d.fail).includes(id)) return;
+    if (/not turned on/i.test(String((d.fail_reason || {})[id] || ''))) throw new PhoneError('NOT_RUNNING', 'DuoPlus switches a proxy only while the phone is on.');
+    throw new PhoneError('PROXY', 'DuoPlus could not switch the proxy.');
   }
   // DuoPlus keeps its own list of proxies; a phone takes one of those by its id. An entry we added is brought up to date, one
   // the person added for the same address and user is used as it is, and only a missing one is added.
@@ -108,11 +111,13 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
     async list() { return (await pages('cloudPhone/list', {})).map(phone); },
     async find(id) { return (await pages('cloudPhone/list', { image_id: [id] })).map(phone).find((p) => p.id === id) || null; },
     async start(id) {
-      if ((await power('cloudPhone/powerOn', [id])).failed.length) await explain(id, ['on', 'starting']);
+      const r = await power('cloudPhone/powerOn', [id]);
+      if (r.failed.length) await explain(id, ['on', 'starting'], String(r.reasons[id] || ''));
       return { screenUrl: null };
     },
     async stop(id) {
-      if ((await power('cloudPhone/powerOff', [id])).failed.length) await explain(id, ['off']);
+      const r = await power('cloudPhone/powerOff', [id]);
+      if (r.failed.length) await explain(id, ['off'], '');
     },
     async stopMany(list) {
       const out = { done: [], failed: [] };
@@ -130,11 +135,13 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
       if (proxy && !protocol) throw new PhoneError('PROXY_TYPE', 'This kind of proxy is not supported by DuoPlus.');
       // One proxy change at a time: two at once could both add the same proxy.
       await inTurn(`${owner}:set-proxy`, async () => {
-        if (needsSetup(await statusOf(id))) throw new PhoneError('SETUP', 'The phone needs its first set-up at DuoPlus.');
+        const status = await statusOf(id);
+        if (needsSetup(status)) throw new PhoneError('SETUP', 'The phone needs its first set-up at DuoPlus.');
         if (!proxy) { await proxySwitch(id, 0); return; }
         const d = await call('cloudPhone/update', { images: [{ image_id: id, proxy: { id: await proxyId(proxy, protocol) } }] });
         if (ids(d.fail).includes(id)) throw new PhoneError('PROXY', 'DuoPlus could not give the phone this proxy.');
-        await proxySwitch(id, 1); // it may have been switched off before
+        // It may have been switched off before. A phone that is off refuses the switch and keeps the proxy just given to it.
+        if (status === 'on') await proxySwitch(id, 1);
       }, { ...clock, gap: 0 });
     },
     // Whether sharing is on for this phone (asked before we share, so that a share the person made is never replaced).
@@ -162,8 +169,9 @@ function create({ secrets, fetch, now = () => Date.now(), sleep = (ms) => new Pr
   };
 }
 
-// "2024-06-10 19:14:56": the docs name no time zone, and the page shows the day only.
+// "1801296280" (seconds, what the API really sends) or "2024-06-10 19:14:56" (what the docs show, no time zone named).
 function isoOf(value) {
+  if (/^\d{9,11}$/.test(String(value || ''))) return new Date(Number(value) * 1000).toISOString();
   const t = Date.parse(String(value || '').replace(' ', 'T'));
   return Number.isFinite(t) && t > 0 ? new Date(t).toISOString() : null;
 }

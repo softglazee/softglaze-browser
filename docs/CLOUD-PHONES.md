@@ -95,8 +95,12 @@ preload, the token call, the host list, tests, and a note in the privacy text.
 
 Source: help.duoplus.net/docs (Introduction, cloud-phone-list, cloud-phone-status, batch-power-on, batch-power-off, proxy-list,
 Batch-Add-Proxies, Modify-Proxy, Batch-Modify-Parameters, Enable-or-Disable-Cloud-Phone-Proxy, share, Change-sharing-password,
-proxy-init, what-is-temporary-startup-and-subscription-startup), read 31 Dec 2026. No real key yet: **nothing here has run against
-DuoPlus.**
+proxy-init, what-is-temporary-startup-and-subscription-startup), read 31 Dec 2026. First real key 31 Dec 2026: the list, the
+status, adding a proxy and giving it to a phone work. Not run yet: a started phone, the screen, stop.
+
+Seen with the real API and not in their docs: a wrong key is HTTP 200 with `code` 160000 (160005 = no key); `fail_reason` says why
+("Insufficient balance.", "The cloud phone is not turned on yet"); `proxySwitch` only works while the phone is on; `expired_at` is
+Unix seconds; `area` is the country, `region` their data centre. A free phone has 0 startup minutes: Start needs balance.
 
 - `https://openapi.duoplus.net`, POST + JSON, `DuoPlus-API-Key` and `Lang: en`, `code` 200 = fine, 401 = key not accepted. Console:
   Automation > API. **One request a second for each interface**: calls to one interface queue, 1.1 s after the end of the one before.
