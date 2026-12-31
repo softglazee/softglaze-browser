@@ -340,6 +340,28 @@ test('a removed member\'s groups and templates are handed over or become Owner/A
   assert.match(body, /if \(dataAction !== 'reassign'\) \{[\s\S]*?db\.group\.updateMany\(\{ where: \{ ownerMemberId: id \}, data: \{ ownerMemberId: null \} \}\)[\s\S]*?db\.template\.updateMany\(\{ where: \{ ownerMemberId: id \}, data: \{ ownerMemberId: null \} \}\)/);
 });
 
+test('a removed member\'s profiles stay visible to the person who removed them, in the list and in the Trash', async () => {
+  for (const [who, dataAction] of [[1, 'delete'], [2, 'delete'], [1, ''], [null, 'delete']]) {
+    const db = seed();
+    await db.profile.update({ where: { id: 105 }, data: { deletedAt: new Date(0) } }); // in the Trash before
+    const ws = workspace(db);
+    const fns = loadMain([...VALIDATORS, 'deleteMember'], {
+      ...ws.deps,
+      requirePermission: async () => {}, rankOf: permissions.rankOf, logAudit: async () => {}, writeSetting: async () => {},
+      detachProfilesFromProxies: async () => {}, pruneEmptyAutoGroups: async () => {}, currentMemberId: null
+    });
+    if (who) ws.as(who);
+    await fns.deleteMember({ id: 3, dataAction });
+    const rows = await db.profile.findMany({ where: { id: { in: [100, 105] } } });
+    const heir = who || 1; // removed by the Super Admin: the Owner gets them
+    for (const r of rows) assert.deepEqual([r.id, r.ownerMemberId, r.assignedMemberId], [r.id, heir, null], `${who} ${dataAction}`);
+    assert.equal(Boolean(rows.find((r) => r.id === 100).deletedAt), dataAction === 'delete');
+    ws.as(heir);
+    assert.deepEqual(ids(await db.profile.findMany({ where: await ws.deps.scopedProfileWhere({ id: { in: [100, 105] } }) })), [100, 105]);
+    assert.equal((await db.profile.findUnique({ where: { id: 101 } })).ownerMemberId, 4, 'other members keep theirs');
+  }
+});
+
 // ---- 3. Proxy policy and the check schedule ----
 
 function loadPolicy(db = seed()) {
