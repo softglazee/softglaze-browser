@@ -3,7 +3,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const { app, BrowserWindow, shell, session, protocol, ipcMain, globalShortcut, screen, net, Tray, Menu, nativeImage } = require('electron');
 const { attachContextMenu } = require('./contextMenu');
-const { killTrackedOrphans } = require('./orphanCleanup');
+const { killTrackedOrphans, selectOwnProfilePids } = require('./orphanCleanup');
+const windowGuard = require('./windowGuard');
 
 // Dev/test only: an unpackaged build may use a separate data folder (Electron on Windows ignores
 // APPDATA). Must run before anything reads userData. The app:// scheme below must be registered
@@ -52,7 +53,7 @@ process.on('unhandledRejection', (reason) => {
       const logPath = path.join(app.getPath('userData'), 'crash-reports.log');
       const time = new Date().toISOString();
       const msg = reason instanceof Error ? reason.stack : String(reason);
-      fs.appendFileSync(logPath, `[${time}] [Unhandled Rejection] ${msg}\n`);
+      fs.appendFileSync(logPath, `[${time}] [Unhandled Rejection] ${windowGuard.redactSecrets(msg)}\n`);
     }
   } catch (e) { /* ignore log failure */ }
 });
@@ -73,8 +74,8 @@ process.on('uncaughtException', (err) => {
 });
 
 // When the app is killed, launched Chrome windows survive but drop out of the PID file, so startup
-// also scans command lines for any Chrome whose --user-data-dir is under our profile root. Only
-// SoftGlaze profiles match, and it runs before this instance launches any profile.
+// also scans command lines for any Chrome whose --user-data-dir is under OUR profile root. Only
+// this installation's profiles match (the Store and website versions can run side by side), and it runs before this instance launches any profile.
 async function killOrphanedBrowsers() {
   // Each tracked PID is verified first (a browser executable whose command line points at that
   // profile's folder; see orphanCleanup.js), because Windows reuses PIDs after a crash.
@@ -91,14 +92,14 @@ function killOrphanedBrowsersByCommandLine() {
   
   return new Promise((resolve) => {
     const { execFile } = require('node:child_process');
-    const ps = "Get-CimInstance Win32_Process -Filter \"name='chrome.exe'\" | "
+    const ps = "[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-CimInstance Win32_Process -Filter \"name='chrome.exe'\" | "
       + "Where-Object { $_.CommandLine -match 'softglaze_profiles' } | "
-      + "Select-Object -ExpandProperty ProcessId";
+      + "ForEach-Object { \"$($_.ProcessId)`t$($_.CommandLine)\" }";
     
     execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { encoding: 'utf8', timeout: 12000, windowsHide: true }, (err, stdout) => {
       if (err || !stdout) return resolve();
       
-      const pids = [...new Set(stdout.split(/\r?\n/).map((s) => parseInt(s.trim(), 10)).filter((n) => Number.isInteger(n) && n > 0))];
+      const pids = selectOwnProfilePids(stdout, path.join(app.getPath('userData'), 'softglaze_profiles'));
       if (!pids.length) return resolve();
       
       console.log(`[Startup] Found ${pids.length} stale Softglaze profile process(es) by command line. Cleaning up...`);
@@ -235,9 +236,7 @@ function createMainWindow() {
       event.preventDefault(); // malformed target - never navigate the shell to it
       return;
     }
-    let current = null;
-    try { current = new URL(mainWindow.webContents.getURL()); } catch { current = null; }
-    if (current && current.origin === target.origin) return; // allow in-app nav
+    if (windowGuard.isAppUrl(targetUrl, { isDev, devUrl: process.env.VITE_DEV_SERVER_URL })) return; // allow in-app nav
 
     event.preventDefault();
     if (['http:', 'https:', 'mailto:'].includes(target.protocol)) {
@@ -491,6 +490,11 @@ try {
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow();
   });
+});
+
+// No page of the app embeds another site: refuse <webview> in every window, whatever its settings say.
+app.on('web-contents-created', (_event, contents) => {
+  contents.on('will-attach-webview', (event) => event.preventDefault());
 });
 
 app.on('will-quit', () => { try { globalShortcut.unregisterAll(); } catch (e) { /* closing anyway */ } });

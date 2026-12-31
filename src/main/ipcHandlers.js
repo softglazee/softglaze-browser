@@ -129,6 +129,7 @@ const serverErrors = require('./serverErrors');
 const ownerCert = require('./ownerCert');
 const authGate = require('./authGate');
 const featureGate = require('./featureGate');
+const windowGuard = require('./windowGuard');
 const { SECRET_MASK, redactPlatformAccounts, redactProfileRow, restoreMaskedSecrets, restoreMaskedProxyRaw, storedProxyCredentials, maskProxyInfoString, redactUseOnlyProxy, redactForeignProxy } = require('./profileRedaction');
 const {
   parseLoginList, csvFilter, asnList, FILTER_PATTERNS, proxySellerRotation, unwrapProxySeller, maskProxySellerKey, proxySellerListItems, proxySellerListGeo, proxySellerGeoView,
@@ -619,8 +620,19 @@ async function ipcAuthState() {
   return state;
 }
 
+// The dev server's address counts as the app only in an unpackaged development run.
+function senderRules() {
+  const { app } = require('electron');
+  return { isDev: !app.isPackaged && process.env.NODE_ENV === 'development', devUrl: process.env.VITE_DEV_SERVER_URL };
+}
+
 function registerHandler(channel, handler) {
   ipcMain.handle(channel, async (event, payload) => {
+    // Only the app's own page may call the main process (never a frame inside it or another page).
+    if (!windowGuard.isTrustedSender(event, senderRules())) {
+      console.error(`[IPC:${channel}] refused: the call did not come from the app window`);
+      return { ok: false, error: { message: 'This request did not come from the app window.', code: 'FORBIDDEN' } };
+    }
     try {
       // Sign-out and vault lock are enforced in main for every channel outside authGate's pre-auth allowlist.
       if (!authGate.isPreAuthChannel(channel)) {
