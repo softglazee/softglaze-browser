@@ -700,12 +700,19 @@ async function closeAllFirefoxSessions() {
 // registered system-wide.
 
 const FF_HISTORY = 'https://product-details.mozilla.org/1.0/firefox_history_major_releases.json';
+const FF_STABILITY = 'https://product-details.mozilla.org/1.0/firefox_history_stability_releases.json';
+// Newest major known when this build was made: the offline list starts here, and a version this far behind
+// the newest one is marked as old.
+const FF_KNOWN_LATEST_MAJOR = 162;
+const FF_OLD_AFTER_MAJORS = 10;
 const FF_STATE_FILE = path.join(FIREFOX_ROOT, '.download-state.json');
 const ffDownloads = new Map(); // major -> { version, major, percent, state, error, receivedBytes, totalBytes, url, dest }
 const ffAborters = new Map(); // major -> abort fn while downloading
 const ffPaused = new Set(); // majors the user explicitly paused
 let ffCatalog = null;
 let ffCatalogAt = 0;
+let ffPoints = null; // major -> newest release of it ("162.0.2")
+let ffPointsAt = 0;
 let ffLastPersist = 0;
 
 // Not keyed by PID, so a partial download survives a restart and can resume.
@@ -791,6 +798,51 @@ function ffMajor(v) { return parseInt(String(v), 10); }
 // profile's stored version (a major, like Chrome) resolves directly to a binary.
 function ffFullVersion(v) { const s = String(v); return /^\d+\.\d/.test(s) ? s : `${ffMajor(v)}.0`; }
 
+function ffCompareVersions(a, b) {
+  const pa = String(a).split('.').map(Number);
+  const pb = String(b).split('.').map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d) return d;
+  }
+  return 0;
+}
+
+// The newest release of each major, from Mozilla's major and point release lists. Pure.
+function newestPointReleases(...histories) {
+  const out = new Map();
+  for (const history of histories) {
+    for (const v of Object.keys(history || {})) {
+      // Release-channel numbers only (X.0, X.0.Y): X.Y.Z with Y above 0 is an ESR build, published under
+      // another folder name.
+      if (!/^\d+\.0(\.\d+)?$/.test(v)) continue;
+      const major = ffMajor(v);
+      if (!out.has(major) || ffCompareVersions(v, out.get(major)) > 0) out.set(major, v);
+    }
+  }
+  return out;
+}
+
+async function ffPointReleases() {
+  if (ffPoints && Date.now() - ffPointsAt < 10 * 60 * 1000) return ffPoints;
+  const [major, stability] = await Promise.all([ffFetchJson(FF_HISTORY), ffFetchJson(FF_STABILITY)]);
+  ffPoints = newestPointReleases(major, stability);
+  ffPointsAt = Date.now();
+  return ffPoints;
+}
+
+// The version an installed build says it is (application.ini), or null.
+function installedFirefoxVersion(major) {
+  const dir = path.dirname(firefoxBinaryInDir(firefoxInstallDir(major)));
+  for (const ini of [path.join(dir, 'application.ini'), path.join(dir, '..', 'Resources', 'application.ini')]) {
+    try {
+      const m = /^Version=(\d+\.\d+(?:\.\d+)?)/m.exec(fs.readFileSync(ini, 'utf8'));
+      if (m) return m[1];
+    } catch (e) { /* not there */ }
+  }
+  return null;
+}
+
 function ffInstallerUrl(version) {
   // Per-OS artifact: win64 .exe, mac .dmg, linux-x86_64 .tar.xz.
   return platform.firefoxInstallerUrl(ffFullVersion(version));
@@ -836,20 +888,26 @@ async function listFirefoxDownloadable() {
     majors = Object.keys(ffCatalog).filter((v) => /^\d+\.0$/.test(v)).map((v) => ffMajor(v));
   } catch (e) {
     // Offline / blocked - fall back to a constructed recent-major list.
-    majors = Array.from({ length: 25 }, (_, i) => 140 - i);
+    majors = Array.from({ length: 25 }, (_, i) => FF_KNOWN_LATEST_MAJOR - i);
   }
   majors = Array.from(new Set(majors)).sort((a, b) => b - a).slice(0, 30);
 
   const statusByMajor = new Map(getFirefoxDownloadStatus().map((s) => [s.major, s]));
   const sys = findFirefoxBinary();
+  const points = await ffPointReleases().catch(() => new Map());
+  const newest = Math.max(FF_KNOWN_LATEST_MAJOR, majors[0] || 0);
   return {
     system: sys ? { path: sys } : null,
-    items: majors.map((major) => ({
-      version: `${major}.0`,
-      major,
-      installed: isFirefoxVersionInstalled(major),
-      download: statusByMajor.get(major) || null
-    }))
+    items: majors.map((major) => {
+      const installed = isFirefoxVersionInstalled(major);
+      return {
+        version: (installed && installedFirefoxVersion(major)) || points.get(major) || `${major}.0`,
+        major,
+        installed,
+        old: newest - major > FF_OLD_AFTER_MAJORS,
+        download: statusByMajor.get(major) || null
+      };
+    })
   };
 }
 
@@ -953,7 +1011,14 @@ function startFirefoxDownload(version) {
       if (isFirefoxVersionInstalled(major)) { entry.state = 'done'; entry.percent = 100; ffPersistState(true); return; }
       await fsp.mkdir(FIREFOX_ROOT, { recursive: true });
       const part = ffPartialPath(major);
-      entry.url = ffInstallerUrl(major);
+      // A resumed download stays on the release it started with. A new one takes the newest point release of
+      // the major (the ".0" build when Mozilla's lists cannot be read) and starts from zero.
+      if (!entry.url) {
+        const points = await ffPointReleases().catch(() => new Map());
+        entry.version = points.get(major) || `${major}.0`;
+        entry.url = ffInstallerUrl(entry.version);
+        await fsp.unlink(part).catch(() => {});
+      }
       entry.dest = part;
 
       entry.state = 'downloading';
@@ -975,10 +1040,12 @@ function startFirefoxDownload(version) {
       entry.state = 'verifying';
       entry.percent = 86;
       ffPersistState(true);
-      const expectedSha = await ffExpectedInstallerSha(major);
+      const expectedSha = await ffExpectedInstallerSha(entry.version);
       if (expectedSha) {
         const actualSha = (await ffSha256File(part)).toLowerCase();
         if (actualSha !== expectedSha) {
+          await fsp.unlink(part).catch(() => {});
+          entry.url = '';
           throw Object.assign(new Error('Firefox installer failed SHA-256 verification - refusing to run it.'), { fatal: true });
         }
       }
@@ -1043,6 +1110,7 @@ function getFirefoxDownloadStatus() {
 module.exports = {
   findFirefoxBinary,
   listFirefoxDownloadable,
+  newestPointReleases,
   startFirefoxDownload,
   pauseFirefoxDownload,
   resumeFirefoxDownload,

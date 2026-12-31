@@ -440,7 +440,7 @@
     "searchEngineHint": "Usado pela barra de endereços. Palavras digitadas são pesquisadas com este mecanismo e domínios digitados abrem como sites.",
     "engineVersion": "Versão do motor",
     "engineVersionAuto": "Auto (recomendado)",
-    "engineVersionHint": "Auto usa o motor mais recente; perfis com ruído de canvas ativado usam a 148, porque o ruído de canvas da 150 congela as páginas.",
+    "engineVersionHint": "Auto dá aos perfis novos o motor mais recente (148 com ruído de canvas). Um perfil já usado em um motor anterior só passa para o 158 se você escolher. Voltar ao 148 pode fazer perder alguns dados de sites.",
     "startupAuto": "Igual às Configurações (Ao iniciar)",
     "startupDetection": "Mostrar a página inicial (verificação de proxy e impressão digital)"
   },

@@ -434,7 +434,7 @@
     "searchEngineHint": "網址列使用此引擎。輸入的字詞會以它搜尋，輸入的網域會作為網站開啟。",
     "engineVersion": "引擎版本",
     "engineVersionAuto": "自動(建議)",
-    "engineVersionHint": "自動使用最新的引擎;開啟畫布雜訊的設定檔使用 148,因為 150 的畫布雜訊會讓頁面卡死。",
+    "engineVersionHint": "自動會為新設定檔指派最新引擎(開啟畫布雜訊時為 148)。用過舊引擎的設定檔只有在你選擇後才會改用 158。退回 148 可能遺失部分網站資料。",
     "startupAuto": "與設定相同（啟動時）",
     "startupDetection": "顯示起始頁（代理和指紋檢查）"
   },

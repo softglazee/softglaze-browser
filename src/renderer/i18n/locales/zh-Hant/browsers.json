@@ -24,9 +24,10 @@
     "installing": "正在安裝",
     "verifying": "正在驗證",
     "downloading": "正在下載",
-    "download": "下載（約 180 MB）",
+    "download": "下載（約 {{size}} MB）",
     "defaultBadge": "預設",
-    "versionsNote": "引擎版本並行安裝。設為自動的設定檔使用最新版本;開啟畫布雜訊的設定檔使用 148,因為 150 的畫布雜訊會讓頁面卡死。"
+    "versionsNote": "引擎版本並行安裝。設為自動時,新設定檔使用最新版本;用過舊引擎的設定檔只有在你選擇後才會改用 158。開啟畫布雜訊的新設定檔使用 148。",
+    "newerEngine": "有更新的引擎({{version}})。已在使用的設定檔不會自行切換到它。"
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "沒有可用的版本（是否處於離線狀態？）。"
   },
   "row": {
+    "old": "舊版",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "就緒",
     "paused": "已暫停",

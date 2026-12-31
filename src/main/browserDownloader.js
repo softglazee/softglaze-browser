@@ -402,7 +402,12 @@ const FP_CHROMIUM_REPO = 'adryfish/fingerprint-chromium';
 // per OS by release asset name, size and SHA-256 as GitHub reports them. A tag can have its assets
 // replaced after publication, so a download that does not match is deleted, never run. Add a version
 // deliberately after re-validating it rather than tracking "latest".
-// Why two versions (measured 9 Dec 2026):
+// Why three versions:
+//   158.0.8127.107 - measured 31 Dec 2026: TLS (JA4) and HTTP/2 identical to real Chrome 159 direct and through
+//     HTTP and SOCKS5 proxies, and canvas spoofing no longer hangs pages. It adds no WebGL image noise of its own
+//     with canvas spoofing on, so the page script adds it (browserEngine.nativeWebglNoiseNeeded). Auto gives it to
+//     new profiles only (browserEngine.chooseAntidetectEngine). No macOS build.
+// And from 9 Dec 2026:
 //   150.0.7871.186 - its TLS is accepted by DataImpulse residential exits where 148's connections are
 //     reset (pages fail ~5% on 148 even with relay retries), BUT its canvas spoofing hangs page main
 //     threads ~15 s after load (BrowserScan, Pixelscan, CreepJS, Facebook, YouTube) for every seed.
@@ -412,6 +417,13 @@ const FP_CHROMIUM_REPO = 'adryfish/fingerprint-chromium';
 // is also what BrowserScan and Pixelscan want (the engine's canvas noise is what they flag), and never
 // runs 150 with canvas noise on (it adds --disable-spoofing=canvas and warns instead).
 const FP_CHROMIUM_CATALOG = Object.freeze([
+  Object.freeze({
+    version: '158.0.8127.107',
+    assets: Object.freeze({
+      'win64': { name: 'ungoogled-chromium_158.0.8127.107-1.1_windows_x64.zip', size: 219185550, sha256: 'c075b5a28cb07cf1729bd3d85768c8839b839b4202d70e50a030ac41b367056f' },
+      'linux64': { name: 'ungoogled-chromium-158.0.8127.107-1-x86_64_linux.tar.xz', size: 167293320, sha256: 'c2a1f0aae7e04b66a9e3603275399a15c56fc701658fd9a563e0e075c8050963' }
+    })
+  }),
   Object.freeze({
     version: '150.0.7871.186',
     assets: Object.freeze({

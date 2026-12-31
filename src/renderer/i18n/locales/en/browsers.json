@@ -24,9 +24,10 @@
     "installing": "Installing",
     "verifying": "Verifying",
     "downloading": "Downloading",
-    "download": "Download (~180 MB)",
+    "download": "Download (~{{size}} MB)",
     "defaultBadge": "Default",
-    "versionsNote": "Engine versions are installed side by side. Profiles on Auto use the newest one; profiles with canvas noise on use 148, because 150's canvas noise freezes pages."
+    "versionsNote": "Engine versions are installed side by side. On Auto, new profiles use the newest one, and a profile already used on an older engine never moves to 158 unless you choose it. With canvas noise on, new profiles use 148.",
+    "newerEngine": "A newer engine ({{version}}) is available. Profiles you already use do not move to it by themselves."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "No versions available (are you offline?)."
   },
   "row": {
+    "old": "Old",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Ready",
     "paused": "Paused",

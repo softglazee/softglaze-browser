@@ -434,7 +434,7 @@
     "searchEngineHint": "Thanh địa chỉ dùng công cụ này. Từ gõ vào sẽ được tìm bằng công cụ này, tên miền gõ vào sẽ mở như trang web.",
     "engineVersion": "Phiên bản engine",
     "engineVersionAuto": "Tự động (khuyến nghị)",
-    "engineVersionHint": "Tự động dùng engine mới nhất; hồ sơ bật nhiễu canvas dùng 148, vì nhiễu canvas của 150 làm trang bị treo.",
+    "engineVersionHint": "Tự động cấp engine mới nhất cho hồ sơ mới (148 nếu bật nhiễu canvas). Hồ sơ đã dùng với engine cũ chỉ chuyển sang 158 khi bạn chọn. Quay lại 148 có thể làm mất một số dữ liệu trang web.",
     "startupAuto": "Giống Cài đặt (Khi khởi động)",
     "startupDetection": "Hiện trang bắt đầu (kiểm tra proxy và vân tay)"
   },

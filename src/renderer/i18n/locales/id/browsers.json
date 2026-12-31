@@ -24,9 +24,10 @@
     "installing": "Memasang",
     "verifying": "Memverifikasi",
     "downloading": "Mengunduh",
-    "download": "Unduh (~180 MB)",
+    "download": "Unduh (~{{size}} MB)",
     "defaultBadge": "Bawaan",
-    "versionsNote": "Versi mesin dipasang berdampingan. Profil dengan Otomatis memakai yang terbaru; profil dengan noise canvas aktif memakai 148, karena noise canvas pada 150 membuat halaman macet."
+    "versionsNote": "Versi mesin dipasang berdampingan. Pada Otomatis, profil baru memakai yang terbaru, dan profil yang sudah dipakai dengan mesin lama hanya pindah ke 158 bila Anda memilihnya. Dengan noise canvas aktif, profil baru memakai 148.",
+    "newerEngine": "Tersedia mesin yang lebih baru ({{version}}). Profil yang sudah Anda pakai tidak pindah ke sana dengan sendirinya."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "Tidak ada versi tersedia (apakah Anda offline?)."
   },
   "row": {
+    "old": "Lama",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Siap",
     "paused": "Dijeda",

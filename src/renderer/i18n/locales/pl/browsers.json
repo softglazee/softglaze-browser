@@ -24,9 +24,10 @@
     "installing": "Instalowanie",
     "verifying": "Weryfikowanie",
     "downloading": "Pobieranie",
-    "download": "Pobierz (~180 MB)",
+    "download": "Pobierz (~{{size}} MB)",
     "defaultBadge": "Domyślna",
-    "versionsNote": "Wersje silnika instalują się obok siebie. Profile w trybie Auto używają najnowszej; profile z włączonym szumem canvas używają 148, ponieważ szum canvas w 150 zawiesza strony."
+    "versionsNote": "Wersje silnika instalują się obok siebie. W trybie Auto nowe profile używają najnowszej, a profil używany już na starszym silniku przechodzi na 158 tylko wtedy, gdy go wybierzesz. Z włączonym szumem canvas nowe profile używają 148.",
+    "newerEngine": "Dostępny jest nowszy silnik ({{version}}). Używane już profile nie przechodzą na niego same."
   },
   "firefox": {
     "heading": "Firefox",
@@ -44,6 +45,7 @@
     "empty": "Brak dostępnych wersji (czy jesteś offline?)."
   },
   "row": {
+    "old": "Stara",
     "versionLabel": "{{brand}} {{major}}",
     "ready": "Gotowa",
     "paused": "Wstrzymano",
