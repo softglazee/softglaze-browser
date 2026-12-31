@@ -3,7 +3,10 @@
 //   paid:  { lease, exp, tier, currentPeriodEnd, type: 'paid', plan, limits, addons }
 //          addons: [{ key: 'social', maxAccounts: number | null, exp: unix seconds }] (active add-ons only, [] when none;
 //          the same array is signed into the lease as payload.addons, which is omitted when empty)
-//   trial: { lease, exp, tier, type: 'trial', trialEndsAt, currentPeriodEnd, plan: 'trial', limits }
+//   trial: { lease, exp, tier, type: 'trial', trialEndsAt, currentPeriodEnd, plan: 'trial', limits, addons? }
+// socialTrial: true in the request (app 1.1.0+, never with app: 'social'): while the install's trial runs, addons (signed
+// and repeated) also holds Social Publisher for the trial's platforms, ending with the trial; a platform covered only by
+// the trial is marked trial: true. A bought or given add-on always wins. Without the flag nothing changes.
 //   Free:  { lease: null, status, trialEndsAt?, free: true, plan: 'free', tier: 'free', limits, usageFlags? }
 //   lock:  { lease: null, status, trialEndsAt?, free: false, lockReason: 'revoked' | 'refunded' }
 // Social Publisher bought on the account (addons/service.js), additive:
@@ -31,7 +34,7 @@ const { trialLeaseFor } = require('../trials/ledger');
 const { touchInstall } = require('../customers/sync');
 const { pickLeaseLicence, accountLicencesFor } = require('../licensing');
 const { freeLimits } = require('../plans/service');
-const { addonState, SOCIAL_APP } = require('../addons/service');
+const { addonState, runningTrialEnd, withTrial, SOCIAL_APP } = require('../addons/service');
 const { limitsForLicence, seatsUnlimited, lockReasonFor, parseUsage, checkFreeUsage } = require('../plans/entitlement');
 
 const router = express.Router();
@@ -44,6 +47,8 @@ async function addonOnly(tenant, install, now) {
 
 router.post('/', asyncHandler(async (req, res) => {
   const { tenantId, installId, installSecret, machineHash, appVersion, channel, usage, app } = req.body || {};
+  // The browser says it can show and end the Social Publisher trial (1.1.0+). The desktop app has no trial add-on.
+  const socialTrial = req.body && req.body.socialTrial === true && app !== SOCIAL_APP;
   if (!tenantId) return res.status(400).json({ error: 'tenantId is required.' });
   if (!installId || !installSecret) return res.status(400).json({ error: 'installId and installSecret are required.' });
 
@@ -69,7 +74,7 @@ router.post('/', asyncHandler(async (req, res) => {
   const active = lic && lic.status === 'active' && lic.currentPeriodEnd && new Date(lic.currentPeriodEnd).getTime() > now;
   if (!active) {
     // No paid licence: a running server-side trial keeps the app licensed with a trial lease.
-    const trial = await trialLeaseFor(prisma, tenant, install, now);
+    const trial = await trialLeaseFor(prisma, tenant, install, now, { socialTrial });
     const lockReason = lockReasonFor(lic);
     const extra = app === SOCIAL_APP && lockReason !== 'revoked' ? await addonOnly(tenant, install, now) : {};
     if (trial.active) return res.json({ ...trial.active, ...extra });
@@ -81,8 +86,11 @@ router.post('/', asyncHandler(async (req, res) => {
     return res.json({ ...base, free: true, plan: 'free', tier: 'free', limits, ...(usageFlags.length ? { usageFlags } : {}) });
   }
 
-  // Add-ons (Social Publisher) ride on a paid lease only: signed into it and repeated beside it for the app to show.
-  const { addons, blocked } = await addonState(prisma, tenant.id, install.id, now);
+  // Add-ons (Social Publisher) ride on the lease: signed into it and repeated beside it for the app to show. A plan
+  // bought during the trial does not take the trial's Social Publisher away before the trial's own end.
+  const state = await addonState(prisma, tenant.id, install.id, now);
+  const { blocked } = state;
+  const addons = socialTrial ? withTrial(state.addons, await runningTrialEnd(prisma, tenant.id, install.id, now), now) : state.addons;
   const lease = issueLease(tenant, lic, now, { mid: install.machineHash, unlimitedSeats: await seatsUnlimited(prisma, tenant.id, lic, now), addons });
   res.json({
     lease: lease.token, exp: lease.exp, tier: lease.tier, currentPeriodEnd: lic.currentPeriodEnd, type: 'paid',

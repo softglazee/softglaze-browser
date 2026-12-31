@@ -22,6 +22,10 @@ const SOCIAL_APP = 'social';
 const SOCIAL_APP_PLATFORMS = Object.freeze(['instagram', 'facebook']);
 const sellsInSocialApp = (a) => (cleanPlatforms(a && a.platforms) || PLATFORMS).every((p) => SOCIAL_APP_PLATFORMS.includes(p));
 
+// The free trial of the browser includes Social Publisher on these platforms: the ones open to customers today. TikTok,
+// YouTube and the rest join only when their own approvals allow it.
+const TRIAL_PLATFORMS = Object.freeze(['instagram', 'facebook']);
+
 // Starting prices (US$ cents), owner decision 15 Dec 2026: each platform $1.00 a month or $10.00 a year, unlimited
 // accounts for now (maxAccounts stays so size tiers can come back); the all-in-one bundle is the six minus $1:
 // $5.00 a month, $50.00 a year. The migration 20261215180000_social_platform_addons seeds the same rows for existing
@@ -336,6 +340,32 @@ const publicGrant = (g) => ({
   note: isComplimentary(g) ? String(g.providerRef).slice(6) : null, createdAt: g.createdAt, updatedAt: g.updatedAt
 });
 
+// ---- The free trial ------------------------------------------------------------------------------------------------
+// The end (ms) of the install's running trial, or null. The same row /v1/license leases the trial from.
+async function runningTrialEnd(db, tenantId, installId, now = Date.now()) {
+  if (!installId || !db.trial) return null;
+  const trial = await db.trial.findFirst({ where: { tenantId, installId: String(installId) }, orderBy: { startedAt: 'desc' } });
+  const end = trial ? new Date(trial.endsAt).getTime() : 0;
+  return end > now ? end : null;
+}
+
+// Adds the trial to a lease claim. A bought (or given) platform always wins: it is never marked as trial, and never ends
+// before what was paid for. A platform only the trial covers carries `trial: true` and ends with the trial; the entry is
+// marked too when nothing else is in it. Apps that do not know the marks ignore them.
+function withTrial(addons, trialEndMs, now = Date.now()) {
+  if (!trialEndMs || trialEndMs <= now) return addons;
+  const end = Math.floor(trialEndMs / 1000);
+  const paid = addons.find((a) => a.key === 'social');
+  const have = new Map((paid ? paid.platforms : []).map((p) => [p.id, p]));
+  const platforms = PLATFORMS.filter((id) => have.has(id) || TRIAL_PLATFORMS.includes(id)).map((id) => {
+    const p = have.get(id);
+    if (!p) return { id, exp: end, trial: true };
+    return TRIAL_PLATFORMS.includes(id) ? { ...p, exp: Math.max(p.exp, end) } : p;
+  });
+  const entry = { key: 'social', maxAccounts: null, exp: Math.max(...platforms.map((p) => p.exp)), platforms, ...(paid ? {} : { trial: true }) };
+  return [...addons.filter((a) => a.key !== 'social'), entry];
+}
+
 // Does the install hold this platform right now? (relay checks; the app checks the same claim.)
 async function hasPlatform(db, tenantId, installId, platform, now = Date.now()) {
   const entry = (await leaseAddons(db, tenantId, installId, now)).find((a) => a.key === 'social');
@@ -344,5 +374,6 @@ async function hasPlatform(db, tenantId, installId, platform, now = Date.now()) 
 
 module.exports = { ACCOUNT_GRANT_PREFIX, MAX_ACCOUNT_PCS, SOCIAL_APP, SOCIAL_APP_PLATFORMS, accountGrantId, signedInCustomerId, accountPcs, addonState, moveToAccount, publicGrant, sellsInSocialApp, isRevoked,
   KINDS, INTERVALS, ADDON_METHOD, PLATFORMS, DEFAULT_ADDONS, cleanPlatforms, hasPlatform, ensureAddons, publicAddon, getPublicAddons, invalidatePublicAddons, validateAddon,
-  asCheckoutPlan, isPurchasableAddon, paidLicenceFor, grantAddonTerm, revokeAddonPayment, leaseAddons
+  asCheckoutPlan, isPurchasableAddon, paidLicenceFor, grantAddonTerm, revokeAddonPayment, leaseAddons,
+  TRIAL_PLATFORMS, runningTrialEnd, withTrial
 };

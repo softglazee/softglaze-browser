@@ -466,6 +466,8 @@ of Store purchases go through Microsoft. Errors: `409 not_active`.
 
 ---
 
+**Free trial.** While an install's trial runs, Social Publisher is included for Instagram and Facebook until the trial's end. It is signed into the trial lease (platforms marked `trial: true`) for apps that send `socialTrial: true` to `/v1/license` and `/v1/trial/start` (browser 1.1.0+), and the connect service accepts those platforms. A bought or given add-on always wins. No grant row is written and there is nothing to seed.
+
 ## Add-ons (Social Publisher)
 
 Add-ons are extras bought on top of a paid Pro or Enterprise licence. They are separate from plans: the `Addon` table is
