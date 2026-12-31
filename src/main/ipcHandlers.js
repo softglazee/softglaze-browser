@@ -56,6 +56,8 @@ const firefoxEngine = require('./firefoxEngine');
 const localApi = require('./localApi');
 const aiActor = require('./ai/actor');
 const { createTeamHandlers } = require('./team/register');
+const { createCloudPhonesHandlers } = require('./cloudPhones/register');
+const { createScreenWindows } = require('./cloudPhones/screenWindow');
 const ai = require('./ai');
 const { registerAiIpc, createWindowEmitter, canAnswerApproval } = require('./ai/ipc');
 const mobile = require('./mobile');
@@ -434,6 +436,7 @@ const CHANNELS = Object.freeze({
   IP_PROVIDERS_UPDATE_CREDENTIALS: 'ip-providers:update-credentials',
   IP_PROVIDERS_TOGGLE_STATUS: 'ip-providers:toggle-status',
   TEAM_ACTIVITY: 'team:activity',
+  CLOUD_PHONES_CALL: 'cloud-phones:call', // Cloud phones: { op, args } (src/main/cloudPhones/register.js)
   TEAM_CALL: 'team:call', // Team Hub: { op, args } (src/main/team/register.js)
   TEAM_EVENT: 'team:event', // main -> renderer push: something changed in Team Hub
   TEAM_REASSIGN_PROFILES: 'team:reassign-profiles',
@@ -14685,6 +14688,34 @@ async function teamGrantAccess({ profileId, memberId, level, grantedBy }) {
 // Set when the handlers are registered; afterDbReady runs retention and backup reads the image files.
 let teamHubRuntime = null;
 
+let cloudPhonesRuntime = null; // for the sharing switch-off at quit
+
+// Cloud phones (src/main/cloudPhones): the person's own account at a phone provider. Off in normal builds (flag.js).
+function cloudPhonesDeps() {
+  const { session, net } = require('electron');
+  const screens = createScreenWindows({ BrowserWindow, session });
+  return {
+    isCertifiedOwner: async () => isCertifiedSuperAdmin(await getActiveMember()),
+    settings: { read: readSettingStrict, write: writeSetting },
+    secretStore,
+    fetch: (url, init) => net.fetch(url, { ...init, credentials: 'omit' }),
+    // Owner and Admin: the workspace settings rank.
+    canManage: async () => { try { await requirePermission('settings.manage'); return true; } catch (e) { return false; } },
+    canUseProfile: async (id) => { try { await assertCanAccessProfile(id); return true; } catch (e) { return false; } },
+    profileTitles: async (ids) => new Map(ids.length ? (await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } })).map((p) => [p.id, p.title]) : []),
+    // The proxy with its password, for the provider only (proxySecrets opens it on read).
+    proxyFor: async (id) => {
+      await assertCanAccessProxy(id);
+      const p = await getPrisma().proxy.findUnique({ where: { id } });
+      if (!p) throw new Error('Proxy not found.');
+      return { type: p.type, host: p.host, port: p.port, username: p.username, password: p.password };
+    },
+    openScreen: (s) => screens.show(s),
+    closeScreen: (key) => screens.close(key),
+    focusScreen: (key) => screens.focus(key)
+  };
+}
+
 function teamHubDeps() {
   const { app, BrowserWindow, Notification } = require('electron');
   return {
@@ -19103,6 +19134,8 @@ function registerIpcHandlers() {
   const teamHub = createTeamHandlers(teamHubDeps());
   teamHubRuntime = teamHub;
   registerHandler(CHANNELS.TEAM_CALL, teamHub.call);
+  cloudPhonesRuntime = createCloudPhonesHandlers(cloudPhonesDeps());
+  registerHandler(CHANNELS.CLOUD_PHONES_CALL, cloudPhonesRuntime.call);
   registerHandler(CHANNELS.TEAM_REASSIGN_PROFILES, reassignProfiles);
   registerHandler(CHANNELS.TEAM_SEAT_USAGE, getSeatUsage);
   registerHandler(CHANNELS.TEAM_EXPORT_ACTIVITY, exportTeamActivity);
@@ -19195,6 +19228,8 @@ function setSocialBackgroundHost(host) { socialBackgroundHost = host; }
 function getSocialMedia() { socialMedia = socialMedia || createMediaTokens(); return socialMedia; }
 
 async function shutdownIpcHandlers() {
+  // Cloud phone sharing off first (it needs the database for the key), alongside the rest.
+  const phoneShares = cloudPhonesRuntime ? cloudPhonesRuntime.service.shutdown().catch(() => {}) : null;
   if (socialPosts) socialPosts.stopScheduler();
   stopProxyScheduler();
   stopMacroScheduler();
@@ -19206,6 +19241,7 @@ async function shutdownIpcHandlers() {
   await autofillBridge.stop().catch(() => {});
   await closeAllProfileSessions();
   await firefoxEngine.closeAllFirefoxSessions().catch(() => {});
+  await phoneShares;
   await disconnectPrisma();
 }
 

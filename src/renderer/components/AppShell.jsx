@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
-  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard, Trash2, Settings, Users, ChevronsUpDown, Sun, Moon, ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2, CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare, BookOpen
+  LayoutDashboard, Fingerprint, Layers, Globe, Puzzle, FileSpreadsheet, IdCard, Trash2, Settings, Users, ChevronsUpDown, Sun, Moon, ChevronLeft, ChevronRight, Activity, MonitorDown, Wand2, CreditCard, Link2, Plug, ClipboardList, Gift, Sparkles, Wrench, Share2, PackagePlus, MessagesSquare, BookOpen, Smartphone
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { softglazeApi } from '@/lib/softglazeApi.js';
@@ -67,6 +67,8 @@ const SECTIONS = [
       { path: '/addons', labelKey: 'nav.addons', icon: PackagePlus, featureKey: 'addons' },
       { path: '/start-links', labelKey: 'nav.startLinks', icon: Link2 },
       { path: '/profiles', labelKey: 'nav.profiles', icon: Fingerprint, badgeKey: 'profiles', featureKey: 'profiles' },
+      // Cloud phones: off in normal builds, main says whether it is on (src/main/cloudPhones/flag.js).
+      { path: '/cloud-phones', labelKey: 'cloudPhones:nav', icon: Smartphone, cloudPhones: true },
       { path: '/groups', labelKey: 'nav.groups', icon: Layers, featureKey: 'groups' },
       { path: '/proxy-providers', labelKey: 'nav.proxyProviders', icon: Plug, badgeKey: 'providers', featureKey: 'proxies' },
       { path: '/proxies', labelKey: 'nav.proxies', icon: Globe, featureKey: 'proxies' },
@@ -170,6 +172,12 @@ export default function AppShell({ children }) {
   const [navMore, setNavMore] = useState(false);
   const [me, setMe] = useState(null);
   // Role-gated items (SoftGlaze AI) stay hidden until the member is known, so they never flash.
+  const [cloudPhonesOn, setCloudPhonesOn] = useState(false);
+  useEffect(() => {
+    let live = true;
+    softglazeApi.cloudPhones.call('state').then((s) => { if (live) setCloudPhonesOn(Boolean(s && s.enabled)); }).catch(() => {});
+    return () => { live = false; };
+  }, []);
   const [meLoaded, setMeLoaded] = useState(false);
   const aiApprovals = useAiApprovals();
   const [members, setMembers] = useState([]);
@@ -373,6 +381,7 @@ export default function AppShell({ children }) {
         <nav ref={navRef} className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 pb-3">
           {SECTIONS.map((section) => {
             const items = section.items
+              .filter((item) => !item.cloudPhones || cloudPhonesOn)
               .filter((item) => !item.aiOnly || !meLoaded || canManageAi(me))
               .filter((item) => !item.vaultOnly || !meLoaded || canManageVault(me))
               .filter((item) => (item.superOnly ? me?.role === 'SUPER_ADMIN' : canSee(item.featureKey)));
