@@ -4,6 +4,7 @@
     "subtitle": "Use uma conta que você já tem. Sem senha nova.",
     "google": "Continuar com Google",
     "microsoft": "Continuar com Microsoft",
+    "apple": "Continuar com Apple",
     "facebook": "Continuar com Facebook",
     "linkedin": "Continuar com LinkedIn",
     "allowEmail": "Permita o acesso ao e-mail e tente o Facebook de novo",
@@ -15,10 +16,7 @@
     "haveAccount": "Já tem um espaço de trabalho neste computador?",
     "logIn": "Entrar com a senha",
     "signInTitle": "Entre no SoftGlaze",
-    "signInSubtitle": "Use a conta com que você se cadastrou. Se o seu plano estiver em outro computador, você pode trazê-lo para cá.",
-    "entryLabel": "Conta nova ou existente",
-    "entryNew": "Conta nova",
-    "entryReturning": "Já tenho conta"
+    "signInSubtitle": "Use a conta com que você se cadastrou. Se o seu plano estiver em outro computador, você pode trazê-lo para cá."
   },
   "unlock": {
     "title": "Que bom ver você de novo",
@@ -74,6 +72,7 @@
     "signedInAs": "Conectado como {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",

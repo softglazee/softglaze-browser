@@ -10,6 +10,7 @@ import { templateCsv } from '@/lib/profileImportTemplate.mjs';
 import { RefreshCcw, Search, Plus, Trash2, ArrowLeft, ShieldCheck, Settings2, Monitor, Apple, Smartphone, Terminal, ChevronDown, Check, Tag, Link2, Zap, FileSpreadsheet, Cookie, Copy, Dices, Shuffle, Fingerprint, LayoutTemplate, History, Play, Pause, Square, Activity, Loader2, Download, KeyRound, Combine, Lock, AlertTriangle, RotateCw, Upload, FolderInput, AppWindow } from 'lucide-react';
 import EmptyState from '@/components/EmptyState.jsx';
 import PageHeader from '@/components/PageHeader.jsx';
+import FirstSteps from '@/components/guide/FirstSteps.jsx';
 import Button from '@/components/ui/Button.jsx';
 import { Card, CardContent } from '@/components/ui/Card.jsx';
 import LeakCheckModal from '@/components/LeakCheckModal.jsx';
@@ -577,6 +578,7 @@ export default function ProfilesPage() {
   // The search the current `profiles` list was loaded for. Search is server-side, so the selection
   // prune must run when the new rows arrive, not when the input changes.
   const [loadedSearch, setLoadedSearch] = useState('');
+  const [loadedOnce, setLoadedOnce] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -807,7 +809,7 @@ export default function ProfilesPage() {
       // Ignore a stale response: a slow broad search can resolve after a faster narrow one.
       if (seq !== loadSeq.current) return;
       setProfiles(profs);
-      setLoadedSearch(search);
+      setLoadedSearch(search); setLoadedOnce(true);
       setGroups(grps);
       setAllTags(tgs);
       setTagSummary(Array.isArray(tagInfo) ? tagInfo : []);
@@ -2750,7 +2752,7 @@ export default function ProfilesPage() {
         title={t('header.title')}
         description={t('header.description', { total: totalCount, running: runningCount })}
         actions={
-          <div className="flex gap-3">
+          <div className="flex flex-wrap sm:justify-end gap-3" data-guide="profiles-toolbar">
             <Button variant="secondary" onClick={() => setShowTemplates(true)}>
               <LayoutTemplate className="h-4 w-4" />
               {t('header.templates')}
@@ -2820,6 +2822,7 @@ export default function ProfilesPage() {
             <GuardedButton
               deny={perm.deny('profiles.create')}
               variant="primary"
+              data-guide="profiles-new"
               onClick={openCreate}
               className="bg-gradient-to-br from-blue-500 to-blue-600 text-white rounded-lg shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-blue-600"
             >
@@ -2829,10 +2832,11 @@ export default function ProfilesPage() {
           </div>
         }
       />
+      <FirstSteps ready={loadedOnce && loadedSearch === '' && !perm.deny('profiles.create')} profiles={profiles} running={runningCount} onCreate={openCreate} onOpen={handleLaunch} />
       {/* Free plan: "24 of 25 profiles" counters (nothing on Pro or Enterprise). */}
       {planUsage && planUsage.isFree && <div className="-mt-3 mb-5"><PlanCounters usage={planUsage} /></div>}
 
-      <div className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div data-guide="profiles-stats" className="mb-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div
           className="rounded-xl p-4 flex items-center gap-3 animate-fade-up"
           style={{
@@ -2971,7 +2975,7 @@ export default function ProfilesPage() {
         </div>
       )}
       
-      <div className="mb-6 flex flex-wrap items-center gap-3 bg-card p-3 rounded-xl border border-border hover:border-border-strong transition-colors">
+      <div data-guide="profiles-filters" className="mb-6 flex flex-wrap items-center gap-3 bg-card p-3 rounded-xl border border-border hover:border-border-strong transition-colors">
         <CustomSelect value={filterGroup} onChange={(e) => setFilterGroup(e.target.value)} className="w-auto">
           <option value="all">{t('filters.allGroups')}</option>
           <option value="ungrouped">{t('filters.ungrouped')}</option>
@@ -3063,7 +3067,7 @@ export default function ProfilesPage() {
         <span className="ms-auto text-sm text-muted-foreground font-medium bg-elevated px-3 py-1.5 rounded-lg border border-border">{t('filters.profileCount', { count: filteredProfiles.length })}</span>
       </div>
       
-      <Card className="bg-card border border-border hover:border-border-strong transition-colors flex flex-col flex-1 rounded-xl">
+      <Card data-guide="profiles-table" className="bg-card border border-border hover:border-border-strong transition-colors flex flex-col flex-1 rounded-xl">
         <CardContent className="p-0 overflow-auto flex-1 rounded-xl">
           <div className="w-full overflow-x-auto">
             <table className="w-full min-w-[1120px] border-collapse text-start text-sm whitespace-nowrap">

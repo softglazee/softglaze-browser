@@ -1,0 +1,254 @@
+{
+  "menu": "Guia",
+  "page": {
+    "button": "Como esta página funciona",
+    "when": "Quando usar",
+    "on": "Nesta página",
+    "all": "Abrir o guia completo",
+    "close": "Fechar",
+    "find": "Mostrar onde: {{text}}"
+  },
+  "home": {
+    "title": "Guia",
+    "body": "Seis capítulos curtos explicam cada página. Pare quando quiser, você sempre pode voltar.",
+    "bodyFew": "Capítulos curtos explicam cada página que você pode usar. Pare quando quiser, você sempre pode voltar.",
+    "stepsTitle": "Abra seu primeiro perfil",
+    "stepsBody": "Três passos curtos na página Perfis.",
+    "done": "Visto"
+  },
+  "tour": {
+    "progress": "{{n}} de {{total}}",
+    "back": "Voltar",
+    "next": "Avançar",
+    "finish": "Terminar capítulo",
+    "show": "Mostrar",
+    "skip": "Pular",
+    "nextChapter": "Próximo capítulo: {{name}}",
+    "label": "Guia: {{name}}",
+    "chapterDone": "Capítulo concluído",
+    "chapterDoneBody": "Você já conhece esta parte. Continue ou comece a trabalhar.",
+    "work": "Começar a trabalhar",
+    "chapters": "Todos os capítulos"
+  },
+  "needs": {
+    "plan": "Precisa do Pro ou Enterprise",
+    "addon": "Precisa de um complemento"
+  },
+  "chapters": {
+    "start": "Comece aqui",
+    "proxies": "Proxies",
+    "browser": "Navegadores e ferramentas",
+    "time": "Economize tempo",
+    "people": "Publicações e sua equipe",
+    "safety": "Plano, ajustes e segurança"
+  },
+  "topics": {
+    "dashboard": {
+      "what": "Sua página inicial. Mostra o que está acontecendo no SoftGlaze agora.",
+      "when": "Abra para dar uma olhada rápida antes de começar.",
+      "points": {
+        "1": "Os cartões no topo contam seus perfis, sessões abertas, proxies e grupos.",
+        "2": "Sessões ativas mostra os perfis que estão abertos. Você pode fechá-los por ali.",
+        "3": "Os links rápidos levam às páginas que você mais usa."
+      }
+    },
+    "profiles": {
+      "what": "Um perfil é um navegador próprio, com seus cookies, logins e dados do aparelho. Esta é a página principal do SoftGlaze.",
+      "when": "Crie um perfil para cada conta que você quer manter separada das outras.",
+      "points": {
+        "1": "Novo perfil cria um perfil. Basta um nome, o resto é preenchido para você.",
+        "2": "Cada linha é um perfil. Use o botão dela para abrir ou fechar esse navegador.",
+        "3": "Filtre por grupo, etiqueta, proxy ou status, ou busque pelo nome.",
+        "4": "Crie muitos de uma vez, importe e exporte uma lista ou alterne entre perfis abertos.",
+        "5": "Os números mostram todos os seus perfis, quantos estão abertos e quantos usam proxy."
+      }
+    },
+    "groups": {
+      "what": "Coloque perfis em grupos e marque-os com etiquetas.",
+      "when": "Use grupos quando a lista crescer, por exemplo um grupo para cada cliente.",
+      "points": {
+        "1": "Crie, renomeie e exclua grupos à esquerda.",
+        "2": "Um perfil fica em um grupo. Pode ter quantas etiquetas você quiser."
+      }
+    },
+    "proxyProviders": {
+      "what": "Conecte a empresa de quem você compra proxies e o SoftGlaze busca seus proxies lá.",
+      "when": "Use quando você já tem conta em uma empresa de proxies.",
+      "points": {
+        "1": "Escolha seu provedor e digite a chave ou o login dele.",
+        "2": "Os proxies obtidos aparecem em Pool de proxies."
+      }
+    },
+    "proxies": {
+      "what": "Sua própria lista de proxies. Um proxy dá a um perfil outro endereço de internet.",
+      "when": "Adicione proxies aqui uma vez e depois escolha um em cada perfil.",
+      "points": {
+        "1": "Adicione um proxy ou cole muitos com Adicionar em lote.",
+        "2": "Verifique quais funcionam e em que país estão.",
+        "3": "Sem proxy, o perfil usa seu endereço de internet normal."
+      }
+    },
+    "freeProxies": {
+      "what": "Encontra proxies públicos gratuitos na internet e testa para você.",
+      "when": "Bom para um teste rápido. Não para contas de verdade.",
+      "points": {
+        "1": "Nunca entre em contas, digite senhas ou pague por um proxy gratuito. Pessoas desconhecidas cuidam deles.",
+        "2": "Eles são lentos e muitas vezes param de funcionar em poucas horas.",
+        "3": "Eles ficam separados da sua própria lista de proxies."
+      }
+    },
+    "browsers": {
+      "what": "Baixe as versões do Chromium e do Firefox com que seus perfis abrem.",
+      "when": "Venha aqui quando um perfil precisar de outra versão ou quando nenhum navegador foi encontrado no PC.",
+      "points": {
+        "1": "Clique em Baixar ao lado de uma versão. Ela é instalada no SoftGlaze.",
+        "2": "Depois você escolhe o navegador em cada perfil."
+      }
+    },
+    "extensions": {
+      "what": "Adicione extensões do Chrome ao SoftGlaze para usar nos seus perfis.",
+      "when": "Use quando vários perfis precisam da mesma extensão.",
+      "points": {
+        "1": "Cole o endereço de uma extensão da Chrome Web Store.",
+        "2": "Ela carrega só em perfis Chromium com \"Carregar extensões do SoftGlaze\" marcado, a partir da próxima abertura."
+      }
+    },
+    "startLinks": {
+      "what": "Links que aparecem na página inicial de cada perfil.",
+      "when": "Adicione os sites que você abre todos os dias.",
+      "points": {
+        "1": "Adicione um link ou cole muitos com Adicionar vários.",
+        "2": "O link abre pelo proxy daquele perfil."
+      }
+    },
+    "tools": {
+      "what": "Pequenas ajudas para o trabalho com seus perfis.",
+      "when": "Use quando uma lista está no formato errado ou quando quer conferir um perfil.",
+      "points": {
+        "1": "Test this profile mostra o que um site vê e o que não combina com o país do proxy.",
+        "2": "Os conversores deixam listas de proxies e cookies no formato que você precisa.",
+        "3": "Você também pode acertar um fuso horário, criar nomes de usuário e preparar um arquivo de importação."
+      }
+    },
+    "batchImport": {
+      "what": "Crie muitos perfis de uma só vez.",
+      "when": "Use quando precisar de mais do que alguns perfis.",
+      "points": {
+        "1": "Importar de arquivo lê sua lista Excel ou CSV e mostra os erros antes de salvar.",
+        "2": "Geração rápida cria perfis numerados sem arquivo. Seu plano decide quantos você pode ter."
+      }
+    },
+    "automation": {
+      "what": "Deixe o SoftGlaze repetir cliques e digitação para você. Uma lista de passos salva se chama macro.",
+      "when": "Use para o trabalho que você faz sempre do mesmo jeito.",
+      "points": {
+        "1": "Grave o que você faz em um perfil ou monte os passos você mesmo.",
+        "2": "Execute uma macro à mão ou com um temporizador.",
+        "3": "Uma execução paralela trabalha em vários perfis: 1 no Free, até 3 no Pro e até 10 no Enterprise.",
+        "4": "Aquecedor de cookies visita sites em um perfil para que ele tenha algum histórico."
+      }
+    },
+    "ai": {
+      "what": "Deixe um app de IA como Claude, Cursor ou ChatGPT trabalhar com seus perfis.",
+      "when": "Use quando preferir pedir com suas palavras em vez de clicar.",
+      "points": {
+        "1": "São três passos: ligue o servidor de IA, crie um token, conecte seu app de IA.",
+        "2": "Você decide com que frequência uma mudança precisa da sua aprovação.",
+        "3": "Tudo fica anotado em Atividade, e você pode parar toda a IA a qualquer momento."
+      }
+    },
+    "dataVault": {
+      "what": "Uma lista de nomes, endereços e outros dados que o SoftGlaze pode preencher em formulários.",
+      "when": "Use quando você preenche sempre o mesmo tipo de formulário.",
+      "points": {
+        "1": "Adicione dados à mão ou importe um arquivo Excel ou CSV.",
+        "2": "Cada item lembra em quais sites já foi usado."
+      }
+    },
+    "social": {
+      "what": "Planeje vídeos e publique no Instagram, TikTok, YouTube, páginas do Facebook, X e LinkedIn.",
+      "when": "Use quando publicar para várias contas ou pessoas.",
+      "points": {
+        "1": "Conecte cada conta uma vez. A página de permissão abre no perfil dessa pessoa.",
+        "2": "Planeje publicações para um dia e horário e veja-as em Fila e Publicações.",
+        "3": "O TikTok permite só publicações privadas até aprovar o SoftGlaze."
+      }
+    },
+    "addons": {
+      "what": "Extras que você compra além de um plano. Hoje são as plataformas do Social Publisher.",
+      "when": "Venha aqui para comprar ou renovar um complemento.",
+      "points": {
+        "1": "Compre só as plataformas que usa, ou as seis juntas por menos.",
+        "2": "Comprar o mesmo complemento de novo soma o tempo depois da data final atual."
+      }
+    },
+    "team": {
+      "what": "Fale com sua equipe dentro do SoftGlaze, ao lado dos perfis em que vocês trabalham.",
+      "when": "Use quando mais de uma pessoa trabalha no seu espaço.",
+      "points": {
+        "1": "Escreva em canais, envie mensagens privadas e compartilhe tarefas.",
+        "2": "Deixe uma nota para a próxima pessoa quando parar de trabalhar.",
+        "3": "Uma mensagem é vista quando a outra pessoa entra neste computador."
+      }
+    },
+    "members": {
+      "what": "Adicione as pessoas que trabalham com você e decida o que cada uma pode fazer.",
+      "when": "Use quando outra pessoa deve trabalhar com alguns dos seus perfis.",
+      "points": {
+        "1": "Quatro funções: Proprietário, Admin, Gerente e Operador. Quem tem a função Operador usa só os perfis que você der.",
+        "2": "Para cada pessoa você pode ligar ou desligar páginas e ações.",
+        "3": "O Free é para 1 pessoa. O Pro tem 3 membros e o Enterprise 25, com você incluído."
+      }
+    },
+    "billing": {
+      "what": "Seu plano, preços e recibos.",
+      "when": "Venha aqui para ver seu plano, mudar de plano ou digitar um código de compra.",
+      "points": {
+        "1": "Compare Free, Pro e Enterprise lado a lado.",
+        "2": "Seus recibos estão na mesma página."
+      }
+    },
+    "settings": {
+      "what": "Tudo o que é igual para todos os perfis, mais segurança e backup.",
+      "when": "A maioria das pessoas pode começar sem mudar nada aqui.",
+      "points": {
+        "1": "Escolha o idioma e como os navegadores abrem.",
+        "2": "Proteja seus dados: regras de login, criptografia do banco de dados, backup e restauração.",
+        "3": "Os ajustes de e-mail só são necessários se o SoftGlaze deve enviar e-mails do seu próprio endereço."
+      }
+    },
+    "trash": {
+      "what": "Os perfis excluídos esperam aqui.",
+      "when": "Venha aqui se você excluiu um perfil por engano.",
+      "points": {
+        "1": "Restaurar traz o perfil de volta sem mudanças.",
+        "2": "Excluir de vez também apaga os cookies e logins dele deste computador. Isso não pode ser desfeito."
+      }
+    }
+  },
+  "steps": {
+    "title": "Abra seu primeiro perfil",
+    "body": "Você não precisa de proxy nem de ajustes de e-mail para isto.",
+    "done": "Feito",
+    "hide": "Ocultar",
+    "finish": "Concluir",
+    "tour": "Ver o resto do SoftGlaze",
+    "make": {
+      "title": "Crie um perfil",
+      "body": "Dê um nome e salve. O resto é preenchido para você.",
+      "ok": "\"{{name}}\" está pronto."
+    },
+    "open": {
+      "title": "Abra o perfil",
+      "body": "Abre uma nova janela. Ela não sabe nada do seu navegador normal.",
+      "ok": "Você abriu seu primeiro perfil.",
+      "button": "Abrir \"{{name}}\""
+    },
+    "second": {
+      "title": "Crie um segundo",
+      "body": "Use para outra conta no mesmo site. Os dois nunca compartilham um login.",
+      "ok": "Seu segundo perfil está pronto.",
+      "button": "Criar um segundo perfil"
+    }
+  }
+}

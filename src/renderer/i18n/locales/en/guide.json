@@ -1,0 +1,254 @@
+{
+  "menu": "Guide",
+  "page": {
+    "button": "How this page works",
+    "when": "When to use it",
+    "on": "On this page",
+    "all": "Open the whole guide",
+    "close": "Close",
+    "find": "Show me where: {{text}}"
+  },
+  "home": {
+    "title": "Guide",
+    "body": "Six short chapters explain every page. Stop whenever you like, you can always come back.",
+    "bodyFew": "Short chapters explain every page you can use. Stop whenever you like, you can always come back.",
+    "stepsTitle": "Open your first profile",
+    "stepsBody": "Three short steps on the Profiles page.",
+    "done": "Seen"
+  },
+  "tour": {
+    "progress": "{{n}} of {{total}}",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Finish chapter",
+    "show": "Show me",
+    "skip": "Skip",
+    "nextChapter": "Next chapter: {{name}}",
+    "label": "Guide: {{name}}",
+    "chapterDone": "Chapter finished",
+    "chapterDoneBody": "You know this part now. Go on, or start working.",
+    "work": "Start working",
+    "chapters": "All chapters"
+  },
+  "needs": {
+    "plan": "Needs Pro or Enterprise",
+    "addon": "Needs an add-on"
+  },
+  "chapters": {
+    "start": "Start here",
+    "proxies": "Proxies",
+    "browser": "Browsers and tools",
+    "time": "Save time",
+    "people": "Posting and your team",
+    "safety": "Plan, settings and safety"
+  },
+  "topics": {
+    "dashboard": {
+      "what": "Your start page. It shows what is happening in SoftGlaze right now.",
+      "when": "Open it when you want a quick look before you start work.",
+      "points": {
+        "1": "The cards at the top count your profiles, open sessions, proxies and groups.",
+        "2": "Active sessions lists the profiles that are open. You can close them from there.",
+        "3": "The quick links take you to the pages you use most."
+      }
+    },
+    "profiles": {
+      "what": "A profile is its own browser, with its own cookies, logins and device details. This is the main page of SoftGlaze.",
+      "when": "Make one profile for each account you want to keep apart from the others.",
+      "points": {
+        "1": "New Profile makes a profile. A name is enough, the rest is filled in for you.",
+        "2": "Each row is one profile. Press its button to open or close that browser.",
+        "3": "Filter by group, tag, proxy or status, or search by name.",
+        "4": "Make many at once, import and export a list, or switch between open profiles.",
+        "5": "The numbers show all your profiles, how many are open and how many use a proxy."
+      }
+    },
+    "groups": {
+      "what": "Put profiles into groups and label them with tags.",
+      "when": "Use groups when the list gets long, for example one group for each client.",
+      "points": {
+        "1": "Make, rename and delete groups on the left.",
+        "2": "A profile is in one group. It can have as many tags as you like."
+      }
+    },
+    "proxyProviders": {
+      "what": "Connect a company you buy proxies from, and SoftGlaze gets your proxies from it.",
+      "when": "Use it when you already have an account at a proxy company.",
+      "points": {
+        "1": "Choose your provider and enter its key or login.",
+        "2": "The proxies you get appear in the Proxy pool."
+      }
+    },
+    "proxies": {
+      "what": "Your own list of proxies. A proxy gives a profile a different internet address.",
+      "when": "Add proxies here once, then choose one in each profile.",
+      "points": {
+        "1": "Add one proxy, or paste many with Batch Add.",
+        "2": "Check them to see which ones work and which country they are in.",
+        "3": "Without a proxy, a profile uses your normal internet address."
+      }
+    },
+    "freeProxies": {
+      "what": "Finds free public proxies on the internet and tests them for you.",
+      "when": "Good for a quick try. Not for real accounts.",
+      "points": {
+        "1": "Never sign in to accounts, enter passwords or pay through a free proxy. Unknown people run them.",
+        "2": "They are slow and often stop working within hours.",
+        "3": "They stay apart from your own Proxy pool."
+      }
+    },
+    "browsers": {
+      "what": "Download the Chromium and Firefox versions your profiles open with.",
+      "when": "Come here when a profile needs another browser version, or when no browser was found on your PC.",
+      "points": {
+        "1": "Press Download next to a version. It installs into SoftGlaze.",
+        "2": "You then choose the browser in each profile."
+      }
+    },
+    "extensions": {
+      "what": "Add Chrome extensions to SoftGlaze, for use in your profiles.",
+      "when": "Use it when several profiles need the same extension.",
+      "points": {
+        "1": "Paste the address of an extension from the Chrome Web Store.",
+        "2": "It loads only in Chromium profiles where \"Load SoftGlaze extensions\" is ticked, from the next time they open."
+      }
+    },
+    "startLinks": {
+      "what": "Links that appear on the start page of every profile.",
+      "when": "Add the websites you open every day.",
+      "points": {
+        "1": "Add one link, or paste many with Bulk add.",
+        "2": "A link opens through the proxy of that profile."
+      }
+    },
+    "tools": {
+      "what": "Small helpers for the work around your profiles.",
+      "when": "Use them when a list has the wrong format, or when you want to check a profile.",
+      "points": {
+        "1": "Test this profile shows what a website sees, and what does not fit the country of its proxy.",
+        "2": "The converters change proxy lists and cookies into the format you need.",
+        "3": "You can also match a time zone, build usernames and prepare an import file."
+      }
+    },
+    "batchImport": {
+      "what": "Make many profiles in one go.",
+      "when": "Use it when you need more than a few profiles.",
+      "points": {
+        "1": "Import from File reads your Excel or CSV list and shows mistakes before it saves.",
+        "2": "Quick Generate makes numbered profiles without a file. Your plan decides how many you can have."
+      }
+    },
+    "automation": {
+      "what": "Let SoftGlaze repeat clicks and typing for you. A saved list of steps is called a macro.",
+      "when": "Use it for work you do the same way again and again.",
+      "points": {
+        "1": "Record what you do in a profile, or build the steps yourself.",
+        "2": "Run a macro by hand or on a timer.",
+        "3": "A parallel run works in several profiles: 1 on Free, up to 3 on Pro and up to 10 on Enterprise.",
+        "4": "Cookie Warmer visits websites in a profile, so it has some history."
+      }
+    },
+    "ai": {
+      "what": "Let an AI app such as Claude, Cursor or ChatGPT work with your profiles.",
+      "when": "Use it when you want to ask in your own words instead of clicking.",
+      "points": {
+        "1": "It works in three steps: turn on the AI server, create a token, connect your AI app.",
+        "2": "You decide how often a change needs your approval.",
+        "3": "Everything is written down under Activity, and you can stop all AI at any time."
+      }
+    },
+    "dataVault": {
+      "what": "A list of names, addresses and other details that SoftGlaze can fill into forms.",
+      "when": "Use it when you often fill in the same kind of form.",
+      "points": {
+        "1": "Add details by hand or import an Excel or CSV file.",
+        "2": "Each entry remembers the websites it was already used on."
+      }
+    },
+    "social": {
+      "what": "Plan videos and post them to Instagram, TikTok, YouTube, Facebook Pages, X and LinkedIn.",
+      "when": "Use it when you post for several accounts or people.",
+      "points": {
+        "1": "Connect each account once. The Allow page opens inside that person's profile.",
+        "2": "Plan posts for a date and time, and see them in Queue and Posts.",
+        "3": "TikTok allows only private posts until it has approved SoftGlaze."
+      }
+    },
+    "addons": {
+      "what": "Extras that you buy on top of a plan. Today these are the Social Publisher platforms.",
+      "when": "Come here to buy or renew an add-on.",
+      "points": {
+        "1": "Buy only the platforms you use, or all six together for less.",
+        "2": "Buying the same add-on again adds its time after the current end date."
+      }
+    },
+    "team": {
+      "what": "Talk with your team inside SoftGlaze, next to the profiles you work on.",
+      "when": "Use it when more than one person works in your workspace.",
+      "points": {
+        "1": "Write in channels, send private messages and share tasks.",
+        "2": "Leave a note for the next person when you stop working.",
+        "3": "A message is seen when the other person signs in on this computer."
+      }
+    },
+    "members": {
+      "what": "Add the people who work with you, and decide what each one may do.",
+      "when": "Use it when someone else should work with some of your profiles.",
+      "points": {
+        "1": "Four roles: Owner, Admin, Manager and Operator. An Operator only uses the profiles you give them.",
+        "2": "For each person you can turn pages and actions on or off.",
+        "3": "Free is for 1 person. Pro has 3 members and Enterprise 25, you included."
+      }
+    },
+    "billing": {
+      "what": "Your plan, prices and receipts.",
+      "when": "Come here to see your plan, upgrade or enter a purchase code.",
+      "points": {
+        "1": "Compare Free, Pro and Enterprise side by side.",
+        "2": "Your receipts are listed on the same page."
+      }
+    },
+    "settings": {
+      "what": "Everything that is the same for all profiles, plus safety and backup.",
+      "when": "Most people can start without changing anything here.",
+      "points": {
+        "1": "Choose the language and how browsers open.",
+        "2": "Protect your data: sign-in rules, encryption of the database, backup and restore.",
+        "3": "Email settings are only needed if SoftGlaze should send emails from your own address."
+      }
+    },
+    "trash": {
+      "what": "Deleted profiles wait here.",
+      "when": "Come here when you deleted a profile by mistake.",
+      "points": {
+        "1": "Restore brings a profile back unchanged.",
+        "2": "Delete Forever also erases its cookies and logins from this computer. That cannot be undone."
+      }
+    }
+  },
+  "steps": {
+    "title": "Open your first profile",
+    "body": "You need no proxy and no email settings for this.",
+    "done": "Done",
+    "hide": "Hide",
+    "finish": "Finish",
+    "tour": "See the rest of SoftGlaze",
+    "make": {
+      "title": "Make a profile",
+      "body": "Give it a name and save it. The rest is filled in for you.",
+      "ok": "\"{{name}}\" is ready."
+    },
+    "open": {
+      "title": "Open it",
+      "body": "A new browser window opens. It knows nothing about your normal browser.",
+      "ok": "You opened your first profile.",
+      "button": "Open \"{{name}}\""
+    },
+    "second": {
+      "title": "Make a second one",
+      "body": "Use it for another account on the same website. The two never share a login.",
+      "ok": "Your second profile is ready.",
+      "button": "Make a second profile"
+    }
+  }
+}

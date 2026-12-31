@@ -119,7 +119,10 @@
     "verifyStart": "确认并开始试用",
     "continueFreeTitle": "继续使用免费套餐",
     "continueFreeSubtitle": "永久免费：25 个配置文件，同时运行 1 个。随时可以升级。",
-    "trialUsedFree": "这台电脑或该邮箱已使用过免费试用。你可以继续使用免费套餐。"
+    "trialUsedFree": "这台电脑或该邮箱已使用过免费试用。你可以继续使用免费套餐。",
+    "trialUsedTitle": "您正在使用 Free 套餐",
+    "trialUsedBody": "免费试用只能使用一次。它已在这台电脑、此邮箱或您的网络连接上使用过。您仍可免费使用 25 个配置文件，没有时间限制，并可随时升级。",
+    "trialUsedOpen": "打开 SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "欢迎回来，{{name}}",
@@ -260,7 +263,7 @@
     "slides": {
       "free": {
         "title": "免费使用 25 个浏览器配置文件",
-        "body": "无需绑卡，没有时间限制。每个新账号还可以免费试用 Pro 7 天。",
+        "body": "无需银行卡，没有时间限制。如果您是新用户，还可以免费试用 Pro 7 天。",
         "alt": "配置文件页面，显示十个配置文件、各自的代理和最近使用时间"
       },
       "fingerprint": {
@@ -289,5 +292,14 @@
     "language": "语言：{{lang}}",
     "toLight": "切换到浅色主题",
     "toDark": "切换到深色主题"
+  },
+  "start": {
+    "title": "欢迎使用 SoftGlaze",
+    "body": "您想如何开始？",
+    "newTitle": "我是新用户",
+    "newBody": "创建免费账号，获得 25 个浏览器配置文件。",
+    "returningTitle": "我已有账号",
+    "returningBody": "登录并打开您的工作区。",
+    "note": "无需银行卡。如果您从未用过免费试用，还可以免费试用 Pro 7 天。"
   }
 }

@@ -121,7 +121,10 @@
     "verifyStart": "Confirm and start the trial",
     "continueFreeTitle": "Continue on Free",
     "continueFreeSubtitle": "Free forever: 25 profiles, 1 running at a time. Upgrade any time.",
-    "trialUsedFree": "The free trial was already used on this computer or email. You can keep going on the Free plan."
+    "trialUsedFree": "The free trial was already used on this computer or email. You can keep going on the Free plan.",
+    "trialUsedTitle": "You are on the Free plan",
+    "trialUsedBody": "A free trial works only once. It was already used on this computer, with this email or on your internet connection. You keep 25 profiles for free, with no time limit, and you can upgrade at any time.",
+    "trialUsedOpen": "Open SoftGlaze"
   },
   "login": {
     "welcomeBackNamed": "Welcome back, {{name}}",
@@ -262,7 +265,7 @@
     "slides": {
       "free": {
         "title": "Start with 25 browser profiles, free",
-        "body": "No card and no time limit. Every new account can also try Pro free for 7 days.",
+        "body": "No card and no time limit. If you are new, you can also try Pro free for 7 days.",
         "alt": "The Profiles page with ten profiles, their proxies and when each was last used"
       },
       "fingerprint": {
@@ -291,5 +294,14 @@
     "language": "Language: {{lang}}",
     "toLight": "Switch to the light theme",
     "toDark": "Switch to the dark theme"
+  },
+  "start": {
+    "title": "Welcome to SoftGlaze",
+    "body": "How do you want to begin?",
+    "newTitle": "I am new here",
+    "newBody": "Create a free account and get 25 browser profiles.",
+    "returningTitle": "I have an account",
+    "returningBody": "Sign in and open your workspace.",
+    "note": "No card needed. If you never had a free trial, you can also try Pro free for 7 days."
   }
 }

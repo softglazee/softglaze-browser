@@ -16,6 +16,7 @@ import { BILLING_PERIODS, hasBothPeriods, plansForPeriod, yearlyDeal, isCurrentP
 import { FreePlanBillingSection } from '@/components/FreePlan.jsx';
 import { fmtDate } from '@/lib/intl.mjs';
 import { planNameText, planPeriodText } from '@/lib/planLabels.mjs';
+import PageGuideButton from '@/components/guide/PageGuideButton.jsx';
 
 // The built-in plan catalog (main's DEFAULT_BILLING_PLANS) is English data. Its taglines and features
 // show in the UI language through billing.planText, matched on the exact English text; anything the
@@ -270,7 +271,8 @@ export default function BillingPage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div>
+      <div data-guide="page">
+        <div className="mb-1"><PageGuideButton /></div>
         <h1 className="font-display text-[22px] font-semibold tracking-tight text-foreground flex items-center gap-2.5">
           <CreditCard className="w-5 h-5 text-primary" /> {t('header.title')}
         </h1>

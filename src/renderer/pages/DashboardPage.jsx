@@ -16,6 +16,7 @@ import PhoneCard from '@/components/dashboard/PhoneCard.jsx';
 import QuickLinksRow from '@/components/dashboard/QuickLinksRow.jsx';
 import { Sparkline, Bars, Donut, Legend, HBars, Meter } from '@/components/dashboard/DashCharts.jsx';
 import { fmtDate, fmtTime, fmtShortTime, intlLocale } from '@/lib/intl.mjs';
+import PageGuideButton from '@/components/guide/PageGuideButton.jsx';
 
 // Brand chart palette - themes in light + dark via index.css tokens.
 const CHART = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
@@ -173,9 +174,10 @@ function WelcomeBanner() {
       <span className="absolute inset-y-0 inset-s-0 w-1 rounded-e" style={{ background: 'var(--primary)' }} aria-hidden="true" />
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
         <div className="min-w-0">
-          <div className="mb-2 flex items-center gap-2">
+          <div className="mb-2 flex flex-wrap items-center gap-2" data-guide="page">
             <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">{t('dashboard.welcomeBack')}</span>
+            <PageGuideButton />
           </div>
           <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">
             {greeting}, <span style={{ color: 'var(--primary)' }}>{who.name || t('dashboard.guestName')}</span>

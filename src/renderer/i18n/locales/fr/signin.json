@@ -4,6 +4,7 @@
     "subtitle": "Utilisez un compte que vous avez déjà. Aucun nouveau mot de passe.",
     "google": "Continuer avec Google",
     "microsoft": "Continuer avec Microsoft",
+    "apple": "Continuer avec Apple",
     "facebook": "Continuer avec Facebook",
     "linkedin": "Continuer avec LinkedIn",
     "allowEmail": "Autoriser l'accès à l'e-mail et réessayer Facebook",
@@ -15,10 +16,7 @@
     "haveAccount": "Vous avez déjà un espace de travail sur cet ordinateur ?",
     "logIn": "Se connecter avec son mot de passe",
     "signInTitle": "Se connecter à SoftGlaze",
-    "signInSubtitle": "Utilisez le compte avec lequel vous vous êtes inscrit. Si votre forfait est sur un autre ordinateur, vous pouvez le transférer ici.",
-    "entryLabel": "Nouveau ou déjà inscrit",
-    "entryNew": "Nouveau compte",
-    "entryReturning": "J'ai déjà un compte"
+    "signInSubtitle": "Utilisez le compte avec lequel vous vous êtes inscrit. Si votre forfait est sur un autre ordinateur, vous pouvez le transférer ici."
   },
   "unlock": {
     "title": "Bon retour",
@@ -74,6 +72,7 @@
     "signedInAs": "Connecté en tant que {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",

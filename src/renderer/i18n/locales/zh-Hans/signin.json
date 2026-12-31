@@ -4,6 +4,7 @@
     "subtitle": "使用已有账号，无需新密码。",
     "google": "使用 Google 继续",
     "microsoft": "使用 Microsoft 继续",
+    "apple": "使用 Apple 继续",
     "facebook": "使用 Facebook 继续",
     "linkedin": "使用 LinkedIn 继续",
     "allowEmail": "允许访问邮箱并重试 Facebook",
@@ -15,10 +16,7 @@
     "haveAccount": "这台电脑上已有工作区？",
     "logIn": "使用密码登录",
     "signInTitle": "登录 SoftGlaze",
-    "signInSubtitle": "请使用注册时的账号。如果你的套餐在另一台电脑上，可以将其转移到这台电脑。",
-    "entryLabel": "新用户或老用户",
-    "entryNew": "新账号",
-    "entryReturning": "我已有账号"
+    "signInSubtitle": "请使用注册时的账号。如果你的套餐在另一台电脑上，可以将其转移到这台电脑。"
   },
   "unlock": {
     "title": "欢迎回来",
@@ -74,6 +72,7 @@
     "signedInAs": "已登录为 {{email}}",
     "google": "Google",
     "microsoft": "Microsoft",
+    "apple": "Apple",
     "facebook": "Facebook",
     "linkedin": "LinkedIn",
     "github": "GitHub",

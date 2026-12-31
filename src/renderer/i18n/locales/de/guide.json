@@ -1,0 +1,254 @@
+{
+  "menu": "Anleitung",
+  "page": {
+    "button": "So funktioniert diese Seite",
+    "when": "Wann Sie sie brauchen",
+    "on": "Auf dieser Seite",
+    "all": "Ganze Anleitung öffnen",
+    "close": "Schließen",
+    "find": "Zeigen, wo: {{text}}"
+  },
+  "home": {
+    "title": "Anleitung",
+    "body": "Sechs kurze Kapitel erklären jede Seite. Hören Sie auf, wann Sie möchten, Sie können jederzeit zurückkommen.",
+    "bodyFew": "Kurze Kapitel erklären jede Seite, die Sie nutzen können. Hören Sie auf, wann Sie möchten, Sie können jederzeit zurückkommen.",
+    "stepsTitle": "Öffnen Sie Ihr erstes Profil",
+    "stepsBody": "Drei kurze Schritte auf der Seite Profile.",
+    "done": "Gesehen"
+  },
+  "tour": {
+    "progress": "{{n}} von {{total}}",
+    "back": "Zurück",
+    "next": "Weiter",
+    "finish": "Kapitel beenden",
+    "show": "Zeigen",
+    "skip": "Überspringen",
+    "nextChapter": "Nächstes Kapitel: {{name}}",
+    "label": "Anleitung: {{name}}",
+    "chapterDone": "Kapitel fertig",
+    "chapterDoneBody": "Diesen Teil kennen Sie jetzt. Machen Sie weiter oder fangen Sie an zu arbeiten.",
+    "work": "Loslegen",
+    "chapters": "Alle Kapitel"
+  },
+  "needs": {
+    "plan": "Braucht Pro oder Enterprise",
+    "addon": "Braucht ein Add-on"
+  },
+  "chapters": {
+    "start": "Hier anfangen",
+    "proxies": "Proxys",
+    "browser": "Browser und Werkzeuge",
+    "time": "Zeit sparen",
+    "people": "Beiträge und Ihr Team",
+    "safety": "Plan, Einstellungen und Sicherheit"
+  },
+  "topics": {
+    "dashboard": {
+      "what": "Ihre Startseite. Sie zeigt, was gerade in SoftGlaze passiert.",
+      "when": "Öffnen Sie sie für einen kurzen Überblick, bevor Sie anfangen.",
+      "points": {
+        "1": "Die Karten oben zählen Ihre Profile, offenen Sitzungen, Proxys und Gruppen.",
+        "2": "Aktive Sitzungen zeigt die Profile, die offen sind. Sie können sie dort schließen.",
+        "3": "Die Schnelllinks führen zu den Seiten, die Sie am meisten nutzen."
+      }
+    },
+    "profiles": {
+      "what": "Ein Profil ist ein eigener Browser mit eigenen Cookies, Logins und Gerätedaten. Das ist die wichtigste Seite von SoftGlaze.",
+      "when": "Legen Sie für jedes Konto, das getrennt bleiben soll, ein eigenes Profil an.",
+      "points": {
+        "1": "Neues Profil legt ein Profil an. Ein Name genügt, der Rest wird für Sie ausgefüllt.",
+        "2": "Jede Zeile ist ein Profil. Mit seinem Knopf öffnen oder schließen Sie diesen Browser.",
+        "3": "Filtern Sie nach Gruppe, Tag, Proxy oder Status, oder suchen Sie nach dem Namen.",
+        "4": "Legen Sie viele auf einmal an, importieren und exportieren Sie eine Liste oder wechseln Sie zwischen offenen Profilen.",
+        "5": "Die Zahlen zeigen alle Ihre Profile, wie viele offen sind und wie viele einen Proxy nutzen."
+      }
+    },
+    "groups": {
+      "what": "Ordnen Sie Profile in Gruppen und geben Sie ihnen Tags.",
+      "when": "Nutzen Sie Gruppen, wenn die Liste lang wird, zum Beispiel eine Gruppe pro Kunde.",
+      "points": {
+        "1": "Links können Sie Gruppen anlegen, umbenennen und löschen.",
+        "2": "Ein Profil ist in einer Gruppe. Tags kann es beliebig viele haben."
+      }
+    },
+    "proxyProviders": {
+      "what": "Verbinden Sie die Firma, bei der Sie Proxys kaufen, und SoftGlaze holt Ihre Proxys von dort.",
+      "when": "Nutzen Sie sie, wenn Sie schon ein Konto bei einer Proxy-Firma haben.",
+      "points": {
+        "1": "Wählen Sie Ihren Anbieter und geben Sie seinen Schlüssel oder Login ein.",
+        "2": "Die geholten Proxys stehen dann im Proxy-Pool."
+      }
+    },
+    "proxies": {
+      "what": "Ihre eigene Proxy-Liste. Ein Proxy gibt einem Profil eine andere Internetadresse.",
+      "when": "Fügen Sie Proxys hier einmal hinzu und wählen Sie dann in jedem Profil einen aus.",
+      "points": {
+        "1": "Fügen Sie einen Proxy hinzu oder viele auf einmal mit Mehrere hinzufügen.",
+        "2": "Prüfen Sie sie, um zu sehen, welche funktionieren und in welchem Land sie sind.",
+        "3": "Ohne Proxy nutzt ein Profil Ihre normale Internetadresse."
+      }
+    },
+    "freeProxies": {
+      "what": "Findet kostenlose öffentliche Proxys im Internet und testet sie für Sie.",
+      "when": "Gut für einen kurzen Versuch. Nicht für echte Konten.",
+      "points": {
+        "1": "Melden Sie sich nie über einen kostenlosen Proxy an, geben Sie keine Passwörter ein und bezahlen Sie nicht darüber. Unbekannte betreiben sie.",
+        "2": "Sie sind langsam und fallen oft nach wenigen Stunden aus.",
+        "3": "Sie bleiben getrennt von Ihrem eigenen Proxy-Pool."
+      }
+    },
+    "browsers": {
+      "what": "Laden Sie die Versionen von Chromium und Firefox, mit denen Ihre Profile starten.",
+      "when": "Kommen Sie hierher, wenn ein Profil eine andere Version braucht oder kein Browser auf Ihrem PC gefunden wurde.",
+      "points": {
+        "1": "Klicken Sie neben einer Version auf Herunterladen. Sie wird in SoftGlaze installiert.",
+        "2": "Danach wählen Sie den Browser in jedem Profil."
+      }
+    },
+    "extensions": {
+      "what": "Fügen Sie Chrome-Erweiterungen zu SoftGlaze hinzu, um sie in Ihren Profilen zu nutzen.",
+      "when": "Nutzen Sie sie, wenn mehrere Profile dieselbe Erweiterung brauchen.",
+      "points": {
+        "1": "Fügen Sie die Adresse einer Erweiterung aus dem Chrome Web Store ein.",
+        "2": "Sie lädt nur in Chromium-Profilen, in denen „SoftGlaze-Erweiterungen laden“ angehakt ist, ab dem nächsten Start."
+      }
+    },
+    "startLinks": {
+      "what": "Links, die auf der Startseite jedes Profils erscheinen.",
+      "when": "Fügen Sie die Websites hinzu, die Sie jeden Tag öffnen.",
+      "points": {
+        "1": "Fügen Sie einen Link hinzu oder viele mit Mehrere hinzufügen.",
+        "2": "Ein Link öffnet sich über den Proxy dieses Profils."
+      }
+    },
+    "tools": {
+      "what": "Kleine Helfer für die Arbeit rund um Ihre Profile.",
+      "when": "Nutzen Sie sie, wenn eine Liste das falsche Format hat oder Sie ein Profil prüfen möchten.",
+      "points": {
+        "1": "Dieses Profil testen zeigt, was eine Website sieht und was nicht zum Land des Proxys passt.",
+        "2": "Die Umwandler bringen Proxy-Listen und Cookies in das Format, das Sie brauchen.",
+        "3": "Sie können auch eine Zeitzone abgleichen, Benutzernamen erstellen und eine Importdatei vorbereiten."
+      }
+    },
+    "batchImport": {
+      "what": "Legen Sie viele Profile auf einmal an.",
+      "when": "Nutzen Sie es, wenn Sie mehr als ein paar Profile brauchen.",
+      "points": {
+        "1": "Aus Datei importieren liest Ihre Excel- oder CSV-Liste und zeigt Fehler, bevor gespeichert wird.",
+        "2": "Schnell erstellen erstellt nummerierte Profile ohne Datei. Ihr Plan bestimmt, wie viele Sie haben können."
+      }
+    },
+    "automation": {
+      "what": "Lassen Sie SoftGlaze Klicks und Eingaben für Sie wiederholen. Eine gespeicherte Liste von Schritten heißt Makro.",
+      "when": "Nutzen Sie sie für Arbeit, die Sie immer wieder gleich machen.",
+      "points": {
+        "1": "Nehmen Sie auf, was Sie in einem Profil tun, oder bauen Sie die Schritte selbst.",
+        "2": "Starten Sie ein Makro von Hand oder nach Zeitplan.",
+        "3": "Ein paralleler Lauf arbeitet in mehreren Profilen: 1 in Free, bis zu 3 in Pro und bis zu 10 in Enterprise.",
+        "4": "Cookie-Aufwärmer besucht Websites in einem Profil, damit es einen Verlauf hat."
+      }
+    },
+    "ai": {
+      "what": "Lassen Sie eine KI-App wie Claude, Cursor oder ChatGPT mit Ihren Profilen arbeiten.",
+      "when": "Nutzen Sie es, wenn Sie lieber in eigenen Worten fragen, statt zu klicken.",
+      "points": {
+        "1": "Es geht in drei Schritten: KI-Server einschalten, Token erstellen, Ihre KI-App verbinden.",
+        "2": "Sie entscheiden, wie oft eine Änderung Ihre Freigabe braucht.",
+        "3": "Alles wird unter Aktivität notiert, und Sie können alle KI jederzeit stoppen."
+      }
+    },
+    "dataVault": {
+      "what": "Eine Liste mit Namen, Adressen und anderen Angaben, die SoftGlaze in Formulare eintragen kann.",
+      "when": "Nutzen Sie ihn, wenn Sie oft die gleiche Art Formular ausfüllen.",
+      "points": {
+        "1": "Tragen Sie Angaben von Hand ein oder importieren Sie eine Excel- oder CSV-Datei.",
+        "2": "Jeder Eintrag merkt sich, auf welchen Websites er schon benutzt wurde."
+      }
+    },
+    "social": {
+      "what": "Planen Sie Videos und posten Sie sie auf Instagram, TikTok, YouTube, Facebook-Seiten, X und LinkedIn.",
+      "when": "Nutzen Sie ihn, wenn Sie für mehrere Konten oder Personen posten.",
+      "points": {
+        "1": "Verbinden Sie jedes Konto einmal. Die Seite zum Erlauben öffnet sich im Profil dieser Person.",
+        "2": "Planen Sie Beiträge für Tag und Uhrzeit und sehen Sie sie unter Warteschlange und Beiträge.",
+        "3": "TikTok erlaubt nur private Beiträge, bis es SoftGlaze freigegeben hat."
+      }
+    },
+    "addons": {
+      "what": "Extras, die Sie zusätzlich zu einem Plan kaufen. Heute sind das die Plattformen von Social Publisher.",
+      "when": "Kommen Sie hierher, um ein Add-on zu kaufen oder zu verlängern.",
+      "points": {
+        "1": "Kaufen Sie nur die Plattformen, die Sie nutzen, oder alle sechs zusammen günstiger.",
+        "2": "Kaufen Sie dasselbe Add-on noch einmal, wird die Zeit an das aktuelle Enddatum angehängt."
+      }
+    },
+    "team": {
+      "what": "Sprechen Sie mit Ihrem Team direkt in SoftGlaze, neben den Profilen, an denen Sie arbeiten.",
+      "when": "Nutzen Sie es, wenn mehr als eine Person in Ihrem Arbeitsbereich arbeitet.",
+      "points": {
+        "1": "Schreiben Sie in Kanälen, senden Sie private Nachrichten und teilen Sie Aufgaben.",
+        "2": "Hinterlassen Sie der nächsten Person eine Notiz, wenn Sie aufhören.",
+        "3": "Eine Nachricht ist zu sehen, wenn sich die andere Person an diesem Computer anmeldet."
+      }
+    },
+    "members": {
+      "what": "Fügen Sie die Leute hinzu, die mit Ihnen arbeiten, und entscheiden Sie, was jeder darf.",
+      "when": "Nutzen Sie es, wenn jemand anderes mit einigen Ihrer Profile arbeiten soll.",
+      "points": {
+        "1": "Vier Rollen: Inhaber, Admin, Manager und Operator. Mit der Rolle Operator nutzt man nur die Profile, die Sie geben.",
+        "2": "Für jede Person können Sie Seiten und Aktionen ein- oder ausschalten.",
+        "3": "Free ist für 1 Person. Pro hat 3 Mitglieder und Enterprise 25, Sie eingeschlossen."
+      }
+    },
+    "billing": {
+      "what": "Ihr Plan, Preise und Belege.",
+      "when": "Kommen Sie hierher, um Ihren Plan zu sehen, zu wechseln oder einen Kaufcode einzugeben.",
+      "points": {
+        "1": "Vergleichen Sie Free, Pro und Enterprise nebeneinander.",
+        "2": "Ihre Belege stehen auf derselben Seite."
+      }
+    },
+    "settings": {
+      "what": "Alles, was für alle Profile gleich ist, dazu Sicherheit und Sicherung.",
+      "when": "Die meisten können anfangen, ohne hier etwas zu ändern.",
+      "points": {
+        "1": "Wählen Sie die Sprache und wie Browser geöffnet werden.",
+        "2": "Schützen Sie Ihre Daten: Anmelderegeln, Verschlüsselung der Datenbank, Sicherung und Wiederherstellung.",
+        "3": "E-Mail-Einstellungen brauchen Sie nur, wenn SoftGlaze E-Mails von Ihrer eigenen Adresse senden soll."
+      }
+    },
+    "trash": {
+      "what": "Gelöschte Profile warten hier.",
+      "when": "Kommen Sie hierher, wenn Sie ein Profil aus Versehen gelöscht haben.",
+      "points": {
+        "1": "Wiederherstellen bringt ein Profil unverändert zurück.",
+        "2": "Endgültig löschen löscht auch seine Cookies und Logins von diesem Computer. Das lässt sich nicht rückgängig machen."
+      }
+    }
+  },
+  "steps": {
+    "title": "Öffnen Sie Ihr erstes Profil",
+    "body": "Sie brauchen dafür keinen Proxy und keine E-Mail-Einstellungen.",
+    "done": "Fertig",
+    "hide": "Ausblenden",
+    "finish": "Beenden",
+    "tour": "Den Rest von SoftGlaze ansehen",
+    "make": {
+      "title": "Legen Sie ein Profil an",
+      "body": "Geben Sie ihm einen Namen und speichern Sie es. Der Rest wird für Sie ausgefüllt.",
+      "ok": "\"{{name}}\" ist fertig."
+    },
+    "open": {
+      "title": "Öffnen Sie es",
+      "body": "Ein neues Browserfenster geht auf. Es weiß nichts von Ihrem normalen Browser.",
+      "ok": "Sie haben Ihr erstes Profil geöffnet.",
+      "button": "\"{{name}}\" öffnen"
+    },
+    "second": {
+      "title": "Zweites Profil anlegen",
+      "body": "Nutzen Sie es für ein anderes Konto auf derselben Website. Die beiden teilen nie einen Login.",
+      "ok": "Ihr zweites Profil ist fertig.",
+      "button": "Zweites Profil anlegen"
+    }
+  }
+}
