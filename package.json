@@ -38,7 +38,7 @@
     "axios": "^1.20.0",
     "clsx": "^2.1.1",
     "dotenv": "^17.4.2",
-    "electron-updater": "^6.3.4",
+    "electron-updater": "^6.8.11",
     "extract-zip": "^2.0.1",
     "i18next": "^26.7.2",
     "lucide-react": "^1.18.0",
@@ -64,7 +64,7 @@
     "concurrently": "^8.2.2",
     "cross-env": "^7.0.3",
     "electron": "^45.8.3",
-    "electron-builder": "^24.13.3",
+    "electron-builder": "^26.18.0",
     "prisma": "^6.19.3",
     "vite": "^8.0.16",
     "wait-on": "^7.2.0"
@@ -73,7 +73,15 @@
     "basic-ftp": "^6.2.2",
     "ip-address": "^10.7.3",
     "effect": "^3.22.6",
-    "deepmerge-ts": "^8.0.3"
+    "deepmerge-ts": "^8.0.3",
+    "semver@7": "^7.8.6",
+    "tar": "^8.2.3",
+    "app-builder-lib": {
+      "minimatch": "^11.0.31"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.31"
+    }
   },
   "build": {
     "appId": "com.softglaze.browser",
@@ -86,6 +94,15 @@
       "output": "dist_installer"
     },
     "afterPack": "build/afterPack.js",
+    "electronFuses": {
+      "runAsNode": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false,
+      "resetAdHocDarwinSignature": true
+    },
     "protocols": [
       {
         "name": "SoftGlaze Browser",

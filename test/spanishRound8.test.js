@@ -410,7 +410,7 @@ test('15: the Store package declares English and Spanish; the manifest fix-up le
   for (const d of localeDirs) assert.match(i18nSrc, new RegExp(`code: '${d}'`), `${d} is a supported language`);
   // electron-builder writes one <Resource Language> per entry (AppxTarget resourceLanguageTag).
   const target = fs.readFileSync(require.resolve('app-builder-lib/out/targets/AppxTarget.js'), 'utf8');
-  assert.match(target, /userLanguages\.map\(it => `<Resource Language="\$\{it\.replace\(\/_\/g, "-"\)\}" \/>`\)/);
+  assert.match(target, /userLanguages\.map\(it => `<Resource Language="\$\{it\.trim\(\)\.replace\(\/_\/g, "-"\)\}" \/>`\)/);
   // build-store.js rewrites only the TargetDeviceFamily versions, and now prints the languages.
   const bs = read('scripts', 'build-store.js');
   const fix = extractFunction(bs, 'fixManifest');
