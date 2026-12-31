@@ -9,8 +9,13 @@ import { softglazeApi } from '@/lib/softglazeApi.js';
 import { cn } from '@/lib/utils.js';
 
 const call = (op, args) => softglazeApi.cloudPhones.call(op, args);
-const running = (p) => p.status === 'on' || p.status === 'starting';
-const DOT = { on: 'bg-success', starting: 'bg-warning', off: 'bg-muted-foreground/50', expired: 'bg-destructive', unknown: 'bg-muted-foreground/50' };
+// power false: rented by the day or month, always on, nothing to start or stop.
+const running = (p) => p.power !== false && (p.status === 'on' || p.status === 'starting');
+const gettingReady = (p) => p.status === 'starting' || p.status === 'configuring';
+const needsSetup = (p) => p.status === 'setup' || p.status === 'failed';
+const noStart = (p) => ['expired', 'overdue', 'setup', 'failed', 'configuring'].includes(p.status);
+const DOT = { on: 'bg-success', starting: 'bg-warning', configuring: 'bg-warning', off: 'bg-muted-foreground/50', setup: 'bg-warning', expired: 'bg-destructive', overdue: 'bg-destructive', failed: 'bg-destructive', unknown: 'bg-muted-foreground/50' };
+const MAX_POLLS = 20; // 5 minutes, then only Refresh asks again
 const TALL = { minHeight: 40 };
 
 function since(iso, now) {
@@ -18,13 +23,14 @@ function since(iso, now) {
   return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
 }
 
-// Cloud phones (phase 0, off in normal builds): the person's own phones at GeeLark or VMOS Cloud. Rules live in main
+// Cloud phones (phase 0, off in normal builds): the person's own phones at GeeLark, VMOS Cloud or DuoPlus. Rules live in main
 // (src/main/cloudPhones/service.js); this page never holds a saved key or a screen address.
 export default function CloudPhonesPage() {
   const { t, i18n } = useTranslation('cloudPhones');
   const [state, setState] = useState(null);
   const [phones, setPhones] = useState(null);
   const [listErrors, setListErrors] = useState({});
+  const [shareLeft, setShareLeft] = useState(0);
   const [profiles, setProfiles] = useState([]);
   const [proxies, setProxies] = useState([]);
   const [busy, setBusy] = useState(''); // 'list' | 'all' | '<phone key>' | 'provider'
@@ -43,7 +49,7 @@ export default function CloudPhonesPage() {
     setBusy('list');
     try {
       const r = await call('list');
-      setPhones(r.phones); setListErrors(r.errors || {}); setNow(Date.now());
+      setPhones(r.phones); setListErrors(r.errors || {}); setShareLeft(r.shareLeft || 0); setNow(Date.now());
     } catch (e) { setPhones((p) => p || []); setMsg({ tone: 'bad', text: errText(e) }); } finally { setBusy(''); }
   }, [errText]);
 
@@ -62,11 +68,17 @@ export default function CloudPhonesPage() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The clock of "since started" moves each minute; the provider is asked only while a phone is getting ready.
-  const waiting = (phones || []).some((p) => p.status === 'starting');
+  const waiting = (phones || []).some(gettingReady);
   useEffect(() => { const id = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(id); }, []);
   useEffect(() => {
     if (!waiting) return undefined;
-    const id = setInterval(() => { if (!document.hidden) refresh(); }, 15000);
+    let polls = 0;
+    const id = setInterval(() => {
+      if (document.hidden) return;
+      polls += 1;
+      if (polls >= MAX_POLLS) clearInterval(id);
+      refresh();
+    }, 15000);
     return () => clearInterval(id);
   }, [waiting, refresh]);
 
@@ -92,7 +104,12 @@ export default function CloudPhonesPage() {
   }
   async function disconnect(p) {
     setBusy('provider'); setMsg(null);
-    try { const s = await call('disconnect', { provider: p.id }); setState((o) => ({ ...o, ...s })); await refresh(); } catch (e) { setMsg({ tone: 'bad', text: errText(e) }); } finally { setBusy(''); }
+    try {
+      const s = await call('disconnect', { provider: p.id });
+      setState((o) => ({ ...o, ...s }));
+      if (s.shareLeft) setMsg({ tone: 'bad', text: t('done.shareLeft') });
+      await refresh();
+    } catch (e) { setMsg({ tone: 'bad', text: errText(e) }); } finally { setBusy(''); }
   }
 
   const profileOptions = useMemo(() => [{ value: '', label: t('table.noProfile') }, ...profiles.map((p) => ({ value: String(p.id), label: p.title }))], [profiles, t]);
@@ -127,6 +144,12 @@ export default function CloudPhonesPage() {
           <p role="status" className="flex items-start gap-3 rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-foreground">
             <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" aria-hidden="true" />
             <span>{on.length === 1 ? t('running.one') : t('running.many', { count: on.length })}</span>
+          </p>
+        )}
+        {shareLeft > 0 && (
+          <p role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-foreground">
+            <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+            <span>{t('shareLeft', { count: shareLeft })}</span>
           </p>
         )}
         {msg && (
@@ -189,8 +212,9 @@ export default function CloudPhonesPage() {
                       </div>
                       <div className="min-w-0 text-sm">
                         <p className="flex items-center gap-2 text-foreground"><span className={cn('h-2 w-2 shrink-0 rounded-full', DOT[p.status])} aria-hidden="true" />{t(`status.${p.status}`)}</p>
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                          {isOn && p.startedAt ? t('table.startedHere', { time: since(p.startedAt, now) })
+                        <p className={cn('mt-0.5 text-xs text-muted-foreground', !needsSetup(p) && 'truncate')}>
+                          {needsSetup(p) ? t('table.setup', { provider: prov.name })
+                            : isOn && p.startedAt ? t('table.startedHere', { time: since(p.startedAt, now) })
                             : p.expiresAt ? t('table.until', { date: new Date(p.expiresAt).toLocaleDateString(i18n.language) })
                               : p.billing === 'minute' ? t('table.perMinute') : p.billing === 'month' ? t('table.perMonth') : ''}
                         </p>
@@ -204,15 +228,18 @@ export default function CloudPhonesPage() {
                       {state.canManage && (
                         <div className="min-w-0">
                           <p aria-hidden="true" className="mb-1 text-xs text-muted-foreground lg:hidden">{t('table.proxy')}</p>
-                          <Combobox label={t('table.proxy')} className="h-10" value={p.proxyId ? String(p.proxyId) : ''} placeholder={t('table.proxyUnknown')} options={proxyOptions} disabled={locked || p.status === 'starting' || p.status === 'expired'} onChange={(v) => act(p, 'setProxy', { proxyId: v === 'none' ? null : v }, 'done.proxy')} />
+                          <Combobox label={t('table.proxy')} className="h-10" value={p.proxyId ? String(p.proxyId) : ''} placeholder={t('table.proxyUnknown')} options={proxyOptions} disabled={locked || p.status === 'starting' || noStart(p)} onChange={(v) => act(p, 'setProxy', { proxyId: v === 'none' ? null : v }, 'done.proxy')} />
                         </div>
                       )}
                       <div className="col-span-2 flex items-center gap-2 lg:col-span-1 lg:w-[15rem]">
-                        {isOn
+                        {p.power === false
+                          ? <span className="w-24 text-center text-xs text-muted-foreground">{t('table.alwaysOn')}</span>
+                          : isOn
                           ? <Button variant="danger" style={TALL} className="w-24" disabled={locked} onClick={() => act(p, 'stop', {}, 'done.stopped')}><Square className="h-4 w-4" aria-hidden="true" />{t('stop')}</Button>
-                          : <Button style={TALL} className="w-24" disabled={locked || p.status === 'expired'} onClick={() => setAsk({ title: t('confirm.startTitle', { name: p.name }), body: t('confirm.start', { provider: prov.name }), label: t('start'), run: () => act(p, 'start', {}, 'done.started') })}><Play className="h-4 w-4" aria-hidden="true" />{t('start')}</Button>}
-                        {prov.features.screen
-                          ? <Button variant="secondary" style={TALL} className="flex-1 whitespace-nowrap lg:px-2" disabled={locked || p.status !== 'on'} onClick={() => act(p, 'open')}><MonitorSmartphone className="h-4 w-4" aria-hidden="true" />{t('open')}</Button>
+                          : <Button style={TALL} className="w-24" disabled={locked || noStart(p)} onClick={() => setAsk({ title: t('confirm.startTitle', { name: p.name }), body: t('confirm.start', { provider: prov.name }), label: t('start'), run: () => act(p, 'start', {}, 'done.started') })}><Play className="h-4 w-4" aria-hidden="true" />{t('start')}</Button>}
+                        {prov.features.screen && !needsSetup(p)
+                          ? <Button variant="secondary" style={TALL} className="flex-1 whitespace-nowrap lg:px-2" disabled={locked || p.status !== 'on'}
+                            onClick={() => (prov.features.share ? setAsk({ title: t('confirm.screenTitle', { name: p.name }), body: t('confirm.screen', { provider: prov.name }), label: t('open'), run: () => act(p, 'open') }) : act(p, 'open'))}><MonitorSmartphone className="h-4 w-4" aria-hidden="true" />{t('open')}</Button>
                           : <Button variant="secondary" style={TALL} className="flex-1 whitespace-nowrap lg:px-2" onClick={() => window.open(prov.console)}><ExternalLink className="h-4 w-4" aria-hidden="true" />{t('openSite')}</Button>}
                       </div>
                     </li>

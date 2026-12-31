@@ -24,6 +24,7 @@ async function fakeProviders(t) {
     { id: 'g1', serialName: 'Emily phone', status: 2, chargeMode: 0, equipmentInfo: { countryName: 'US', osVersion: 'Android 14', deviceBrand: 'Pixel', deviceModel: '8' } },
     { id: 'g2', serialName: 'Ali phone', status: 0, chargeMode: 1, monthlyExpire: 1900000000 }
   ];
+  const vm = [{ padCode: 'AC1', padName: 'V08', cvmStatus: 100, androidVersion: '13', signExpirationTime: 1900000000000 }];
   const fail = {}; // path -> code
   const server = http.createServer((req, res) => {
     let body = '';
@@ -52,7 +53,7 @@ async function fakeProviders(t) {
       if (req.headers['x-access-key'] !== AK) return send({ code: 2031 });
       if (req.headers['x-sign'] !== want || !/^\d{10}$/.test(ts)) return send({ code: 2019 });
       if (fail[req.url]) return send({ code: fail[req.url] });
-      if (req.url.endsWith('/userPadList')) return send({ code: 200, hasNext: false, data: [{ padCode: 'AC1', padName: 'V08', cvmStatus: 100, androidVersion: '13', signExpirationTime: 1900000000000 }] });
+      if (req.url.endsWith('/userPadList')) return send({ code: 200, hasNext: false, data: vm });
       return send({ code: 200, data: null });
     });
   });
@@ -63,7 +64,7 @@ async function fakeProviders(t) {
     const u = new URL(url); assert.equal(u.protocol, 'https:');
     return fetch(`http://127.0.0.1:${server.address().port}${u.pathname}`, { ...init, headers: { ...init.headers, 'x-provider-host': u.hostname } });
   };
-  return { calls, fetchLocal, gl, fail };
+  return { calls, fetchLocal, gl, fail, vm };
 }
 
 async function setup(t, { owner = true, manage = true, mine = [] } = {}) {
@@ -215,14 +216,25 @@ test('calls: a limit a minute, a time limit, no redirects', async () => {
   await rejects(html('/a', { headers: {}, body: '{}' }), 'PROVIDER');
 });
 
+test('VMOS supplierType: 6 is paid by the minute, others are always on, no field leaves it to their answer', async (t) => {
+  const s = await setup(t); await s.both();
+  const row = (padCode, extra) => ({ padCode, padName: padCode, cvmStatus: 100, ...extra });
+  s.vm.splice(0, s.vm.length, row('ACN1', { supplierType: '6' }), row('MONTH', { supplierType: 1, signExpirationTime: 1900000000000 }), row('OLD', {}));
+  const { phones } = await s.call('list');
+  assert.deepEqual(phones.filter((p) => p.provider === 'vmos').map((p) => [p.id, p.billing, p.power]), [['ACN1', 'minute', undefined], ['MONTH', 'month', false], ['OLD', 'unknown', undefined]]);
+  const r = await s.call('stopAll');
+  assert.equal(r.alwaysOn, 1); assert.equal(r.stopped, 3, 'g2, ACN1 and OLD');
+  assert.deepEqual(s.calls.filter((c) => c.path.endsWith('/timingPadOff')).map((c) => c.data.padCodes[0]), ['ACN1', 'OLD']);
+});
+
 test('VMOS signature: sha256 of secret, time, path and body', () => {
   assert.equal(vmos.sign('sk', '1700000000', '/p', '{}'), crypto.createHash('sha256').update('sk1700000000/p{}').digest('hex'));
 });
 
 test('no code path creates, buys, renews or deletes a phone', () => {
   const dir = path.join(ROOT, 'src/main/cloudPhones');
-  const src = ['service.js', 'register.js', 'providers/geelark.js', 'providers/vmos.js'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-  assert.doesNotMatch(src, /addNew|createMoneyOrder|createByTimingOrder|phone\/delete|Order'|renew\(|open\/v1\/pay/i);
+  const src = ['service.js', 'register.js', 'providers/geelark.js', 'providers/vmos.js', 'providers/duoplus.js'].map((f) => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  assert.doesNotMatch(src, /addNew|createMoneyOrder|createByTimingOrder|phone\/delete|Order'|renew\(|open\/v1\/pay|call\('[^']*(buy|renew|reset|delete|factory|purchase|initProxy|restart)/i);
 });
 
 test('the screen window: sandbox, own throw-away session, provider hosts only, nothing granted', async () => {
@@ -252,7 +264,7 @@ test('the channel is the same in main and preload, and every error has a text', 
   const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   for (const f of ['src/main/ipcHandlers.js', 'src/preload/preload.js']) assert.ok(read(f).includes(`CLOUD_PHONES_CALL: '${CLOUD_PHONES_CALL}'`), f);
   const texts = JSON.parse(read('src/renderer/i18n/locales/en/cloudPhones.json'));
-  const src = ['service.js', 'register.js', 'http.js', 'providers/geelark.js', 'providers/vmos.js'].map((f) => read(`src/main/cloudPhones/${f}`)).join('\n');
+  const src = ['service.js', 'register.js', 'http.js', 'providers/geelark.js', 'providers/vmos.js', 'providers/duoplus.js'].map((f) => read(`src/main/cloudPhones/${f}`)).join('\n');
   const codes = new Set([...src.matchAll(/PhoneError\('([A-Z_]+)'/g), ...src.matchAll(/\d+: '([A-Z_]+)'/g)].map((m) => m[1]).filter((c) => c !== 'UNKNOWN'));
   assert.ok(codes.size > 15);
   for (const c of codes) assert.ok(texts.errors[c], `errors.${c}`);

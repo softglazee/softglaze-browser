@@ -6,6 +6,7 @@
   "stopAll": "Stop all",
   "stopAllCount": "Stop all ({{count}})",
   "off": "Cloud phones are not available in this version.",
+  "shareLeft": "DuoPlus phones with sharing still on: {{count}}. Press Refresh to try again, or turn sharing off on the DuoPlus website.",
   "providers": {
     "title": "Phone providers",
     "connected": "Connected",
@@ -15,7 +16,8 @@
     "disconnect": "Disconnect",
     "website": "Open {{name}}",
     "geelark": "Start, stop, screen and proxy. Needs a paid GeeLark plan for the API.",
-    "vmos": "List, proxy, and start or stop for phones paid by the minute. The screen opens on the VMOS Cloud website."
+    "vmos": "List, proxy, and start or stop for phones paid by the minute. The screen opens on the VMOS Cloud website.",
+    "duoplus": "Start, stop, screen and proxy. Temporary startup is charged while a phone is on. Subscription startup is not charged by the minute."
   },
   "note": "The phones belong to the provider. You rent and pay for them there, the provider's terms apply, and everything on a phone is stored at the provider, not on this PC. SoftGlaze never buys, renews or deletes a phone.",
   "running": {
@@ -35,16 +37,28 @@
     "startedHere": "for {{time}}",
     "perMinute": "Paid by the minute",
     "perMonth": "Paid by the month",
-    "until": "Paid until {{date}}"
+    "until": "Paid until {{date}}",
+    "setup": "Set it up on the {{provider}} website first",
+    "alwaysOn": "Always on"
   },
-  "status": { "on": "Running", "starting": "Getting ready", "off": "Off", "expired": "Expired", "unknown": "Unknown" },
+  "status": {
+    "on": "Running",
+    "starting": "Getting ready",
+    "off": "Off",
+    "expired": "Expired",
+    "unknown": "Unknown",
+    "setup": "Not set up",
+    "overdue": "Renewal overdue",
+    "configuring": "Setting up",
+    "failed": "Set-up failed"
+  },
   "start": "Start",
   "stop": "Stop",
   "open": "Open screen",
   "openSite": "Open website",
   "empty": {
     "connectTitle": "Connect your first provider",
-    "connect": "Paste the key of your own account at GeeLark or VMOS Cloud above. Your phones then show up here.",
+    "connect": "Paste the key of your own account at GeeLark, VMOS Cloud or DuoPlus above. Your phones then show up here.",
     "phonesTitle": "No phones in this account",
     "phones": "Add a phone on the provider's website, then press Refresh.",
     "memberTitle": "No phones for you yet",
@@ -54,9 +68,11 @@
     "title": "Connect {{name}}",
     "geelark": "In the GeeLark app open GeeHub, then API, and copy the token.",
     "vmos": "On the VMOS Cloud website open Developer, then API, and copy both keys.",
+    "duoplus": "On the DuoPlus website open Automation, then API, and copy the API key.",
     "token": "API token",
     "accessKey": "Access key (AK)",
     "secretKey": "Secret key (SK)",
+    "apiKey": "API key",
     "safe": "The key is tested now and saved encrypted on this PC. It is sent only to {{name}} and is never shown again.",
     "save": "Test and save",
     "cancel": "Cancel"
@@ -64,6 +80,8 @@
   "confirm": {
     "startTitle": "Start {{name}}?",
     "start": "If this phone is paid by the minute, {{provider}} charges your account from now until you stop it. Closing the screen window does not stop it.",
+    "screenTitle": "Open the screen of {{name}}?",
+    "screen": "SoftGlaze turns on {{provider}} sharing for this phone with a new password and opens it in its own window. Sharing is turned off again when you close that window.",
     "stopAllTitle": "Stop all running phones?",
     "stopAll": "Apps that are open on these phones are closed. What is saved on a phone stays.",
     "disconnectTitle": "Disconnect {{name}}?",
@@ -77,7 +95,8 @@
     "failed": "Could not stop: {{names}}. Check them on the provider's website.",
     "unread": "Could not read the phones of: {{names}}. Check them on the provider's website.",
     "proxy": "Proxy saved for {{name}}.",
-    "link": "Link saved for {{name}}."
+    "link": "Link saved for {{name}}.",
+    "shareLeft": "Sharing could not be switched off. Turn it off on the DuoPlus website."
   },
   "errors": {
     "KEY": "The provider did not accept the key. Check it and save it again.",
@@ -99,6 +118,9 @@
     "CAPACITY": "The provider has no free phone right now, or you run too many at once.",
     "ALWAYS_ON": "This phone seems to be paid by the day or month. It is always on and cannot be started or stopped.",
     "NOT_RUNNING": "Start the phone first.",
+    "SETUP": "This phone needs its first set-up. Do that once on the provider's website, then press Refresh.",
+    "SHARED": "This phone is already shared. Use it on the provider's website, or turn sharing off there and try again.",
+    "REFUSED": "The provider did not do this for the phone. Check the phone and your balance on its website.",
     "NO_SCREEN": "The provider gave no screen address. Open the phone on its website.",
     "NOT_CONNECTED": "This provider is not connected.",
     "FORBIDDEN": "You may not do this. Ask the Owner or an Admin.",

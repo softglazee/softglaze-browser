@@ -2,31 +2,53 @@
 // Cloud phones (phase 0): the person's own account at a phone provider. SoftGlaze lists its phones, starts and stops them, gives
 // them a proxy from the pool and opens the provider's own screen page. It never creates, buys, renews or deletes a phone.
 //
+// A provider with features.share has no screen address of its own: its screen is a "share" link with a password, which lets
+// anybody who has both use the phone. So sharing is switched on only for a window the person asked for and off again when that
+// window closes, at Stop, at Disconnect and at quit. `shares` notes each one before it is switched on, so that what a crash
+// left on is switched off at the next start.
+//
 // One value in the settings table, 'cloudPhones': { providers: { [id]: { sealed, connectedAt } }, links: { 'geelark:ID': profileId },
-// proxies: { 'geelark:ID': proxyId } }. `sealed` is the key through secretStore (it refuses to store without the OS key). Keys and
+// proxies: { 'geelark:ID': proxyId }, shares: { 'duoplus:ID': time } }. `sealed` is the key through secretStore (it refuses to store without the OS key). Keys and
 // screen addresses stay in main: no answer to the page carries one.
 //
 // Who may do what: Owner and Admin (canManage) handle keys, links and proxies and see every phone. Anybody else sees and uses only
 // phones linked to a profile they can open.
+const crypto = require('node:crypto');
 const { PhoneError } = require('./errors');
 
 const SETTING_KEY = 'cloudPhones';
-const PROVIDERS = Object.freeze([require('./providers/geelark'), require('./providers/vmos')]);
+const PROVIDERS = Object.freeze([require('./providers/geelark'), require('./providers/vmos'), require('./providers/duoplus')]);
 const byId = new Map(PROVIDERS.map((p) => [p.id, p]));
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 const SCREEN_MS = 6 * 3600000;
 const LOCK_MS = 2 * 3600000;
+const QUIT_MS = 4000; // the app gives its whole shutdown 5 seconds
+const stoppable = (x) => x.power !== false && (x.status === 'on' || x.status === 'starting');
+const codeOf = (e) => (e instanceof PhoneError ? e.code : 'PHONES_PROVIDER');
 
-function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProfile, profileTitles, proxyFor, openScreen, closeScreen = () => {}, now = () => Date.now() }) {
+// 20 letters and digits, always with a digit, a small and a capital letter (DuoPlus asks for 8 to 20 like that).
+function sharePassword() {
+  const sets = ['abcdefghijkmnpqrstuvwxyz', 'ABCDEFGHJKLMNPQRSTUVWXYZ', '23456789'];
+  for (;;) {
+    const all = sets.join('');
+    const out = Array.from({ length: 20 }, () => all[crypto.randomInt(all.length)]).join('');
+    if (sets.every((s) => [...out].some((c) => s.includes(c)))) return out;
+  }
+}
+
+function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProfile, profileTitles, proxyFor, openScreen, closeScreen = () => {}, focusScreen = () => false, now = () => Date.now(), sleep }) {
   const clients = new Map(); // provider id -> { sealed, client, stopped }
   const screens = new Map(); // key -> { url, at }
   const startedAt = new Map(); // key -> ms, phones started from here
   let queue = Promise.resolve();
+  let shareQueue = Promise.resolve(); // sharing on and off strictly one after the other
+  const windows = new Map(); // key -> mark of the screen window that holds its share
+  let closing = false;
 
   async function load() {
     const v = await settings.read(SETTING_KEY, null);
     const o = v && typeof v === 'object' ? v : {};
-    return { providers: { ...(o.providers || {}) }, links: { ...(o.links || {}) }, proxies: { ...(o.proxies || {}) } };
+    return { providers: { ...(o.providers || {}) }, links: { ...(o.links || {}) }, proxies: { ...(o.proxies || {}) }, shares: { ...(o.shares || {}) } };
   }
   // One change at a time, so two windows cannot overwrite each other's.
   function change(fn) {
@@ -55,7 +77,7 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
       let secrets = null;
       try { secrets = JSON.parse(secretStore.open(saved.sealed) || 'null'); } catch (_) { secrets = null; }
       if (!secrets) throw new PhoneError('KEY_UNREADABLE', 'The saved key cannot be opened on this PC.');
-      c = { sealed: saved.sealed, client: p.create({ secrets, fetch, now }), stopped: null };
+      c = { sealed: saved.sealed, client: p.create({ secrets, fetch, now, sleep }), stopped: null };
       clients.set(p.id, c);
     }
     // After a refused key nothing more is asked until a new key is saved (or the app restarts); a locked account rests two hours.
@@ -67,6 +89,36 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
         throw e;
       }
     };
+  }
+
+  const inShareTurn = (fn) => { const run = shareQueue.then(fn); shareQueue = run.catch(() => {}); return run; };
+  // Switches sharing off for those of `keys` that we switched on. True when nothing of them is left on.
+  async function shareOff(keys) {
+    const v = await load();
+    const mine = keys.filter((k) => v.shares[k]);
+    let clean = true;
+    for (const p of PROVIDERS) {
+      const own = mine.filter((k) => k.startsWith(`${p.id}:`));
+      if (!own.length) continue;
+      try {
+        await (await client(p.id))((c) => c.shareOff(own.map((k) => k.slice(p.id.length + 1))));
+        await change((o) => { for (const k of own) delete o.shares[k]; });
+      } catch (e) { clean = false; console.warn(`[cloud phones] ${p.name}: sharing could not be switched off (${codeOf(e)})`); }
+    }
+    return clean;
+  }
+  const unshare = (keys) => inShareTurn(() => shareOff(keys));
+  // Shares with no window of ours: left by a crash or by a failed switch-off.
+  const cleanup = () => inShareTurn(async () => {
+    if (closing) return true;
+    return shareOff(Object.keys((await load()).shares).filter((k) => !windows.has(k)));
+  });
+  // At quit: every share off, without holding the app up for long. What does not finish is done at the next start.
+  async function shutdown() {
+    closing = true;
+    let timer;
+    const late = new Promise((resolve) => { timer = setTimeout(() => resolve(false), QUIT_MS); });
+    try { return await Promise.race([inShareTurn(async () => shareOff(Object.keys((await load()).shares))), late]); } finally { clearTimeout(timer); }
   }
 
   async function state() {
@@ -87,7 +139,7 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
       if (!f.pattern.test(val)) throw new PhoneError('KEY_FORMAT', 'That does not look like a key of this provider.');
       secrets[f.id] = val;
     }
-    await p.create({ secrets, fetch, now }).test(); // a wrong key is never saved
+    await p.create({ secrets, fetch, now, sleep }).test(); // a wrong key is never saved
     const sealed = secretStore.seal(JSON.stringify(secrets));
     await change((v) => { v.providers[p.id] = { sealed, connectedAt: new Date(now()).toISOString() }; });
     clients.delete(p.id);
@@ -98,16 +150,19 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
   async function disconnect(args) {
     await needManage();
     const p = provider(args && args.provider);
+    // Sharing goes off while we still have the key. If it cannot, the page says so and the note stays for a later key.
+    const shareLeft = !(await unshare(Object.keys((await load()).shares).filter((k) => k.startsWith(`${p.id}:`))));
     await change((v) => {
       delete v.providers[p.id];
       for (const m of [v.links, v.proxies]) for (const k of Object.keys(m)) if (k.startsWith(`${p.id}:`)) delete m[k];
     });
     clients.delete(p.id);
-    for (const k of [...screens.keys()]) if (k.startsWith(`${p.id}:`)) { screens.delete(k); closeScreen(k); }
-    return state();
+    for (const k of new Set([...screens.keys(), ...windows.keys()])) if (k.startsWith(`${p.id}:`)) { screens.delete(k); windows.delete(k); closeScreen(k); }
+    return { ...(await state()), ...(shareLeft ? { shareLeft: true } : {}) };
   }
 
   async function list() {
+    await cleanup().catch(() => {});
     const v = await load();
     const manage = await canManage();
     const phones = []; const errors = {};
@@ -117,7 +172,7 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
           const key = `${p.id}:${x.id}`;
           const profileId = v.links[key] || null;
           if (!manage && !(profileId && await canUseProfile(profileId))) continue;
-          if (x.status === 'off' || x.status === 'expired') { startedAt.delete(key); screens.delete(key); }
+          if (x.status !== 'on' && x.status !== 'starting' && x.status !== 'unknown') { startedAt.delete(key); screens.delete(key); }
           phones.push({ ...x, provider: p.id, profileId, proxyId: manage ? v.proxies[key] || null : null, startedAt: startedAt.has(key) ? new Date(startedAt.get(key)).toISOString() : null });
         }
       } catch (e) { errors[p.id] = e instanceof PhoneError ? e.code : 'PHONES_PROVIDER'; }
@@ -125,7 +180,8 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
     const titles = await profileTitles([...new Set(phones.map((x) => x.profileId).filter(Boolean))]);
     for (const x of phones) x.profileTitle = x.profileId ? titles.get(x.profileId) || null : null;
     phones.sort((a, b) => a.name.localeCompare(b.name));
-    return { phones, errors };
+    const left = Object.keys((await load()).shares).filter((k) => !windows.has(k));
+    return { phones, errors, shareLeft: manage ? left.length : 0 };
   }
 
   async function start(args) {
@@ -140,27 +196,46 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
     const { p, id, key } = keyOf(args);
     await needPhone(key);
     await (await client(p.id))((c) => c.stop(id));
-    startedAt.delete(key); screens.delete(key); closeScreen(key);
+    await forget(key);
     return { stopped: true };
   }
-  // Every running phone this person can see. One that cannot be stopped does not keep the others running.
+  async function forget(key) {
+    startedAt.delete(key); screens.delete(key); windows.delete(key); closeScreen(key);
+    await unshare([key]);
+  }
+  // Every running phone this person can see. One that cannot be stopped does not keep the others running. A provider that
+  // stops many at once gets one request, the others one request a phone.
   async function stopAll() {
     const { phones, errors } = await list();
-    let stopped = 0; let alwaysOn = 0; const failed = [];
-    for (const x of phones.filter((q) => q.status === 'on' || q.status === 'starting')) {
-      try { await stop({ provider: x.provider, phoneId: x.id }); stopped += 1; } catch (e) {
-        if (e && e.code === 'PHONES_ALWAYS_ON') alwaysOn += 1; // rented by the day or month: runs all the time, no cost by the minute
-        else failed.push({ name: x.name, code: e instanceof PhoneError ? e.code : 'PHONES_PROVIDER' });
+    let stopped = 0; let alwaysOn = phones.filter((q) => q.power === false).length; const failed = [];
+    const on = phones.filter(stoppable);
+    for (const p of PROVIDERS) {
+      const own = on.filter((x) => x.provider === p.id);
+      if (!own.length) continue;
+      try {
+        const many = await (await client(p.id))(async (c) => (c.stopMany ? c.stopMany(own.map((x) => x.id)) : null));
+        if (many) {
+          for (const id of many.done) { stopped += 1; await forget(`${p.id}:${id}`); }
+          for (const f of many.failed) failed.push({ name: own.find((x) => x.id === f.id).name, code: f.code });
+          continue;
+        }
+      } catch (e) { for (const x of own) failed.push({ name: x.name, code: codeOf(e) }); continue; }
+      for (const x of own) {
+        try { await stop({ provider: x.provider, phoneId: x.id }); stopped += 1; } catch (e) {
+          if (e && e.code === 'PHONES_ALWAYS_ON') alwaysOn += 1; // rented by the day or month: runs all the time, no cost by the minute
+          else failed.push({ name: x.name, code: codeOf(e) });
+        }
       }
     }
     return { stopped, alwaysOn, failed, unread: Object.keys(errors) };
   }
   // Only for a phone that is on: opening must never start (and so charge for) a phone. The provider gives the address when the
-  // phone is started; asking again for a running phone returns it once more.
+  // phone is started; asking again for a running phone returns it once more. A share provider switches sharing on instead.
   async function open(args) {
     const { p, id, key } = keyOf(args);
     await needPhone(key);
     if (!p.features.screen) throw new PhoneError('NO_SCREEN', 'This provider has no screen page.');
+    if (p.features.share) return openShared(p, id, key);
     const call = await client(p.id);
     const phone = (await call((c) => c.list())).find((x) => x.id === id);
     if (!phone) throw new PhoneError('GONE', 'Unknown phone.');
@@ -174,6 +249,41 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
     await openScreen({ key, url: s.url, hosts: p.screenHosts, title: `${phone.name} (${p.name})` });
     return { opened: true };
   }
+  const openShared = (p, id, key) => inShareTurn(async () => {
+    // A window that is already there keeps its link: a new password would throw it out.
+    if (windows.has(key) && focusScreen(key)) return { opened: true };
+    windows.delete(key);
+    const call = await client(p.id);
+    const phone = await call((c) => c.find(id));
+    if (!phone) throw new PhoneError('GONE', 'Unknown phone.');
+    if (phone.status !== 'on') throw new PhoneError('NOT_RUNNING', 'Start the phone first.');
+    // Shared by the person on the provider's site: replacing it would lock out whoever they gave it to.
+    if (!(await load()).shares[key] && await call((c) => c.isShared(id))) throw new PhoneError('SHARED', 'The phone is already shared.');
+    if (closing) throw new PhoneError('OFF', 'The app is closing.');
+    await change((v) => { v.shares[key] = new Date(now()).toISOString(); }); // before the request: a crash must not lose it
+    const password = sharePassword();
+    const mark = Symbol(key);
+    try {
+      const r = await call((c) => c.shareOn(id, password));
+      if (!r.url) throw new PhoneError('NO_SCREEN', 'The provider gave no screen address.');
+      windows.set(key, mark);
+      await openScreen({
+        key, url: r.url, hosts: p.screenHosts,
+        // If their link came without the password, their page may ask for it: the person can read it off the window.
+        title: r.passwordInLink ? `${phone.name} (${p.name})` : `${password} - ${phone.name} (${p.name})`,
+        onClosed: () => {
+          if (closing || windows.get(key) !== mark) return;
+          windows.delete(key);
+          unshare([key]).catch(() => {});
+        }
+      });
+    } catch (e) {
+      windows.delete(key);
+      await shareOff([key]);
+      throw e;
+    }
+    return { opened: true };
+  });
 
   async function setProxy(args) {
     await needManage();
@@ -193,7 +303,7 @@ function createCloudPhones({ settings, secretStore, fetch, canManage, canUseProf
     return { profileId };
   }
 
-  return { state, connect, disconnect, list, start, stop, stopAll, open, setProxy, link };
+  return { state, connect, disconnect, list, start, stop, stopAll, open, setProxy, link, cleanup, shutdown };
 }
 
 module.exports = { createCloudPhones, PROVIDERS, SETTING_KEY };

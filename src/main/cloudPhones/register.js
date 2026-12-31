@@ -15,6 +15,8 @@ function createCloudPhonesHandlers({ isCertifiedOwner, ...deps }) {
     async call(payload) {
       const op = String((payload && payload.op) || '');
       const on = phonesEnabled(await isCertifiedOwner());
+      // The app asks `state` once when it opens: a share a crash left on is switched off then, whoever is signed in.
+      if (op === 'state') service.cleanup().catch(() => {});
       if (op === 'state') return on ? { enabled: true, ...(await service.state()) } : { enabled: false };
       if (!on) throw new PhoneError('OFF', 'Cloud phones are not available in this version.');
       if (!OPS.includes(op)) throw new PhoneError('UNKNOWN', 'Unknown request.');

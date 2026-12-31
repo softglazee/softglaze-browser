@@ -14661,6 +14661,8 @@ async function teamGrantAccess({ profileId, memberId, level, grantedBy }) {
 // Set when the handlers are registered; afterDbReady runs retention and backup reads the image files.
 let teamHubRuntime = null;
 
+let cloudPhonesRuntime = null; // for the sharing switch-off at quit
+
 // Cloud phones (src/main/cloudPhones): the person's own account at a phone provider. Off in normal builds (flag.js).
 function cloudPhonesDeps() {
   const { session, net } = require('electron');
@@ -14682,7 +14684,8 @@ function cloudPhonesDeps() {
       return { type: p.type, host: p.host, port: p.port, username: p.username, password: p.password };
     },
     openScreen: (s) => screens.show(s),
-    closeScreen: (key) => screens.close(key)
+    closeScreen: (key) => screens.close(key),
+    focusScreen: (key) => screens.focus(key)
   };
 }
 
@@ -19088,7 +19091,8 @@ function registerIpcHandlers() {
   const teamHub = createTeamHandlers(teamHubDeps());
   teamHubRuntime = teamHub;
   registerHandler(CHANNELS.TEAM_CALL, teamHub.call);
-  registerHandler(CHANNELS.CLOUD_PHONES_CALL, createCloudPhonesHandlers(cloudPhonesDeps()).call);
+  cloudPhonesRuntime = createCloudPhonesHandlers(cloudPhonesDeps());
+  registerHandler(CHANNELS.CLOUD_PHONES_CALL, cloudPhonesRuntime.call);
   registerHandler(CHANNELS.TEAM_REASSIGN_PROFILES, reassignProfiles);
   registerHandler(CHANNELS.TEAM_SEAT_USAGE, getSeatUsage);
   registerHandler(CHANNELS.TEAM_EXPORT_ACTIVITY, exportTeamActivity);
@@ -19179,6 +19183,8 @@ function setSocialBackgroundHost(host) { socialBackgroundHost = host; }
 function getSocialMedia() { socialMedia = socialMedia || createMediaTokens(); return socialMedia; }
 
 async function shutdownIpcHandlers() {
+  // Cloud phone sharing off first (it needs the database for the key), alongside the rest.
+  const phoneShares = cloudPhonesRuntime ? cloudPhonesRuntime.service.shutdown().catch(() => {}) : null;
   if (socialPosts) socialPosts.stopScheduler();
   stopProxyScheduler();
   stopMacroScheduler();
@@ -19190,6 +19196,7 @@ async function shutdownIpcHandlers() {
   await autofillBridge.stop().catch(() => {});
   await closeAllProfileSessions();
   await firefoxEngine.closeAllFirefoxSessions().catch(() => {});
+  await phoneShares;
   await disconnectPrisma();
 }
 

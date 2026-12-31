@@ -2,7 +2,8 @@
 // VMOS Cloud OpenAPI (cloud.vmoscloud.com/vmoscloud/doc/en, read 31 Dec 2026; facts in docs/CLOUD-PHONES.md).
 // Signature V2: X-Sign = sha256 hex of SK + X-Timestamp (unix seconds) + path + body.
 // Phones rented by the day or month are always on; only "timed" phones can be powered on and off (timingPadOn / timingPadOff).
-// The list does not say which kind a phone is, so Start and Stop are offered and the provider's refusal is explained.
+// VMOS support (email, 31 Dec 2026): supplierType "6" in userPadList is a phone paid by the minute or hour. When the field is
+// missing, Start and Stop are offered and the provider's refusal is explained.
 // There is no screen address: the screen needs their web SDK. Until that is built the phone is opened on their own website.
 const crypto = require('node:crypto');
 const { PhoneError } = require('../errors');
@@ -45,9 +46,11 @@ function create({ secrets, fetch, now = () => Date.now() }) {
       for (let page = 1; page <= MAX_PAGES; page += 1) {
         const r = await call('userPadList', { page, rows: ROWS });
         for (const p of Array.isArray(r.data) ? r.data : []) {
+          const kind = p.supplierType == null || p.supplierType === '' ? null : String(p.supplierType);
           out.push({
+            ...(kind && kind !== '6' ? { power: false } : {}),
             id: String(p.padCode), name: String(p.remark || p.padName || p.padCode), status: statusOf(p, now()), system: p.androidVersion ? `Android ${p.androidVersion}` : '',
-            model: String(p.configName || ''), country: String(p.ipAddress || ''), billing: 'unknown', expiresAt: Number(p.signExpirationTime) > 0 ? new Date(Number(p.signExpirationTime)).toISOString() : null
+            model: String(p.configName || ''), country: String(p.ipAddress || ''), billing: kind == null ? 'unknown' : kind === '6' ? 'minute' : 'month', expiresAt: Number(p.signExpirationTime) > 0 ? new Date(Number(p.signExpirationTime)).toISOString() : null
           });
         }
         if (r.hasNext !== true) break;
