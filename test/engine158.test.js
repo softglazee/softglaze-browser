@@ -56,6 +56,12 @@ test('a recorded profile stays on exactly that engine', () => {
   assert.equal(pick(used(V150, { canvasNoise: true })).version, V148, '150 freezes pages with canvas noise');
 });
 
+test('canvas noise on with only 150 installed: the second launch is like the first, on 150 without canvas noise', () => {
+  const first = pick(used(null, { canvasNoise: true }), only(V150));
+  const second = pick(used(V150, { canvasNoise: true }), only(V150));
+  for (const r of [first, second]) assert.deepEqual([r.version, r.disableCanvas, r.missing], [V150, true, undefined]);
+});
+
 test('only 158 installed: the engine the profile needs is asked for, never replaced', () => {
   const none = (profile) => pick(profile, only(V158)).missing;
   assert.equal(none(used(null)), V150);

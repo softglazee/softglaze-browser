@@ -649,7 +649,7 @@ function resolveEngineMode(globalOn, profile, perProfileBrowser) {
 // Which engine a profile launches on. Pure: `installed` is [{ version, exe }] newest first, `offered` the
 // versions this system can have, newest first. An explicit version wins. Auto goes by the profile's record
 // (engineRecord.js):
-//   a version             -> that one (150 with canvas noise on goes down to 148, as before)
+//   a version             -> that one (150 with canvas noise on goes to 148 where that is installed, as before)
 //   'new'                 -> the newest; with canvas noise on, the newest below 150 (its own canvas and WebGL noise)
 //   'used' or none        -> the newest installed below NEW_GENERATION_MAJOR, as before 158 was added
 // Returns { version, exe, disableCanvas, warning, reason }; { missing: version, reason } when the engine the
@@ -679,7 +679,8 @@ function chooseAntidetectEngine(profile, wantedVersion, installed, offered = (in
   const record = engineRunOf(profile);
   if (isVersion(record) && offered.includes(record)) {
     const lower = canvasOn && engineHangsWithCanvasNoise(record) ? offered.find(ownCanvasNoise) : null;
-    return need(lower || record, 'recorded');
+    // Only 150 installed: the profile stays on it without canvas noise (as before 158), it is not moved down to 148.
+    return need(lower && (find(lower) || !find(record)) ? lower : record, 'recorded');
   }
   if (!list.length) return null;
   if (record === 'new') {
