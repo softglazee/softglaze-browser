@@ -20,7 +20,8 @@ const windowLayout = require('./windowLayout');
 const hostDisplay = require('./hostDisplay');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
 // (userData when packaged, project root in dev). browserDownloader does not require this module.
-const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT, FP_CHROMIUM_VERSION, fpChromiumCatalog, pinnedFpChromiumBinary } = require('./browserDownloader');
+const { CHROME_ROOT: DOWNLOAD_CHROME_ROOT, FP_CHROMIUM_VERSION, fpChromiumCatalog, pinnedFpChromiumBinary, startFpChromiumDownload } = require('./browserDownloader');
+const { engineRunOf, isVersion } = require('./engineRecord');
 const { buildAutofillRunSource } = require('./personaAutofill');
 const { attachPageBridge, attachIsolatedWorld } = require('./pageBridge');
 const { attachBrowserLocks } = require('./browserLocks');
@@ -628,28 +629,10 @@ const engineMajor = (version) => parseInt(String(version), 10) || 0;
 // (measured 31 Dec 2026).
 const CANVAS_HANG_MAJOR = 150;
 function engineHangsWithCanvasNoise(version) { return engineMajor(version) === CANVAS_HANG_MAJOR; }
-// From this major on, Auto gives an engine only to profiles that have not run on an older one, so an
-// existing profile's version never jumps to it by itself. These engines also add no WebGL image noise of
-// their own with canvas spoofing on (measured 31 Dec 2026 on 158: every profile read plain Chrome's
-// WebGL pixels), so nativeGapScript adds it.
+// From this major on, Auto gives an engine only to profiles that were never opened. These engines also add
+// no WebGL image noise of their own with canvas spoofing on (measured 31 Dec 2026 on 158: every profile read
+// plain Chrome's WebGL pixels), so nativeGapScript adds it.
 const NEW_GENERATION_MAJOR = 158;
-
-// What a profile has run on: 'new' (never used), 'older' (used, on an engine below NEW_GENERATION_MAJOR or
-// before the app noted it) or 'current'. The note is a small file in the profile's own folder, so it travels
-// with the folder (profile export). Chromium's "Last Version" is not used: moving cookies of a stopped
-// profile opens it with another browser, which rewrites that file.
-const ENGINE_NOTE = 'sg-engine.json';
-async function profileEngineHistory(profile, userDataDir) {
-  try {
-    const noted = JSON.parse(await fs.readFile(path.join(userDataDir, ENGINE_NOTE), 'utf8'));
-    if (engineMajor(noted && noted.version)) return engineMajor(noted.version) >= NEW_GENERATION_MAJOR ? 'current' : 'older';
-  } catch (e) { /* no note yet */ }
-  if (profile && (Number(profile.launchCount) > 0 || profile.lastUsedAt)) return 'older';
-  return fsSync.existsSync(path.join(userDataDir, 'Local State')) ? 'older' : 'new';
-}
-async function noteProfileEngine(userDataDir, version) {
-  await fs.writeFile(path.join(userDataDir, ENGINE_NOTE), JSON.stringify({ version })).catch(() => {});
-}
 
 // Whether a Chromium launch runs on the anti-detect engine (fingerprint-chromium). Pure.
 // perProfileBrowser.engineMode (from the profile's per-profile browser settings):
@@ -663,40 +646,70 @@ function resolveEngineMode(globalOn, profile, perProfileBrowser) {
   return globalOn === true || Boolean(profile && profile.antidetectEngine === true);
 }
 
-// Which installed engine a profile launches on. Pure: `installed` is [{ version, exe }] newest first.
-//   explicit version, installed          -> that version
-//   'auto' (or not installed), by history (profileEngineHistory):
-//     'new'      -> the newest; with canvas noise on, the newest below 150 (its own canvas and WebGL noise)
-//     'older'    -> the same rule among the engines below NEW_GENERATION_MAJOR
-//     'current'  -> the newest of NEW_GENERATION_MAJOR and up: it never goes back to an older engine by itself
-//   nothing fitting installed            -> the newest installed one anyway
+// Which engine a profile launches on. Pure: `installed` is [{ version, exe }] newest first, `offered` the
+// versions this system can have, newest first. An explicit version wins. Auto goes by the profile's record
+// (engineRecord.js):
+//   a version             -> that one (150 with canvas noise on goes down to 148, as before)
+//   'new'                 -> the newest; with canvas noise on, the newest below 150 (its own canvas and WebGL noise)
+//   'used' or none        -> the newest installed below NEW_GENERATION_MAJOR, as before 158 was added
+// Returns { version, exe, disableCanvas, warning, reason }; { missing: version, reason } when the engine the
+// profile needs is not installed (it is never replaced by another generation); or null when no engine is
+// installed and nothing on the record asks for one.
 // Engine 150 never runs with canvas noise on: it gets disableCanvas (--disable-spoofing=canvas)
-// and a warning, instead of hanging pages. Returns { version, exe, disableCanvas, warning, reason } or null.
-function chooseAntidetectEngine(profile, wantedVersion, installed, history = 'new') {
+// and a warning, instead of hanging pages.
+function chooseAntidetectEngine(profile, wantedVersion, installed, offered = (installed || []).map((e) => e.version)) {
   const list = Array.isArray(installed) ? installed : [];
-  if (!list.length) return null;
   const canvasOn = !profile || profile.canvasNoise !== false;
+  const find = (version) => list.find((e) => e.version === version) || null;
+  const ownCanvasNoise = (v) => engineMajor(v) < CANVAS_HANG_MAJOR;
+  const oldGeneration = (v) => engineMajor(v) < NEW_GENERATION_MAJOR;
+  const result = (e, reason) => {
+    const disableCanvas = canvasOn && engineHangsWithCanvasNoise(e.version);
+    const warning = disableCanvas
+      ? `Canvas noise was not applied: engine ${e.version} freezes pages with it. Use engine 148 (Browsers page) or turn canvas noise off.`
+      : null;
+    return { version: e.version, exe: e.exe, disableCanvas, warning, reason };
+  };
+  const need = (version, reason) => (find(version) ? result(find(version), reason) : { missing: version, reason });
+
   const wanted = wantedVersion && wantedVersion !== 'auto' ? String(wantedVersion) : null;
-  let picked = null;
-  let reason = 'auto';
-  if (wanted) {
-    picked = list.find((e) => e.version === wanted) || null;
-    reason = picked ? 'chosen' : 'chosen-not-installed';
+  if (wanted && offered.includes(wanted)) return need(wanted, 'chosen');
+  if (wanted && find(wanted)) return result(find(wanted), 'chosen');
+
+  const record = engineRunOf(profile);
+  if (isVersion(record) && offered.includes(record)) {
+    const lower = canvasOn && engineHangsWithCanvasNoise(record) ? offered.find(ownCanvasNoise) : null;
+    return need(lower || record, 'recorded');
   }
-  if (!picked) {
-    const isNewGen = (e) => engineMajor(e.version) >= NEW_GENERATION_MAJOR;
-    if (history === 'current') picked = list.find(isNewGen) || null;
-    if (!picked) {
-      const older = history === 'older' ? list.filter((e) => !isNewGen(e)) : [];
-      const pool = older.length ? older : list;
-      picked = pool.find((e) => !canvasOn || engineMajor(e.version) < CANVAS_HANG_MAJOR) || pool[0];
-    }
+  if (!list.length) return null;
+  if (record === 'new') {
+    if (!canvasOn) return result(list[0], 'auto');
+    const own = list.find((e) => ownCanvasNoise(e.version));
+    if (own) return result(own, 'auto');
+    const fetch = offered.find(ownCanvasNoise);
+    return fetch ? { missing: fetch, reason: 'auto' } : result(list[0], 'auto');
   }
-  const disableCanvas = canvasOn && engineHangsWithCanvasNoise(picked.version);
-  const warning = disableCanvas
-    ? `Canvas noise was not applied: engine ${picked.version} freezes pages with it. Use engine 148 (Browsers page) or turn canvas noise off.`
-    : null;
-  return { version: picked.version, exe: picked.exe, disableCanvas, warning, reason };
+  // A version this system does not offer (retired, or recorded on another system) keeps its generation.
+  const newer = isVersion(record) && !oldGeneration(record);
+  const fits = (v) => (newer ? !oldGeneration(v) : oldGeneration(v));
+  const pool = list.filter((e) => fits(e.version));
+  const pick = pool.find((e) => !canvasOn || ownCanvasNoise(e.version)) || pool[0];
+  if (pick) return result(pick, 'auto');
+  const candidates = offered.filter(fits);
+  const fetch = candidates.find((v) => !canvasOn || ownCanvasNoise(v)) || candidates[0];
+  return fetch ? { missing: fetch, reason: 'auto' } : result(list[0], 'auto');
+}
+
+// The engine a profile needs is not on this computer: fetch it (the Browsers page shows the progress) and
+// stop this launch, rather than open the profile on another engine. Returns the error to throw.
+function missingEngineError(version, startDownload = startFpChromiumDownload) {
+  const status = startDownload(version);
+  const e = new Error(status && status.state === 'error'
+    ? `This profile runs on anti-detect engine ${version}, which is not installed on this computer, and the download could not start: ${status.error} Download it on the Browsers page, then open the profile again.`
+    : `This profile runs on anti-detect engine ${version}, which is not installed on this computer. SoftGlaze is downloading it now: the Browsers page shows the progress. Open the profile again when it is ready.`);
+  e.code = 'ENGINE_MISSING';
+  e.version = version;
+  return e;
 }
 
 // Maps the profile onto fingerprint-chromium's flags. Only coherently mappable axes are passed; the
@@ -4022,10 +4035,10 @@ async function launchProfileSessionNow(options = {}) {
   if (resolveEngineMode(browserSettings.antidetectEngine === true, profile, { engineMode: browserSettings.profileEngineMode })) {
     // The engine version: this profile's choice (editor Advanced tab) or Auto, see chooseAntidetectEngine.
     engineChoice = chooseAntidetectEngine(profile, browserSettings.profileEngineVersion, listInstalledAntidetect(),
-      await profileEngineHistory(profile, userDataDir));
+      fpChromiumCatalog().map((a) => a.version));
+    if (engineChoice && engineChoice.missing) throw missingEngineError(engineChoice.missing);
     antidetectExe = engineChoice ? engineChoice.exe : resolveAntidetectBinary(); // any other install as a last resort
     if (antidetectExe) usingAntidetect = true;
-    if (engineChoice) await noteProfileEngine(userDataDir, engineChoice.version);
     else console.warn('[SG] anti-detect engine requested but fingerprint-chromium binary not found - using stock Chrome.');
   }
 
@@ -6083,8 +6096,7 @@ module.exports = {
   buildAntidetectFlags,
   nativeWebglNoiseNeeded,
   chooseAntidetectEngine,
-  profileEngineHistory,
-  noteProfileEngine,
+  missingEngineError,
   listInstalledAntidetect,
   resolveAntidetectBinary,
   engineHangsWithCanvasNoise,

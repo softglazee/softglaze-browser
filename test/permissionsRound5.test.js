@@ -71,6 +71,7 @@ function extractConst(source, name) {
 
 // Runs main-process functions (and constants) from ipcHandlers.js in this realm with stand-ins.
 function loadMain(names, deps, consts = []) {
+  deps = { ...require('../src/main/engineRecord'), ...deps };
   const src = [...consts.map((c) => extractConst(IPC, c)), ...names.map((n) => extractFunction(IPC, n))].join('\n');
   const keys = Object.keys(deps);
   // eslint-disable-next-line no-new-func

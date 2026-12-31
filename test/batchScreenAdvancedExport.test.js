@@ -173,7 +173,8 @@ function loadGatherExport(db, visibleIds) {
     PROFILE_ACCESS_SELECT: { accesses: { select: { memberId: true, level: true } } },
     readSetting: async (_k, d) => d, currentMemberCanRevealProxy: true, proxyRevealAllowed: () => true,
     assertCanRevealKind: async () => {}, firstAccount: () => ({ username: '', password: '', twoFa: '' }), proxyInVisiblePool: () => true,
-    doNotTrackChoice: require('../src/main/doNotTrack').doNotTrackChoice
+    doNotTrackChoice: require('../src/main/doNotTrack').doNotTrackChoice,
+    ...require('../src/main/engineRecord')
   };
   const src = [extractConst(IPC, 'EXPORT_COLUMNS'), extractFunction(IPC, 'gatherExport')].join('\n');
   const keys = Object.keys(deps);

@@ -1,6 +1,8 @@
 'use strict';
 
 const path = require('node:path');
+
+const { isRecord } = require('./engineRecord');
 const XLSX = require('xlsx');
 const { parseDoNotTrack } = require('./doNotTrack');
 
@@ -99,6 +101,12 @@ function findExactColumnIndex(headers, aliases) {
     if (i >= 0) return i;
   }
   return -1;
+}
+
+// "158.0.8127.107" or "new" from our own export; anything else says nothing.
+function engineRunCell(value) {
+  const v = String(value == null ? '' : value).trim().toLowerCase();
+  return isRecord(v) && v !== 'used' ? v : null;
 }
 
 function findColumnIndex(headers, aliases) {
@@ -368,6 +376,8 @@ function parseWorkbookFile(filePath, opts = {}) {
     // column below is another tool's group, and its fuzzy match must not claim this column.
     tags: (() => { const norm = headers.map(normalizeHeader); for (const a of HEADER_ALIASES.tags) { const i = norm.indexOf(normalizeHeader(a)); if (i >= 0) return i; } return -1; })(),
     tagManagement: findColumnIndex(headers, HEADER_ALIASES.tagManagement),
+    // Written by the exporter. Exact name only: another tool's "version" column is not this.
+    engineVersion: headers.map(normalizeHeader).indexOf(normalizeHeader('Engine Version')),
     systemProxyBehavior: findColumnIndex(headers, HEADER_ALIASES.systemProxyBehavior),
     dataDirName: findColumnIndex(headers, HEADER_ALIASES.dataDirName),
     country: findColumnIndex(headers, HEADER_ALIASES.country),
@@ -492,7 +502,8 @@ function parseWorkbookFile(filePath, opts = {}) {
         locationLng: lng,
         // Used when usable and not taken by another profile; otherwise the profile gets its own.
         deviceName: getCell(row, columns.deviceName),
-        macAddress: getCell(row, columns.macAddress)
+        macAddress: getCell(row, columns.macAddress),
+        engineRun: engineRunCell(getCell(row, columns.engineVersion))
       });
     } catch (error) {
       errors.push({

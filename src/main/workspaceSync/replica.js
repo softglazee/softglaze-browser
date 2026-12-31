@@ -31,6 +31,8 @@ function parseTags(s) {
   }
 }
 
+const { keepEngineRun } = require('../engineRecord');
+
 function createDesktopReplica(deps) {
   const { P, getPrisma } = deps;
   const log = deps.log || { info() {}, warn() {} };
@@ -203,6 +205,8 @@ function createDesktopReplica(deps) {
     }
     if (row) {
       const data = await dataFor(change.kind, change.values, { creating: false });
+      // The other copy's settings replace these ones; what is known about the profile's engine stays.
+      if (change.kind === 'profile' && data && data.browserSettingsJson !== undefined) data.browserSettingsJson = keepEngineRun(row.browserSettingsJson, data.browserSettingsJson);
       if (data && Object.keys(data).length) await db[model].update({ where: { id: row.id }, data });
       return null;
     }

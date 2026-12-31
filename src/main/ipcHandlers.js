@@ -82,6 +82,7 @@ const windowControl = require('./windowControl');
 const migrationService = require('./migrationService');
 const extensionManager = require('./extensionManager');
 const profileArchive = require('./profileArchive');
+const { isVersion, readEngineRun, withEngineRun, engineRunOf, recordAfterLaunch, keepEngineRun } = require('./engineRecord');
 const profileData = require('./profileData');
 const captchaScore = require('./captchaScore');
 const launchCheck = require('./launchCheck');
@@ -7335,6 +7336,15 @@ function stripUseOnlySecrets(fields, leftOut) {
   return leftOut;
 }
 
+// Keeps the profile's engine record (engineRecord.js) after a launch.
+async function noteEngineRun(db, id, engineVersion) {
+  const row = await db.profile.findUnique({ where: { id } });
+  if (!row) return;
+  const record = readEngineRun(row.browserSettingsJson);
+  const next = recordAfterLaunch(record, engineVersion);
+  if (next !== record) await db.profile.update({ where: { id }, data: { browserSettingsJson: withEngineRun(row.browserSettingsJson, next) } });
+}
+
 async function cloneProfile(payload) {
   // Same create-permission and quota gates as createProfile.
   await requirePermission('profiles.create');
@@ -7371,6 +7381,8 @@ async function cloneProfile(payload) {
   data.deviceName = null;
   data.macAddress = null;
   await claimDeviceIdentity(db, {}, data, data.os || (isMobile ? 'Android' : null));
+  // A copy takes no browser data: it is a new profile to the engine choice.
+  data.browserSettingsJson = withEngineRun(data.browserSettingsJson, 'new');
   const created = await db.profile.create({ data, include: { proxy: true, group: true } });
   return { ...serializeProfile(created), leftOut };
 }
@@ -7482,6 +7494,8 @@ async function createProfileFromTemplate(payload) {
   data.deviceName = null;
   data.macAddress = null;
   await claimDeviceIdentity(db, {}, data, data.os || (isMobile ? 'Android' : null));
+  // A template carries no browser data: the profile is new to the engine choice.
+  data.browserSettingsJson = withEngineRun(data.browserSettingsJson, 'new');
   const created = await db.profile.create({ data, include: { proxy: true, group: true } });
   return { ...serializeProfile(created), leftOut };
 }
@@ -7720,7 +7734,9 @@ async function createProfile(payload) {
       assignedMemberId: stampId,
       groupId,
       tags: Array.isArray(input.tags) ? JSON.stringify(input.tags) : null,
-      ...fingerprintFields
+      ...fingerprintFields,
+      // Never opened: Auto may give it the newest engine (engineRecord.js).
+      browserSettingsJson: withEngineRun(fingerprintFields.browserSettingsJson, 'new')
     },
     include: { proxy: true, group: true }
   });
@@ -8304,6 +8320,7 @@ async function updateProfile(payload) {
 
   Object.keys(data).forEach(key => data[key] === undefined && delete data[key]);
 
+  if (data.browserSettingsJson !== undefined) data.browserSettingsJson = keepEngineRun(existing.browserSettingsJson, data.browserSettingsJson);
   const updated = await db.profile.update({ where: { id }, data, include: { proxy: true, group: true } });
   await logActivity(db, updated.id, 'update', `edited "${updated.title}"`);
   return serializeProfile(updated);
@@ -9580,6 +9597,7 @@ async function launchProfileNow(payload) {
         if (ffStacked) placeFirefoxInDeck(ffSession.sessionId).catch(() => {});
         groupInTaskbar(globalSettings, (firefoxEngine.listFirefoxSessions().find((s) => String(s.sessionId) === String(ffSession.sessionId)) || {}).pid, ffStacked);
       }
+      if (ffSession && !ffSession.alreadyRunning) await noteEngineRun(db, id, null).catch(() => {});
       await db.profile.update({ where: { id }, data: { lastUsedAt: new Date(), launchCount: { increment: 1 } } }).catch(() => {});
       await logActivity(db, id, 'launch', `firefox session ${ffSession.sessionId}${ffRotated ? ` · rotated ${ffRotated.name}` : ''}`);
       noteStoreRatingLaunch(input);
@@ -9659,6 +9677,7 @@ async function launchProfileNow(payload) {
     }
 
     acquireProfileLock(id, session.sessionId, launcher);
+    if (session && !session.alreadyRunning) await noteEngineRun(db, id, session.engineVersion).catch((e) => console.warn('[profile:launch] engine record not saved:', (e && e.message) || e));
     await db.profile.update({ where: { id }, data: { lastUsedAt: new Date(), launchCount: { increment: 1 } } }).catch(() => {});
     await logActivity(db, id, 'launch', `session ${session.sessionId}${rotated ? ` · rotated proxy ${rotated.name}` : ''}`);
     noteStoreRatingLaunch(input);
@@ -10328,6 +10347,8 @@ async function commitProfileImport(payload, event) {
         data: {
           ...fpFields,
           ...fp,
+          // The engine the exported profile ran on. A row without it may be in use elsewhere: not new.
+          ...(item.engineRun ? { browserSettingsJson: withEngineRun(fpFields.browserSettingsJson, item.engineRun) } : {}),
           deviceName: identity.deviceName,
           macAddress: identity.macAddress,
           title: item.title,
@@ -10557,7 +10578,9 @@ const EXPORT_COLUMNS = [
   ['Account Password', (p) => firstAccount(p).password],
   ['2FA Key', (p) => firstAccount(p).twoFa],
   ['Open The Specified URL', (p) => p.startupUrls || ''],
-  ['Created At', (p) => (p.createdAt instanceof Date ? p.createdAt.toISOString() : (p.createdAt || ''))]
+  ['Created At', (p) => (p.createdAt instanceof Date ? p.createdAt.toISOString() : (p.createdAt || ''))],
+  // Read back by batch import, so a profile keeps its engine on another computer (engineRecord.js).
+  ['Engine Version', (p) => { const r = engineRunOf(p); return isVersion(r) || r === 'new' ? r : ''; }]
 ];
 
 // ids (optional): export only these profiles. They go through the same visibility scope as the whole
@@ -15092,6 +15115,8 @@ function pickSyncFingerprint(profile) {
   const fp = { title: profile.title };
   for (const k of SYNC_SCALAR_FIELDS) fp[k] = profile[k];
   try { fp.platformAccounts = profile.platformAccounts ? JSON.parse(profile.platformAccounts) : []; } catch (e) { fp.platformAccounts = []; }
+  const engineRun = engineRunOf(profile);
+  if (engineRun) fp.engineRun = engineRun;
   try { fp.tags = profile.tags ? JSON.parse(profile.tags) : []; } catch (e) { fp.tags = []; }
   if (!Array.isArray(fp.tags)) fp.tags = [];
   return fp;
@@ -15113,6 +15138,7 @@ async function applyRemoteToProfile(db, profile, remoteState) {
   if (typeof fp.title === 'string' && fp.title) data.title = fp.title;
   if (Array.isArray(fp.platformAccounts)) data.platformAccounts = JSON.stringify(fp.platformAccounts);
   if (Array.isArray(fp.tags)) data.tags = JSON.stringify(fp.tags);
+  if (fp.engineRun !== undefined) data.browserSettingsJson = keepEngineRun(profile.browserSettingsJson, withEngineRun(profile.browserSettingsJson, fp.engineRun));
   await db.profile.update({ where: { id: profile.id }, data });
   const cookies = Array.isArray(remoteState.cookies) ? remoteState.cookies : [];
   if (cookies.length) {
@@ -15131,6 +15157,9 @@ async function createProfileFromRemote(remoteState) {
   if (Array.isArray(fp.platformAccounts)) payload.platformAccounts = fp.platformAccounts;
   if (Array.isArray(fp.tags)) payload.tags = fp.tags;
   const created = await createProfile(payload); // serialized, includes id
+  // Made somewhere else: only a sender that says it was never opened gets it treated as new.
+  const row = await getPrisma().profile.findUnique({ where: { id: created.id } });
+  if (row) await getPrisma().profile.update({ where: { id: created.id }, data: { browserSettingsJson: withEngineRun(row.browserSettingsJson, fp.engineRun || 'used') } });
   const cookies = Array.isArray(remoteState.cookies) ? remoteState.cookies : [];
   if (cookies.length) {
     const params = cookies.map(toSetCookieParam).filter(Boolean);

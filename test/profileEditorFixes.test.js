@@ -35,6 +35,7 @@ function extractFunction(source, name) {
 
 // Runs main-process functions from ipcHandlers.js in this realm with the given stand-ins.
 function loadMain(names, deps) {
+  deps = { ...require('../src/main/engineRecord'), ...deps };
   const src = names.map((n) => extractFunction(IPC, n)).join('\n');
   const keys = Object.keys(deps);
   // eslint-disable-next-line no-new-func
