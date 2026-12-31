@@ -1,5 +1,5 @@
 'use strict';
-// The first page of a new workspace (1.0.46): two cards that turn over to the sign-in buttons, no way into the app without
+// The first page of a new workspace (1.1.0): two cards that turn over to the sign-in buttons, no way into the app without
 // an account, and a computer that had its free trial goes on to the Free plan by itself with a clear text.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -68,4 +68,16 @@ test('Apple is drawn wherever the other providers are, with its own look in dark
   assert.match(read('components', 'SignInMethodsCard.jsx'), /ProviderMark/);
   assert.ok((read('index.css').match(/--apple-btn-/g) || []).length >= 4);
   assert.doesNotMatch(PANEL + GATE, /tiktok/i);
+});
+
+test('the release notes of this version are in the repo, go into latest.yml, and fit what the app shows', () => {
+  const root = path.join(__dirname, '..');
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  assert.equal(pkg.build.releaseInfo.releaseNotesFile, `docs/release-notes/${pkg.version}.md`);
+  const notes = fs.readFileSync(path.join(root, pkg.build.releaseInfo.releaseNotesFile), 'utf8').replace(/\r\n/g, '\n').trim();
+  const { parseRelease } = require('../src/main/releaseNotice');
+  const shown = parseRelease(JSON.stringify({ version: pkg.version, url: 'https://browser.softglaze.com/download', notes }));
+  assert.equal(shown.notes, notes, 'not cut and nothing removed');
+  assert.ok(notes.includes(pkg.version));
+  assert.doesNotMatch(notes, /[\u2013\u2014]/);
 });
