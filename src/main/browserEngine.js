@@ -15,7 +15,7 @@ const profileOptions = require('./profileOptions');
 const { applyBrandWindowIcon } = require('./windowIcon');
 const { renderStartPage, hostedStartUrl, profileSummary, HOSTED_START_URL } = require('./startPage');
 const platform = require('./platform');
-const { launchChrome, describeLaunchError } = require('./launchEndpoint');
+const { NO_RELAUNCH_ARG, launchChrome, describeLaunchError } = require('./launchEndpoint');
 const windowLayout = require('./windowLayout');
 const hostDisplay = require('./hostDisplay');
 // Shared with browserDownloader so the binary resolver reads exactly where the downloader writes
@@ -4104,6 +4104,8 @@ async function launchProfileSessionNow(options = {}) {
     // Suppresses the "Disable developer mode extensions" warning and the flag/NTP consent bubbles.
     // Process-level only: not page-observable (navigator.webdriver stays false).
     '--test-type',
+    // One browser process per profile, never a relaunched copy (see launchEndpoint.js).
+    NO_RELAUNCH_ARG,
     `--disable-extensions-except=${extensionArg}`,
     `--load-extension=${extensionArg}`
   ];
@@ -5321,7 +5323,7 @@ async function importSessionCookies(sessionId, cookies) {
 async function withOfflineProfile(opts, fn) {
   const { userDataDir, executablePath } = opts || {};
   if (!userDataDir) throw new Error('No data directory for this profile.');
-  const args = ['--no-first-run', '--no-default-browser-check', '--disable-dev-shm-usage', '--disable-extensions'];
+  const args = ['--no-first-run', '--no-default-browser-check', '--disable-dev-shm-usage', '--disable-extensions', NO_RELAUNCH_ARG];
   const launchOptions = { headless: true, userDataDir, args };
   if (executablePath) launchOptions.executablePath = executablePath;
   const browser = await puppeteer.launch(launchOptions);

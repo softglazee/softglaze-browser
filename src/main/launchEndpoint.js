@@ -6,6 +6,14 @@
 // on the port the app chose, read the address from http://127.0.0.1:<port>/json/version and connect.
 // Pure helpers with injected dependencies, so they are testable without a browser.
 
+// Keeps the browser the app starts as the process the app started. Started from an administrator account
+// with elevation ("Run as administrator"), Chrome on Windows starts a second, non-elevated copy of itself
+// and exits. The copy reads "Local State" while the first process still has it open, fails ("Profile error
+// occurred") and runs that session on a throwaway encryption key: cookies and passwords saved then cannot
+// be read again. Chrome can only do this when the command line is under 1024 characters, which the app's
+// is not today; this switch does not depend on that. A command-line switch only: pages cannot see it.
+const NO_RELAUNCH_ARG = '--do-not-de-elevate';
+
 const DEFAULT_DISCOVER_TIMEOUT_MS = 30000;
 const DEFAULT_POLL_MS = 250;
 
@@ -120,4 +128,4 @@ function describeLaunchError(err, { label = 'Chrome', bundled = false } = {}) {
   return e;
 }
 
-module.exports = { isNoEndpointError, discoverWsEndpoint, buildChromeArgs, launchByEndpointDiscovery, launchChrome, describeLaunchError, silentExecutables };
+module.exports = { NO_RELAUNCH_ARG, isNoEndpointError, discoverWsEndpoint, buildChromeArgs, launchByEndpointDiscovery, launchChrome, describeLaunchError, silentExecutables };
