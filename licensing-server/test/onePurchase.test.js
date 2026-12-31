@@ -240,3 +240,40 @@ test('the admin sees the purchases and the PCs next to the customer', async () =
   assert.equal(r.json.payments.length, 1);
   assert.ok(!r.text.includes(d.machineHash) || r.json.installs.some((i) => i.machineHash), 'no new field carries the machine hash');
 });
+
+// MariaDB 11.6+ (innodb_snapshot_isolation): a transaction that meets a parallel change fails with error 1020.
+function failOnce(times = 1) {
+  const real = db.$transaction;
+  let left = times;
+  db.$transaction = async (arg) => {
+    if (left > 0) { left -= 1; throw new Error('Server(MysqlError { code: 1020, message: "Record has changed since last read in table \'addongrant\'" })'); }
+    return real(arg);
+  };
+  return () => { db.$transaction = real; };
+}
+
+test('a write conflict on the real database runs the move and the payment again instead of failing', async () => {
+  const c = await person();
+  const b = await app('m1', 'browser', { customer: c, pro: true });
+  const r = await checkout(b, 'social-instagram');
+  let restore = failOnce(2);
+  try { await pay(r.json.ref); } finally { restore(); }
+  assert.deepEqual(has(await browser(b)), ['instagram']);
+  restore = failOnce(2);
+  try { assert.equal((await move(b)).status, 200); } finally { restore(); }
+  const rows = db.tables.addonGrant.filter((g) => g.installId === `account:${c.id}`);
+  assert.equal(rows.length, 1);
+  assert.match(rows[0].id, /^ag_[0-9a-f]{32}$/);
+});
+
+test('two first purchases that both saw no grant cannot make two rows', async () => {
+  const addon = await db.addon.findUnique({ where: { tenantId_key: { tenantId: T, key: 'social-instagram' } } });
+  const service = require('../src/addons/service');
+  const owner = 'account:racer';
+  await service.grantAddonTerm(T, { installId: owner, addon, providerRef: 'cs_a' }, db);
+  const blind = { addonGrant: { ...db.addonGrant, findMany: async () => [] } };
+  await assert.rejects(service.grantAddonTerm(T, { installId: owner, addon, providerRef: 'cs_b' }, blind), (e) => e.code === 'P2002');
+  // What the admin gives is its own row next to the bought one.
+  await service.grantAddonTerm(T, { installId: owner, addon, providerRef: 'admin:staff' }, db);
+  assert.equal(db.tables.addonGrant.filter((g) => g.installId === owner).length, 2);
+});

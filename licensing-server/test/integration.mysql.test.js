@@ -198,4 +198,33 @@ if (!URL) {
     assert.equal(await prisma.authSession.count({ where: { tenantId: T } }), 0);
     github.setFetchForTests(null);
   });
+
+  test('add-ons changed at the same moment lose no time on a real MySQL/MariaDB', async () => {
+    const service = require('../src/addons/service');
+    const { handleOnce } = require('../src/webhookOnce');
+    await service.ensureAddons(prisma, T);
+    const addon = await prisma.addon.findUnique({ where: { tenantId_key: { tenantId: T, key: 'social-instagram' } } });
+    const days = async (owner) => (await prisma.addonGrant.findMany({ where: { tenantId: T, installId: owner } })).map((g) => Math.round((g.currentPeriodEnd.getTime() - Date.now()) / 86400000));
+    // Two payments confirmed together, five rounds: one row each time, with both terms.
+    for (let i = 0; i < 5; i += 1) {
+      const owner = `account:int-pay-${i}`;
+      await Promise.all(['a', 'b'].map((k) => handleOnce(T, 'stripe', `evt-${T}-${i}-${k}`, 'test', async () => (tx) => service.grantAddonTerm(T, { installId: owner, addon, providerRef: `cs_${i}${k}` }, tx), prisma)));
+      assert.deepEqual(await days(owner), [60], `round ${i}`);
+    }
+    // "Use it in both apps" pressed eight times at once on two computers of one account.
+    const email = 'int.both@example.com';
+    const customer = await prisma.customer.create({ data: { tenantId: T, email, emailKey: email, emailVerifiedAt: new Date() } });
+    const installs = [];
+    for (const k of ['both1', 'both2']) {
+      const reg = await call('POST', '/v1/register', { tenantId: T, machineId: `int-${k}`, machineHash: mh(k) });
+      await prisma.install.update({ where: { id: reg.json.installId }, data: { customerId: customer.id } });
+      await require('../src/auth/sessions').createSession(prisma, { tenantId: T, customer, provider: 'email', kind: 'desktop', installId: reg.json.installId });
+      await service.grantAddonTerm(T, { installId: reg.json.installId, addon, providerRef: `cs_${k}` }, prisma);
+      installs.push({ tenantId: T, installId: reg.json.installId, installSecret: reg.json.installSecret, machineHash: mh(k) });
+    }
+    const moves = await Promise.all(Array.from({ length: 8 }, (_, i) => call('POST', '/v1/addons/move', installs[i % 2])));
+    assert.deepEqual(moves.map((r) => r.status), Array(8).fill(200));
+    assert.equal(moves.reduce((n, r) => n + r.json.moved.length, 0), 2);
+    assert.deepEqual(await days(`account:${customer.id}`), [60]);
+  });
 }

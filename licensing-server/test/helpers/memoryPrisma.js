@@ -11,7 +11,7 @@ const UNIQUE = {
   tenantPaymentConfig: [['tenantId', 'provider']],
   plan: [['tenantId', 'key']],
   addon: [['tenantId', 'key']],
-  addonGrant: [],
+  addonGrant: [['id']], // the id is chosen by the code (addons/service.js newGrantId)
   socialConnect: [['stateHash'], ['handoffHash']],
   install: [['tenantId', 'machineId']],
   license: [],

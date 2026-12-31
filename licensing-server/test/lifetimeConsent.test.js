@@ -1,6 +1,9 @@
 'use strict';
 // Lifetime licences: required terms checkbox on Stripe Checkout,
 // the consent saved on the Payment, and the refund line in the confirmation email. Mocked Stripe.
+// src/env.js needs these two to load; the test must run without any .env file (the server has no CI of its own).
+process.env.MASTER_KEY = process.env.MASTER_KEY || require('node:crypto').randomBytes(32).toString('base64');
+process.env.DATABASE_URL = process.env.DATABASE_URL || 'mysql://test@127.0.0.1/test';
 const fake = { created: [], refuseTerms: false, refusePromotions: false, type: 'once' };
 class FakeStripe {
   constructor() {
