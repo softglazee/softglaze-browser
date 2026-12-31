@@ -5,7 +5,9 @@
 // providers with a plan-shaped object (asCheckoutPlan); the grant is written by licensing.provisionFromPaymentRef
 // when the Payment row (method 'addon', plan = the add-on key) is claimed. Terms are one-time and stack: buying
 // the same add-on again extends it (src/util/time termMs), so there is no subscription to cancel or renew.
+const { createHash } = require('node:crypto');
 const { termMs } = require('../util/time');
+const { retryOnConflict } = require('../util/dbConflict');
 
 const KINDS = ['social'];
 const INTERVALS = ['month', 'year'];
@@ -168,16 +170,22 @@ async function grantRow(db, tenantId, ownerId, addonKey, complimentary) {
   return (isAccountOwner(ownerId) ? rows.find((g) => isComplimentary(g) === complimentary) : rows[0]) || null;
 }
 
+// A new row's id follows from what makes it one of a kind, so two payments (or moves) that create it at the same moment
+// cannot make two rows, each with one term: the second insert fails and runs again, then extends the first.
+const newGrantId = (tenantId, ownerId, addonKey, complimentary) => `ag_${createHash('sha256')
+  .update([tenantId, ownerId, addonKey, isAccountOwner(ownerId) && complimentary ? 'given' : 'bought'].join('|')).digest('hex').slice(0, 32)}`;
+
 // Add (or extend) the install's grant for this add-on. A term starts at the end of the current one.
 async function grantAddonTerm(tenantId, { installId, addon, providerRef }, db) {
   const now = Date.now();
-  const existing = await grantRow(db, tenantId, installId, addon.key, String(providerRef || '').startsWith('admin:'));
+  const complimentary = String(providerRef || '').startsWith('admin:');
+  const existing = await grantRow(db, tenantId, installId, addon.key, complimentary);
   const live = existing && existing.status === 'active' && new Date(existing.currentPeriodEnd).getTime() > now;
   const base = live ? new Date(existing.currentPeriodEnd).getTime() : now;
   const currentPeriodEnd = new Date(base + termMs(addon.months || 1));
   const data = { status: 'active', kind: addon.kind || 'social', maxAccounts: addon.maxAccounts == null ? null : addon.maxAccounts, platforms: cleanPlatforms(addon.platforms), currentPeriodEnd, providerRef: providerRef ? String(providerRef) : null };
   if (existing) return db.addonGrant.update({ where: { id: existing.id }, data });
-  return db.addonGrant.create({ data: { tenantId, installId: String(installId), addonKey: addon.key, ...data } });
+  return db.addonGrant.create({ data: { id: newGrantId(tenantId, String(installId), addon.key, complimentary), tenantId, installId: String(installId), addonKey: addon.key, ...data } });
 }
 
 // Refund of an add-on payment: its term comes off the grant (ends it when nothing paid is left).
@@ -320,17 +328,15 @@ async function moveToAccount(db, tenantId, installId, now = Date.now()) {
         const same = await tx.addonGrant.updateMany({ where: { id: cur.id, currentPeriodEnd: cur.currentPeriodEnd }, data: { status: 'active', currentPeriodEnd } });
         if (same.count !== 1) throw Object.assign(new Error('grant changed'), { code: 'GRANT_CHANGED' });
       } else {
-        await tx.addonGrant.create({ data: { tenantId, installId: owner, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts, ...(g.platforms == null ? {} : { platforms: g.platforms }), status: 'active', currentPeriodEnd, providerRef: g.providerRef } });
+        await tx.addonGrant.create({ data: { id: newGrantId(tenantId, owner, g.addonKey, false), tenantId, installId: owner, addonKey: g.addonKey, kind: g.kind, maxAccounts: g.maxAccounts, ...(g.platforms == null ? {} : { platforms: g.platforms }), status: 'active', currentPeriodEnd, providerRef: g.providerRef } });
       }
       await tx.payment.updateMany({ where: { tenantId, installId: String(installId), method: ADDON_METHOD, plan: g.addonKey, status: 'paid' }, data: { installId: owner, customerId } });
       moved.push({ addonKey: g.addonKey, currentPeriodEnd });
     }
     return moved;
   });
-  for (let i = 0; ; i += 1) {
-    // Changed at the same moment (a second press, a payment coming in): read again and decide again.
-    try { return { status: 200, body: { ok: true, moved: await run() } }; } catch (e) { if (e.code !== 'GRANT_CHANGED' || i >= 2) throw e; }
-  }
+  // Changed at the same moment (a second press, a payment coming in): read again and decide again.
+  return { status: 200, body: { ok: true, moved: await retryOnConflict(run) } };
 }
 
 // A grant as the admin sees it. owner: 'account' (every signed-in PC) or 'install'.

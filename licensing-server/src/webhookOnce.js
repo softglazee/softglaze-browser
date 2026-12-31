@@ -5,6 +5,7 @@
 // row is deleted so the provider's retry is reprocessed. Returns false for a duplicate.
 const prisma = require('./db');
 const { syncRecentLicences } = require('./customers/sync');
+const { retryOnConflict } = require('./util/dbConflict');
 
 // An event row that is still unprocessed this long after it was claimed belongs to an
 // attempt that died mid-way (crash, killed container); a retry may take it over.
@@ -29,10 +30,11 @@ async function handleOnce(tenantId, provider, eventId, type, prepare, db = prism
   if (id && !(await claimEvent(db, id, tenantId, provider, type))) return false;
   try {
     const apply = await prepare();
-    await db.$transaction(async (tx) => {
+    // apply() only touches the database, so a transaction that lost against a parallel one simply runs again.
+    await retryOnConflict(() => db.$transaction(async (tx) => {
       if (apply) await apply(tx);
       if (id) await tx.webhookEvent.update({ where: { id }, data: { processedAt: new Date() } });
-    });
+    }));
   } catch (e) {
     if (id) await db.webhookEvent.delete({ where: { id } }).catch(() => {});
     throw e;
