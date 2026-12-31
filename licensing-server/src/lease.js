@@ -45,4 +45,16 @@ function issueLease(tenant, license, nowMs, opts = {}) {
   return { token: `${payloadB64}.${b64url(sig)}`, exp: payload.exp, tier: payload.tier, type: payload.type };
 }
 
-module.exports = { issueLease };
+// The add-on-only lease: Social Publisher in the separate desktop app, bought without a Pro plan. NOT a licence, and it
+// must never pass for one: apps up to 1.0.45 read every validly signed lease that is not a trial as paid Pro, whatever
+// its type says. So the signature covers a prefix as well ("sg-addon-lease:v1:" + payload): their check fails, on every
+// build. routes/license.js also answers it in its own field (addonLease), never as `lease`.
+const ADDON_LEASE_PREFIX = 'sg-addon-lease:v1:';
+function issueAddonLease(tenant, install, addons, nowMs = Date.now()) {
+  const exp = Math.min(Math.floor((nowMs + leaseDays * DAY) / 1000), Math.max(...addons.map((a) => a.exp)));
+  const payload = { v: 1, type: 'addon', app: 'social', tenant: tenant.id, sub: install.id, tier: 'free', plan: null, addons, mid: install.machineHash, iat: Math.floor(nowMs / 1000), exp, nonce: b64url(randomBytes(8)) };
+  const payloadB64 = b64url(JSON.stringify(payload));
+  return { token: `${payloadB64}.${b64url(signEd25519(open(tenant.privateKeySealed), Buffer.from(ADDON_LEASE_PREFIX + payloadB64)))}`, exp };
+}
+
+module.exports = { issueLease, issueAddonLease, ADDON_LEASE_PREFIX };

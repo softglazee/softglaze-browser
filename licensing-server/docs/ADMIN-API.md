@@ -466,10 +466,12 @@ of Store purchases go through Microsoft. Errors: `409 not_active`.
 
 ---
 
+**Free trial.** While an install's trial runs, Social Publisher is included for Instagram and Facebook until the trial's end. It is signed into the trial lease (platforms marked `trial: true`) for apps that send `socialTrial: true` to `/v1/license` and `/v1/trial/start` (browser 1.1.0+), and the connect service accepts those platforms. A bought or given add-on always wins. No grant row is written and there is nothing to seed.
+
 ## Add-ons (Social Publisher)
 
 Add-ons are extras bought on top of a paid Pro or Enterprise licence. They are separate from plans: the `Addon` table is
-the catalogue (prices are data here, never in the app) and `AddonGrant` is what an install bought. First kind: `social`
+the catalogue (prices are data here, never in the app) and `AddonGrant` is what an install, or an account, bought. First kind: `social`
 (Social Publisher), sold per platform (owner decision, 15 Dec 2026): one add-on for each of TikTok, Instagram, YouTube,
 Facebook Pages, X and LinkedIn, plus an all-in-one bundle. Accounts are unlimited for now (`maxAccounts` stays on the row so
 size tiers can come back). Seeded for every tenant (migration `20261215180000_social_platform_addons`, and `provision-tenant.js`
@@ -512,6 +514,11 @@ deleted; a grant that still points at one covers every platform.
 still needs a Pro or Enterprise licence for `addons` to be in the lease). The owner's own machine needs no grant: see
 SOCIAL-CONNECT.md, "Owner access".
 
+`grant.owner` is `account` (`installId` = `account:<customerId>`) or `install`. On an account, bought and complimentary time of the
+same add-on are two rows: only the bought one is limited to 2 PCs, and a refund only touches the bought one.
+`GET /v1/admin/customers/:id` answers `addons: [grant]` (the account's and its installs') and
+`addonPcs: [{ installIds, signedInAt, lastSeenAt, hasPlace }]`: the signed-in computers in order, the first 2 can use a bought account add-on.
+
 A change reaches `GET /v1/addons/public` at once and applies to new purchases only: a grant keeps the `maxAccounts` and `platforms` it was bought with.
 There is no delete; set `active: false`. Add-ons are one-time terms (a term stacks on the end of the current one, no auto-renew):
 with Stripe each add-on needs a ONE-TIME Price whose lookup key is `social_<platform>_monthly` / `social_<platform>_yearly` for `tiktok`, `instagram`, `youtube`, `facebook`, `x`,
@@ -537,6 +544,23 @@ Same request as a plan checkout, with `addonKey` instead of `planKey` and the `i
 `409 paid_plan_required` (the install has no active paid Pro/Enterprise licence; a trial or Free install does not count),
 `404 unknown_addon`, `404 unknown_install`, `400 install_required`.
 
+**One purchase for both apps** (optional fields; without them nothing changes):
+
+| Field | Does |
+|---|---|
+| `addonOwner: "account"` | the add-on goes on the account the install is signed in to and works in SoftGlaze Browser and the desktop app |
+| `app: "social"` | sent by the separate desktop app: no Pro plan needed, always on the account, and only add-ons for the platforms open there (Instagram, Facebook) |
+
+More errors: `409 sign_in_required` (no live desktop sign-in on this install), `409 addon_not_in_app`, `409 install_revoked`. The Payment then has
+`installId: "account:<customerId>"` and `customerId`.
+
+### POST /v1/addons/move
+
+`{ tenantId, installId, installSecret, machineHash }` → `{ ok: true, moved: [{ addonKey, currentPeriodEnd }] }`. "Use it in both apps": moves what this
+install bought, with the time left, to the account it is signed in to; time already on the account is added to. Its paid Payments follow, so a
+later refund takes the term off the account. Safe to repeat (`moved: []`). Complimentary grants stay. Errors: `401 invalid_install`,
+`400 machine_required`, `403 machine_mismatch`, `409 sign_in_required`.
+
 ### Add-ons in the licence lease
 
 `POST /v1/license` on a paid lease answers `addons` next to `lease`, and signs the same array into the lease payload as `addons`
@@ -553,6 +577,16 @@ too). `maxAccounts` is the most any active grant allows, `null` = unlimited; `ex
 without `platforms` (an older server) means all platforms. The relay refuses `connect/start`, `connect/claim` and `refresh` for a
 platform not in the list: `403 platform_not_bought` (with `platform`), or `403 addon_required` when nothing is active. Add-ons come only with a paid lease: a
 trial, Free or ended plan gets none. Apps that do not know the claim ignore it.
+
+A **bought account add-on** works on 2 computers. Both apps on one PC (same `machineHash`) count once. The PCs that signed in first keep their
+places; signing out in every app on a PC frees its place, and a PC not seen for 30 days gives way. On any other PC the answer has
+`addonsBlocked: { code: "addon_pc_limit", maxPcs: 2 }`, and the relay answers `403 addon_required` with `reason: "addon_pc_limit"`.
+
+**The desktop app without a Pro plan** sends `app: "social"` to `POST /v1/license`. The Free (or trial) answer then also has
+`addonLease` (string or null), `addonLeaseExp` and `addons`: only what the signed-in account holds, and nothing after an admin revoke.
+`addonLease` is `<payload>.<sig>` like a lease, but the Ed25519 signature is over `"sg-addon-lease:v1:" + payload`, so no app takes it for a
+licence (apps up to 1.0.45 read every other signed lease as paid Pro). Payload: `{ v: 1, type: "addon", app: "social", tenant, sub, tier: "free",
+plan: null, addons, mid, iat, exp, nonce }`. With an active Pro plan the add-ons are in `lease` as usual.
 
 ---
 
