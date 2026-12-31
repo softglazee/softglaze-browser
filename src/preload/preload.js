@@ -490,6 +490,7 @@ async function invoke(channel, payload = undefined) {
     const message = response?.error?.message || 'IPC request failed.';
     const error = new Error(message);
     error.code = response?.error?.code || 'IPC_ERROR';
+    if (typeof response?.error?.platform === 'string') error.platform = response.error.platform;
     throw error;
   }
   return response.data;
@@ -1232,12 +1233,22 @@ const api = Object.freeze({
   })
 });
 
-// contextBridge drops `code` from an Error, so these groups reject with a plain { message, code } object instead;
-// src/renderer/lib/errorCodes.mjs makes it an Error again. The sign-in and trial screens decide by the code.
+// contextBridge drops `code` from an Error, so every call rejects with a plain { message, code, platform? } object instead;
+// src/renderer/lib/errorCodes.mjs makes it an Error again. Pages decide by the code (sign-in, seats, add-ons, phones).
 function withCodes(group) {
-  return Object.freeze(Object.fromEntries(Object.entries(group).map(([name, fn]) => [name, (...args) => fn(...args).catch((e) => {
-    throw { message: String((e && e.message) || 'IPC request failed.'), code: (e && e.code) || 'IPC_ERROR' }; // eslint-disable-line no-throw-literal
-  })])));
+  return Object.freeze(Object.fromEntries(Object.entries(group).map(([name, v]) => {
+    if (v && typeof v === 'object') return [name, withCodes(v)];
+    if (typeof v !== 'function') return [name, v];
+    return [name, (...args) => {
+      const r = v(...args);
+      if (!r || typeof r.then !== 'function') return r; // onEvent(...) and the like answer at once
+      return r.catch((e) => {
+        const plain = { message: String((e && e.message) || 'IPC request failed.'), code: (e && e.code) || 'IPC_ERROR' };
+        if (e && typeof e.platform === 'string') plain.platform = e.platform;
+        throw plain; // eslint-disable-line no-throw-literal
+      });
+    }];
+  })));
 }
 
-contextBridge.exposeInMainWorld('softglaze', Object.freeze({ ...api, account: withCodes(api.account), license: withCodes(api.license), signin: withCodes(api.signin) }));
+contextBridge.exposeInMainWorld('softglaze', withCodes(api));

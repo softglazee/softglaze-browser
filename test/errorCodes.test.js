@@ -38,15 +38,20 @@ test('start trial, sign-in and account errors keep their code across the bridge'
   }
 });
 
-test('answers pass through, and the renderer wraps exactly the groups the preload does', async () => {
+test('every group keeps its codes, nested ones too, and calls that answer at once are left alone', async () => {
   const { withCodes, reviveError } = await import(pathToFileURL(path.join(ROOT, 'src', 'renderer', 'lib', 'errorCodes.mjs')).href);
   assert.equal(await withCodes({ get: async () => 7 }).get(), 7);
+  assert.equal(await withCodes({ a: { get: async () => 7 }, os: 'Windows' }).a.get(), 7);
   const e = new Error('x'); assert.equal(reviveError(e), e);
   assert.equal(reviveError({}).message, 'IPC request failed.');
-  assert.deepEqual(await preload({ ok: true, data: { a: 1 } }).license.get(), { a: 1 });
-  const pre = fs.readFileSync(path.join(ROOT, 'src', 'preload', 'preload.js'), 'utf8');
-  const page = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'lib', 'softglazeApi.js'), 'utf8');
-  const wrapped = [...pre.matchAll(/(\w+): withCodes\(api\.\1\)/g)].map((m) => m[1]);
-  assert.deepEqual(wrapped, ['account', 'license', 'signin']);
-  assert.match(page, /for \(const name of \['account', 'license', 'signin'\]\)/);
+  const ok = preload({ ok: true, data: { a: 1 } });
+  assert.deepEqual(await ok.license.get(), { a: 1 });
+  assert.equal(typeof ok.hostOs, 'string');
+  assert.equal(typeof ok.updater.onEvent(() => {}), 'function', 'the unsubscribe function, not a promise');
+  const api = preload({ ok: false, error: { message: 'text', code: 'X_CODE', platform: 'facebook' } });
+  for (const run of [() => api.cloudPhones.call('start', {}), () => api.social.status(), () => api.mobile.pairing.start(), () => api.members.switch(1)]) {
+    const err = reviveError(crossed(await run().then(() => null, (x) => x)));
+    assert.equal(err.code, 'X_CODE'); assert.equal(err.platform, 'facebook'); assert.equal(err.message, 'text');
+  }
+  assert.match(fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'lib', 'softglazeApi.js'), 'utf8'), /Object\.assign\(softglazeApi, withCodes\(softglazeApi\)\)/);
 });

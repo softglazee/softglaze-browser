@@ -615,7 +615,8 @@ const importPreviewCache = new Map();
 function toIpcError(error) {
   return {
     message: error instanceof Error ? error.message : 'Unknown IPC error',
-    code: error && typeof error === 'object' && error.code ? String(error.code) : 'IPC_ERROR'
+    code: error && typeof error === 'object' && error.code ? String(error.code) : 'IPC_ERROR',
+    ...(error && typeof error.platform === 'string' ? { platform: error.platform } : {}) // the social pages name it
   };
 }
 
