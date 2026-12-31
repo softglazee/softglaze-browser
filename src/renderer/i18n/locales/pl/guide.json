@@ -190,7 +190,7 @@
       "what": "Dodatki, które kupujesz oprócz planu. Dziś są to platformy Social Publisher.",
       "when": "Zajrzyj tu, aby kupić lub odnowić dodatek.",
       "points": {
-        "1": "Kup tylko platformy, których używasz, albo wszystkie sześć razem taniej.",
+        "1": "Kup tylko platformy, których używasz.",
         "2": "Ponowny zakup tego samego dodatku dodaje czas po obecnej dacie końca."
       }
     },

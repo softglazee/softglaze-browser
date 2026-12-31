@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '@/components/PageHeader.jsx';
 import { softglazeApi } from '@/lib/softglazeApi.js';
-import { ADDON_PLATFORMS, INTERVALS, bundleSaving, groupOffers } from '@/lib/addonsUi.mjs';
+import { ADDON_PLATFORMS, INTERVALS, bundleSaving, comingSoon, groupOffers, saleOrder } from '@/lib/addonsUi.mjs';
 import { useAddonPurchase } from '@/lib/useAddonPurchase.js';
 import { BundleCard, MoveCard, PcLimitNotice, PlatformCard, PurchaseNotices, SignInStep, secondaryBtn } from '@/components/addons/AddonCards.jsx';
 
@@ -101,10 +101,10 @@ export default function AddonsPage() {
           </div>
         ) : (
           <>
-            <BundleCard offers={grouped.bundle} interval={interval} saving={saving} access={status.access} owner={owner} canBuy={canBuy} purchase={purchase} highlight={highlight === 'bundle'} lang={i18n.language} t={t} />
+            {owner || Object.keys(grouped.bundle).length > 0 ? <BundleCard offers={grouped.bundle} interval={interval} saving={saving} access={status.access} owner={owner} canBuy={canBuy} purchase={purchase} highlight={highlight === 'bundle'} lang={i18n.language} t={t} /> : null}
             <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-              {ADDON_PLATFORMS.map((id) => (
-                <PlatformCard key={id} id={id} offers={grouped.platforms[id]} interval={interval} access={status.access && status.access[id]} owner={owner} canBuy={canBuy}
+              {saleOrder(offers).map((id) => (
+                <PlatformCard key={id} id={id} soon={!owner && comingSoon(offers, id)} offers={grouped.platforms[id]} interval={interval} access={status.access && status.access[id]} owner={owner} canBuy={canBuy}
                   purchase={purchase} highlight={highlight === id} lang={i18n.language} t={t} />
               ))}
             </div>

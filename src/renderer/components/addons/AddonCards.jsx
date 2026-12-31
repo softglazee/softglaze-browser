@@ -23,12 +23,12 @@ function Price({ offer, lang, t, big = false }) {
   );
 }
 
-function Status({ active, expiresAt, trial, owner, lang, t }) {
+function Status({ active, expiresAt, trial, owner, soon, lang, t }) {
   if (owner) return <p className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-foreground"><Check className="w-3.5 h-3.5" style={{ color: 'var(--success)' }} aria-hidden="true" />{t('card.ownerIncluded')}</p>;
   return (
     <p className="inline-flex items-center gap-1.5 text-[12.5px] text-muted-foreground">
       <span className="h-2 w-2 rounded-full shrink-0" style={{ background: active ? 'var(--success)' : 'var(--muted-foreground)' }} aria-hidden="true" />
-      {active ? (trial && expiresAt ? t('card.trialUntil', { date: formatDate(expiresAt, lang) }) : expiresAt ? t('card.activeUntil', { date: formatDate(expiresAt, lang) }) : t('card.active')) : t('card.notActive')}
+      {active ? (trial && expiresAt ? t('card.trialUntil', { date: formatDate(expiresAt, lang) }) : expiresAt ? t('card.activeUntil', { date: formatDate(expiresAt, lang) }) : t('card.active')) : t(soon ? 'card.soon' : 'card.notActive')}
     </p>
   );
 }
@@ -46,7 +46,7 @@ function BuyButton({ offer, active, canBuy, purchase, t, primary }) {
 }
 
 // One platform's add-on.
-export function PlatformCard({ id, offers, interval, access, owner, canBuy, purchase, highlight, lang, t }) {
+export function PlatformCard({ id, offers, soon, interval, access, owner, canBuy, purchase, highlight, lang, t }) {
   const offer = offers && offers[interval];
   const monthly = offers && offers.month;
   const yearly = offers && offers.year;
@@ -59,13 +59,13 @@ export function PlatformCard({ id, offers, interval, access, owner, canBuy, purc
         <span className="h-10 w-10 rounded-xl bg-primary/10 text-primary grid place-items-center shrink-0" aria-hidden="true"><PlatformIcon platform={id} className="w-5 h-5" /></span>
         <div className="min-w-0">
           <h3 id={`addon-${id}-name`} className="text-[15px] font-semibold text-foreground [overflow-wrap:anywhere]">{name}</h3>
-          <Status active={a.active} expiresAt={a.expiresAt} trial={a.trial} owner={owner} lang={lang} t={t} />
+          <Status active={a.active} expiresAt={a.expiresAt} trial={a.trial} owner={owner} soon={soon} lang={lang} t={t} />
         </div>
       </header>
       <p className="mt-3 text-[13px] text-muted-foreground leading-relaxed">{(offer && offer.description) || t(`platform.${id}.desc`)}</p>
       {id === 'facebook' ? <p className="mt-2 text-[12.5px] text-muted-foreground leading-relaxed">{t('platform.facebook.note')}</p> : null}
       <div className="mt-auto pt-4">
-        {owner ? null : (
+        {owner || soon ? null : (
           <>
             <Price offer={offer} lang={lang} t={t} />
             {yearSaving > 0 ? <p className="mt-1 text-[12px] text-muted-foreground">{t('card.yearSaving', { amount: money(yearSaving, offer.currency, lang) })}</p> : null}

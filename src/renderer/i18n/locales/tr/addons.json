@@ -1,7 +1,7 @@
 {
   "eyebrow": "Ek paketler",
   "title": "Ek paketler",
-  "subtitle": "Planınız için ekstralar. Yalnızca kullandığınız platformlar için ödeyin ya da altısını daha ucuza alın.",
+  "subtitle": "Planınız için ekstralar. Yalnızca kullandığınız platformlar için ödeyin.",
   "loading": "Ek paketler yükleniyor...",
   "interval": {
     "label": "Faturalama dönemi",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Satın al",
     "buyMore": "Daha fazla süre al",
+    "soon": "Yakında",
     "noPrice": "Fiyat yok",
     "active": "Etkin",
     "activeUntil": "{{date}} tarihine kadar etkin",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Ek paketler",
-    "lockedBody": "Social Publisher platform başına satılır. İhtiyacınız olan platformları seçin ya da altısını daha ucuza alın.",
+    "lockedBody": "Social Publisher platform başına satılır. İhtiyacınız olan platformları seçin.",
     "activeBody": "Eklediğiniz platformlar burada listelenir. Ek paketler sayfasından daha fazlasını ekleyin veya yenileyin.",
     "from": "Platform başına ayda {{price}} fiyatından başlayan.",
     "bundle": "Altısı ayda {{price}}.",

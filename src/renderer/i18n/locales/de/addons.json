@@ -1,7 +1,7 @@
 {
   "eyebrow": "Add-ons",
   "title": "Add-ons",
-  "subtitle": "Extras für deinen Tarif. Zahle nur für die Plattformen, die du nutzt, oder nimm alle sechs günstiger.",
+  "subtitle": "Extras für deinen Tarif. Zahle nur für die Plattformen, die du nutzt.",
   "loading": "Add-ons werden geladen...",
   "interval": {
     "label": "Abrechnungszeitraum",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Kaufen",
     "buyMore": "Mehr Zeit kaufen",
+    "soon": "Demnächst",
     "noPrice": "Kein Preis verfügbar",
     "active": "Aktiv",
     "activeUntil": "Aktiv bis {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Add-ons",
-    "lockedBody": "Social Publisher wird pro Plattform verkauft. Wähle die Plattformen, die du brauchst, oder nimm alle sechs günstiger.",
+    "lockedBody": "Social Publisher wird pro Plattform verkauft. Wähle die Plattformen, die du brauchst.",
     "activeBody": "Hier stehen die Plattformen, die du hinzugefügt hast. Füge weitere hinzu oder verlängere sie auf der Add-ons-Seite.",
     "from": "Ab {{price}} pro Monat und Plattform.",
     "bundle": "Alle sechs für {{price}} im Monat.",

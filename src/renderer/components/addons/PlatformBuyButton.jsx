@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingCart } from 'lucide-react';
-import { money, monthlyOfferFor } from '@/lib/addonsUi.mjs';
+import { comingSoon, money, monthlyOfferFor } from '@/lib/addonsUi.mjs';
 import { secondaryBtn } from './AddonCards.jsx';
 
 // Shown in place of "Connect" when the platform's add-on is not active: "Add TikTok Auto Poster - $1 / month" and a Buy
@@ -9,6 +9,7 @@ import { secondaryBtn } from './AddonCards.jsx';
 export default function PlatformBuyButton({ platform, offers }) {
   const { t, i18n } = useTranslation('addons');
   const navigate = useNavigate();
+  if (comingSoon(offers, platform)) return <span className="text-[12.5px] text-muted-foreground">{t('card.soon')}</span>;
   const offer = monthlyOfferFor(offers, platform);
   const name = (offer && offer.label) || t(`platform.${platform}.name`);
   return (

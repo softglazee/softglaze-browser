@@ -359,3 +359,23 @@ test('claims: an entry with platforms keeps its per-platform dates through norma
   const exp = sec(Date.now()) + 100;
   assert.deepStrictEqual(normalizeAddons([{ key: 'social', maxAccounts: null, exp, platforms: [{ id: 'facebook', exp }] }])[0].platforms, [{ id: 'facebook', exp }]);
 });
+
+test('a platform the server does not sell is "coming soon", at the end, and never has a price or a Buy button', async () => {
+  const ui = await import('../src/renderer/lib/addonsUi.mjs');
+  const open = OFFERS.filter((o) => /^social-(instagram|facebook)/.test(o.key));
+  assert.deepStrictEqual(ALL.filter((id) => ui.comingSoon(open, id)), ['tiktok', 'youtube', 'x', 'linkedin']);
+  assert.deepStrictEqual(ui.saleOrder(open), ['instagram', 'facebook', 'tiktok', 'youtube', 'x', 'linkedin']);
+  assert.deepStrictEqual(ui.groupOffers(open).bundle, {}, 'no bundle while it is not on sale');
+  // everything on sale: nothing is "soon" and the order stays; no offers at all (offline): nothing is claimed
+  assert.deepStrictEqual(ui.saleOrder(OFFERS), ALL);
+  for (const none of [[], null]) assert.strictEqual(ALL.some((id) => ui.comingSoon(none, id)), false);
+  // sold by the year only is still on sale
+  assert.strictEqual(ui.comingSoon(OFFERS.filter((o) => o.key === 'social-x-yearly'), 'x'), false);
+  const cards = SRC('src/renderer/components/addons/AddonCards.jsx');
+  assert.match(cards, /\{owner \|\| soon \? null : \(/);
+  for (const lang of fs.readdirSync(path.join(__dirname, '../src/renderer/i18n/locales'))) {
+    const a = JSON.parse(SRC(`src/renderer/i18n/locales/${lang}/addons.json`));
+    assert.ok(a.card.soon, lang);
+    assert.ok(!/six|sechs/i.test(a.subtitle + a.link.lockedBody), lang);
+  }
+});

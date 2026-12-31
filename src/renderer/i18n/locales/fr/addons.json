@@ -1,7 +1,7 @@
 {
   "eyebrow": "Modules",
   "title": "Modules",
-  "subtitle": "Des extras pour votre forfait. Ne payez que les plateformes que vous utilisez, ou prenez les six à moindre prix.",
+  "subtitle": "Des extras pour votre forfait. Ne payez que les plateformes que vous utilisez.",
   "loading": "Chargement des modules...",
   "interval": {
     "label": "Période de facturation",
@@ -13,6 +13,7 @@
   "card": {
     "buy": "Acheter",
     "buyMore": "Acheter plus de temps",
+    "soon": "Bientôt",
     "noPrice": "Aucun prix disponible",
     "active": "Actif",
     "activeUntil": "Actif jusqu’au {{date}}",
@@ -88,7 +89,7 @@
   },
   "link": {
     "title": "Modules",
-    "lockedBody": "Social Publisher se vend par plateforme. Choisissez les plateformes dont vous avez besoin, ou prenez les six à moindre prix.",
+    "lockedBody": "Social Publisher se vend par plateforme. Choisissez les plateformes dont vous avez besoin.",
     "activeBody": "Les plateformes ajoutées apparaissent ici. Ajoutez-en d’autres ou renouvelez-les dans la page Modules.",
     "from": "À partir de {{price}} par mois et par plateforme.",
     "bundle": "Les six pour {{price}} par mois.",
