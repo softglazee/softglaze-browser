@@ -18,9 +18,10 @@ const DOT = { on: 'bg-success', starting: 'bg-warning', configuring: 'bg-warning
 const MAX_POLLS = 20; // 5 minutes, then only Refresh asks again
 const TALL = { minHeight: 40 };
 
-function since(iso, now) {
+function since(iso, now, lang) {
   const m = Math.max(0, Math.floor((now - Date.parse(iso)) / 60000));
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+  const part = (n, unit) => new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'short' }).format(n);
+  return m < 60 ? part(m, 'minute') : `${part(Math.floor(m / 60), 'hour')} ${part(m % 60, 'minute')}`;
 }
 
 // Cloud phones (phase 0, off in normal builds): the person's own phones at GeeLark, VMOS Cloud or DuoPlus. Rules live in main
@@ -122,7 +123,7 @@ export default function CloudPhonesPage() {
   const on = list.filter(running);
   const anyConnected = state.providers.some((p) => p.connected);
   const locked = busy !== '';
-  const cols = state.canManage ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_auto]' : 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.1fr)_auto]';
+  const cols = state.canManage ? 'lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]' : 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.1fr)_auto]';
 
   return (
     <div>
@@ -197,7 +198,7 @@ export default function CloudPhonesPage() {
           ) : (
             <>
               <div aria-hidden="true" className={cn('hidden gap-3 border-b border-border px-5 py-2.5 text-xs font-medium text-muted-foreground lg:grid xl:gap-4', cols)}>
-                <span>{t('table.phone')}</span><span>{t('table.status')}</span><span>{t('table.profile')}</span>{state.canManage && <span>{t('table.proxy')}</span>}<span className="w-[15rem]">{t('table.actions')}</span>
+                <span>{t('table.phone')}</span><span>{t('table.status')}</span><span>{t('table.profile')}</span>{state.canManage && <span>{t('table.proxy')}</span>}<span className="w-[16.5rem]">{t('table.actions')}</span>
               </div>
               <ul className="divide-y divide-border">
                 {list.map((p) => {
@@ -207,14 +208,14 @@ export default function CloudPhonesPage() {
                   return (
                     <li key={key} className={cn('grid grid-cols-2 items-center gap-3 px-5 py-4 xl:gap-4', cols)}>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-foreground" title={p.name}>{p.name}</p>
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">{[prov.name, p.system, p.model].filter(Boolean).join(' · ')}</p>
+                        <p dir="auto" className="truncate text-sm font-medium text-foreground rtl:text-right" title={p.name}>{p.name}</p>
+                        <p dir="auto" className="mt-0.5 truncate text-xs text-muted-foreground rtl:text-right">{[prov.name, p.system, p.model].filter(Boolean).join(' · ')}</p>
                       </div>
                       <div className="min-w-0 text-sm">
                         <p className="flex items-center gap-2 text-foreground"><span className={cn('h-2 w-2 shrink-0 rounded-full', DOT[p.status])} aria-hidden="true" />{t(`status.${p.status}`)}</p>
-                        <p className={cn('mt-0.5 text-xs text-muted-foreground', !needsSetup(p) && 'truncate')}>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
                           {needsSetup(p) ? t('table.setup', { provider: prov.name })
-                            : isOn && p.startedAt ? t('table.startedHere', { time: since(p.startedAt, now) })
+                            : isOn && p.startedAt ? t('table.startedHere', { time: since(p.startedAt, now, i18n.language) })
                             : p.expiresAt ? t('table.until', { date: new Date(p.expiresAt).toLocaleDateString(i18n.language) })
                               : p.billing === 'minute' ? t('table.perMinute') : p.billing === 'month' ? t('table.perMonth') : ''}
                         </p>
@@ -231,12 +232,12 @@ export default function CloudPhonesPage() {
                           <Combobox label={t('table.proxy')} className="h-10" value={p.proxyId ? String(p.proxyId) : ''} placeholder={t('table.proxyUnknown')} options={proxyOptions} disabled={locked || p.status === 'starting' || noStart(p)} onChange={(v) => act(p, 'setProxy', { proxyId: v === 'none' ? null : v }, 'done.proxy')} />
                         </div>
                       )}
-                      <div className="col-span-2 flex items-center gap-2 lg:col-span-1 lg:w-[15rem]">
+                      <div className="col-span-2 flex items-center gap-2 lg:col-span-1 lg:w-[16.5rem] [&_svg]:shrink-0">
                         {p.power === false
-                          ? <span className="w-24 text-center text-xs text-muted-foreground">{t('table.alwaysOn')}</span>
+                          ? <span className="min-w-24 text-center text-xs text-muted-foreground">{t('table.alwaysOn')}</span>
                           : isOn
-                          ? <Button variant="danger" style={TALL} className="w-24" disabled={locked} onClick={() => act(p, 'stop', {}, 'done.stopped')}><Square className="h-4 w-4" aria-hidden="true" />{t('stop')}</Button>
-                          : <Button style={TALL} className="w-24" disabled={locked || noStart(p)} onClick={() => setAsk({ title: t('confirm.startTitle', { name: p.name }), body: t('confirm.start', { provider: prov.name }), label: t('start'), run: () => act(p, 'start', {}, 'done.started') })}><Play className="h-4 w-4" aria-hidden="true" />{t('start')}</Button>}
+                          ? <Button variant="danger" style={TALL} className="min-w-24 whitespace-nowrap px-3" disabled={locked} onClick={() => act(p, 'stop', {}, 'done.stopped')}><Square className="h-4 w-4" aria-hidden="true" />{t('stop')}</Button>
+                          : <Button style={TALL} className="min-w-24 whitespace-nowrap px-3" disabled={locked || noStart(p)} onClick={() => setAsk({ title: t('confirm.startTitle', { name: p.name }), body: t('confirm.start', { provider: prov.name }), label: t('start'), run: () => act(p, 'start', {}, 'done.started') })}><Play className="h-4 w-4" aria-hidden="true" />{t('start')}</Button>}
                         {prov.features.screen && !needsSetup(p)
                           ? <Button variant="secondary" style={TALL} className="flex-1 whitespace-nowrap lg:px-2" disabled={locked || p.status !== 'on'}
                             onClick={() => (prov.features.share ? setAsk({ title: t('confirm.screenTitle', { name: p.name }), body: t('confirm.screen', { provider: prov.name }), label: t('open'), run: () => act(p, 'open') }) : act(p, 'open'))}><MonitorSmartphone className="h-4 w-4" aria-hidden="true" />{t('open')}</Button>
