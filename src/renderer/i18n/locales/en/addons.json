@@ -16,6 +16,7 @@
     "noPrice": "No price available",
     "active": "Active",
     "activeUntil": "Active until {{date}}",
+    "trialUntil": "In your free trial until {{date}}",
     "notActive": "Not active",
     "ownerIncluded": "Included (Owner)",
     "yearSaving": "That is {{amount}} less than twelve monthly payments."

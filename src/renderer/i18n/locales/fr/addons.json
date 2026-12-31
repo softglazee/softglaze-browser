@@ -16,6 +16,7 @@
     "noPrice": "Aucun prix disponible",
     "active": "Actif",
     "activeUntil": "Actif jusqu’au {{date}}",
+    "trialUntil": "Dans votre essai gratuit jusqu’au {{date}}",
     "notActive": "Inactif",
     "ownerIncluded": "Inclus (Propriétaire)",
     "yearSaving": "Soit {{amount}} de moins que douze paiements mensuels."

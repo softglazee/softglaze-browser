@@ -15,6 +15,7 @@ const { createYoutubeData } = require('./youtubeData');
 const plan = require('./plan');
 const { VIDEO_EXT, IMAGE_EXT } = require('./rules');
 const { platformAllowed } = require('../addons');
+const accessMemory = require('../accessMemory');
 const { SETTING_KEY } = require('../background');
 const { openAccess } = require('../access');
 const { createMediaLibrary } = require('../mediaLibrary');
@@ -30,7 +31,9 @@ function createPostHandlers(ctx) {
     accounts, dialog, getMainWindow, media, background, XLSX, send, getActiveMember, fileExists = nodeFileExists,
     relay = null, connectBaseUrl = () => '',
     // access: who may see which person's posts (../access.js). people: names shown for them (../people.js).
-    access = openAccess, people = null
+    access = openAccess, people = null,
+    // The licence's clock (ms), which does not go back when the PC's clock is turned back.
+    licenseNow = async () => Date.now()
   } = ctx;
   const titlesOf = people ? (ids) => people.titles(ids) : async (ids) => {
     const rows = await getPrisma().profile.findMany({ where: { id: { in: ids } }, select: { id: true, title: true } });
@@ -46,8 +49,11 @@ function createPostHandlers(ctx) {
   let svc = null;
   // Per-platform add-ons: the platform's own end date against the live clock (owner build: all platforms, no end).
   const allowsPlatform = async (platform) => { try { return platformAllowed((await currentPlanLimits()).social, platform); } catch (_) { return false; } };
+  // A post scheduled after the free trial (or an add-on) ran out is stopped with that reason (../accessMemory.js).
+  const ended = accessMemory.queueRules({ settings: { read: readSetting, write: writeSetting }, limits: currentPlanLimits, now: licenseNow });
   const scheduler = createScheduler({
     store, publishers, emit,
+    stopReason: ended.stopReason, remember: ended.remember,
     getAccessToken: (id) => accounts.getAccessToken(id),
     markNeedsReconnect: (id) => accounts.markNeedsReconnect(id),
     isActive: async () => { try { return ((await currentPlanLimits()).social || {}).enabled === true; } catch (_) { return false; } },

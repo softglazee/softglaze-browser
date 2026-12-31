@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Quyền chủ sở hữu",
     "body": "Bạn là Super Admin. Social Publisher đã có sẵn trong bản này, không giới hạn số tài khoản, nên không cần mua gì."
+  },
+  "trial": {
+    "title": "Có trong bản dùng thử miễn phí của bạn đến {{date}}",
+    "body": "Bạn có thể đăng lên {{platforms}}. Sau thời điểm đó sẽ không có gì được gửi trừ khi bạn mua Social Publisher.",
+    "buy": "Mua Social Publisher"
+  },
+  "ended": {
+    "title": "Bản dùng thử miễn phí đã kết thúc vào {{date}}",
+    "off": "Social Publisher đang tắt. Bạn không thể kết nối tài khoản hay tạo bài mới, và các bài đã lên lịch không được gửi.",
+    "kept": "Không có gì bị xóa. Tài khoản, bản nháp và lịch của bạn được giữ lại và dùng lại được sau khi mua.",
+    "accounts": "Tài khoản đã kết nối: {{n}}",
+    "drafts": "Bản nháp: {{n}}",
+    "postsTitle": "Bài đã lên lịch",
+    "stopped": "Chưa gửi: bản dùng thử miễn phí đã kết thúc.",
+    "waiting": "Sẽ không được gửi trừ khi bạn mua trước thời điểm này.",
+    "untitled": "Bài không có tiêu đề",
+    "more": "Và {{n}} bài nữa."
   }
 }

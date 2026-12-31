@@ -6,7 +6,9 @@ const { createSocialService } = require('./service');
 const { createCredentialStore } = require('./credentials');
 const { DIRECT_PLATFORMS, PLATFORMS, X } = require('./providers');
 const { RELAY_PLATFORMS, VARIANTS, createRelayClient } = require('./relayClient');
-const { normalizeAddons, platformAllowed, SOCIAL_PLATFORMS } = require('./addons');
+const { normalizeAddons, platformAllowed, boughtPart, SOCIAL_PLATFORMS } = require('./addons');
+const accessMemory = require('./accessMemory');
+const { createPostStore } = require('./posts/store');
 const { createOwnerAccess } = require('./ownerAccess');
 const { createAddonAccount, pageError } = require('./addonAccount');
 const { openAccess } = require('./access');
@@ -40,7 +42,9 @@ function createSocialHandlers(ctx) {
     // Owner build (Super Admin, no tenant config): async () => { ownerCert, machineHash } | null, null unless owner.cert is valid.
     ownerRelayAuth = async () => null,
     // Which people (profiles) the signed-in member may see and change (access.js).
-    access = openAccess
+    access = openAccess,
+    // The licence's clock (ms), which does not go back when the PC's clock is turned back.
+    licenseNow = async () => Date.now()
   } = ctx;
 
   // The Super Admin's connect service address and certificate (ownerAccess.js). Used by the social relay only.
@@ -56,12 +60,13 @@ function createSocialHandlers(ctx) {
     owner: ownerAccess.relayContext
   }) : null;
 
-  // The Social Publisher entry of the signed lease: { maxAccounts, exp (unix s), platforms: [{ id, exp }] } or null.
-  // An entry from a server that predates per-platform add-ons has every platform, ending at exp.
+  // What was bought or given in the Social Publisher entry of the signed lease (never the free trial's part):
+  // { maxAccounts, exp (unix s), platforms: [{ id, exp }] } or null. An entry from a server that predates per-platform
+  // add-ons has every platform, ending at exp.
   async function addonEntry() {
     if (!getBackendEntitlement) return null;
     const ent = await getBackendEntitlement().catch(() => null);
-    const e = normalizeAddons(ent && ent.addons).find((a) => a.key === 'social');
+    const e = boughtPart(normalizeAddons(ent && ent.addons).find((a) => a.key === 'social'));
     return e ? { maxAccounts: e.maxAccounts, exp: e.exp, platforms: e.platforms || SOCIAL_PLATFORMS.map((id) => ({ id, exp: e.exp })) } : null;
   }
   const entryView = (e) => (e ? {
@@ -140,21 +145,51 @@ function createSocialHandlers(ctx) {
   const isOwner = async () => (await currentPlanLimits()).exempt === true;
   const connectView = async () => ((await isOwner()) ? { connect: await ownerAccess.view() } : {});
 
+  // After the free trial: what is kept, and the posts that did not go out. Only what this member may see.
+  async function endedView() {
+    const until = accessMemory.trialEndedAt(await Promise.resolve(readSetting(accessMemory.KEY, null)).catch(() => null), await licenseNow());
+    if (!until) return null;
+    const out = { at: new Date(until * 1000).toISOString(), accounts: 0, drafts: 0, posts: [] };
+    try {
+      out.accounts = (await access.filter(await service.list())).length;
+      const scope = await access.scope();
+      const rows = await createPostStore(getPrisma).listPosts({ scope: scope ? scope.where : null });
+      out.drafts = rows.filter((p) => p.status === 'draft').length;
+      for (const p of rows) {
+        if (p.status === 'draft') continue;
+        for (const t of p.targets) {
+          const stopped = t.status === 'failed' && t.errorCode === 'TRIAL_ENDED';
+          // Still waiting: it is stopped at its time unless the person buys first.
+          const waiting = t.status === 'queued' && ['scheduled', 'publishing'].includes(p.status);
+          if (!stopped && !waiting) continue;
+          out.posts.push({ id: t.id, title: p.title || p.caption || '', platform: t.platform, at: p.scheduledAt ? new Date(p.scheduledAt).toISOString() : null, stopped });
+        }
+      }
+      out.posts.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    } catch (_) { /* the notice still shows without the list */ }
+    return out;
+  }
+
   const status = async () => {
     const limits = await currentPlanLimits();
     const l = limits.social || { enabled: false, maxAccounts: 0, platforms: [], expires: {} };
     const owner = limits.exempt === true; // the certified Super Admin: Owner access, no add-on to buy
     const c = await credentials.view();
     const entry = l.enabled ? await addonEntry() : null;
+    const trialIds = (l.trial && l.trial.platforms) || [];
     const available = relay ? await relay.platforms() : null; // null = not known (offline or an older server)
     return {
       enabled: l.enabled === true,
       addon: entryView(entry),
+      // The free trial: { until, platforms } while some platform comes from it alone, else null.
+      trial: !owner && l.enabled && l.trial ? { until: new Date(l.trial.until * 1000).toISOString(), platforms: trialIds } : null,
+      // After it: { at, accounts, drafts, posts: [{ id, title, platform, at, stopped }] }, else null.
+      ended: !owner && l.enabled !== true ? await endedView() : null,
       // { maxPcs } when the account's purchase is in use on two other PCs, else null.
       blocked: owner ? null : await addonAccount.blocked(),
       // Per platform: bought and not ended? (the owner build has all of them, with no end date.) The Add-ons page and the
       // Social Publisher page read this to show "Add TikTok Auto Poster" instead of Connect.
-      access: Object.fromEntries(SOCIAL_PLATFORMS.map((id) => [id, { active: platformAllowed(l, id), expiresAt: l.expires && l.expires[id] ? new Date(l.expires[id] * 1000).toISOString() : null }])),
+      access: Object.fromEntries(SOCIAL_PLATFORMS.map((id) => [id, { active: platformAllowed(l, id), expiresAt: l.expires && l.expires[id] ? new Date(l.expires[id] * 1000).toISOString() : null, ...(trialIds.includes(id) ? { trial: true } : {}) }])),
       owner,
       canBuy: !owner && Boolean(relay && tenantConfig().enabled),
       relayAvailable: available,

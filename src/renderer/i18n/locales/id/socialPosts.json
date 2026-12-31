@@ -244,6 +244,7 @@
     "VALIDATION": "Posting tidak memenuhi aturan platform.",
     "FILE_MISSING": "File video hilang atau tidak bisa dibaca.",
     "MISSED": "SoftGlaze tidak berjalan pada waktu yang dijadwalkan.",
+    "TRIAL_ENDED": "Tidak dikirim: uji coba gratis sudah berakhir. Beli Social Publisher, lalu coba lagi.",
     "NOT_CONNECTED_YET": "Memposting ke platform ini belum tersedia.",
     "ACCOUNT_GONE": "Akun telah diputuskan.",
     "UNCERTAIN": "Koneksi terputus saat mengirim. Periksa platform sebelum mencoba lagi agar tidak terposting dua kali.",

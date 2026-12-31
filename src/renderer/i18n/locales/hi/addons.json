@@ -16,6 +16,7 @@
     "noPrice": "कीमत उपलब्ध नहीं",
     "active": "सक्रिय",
     "activeUntil": "{{date}} तक सक्रिय",
+    "trialUntil": "आपके मुफ़्त ट्रायल में {{date}} तक",
     "notActive": "सक्रिय नहीं",
     "ownerIncluded": "शामिल (मालिक)",
     "yearSaving": "यह बारह मासिक भुगतानों से {{amount}} कम है।"

@@ -59,7 +59,7 @@ test('trial/start sends the install, machine hash, email and app version', async
   reply = () => [200, { lease: 'x.y' }];
   await client.api.trialStart({ installId: 'i1', installSecret: 's1', email: 'a@b.co' });
   assert.equal(requests[0].url, '/v1/trial/start');
-  assert.deepEqual(requests[0].body, { tenantId: 'tenant_test', installId: 'i1', installSecret: 's1', machineHash: client.machineHash(), email: 'a@b.co', appVersion: VERSION, channel: 'website' });
+  assert.deepEqual(requests[0].body, { tenantId: 'tenant_test', installId: 'i1', installSecret: 's1', machineHash: client.machineHash(), email: 'a@b.co', appVersion: VERSION, channel: 'website', socialTrial: true });
 });
 
 test('a 409 trial_used rejects with the code, status and reason', async () => {

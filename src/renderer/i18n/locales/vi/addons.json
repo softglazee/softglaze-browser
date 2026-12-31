@@ -16,6 +16,7 @@
     "noPrice": "Chưa có giá",
     "active": "Đang hoạt động",
     "activeUntil": "Hoạt động đến {{date}}",
+    "trialUntil": "Trong bản dùng thử đến {{date}}",
     "notActive": "Chưa hoạt động",
     "ownerIncluded": "Đã bao gồm (Chủ sở hữu)",
     "yearSaving": "Rẻ hơn mười hai lần thanh toán hàng tháng {{amount}}."

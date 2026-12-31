@@ -244,6 +244,7 @@
     "VALIDATION": "Bài đăng không đáp ứng quy tắc của nền tảng.",
     "FILE_MISSING": "Tệp video bị thiếu hoặc không đọc được.",
     "MISSED": "SoftGlaze không chạy vào giờ đã lên lịch.",
+    "TRIAL_ENDED": "Chưa gửi: bản dùng thử miễn phí đã kết thúc. Hãy mua Social Publisher rồi thử lại.",
     "NOT_CONNECTED_YET": "Chưa thể đăng lên nền tảng này.",
     "ACCOUNT_GONE": "Tài khoản đã bị ngắt kết nối.",
     "UNCERTAIN": "Kết nối bị ngắt khi đang gửi. Hãy kiểm tra nền tảng trước khi thử lại để tránh đăng hai lần.",

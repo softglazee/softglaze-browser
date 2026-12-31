@@ -244,6 +244,7 @@
     "VALIDATION": "Gönderi platformun kurallarına uymuyor.",
     "FILE_MISSING": "Video dosyası eksik veya okunamıyor.",
     "MISSED": "SoftGlaze zamanlanan saatte çalışmıyordu.",
+    "TRIAL_ENDED": "Gönderilmedi: ücretsiz deneme bitmişti. Social Publisher satın alıp tekrar deneyin.",
     "NOT_CONNECTED_YET": "Bu platforma paylaşım henüz kullanılamıyor.",
     "ACCOUNT_GONE": "Hesabın bağlantısı kesildi.",
     "UNCERTAIN": "Gönderirken bağlantı koptu. İki kez paylaşılmaması için yeniden denemeden önce platformu kontrol edin.",

@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Dostęp właściciela",
     "body": "Jesteś superadministratorem. Social Publisher jest w tej wersji wliczony bez limitu kont, więc nie trzeba niczego kupować."
+  },
+  "trial": {
+    "title": "W ramach bezpłatnego okresu próbnego do {{date}}",
+    "body": "Możesz publikować w {{platforms}}. Po tym terminie nic nie zostanie wysłane, jeśli nie kupisz Social Publisher.",
+    "buy": "Kup Social Publisher"
+  },
+  "ended": {
+    "title": "Bezpłatny okres próbny skończył się {{date}}",
+    "off": "Social Publisher jest wyłączony. Nie można łączyć kont ani tworzyć nowych postów, a zaplanowane posty nie są wysyłane.",
+    "kept": "Nic nie zostało usunięte. Konta, szkice i kalendarz są zachowane i znów zadziałają po zakupie.",
+    "accounts": "Połączone konta: {{n}}",
+    "drafts": "Szkice: {{n}}",
+    "postsTitle": "Zaplanowane posty",
+    "stopped": "Nie wysłano: okres próbny już się skończył.",
+    "waiting": "Nie zostanie wysłany, jeśli nie kupisz przed tą godziną.",
+    "untitled": "Post bez tytułu",
+    "more": "I jeszcze {{n}}."
   }
 }

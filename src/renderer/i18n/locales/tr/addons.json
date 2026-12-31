@@ -16,6 +16,7 @@
     "noPrice": "Fiyat yok",
     "active": "Etkin",
     "activeUntil": "{{date}} tarihine kadar etkin",
+    "trialUntil": "Ücretsiz denemede, {{date}} tarihine kadar",
     "notActive": "Etkin değil",
     "ownerIncluded": "Dahil (Sahip)",
     "yearSaving": "Bu, on iki aylık ödemeden {{amount}} daha az."

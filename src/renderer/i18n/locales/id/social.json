@@ -127,5 +127,22 @@
   "owner": {
     "badge": "Akses pemilik",
     "body": "Anda adalah Super Admin. Social Publisher sudah termasuk di build ini tanpa batas akun, jadi tidak ada yang perlu dibeli."
+  },
+  "trial": {
+    "title": "Termasuk dalam uji coba gratis Anda sampai {{date}}",
+    "body": "Anda bisa memposting ke {{platforms}}. Setelah tanggal itu tidak ada yang dikirim kecuali Anda membeli Social Publisher.",
+    "buy": "Beli Social Publisher"
+  },
+  "ended": {
+    "title": "Uji coba gratis Anda berakhir pada {{date}}",
+    "off": "Social Publisher nonaktif. Anda tidak bisa menghubungkan akun atau membuat postingan baru, dan postingan terjadwal tidak dikirim.",
+    "kept": "Tidak ada yang dihapus. Akun, draf, dan kalender Anda disimpan dan berfungsi lagi setelah Anda membeli.",
+    "accounts": "Akun terhubung: {{n}}",
+    "drafts": "Draf: {{n}}",
+    "postsTitle": "Postingan terjadwal",
+    "stopped": "Tidak dikirim: uji coba gratis sudah berakhir.",
+    "waiting": "Tidak akan dikirim kecuali Anda membeli sebelum waktu ini.",
+    "untitled": "Postingan tanpa judul",
+    "more": "Dan {{n}} lagi."
   }
 }

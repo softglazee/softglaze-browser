@@ -244,6 +244,7 @@
     "VALIDATION": "Der Beitrag entspricht nicht den Regeln der Plattform.",
     "FILE_MISSING": "Die Videodatei fehlt oder kann nicht gelesen werden.",
     "MISSED": "SoftGlaze lief zur geplanten Zeit nicht.",
+    "TRIAL_ENDED": "Nicht gesendet: Die Testphase war abgelaufen. Kaufe Social Publisher und versuche es erneut.",
     "NOT_CONNECTED_YET": "Das Posten auf dieser Plattform ist noch nicht verfügbar.",
     "ACCOUNT_GONE": "Das Konto wurde getrennt.",
     "UNCERTAIN": "Die Verbindung brach beim Senden ab. Prüfen Sie die Plattform vor dem erneuten Versuch, damit nicht doppelt gepostet wird.",

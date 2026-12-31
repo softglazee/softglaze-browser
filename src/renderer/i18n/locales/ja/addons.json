@@ -16,6 +16,7 @@
     "noPrice": "価格なし",
     "active": "有効",
     "activeUntil": "{{date}} まで有効",
+    "trialUntil": "無料トライアル中（{{date}}まで）",
     "notActive": "無効",
     "ownerIncluded": "含まれています（オーナー）",
     "yearSaving": "12回の月払いより {{amount}} お得です。"

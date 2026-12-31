@@ -244,6 +244,7 @@
     "VALIDATION": "该帖子不符合平台的规则。",
     "FILE_MISSING": "视频文件缺失或无法读取。",
     "MISSED": "在定时的时间 SoftGlaze 没有运行。",
+    "TRIAL_ENDED": "未发送：免费试用已结束。请购买 Social Publisher 后重试。",
     "NOT_CONNECTED_YET": "暂不支持发布到此平台。",
     "ACCOUNT_GONE": "该账号已断开连接。",
     "UNCERTAIN": "发送过程中连接中断。重试前请先查看平台，以免重复发布。",

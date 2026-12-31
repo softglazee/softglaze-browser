@@ -244,6 +244,7 @@
     "VALIDATION": "The post does not meet the platform's rules.",
     "FILE_MISSING": "The video file is missing or cannot be read.",
     "MISSED": "SoftGlaze was not running at the scheduled time.",
+    "TRIAL_ENDED": "Not sent: the free trial had ended. Buy Social Publisher, then try again.",
     "NOT_CONNECTED_YET": "Posting to this platform is not available yet.",
     "ACCOUNT_GONE": "The account was disconnected.",
     "UNCERTAIN": "The connection dropped while sending. Check the platform before retrying so it is not posted twice.",

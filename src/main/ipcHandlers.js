@@ -18973,6 +18973,7 @@ function registerIpcHandlers() {
     planLimitError: freePlan.planLimitError, tenantConfig, fetchOffers: getSocialAddonOffers,
     newPkce: oneClickAuth.newPkce, newState: oneClickAuth.newState, startLoopback: startSocialLoopback,
     licenseClient, ensureBackendInstall, refreshBackendLease, getBackendEntitlement, listPaymentMethods, requirePurchaser,
+    licenseNow: async () => (await clampLicenseNow()).effectiveNow,
     focusApp: () => {
       const w = BrowserWindow.getAllWindows().find((x) => x && !x.isDestroyed() && !x.getParentWindow());
       if (!w) return;
@@ -19003,6 +19004,7 @@ function registerIpcHandlers() {
   socialAccountsService = socialApp.service;
   socialPosts = createPostHandlers({
     access: socialAccess, people: socialApp.people,
+    licenseNow: async () => (await clampLicenseNow()).effectiveNow,
     getPrisma, readSetting, writeSetting, assertPlanAllows, currentPlanLimits, requirePermission, assertCanAccessProfile,
     accounts: socialApp.service, dialog, getMainWindow: () => (socialBackgroundHost && socialBackgroundHost.getMainWindow()) || BrowserWindow.getAllWindows()[0],
     media: socialMedia, XLSX: require('xlsx'), getActiveMember,

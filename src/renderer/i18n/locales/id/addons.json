@@ -16,6 +16,7 @@
     "noPrice": "Harga tidak tersedia",
     "active": "Aktif",
     "activeUntil": "Aktif hingga {{date}}",
+    "trialUntil": "Dalam uji coba gratis sampai {{date}}",
     "notActive": "Tidak aktif",
     "ownerIncluded": "Termasuk (Pemilik)",
     "yearSaving": "Itu {{amount}} lebih murah daripada dua belas kali bayar bulanan."

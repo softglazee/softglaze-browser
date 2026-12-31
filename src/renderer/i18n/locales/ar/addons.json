@@ -16,6 +16,7 @@
     "noPrice": "لا يتوفر سعر",
     "active": "نشط",
     "activeUntil": "نشط حتى {{date}}",
+    "trialUntil": "ضمن تجربتك المجانية حتى {{date}}",
     "notActive": "غير نشط",
     "ownerIncluded": "مضمّن (المالك)",
     "yearSaving": "هذا أقل بمقدار {{amount}} من اثنتي عشرة دفعة شهرية."

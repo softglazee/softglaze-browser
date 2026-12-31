@@ -244,6 +244,7 @@
     "VALIDATION": "該貼文不符合平台的規則。",
     "FILE_MISSING": "影片檔案遺失或無法讀取。",
     "MISSED": "在排程的時間 SoftGlaze 並未執行。",
+    "TRIAL_ENDED": "未傳送：免費試用已結束。請購買 Social Publisher 後再試一次。",
     "NOT_CONNECTED_YET": "目前尚不支援發佈到此平台。",
     "ACCOUNT_GONE": "該帳號已中斷連結。",
     "UNCERTAIN": "傳送過程中連線中斷。重試前請先查看平台，以免重複發佈。",

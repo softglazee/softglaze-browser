@@ -16,6 +16,7 @@
     "noPrice": "暂无价格",
     "active": "已启用",
     "activeUntil": "有效期至 {{date}}",
+    "trialUntil": "免费试用中，至{{date}}",
     "notActive": "未启用",
     "ownerIncluded": "已包含（所有者）",
     "yearSaving": "比十二个月的月付便宜 {{amount}}。"

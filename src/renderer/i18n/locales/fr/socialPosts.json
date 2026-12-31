@@ -244,6 +244,7 @@
     "VALIDATION": "La publication ne respecte pas les règles de la plateforme.",
     "FILE_MISSING": "Le fichier vidéo est introuvable ou illisible.",
     "MISSED": "SoftGlaze n'était pas lancé à l'heure programmée.",
+    "TRIAL_ENDED": "Non envoyée : l’essai gratuit était terminé. Achetez Social Publisher puis réessayez.",
     "NOT_CONNECTED_YET": "La publication sur cette plateforme n'est pas encore disponible.",
     "ACCOUNT_GONE": "Le compte a été déconnecté.",
     "UNCERTAIN": "La connexion a été coupée pendant l'envoi. Vérifiez la plateforme avant de réessayer pour ne pas publier deux fois.",

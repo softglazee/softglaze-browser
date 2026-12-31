@@ -16,6 +16,7 @@
     "noPrice": "Ціна недоступна",
     "active": "Активно",
     "activeUntil": "Активно до {{date}}",
+    "trialUntil": "У пробному періоді до {{date}}",
     "notActive": "Не активно",
     "ownerIncluded": "Включено (Власник)",
     "yearSaving": "Це на {{amount}} менше, ніж дванадцять щомісячних платежів."

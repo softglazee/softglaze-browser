@@ -244,6 +244,7 @@
     "VALIDATION": "Wpis nie spełnia zasad platformy.",
     "FILE_MISSING": "Brakuje pliku wideo lub nie można go odczytać.",
     "MISSED": "SoftGlaze nie działał o zaplanowanej godzinie.",
+    "TRIAL_ENDED": "Nie wysłano: okres próbny już się skończył. Kup Social Publisher i spróbuj ponownie.",
     "NOT_CONNECTED_YET": "Publikowanie na tej platformie nie jest jeszcze dostępne.",
     "ACCOUNT_GONE": "Konto zostało odłączone.",
     "UNCERTAIN": "Połączenie zostało przerwane podczas wysyłania. Sprawdź platformę przed ponowieniem, aby nie opublikować dwa razy.",

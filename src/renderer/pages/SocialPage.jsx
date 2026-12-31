@@ -21,6 +21,7 @@ import { usePermissions } from '@/lib/usePermissions.js';
 import PostsTab from '@/components/social/PostsTab.jsx';
 import { ConnectAddressField, OwnerAccessCard } from '@/components/SocialOwnerAccess.jsx';
 import ConfirmDialog from '@/components/tools/ConfirmDialog.jsx';
+import { TrialBanner, TrialEnded } from '@/components/social/TrialNotice.jsx';
 import { PLATFORM_ORDER, groupByProfile, offerPrice, usageLabel } from '@/lib/socialUi.mjs';
 
 const primaryBtn = 'min-h-10 px-4 rounded-lg text-[13px] font-semibold text-white bg-primary hover:bg-primary-hover disabled:opacity-50 inline-flex items-center justify-center gap-2';
@@ -282,6 +283,20 @@ export default function SocialPage() {
     } catch (e) { if (live.current) setLoadError(errText(e)); }
   }, [errText]);
   useEffect(() => { load(); }, [load]);
+  // The trial can end while this page is open: read the status again at that moment. After it, posts still waiting are
+  // stopped at their own time, so the list is read again every minute.
+  const trialUntil = status && status.trial ? status.trial.until : null;
+  const waitingPosts = Boolean(status && status.ended && status.ended.posts.some((p) => !p.stopped));
+  useEffect(() => {
+    if (!trialUntil) return undefined;
+    const timer = setTimeout(load, Math.min(2147000000, Math.max(1000, new Date(trialUntil).getTime() - Date.now() + 1500)));
+    return () => clearTimeout(timer);
+  }, [trialUntil, load]);
+  useEffect(() => {
+    if (!waitingPosts) return undefined;
+    const timer = setInterval(load, 60000);
+    return () => clearInterval(timer);
+  }, [waitingPosts, load]);
 
   const people = useMemo(() => groupByProfile(accounts, profiles, extraIds), [accounts, profiles, extraIds]);
   const infos = useMemo(() => new Map(profiles.map((p) => [p.id, p])), [profiles]);
@@ -329,8 +344,14 @@ export default function SocialPage() {
     <div className="p-4 sm:p-8">
       {header}
       {status.blocked ? <div className="mb-6"><PcLimitNotice blocked={status.blocked} t={i18next.getFixedT(null, 'addons')} /></div> : null}
-      {!status.enabled ? <LockedState offers={offers} status={status} t={t} /> : (
+      {!status.enabled ? (status.ended ? (
         <div className="space-y-6">
+          <TrialEnded ended={status.ended} />
+          <AddonsLinkCard status={status} offers={offers} locked />
+        </div>
+      ) : <LockedState offers={offers} status={status} t={t} />) : (
+        <div className="space-y-6">
+          {status.trial ? <TrialBanner trial={status.trial} /> : null}
           <SocialTabs tab={tab} onChange={(id) => go(id)} several={people.length > 1} />
           {busy && ['youtube', 'x', 'instagram', 'tiktok', 'facebook', 'linkedin'].includes(busy) && (
             <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-[13px] text-foreground">

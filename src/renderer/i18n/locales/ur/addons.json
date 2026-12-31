@@ -16,6 +16,7 @@
     "noPrice": "قیمت دستیاب نہیں",
     "active": "فعال",
     "activeUntil": "{{date}} تک فعال",
+    "trialUntil": "آپ کے مفت ٹرائل میں {{date}} تک",
     "notActive": "فعال نہیں",
     "ownerIncluded": "شامل (مالک)",
     "yearSaving": "یہ بارہ ماہانہ ادائیگیوں سے {{amount}} کم ہے۔"
