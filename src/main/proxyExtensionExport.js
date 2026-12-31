@@ -96,7 +96,9 @@ function buildExtensionExport(proxies, { includeCredentials = false } = {}) {
 
 // Writes text to the clipboard and clears it after delayMs, but only if the clipboard still holds
 // that text: anything the user copied since is left alone. A new write replaces the pending clear.
-// clipboard: { writeText, readText, clear } (Electron's clipboard module in the main process).
+// clipboard: { writeText, readText, clear } (Electron's clipboard module in the main process). Since
+// Electron 44 these return promises, so each one is awaited: comparing the promise itself would never
+// match and the passwords would stay on the clipboard.
 function createClipboardGuard({ clipboard, setTimer = setTimeout, clearTimer = clearTimeout, delayMs = CLEAR_AFTER_MS } = {}) {
   if (!clipboard || typeof clipboard.writeText !== 'function') throw new Error('No clipboard.');
   // Only a hash of the list is kept while waiting, not the passwords. Windows may hand the text
@@ -104,17 +106,17 @@ function createClipboardGuard({ clipboard, setTimer = setTimeout, clearTimer = c
   const digest = (s) => crypto.createHash('sha256').update(String(s == null ? '' : s).replace(/\r\n/g, '\n'), 'utf8').digest('hex');
   let pending = null;
   return {
-    write(text) {
+    async write(text) {
       const value = String(text);
-      clipboard.writeText(value);
+      await clipboard.writeText(value);
       if (pending) clearTimer(pending.timer);
       const entry = { hash: value ? digest(value) : null, timer: null };
-      entry.timer = setTimer(() => {
+      entry.timer = setTimer(async () => {
         if (pending === entry) pending = null;
         let current;
-        try { current = clipboard.readText(); } catch (e) { return; }
+        try { current = await clipboard.readText(); } catch (e) { return; }
         if (entry.hash && digest(current) === entry.hash) {
-          try { clipboard.clear(); } catch (e) { /* nothing more to do */ }
+          try { await clipboard.clear(); } catch (e) { /* nothing more to do */ }
         }
       }, delayMs);
       if (entry.timer && typeof entry.timer.unref === 'function') entry.timer.unref();

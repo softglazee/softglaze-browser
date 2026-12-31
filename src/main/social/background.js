@@ -17,7 +17,7 @@ function createBackground({ app, Tray, Menu, nativeImage, getIconPath, getMainWi
   function setLoginItem(on) {
     if (isStore || !app.setLoginItemSettings) return false;
     try {
-      app.setLoginItemSettings({ openAtLogin: on, ...(platform === 'win32' ? { args: on ? [HIDDEN_ARG] : [] } : { openAsHidden: on }) });
+      app.setLoginItemSettings({ openAtLogin: on, ...(platform === 'win32' ? { args: on ? [HIDDEN_ARG] : [] } : {}) });
       return true;
     } catch (_) { return false; }
   }

@@ -1693,7 +1693,7 @@ async function copyProxiesForExtension(payload) {
   const rows = await extensionCopyRows(input);
   const out = proxyExtensionExport.buildExtensionExport(rows, { includeCredentials });
   if (out.count === 0) throw new Error('None of the selected proxies can be copied: their type, address or port is not one the extension reads.');
-  const { clearAfterMs } = extensionClipboard().write(out.text);
+  const { clearAfterMs } = await extensionClipboard().write(out.text);
   // The count and whether logins went along; never hosts, usernames or passwords.
   await logAudit('proxy.copied_for_extension', { detail: { count: out.count, credentials: includeCredentials } });
   return {
