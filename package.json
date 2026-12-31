@@ -76,12 +76,8 @@
     "deepmerge-ts": "^8.0.3",
     "semver@7": "^7.8.6",
     "tar": "^8.2.3",
-    "app-builder-lib": {
-      "minimatch": "^11.0.31"
-    },
-    "@electron/universal": {
-      "minimatch": "^11.0.31"
-    }
+    "minimatch@9": "^11.0.31",
+    "minimatch@10": "^11.0.31"
   },
   "build": {
     "appId": "com.softglaze.browser",
