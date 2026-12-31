@@ -45,7 +45,10 @@ function attachContextMenu(webContents) {
   webContents.on('context-menu', (_event, params) => {
     const window = BrowserWindow.fromWebContents(webContents);
     if (!window) return;
-    const template = buildContextTemplate(params, i18nMain.getLanguage(), (text) => clipboard.writeText(text));
+    const template = buildContextTemplate(params, i18nMain.getLanguage(), (text) => {
+      // A promise since Electron 44; a busy clipboard must not become an unhandled rejection.
+      Promise.resolve(clipboard.writeText(text)).catch((e) => console.warn('[menu] copy failed:', e && e.message));
+    });
     Menu.buildFromTemplate(template).popup({
       window,
       // Hand the keyboard back to the page once the native menu closes.

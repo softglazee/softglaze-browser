@@ -84,8 +84,10 @@ function newestAppx() {
 }
 
 async function fixManifest(appxPath) {
-  const { getSignVendorPath } = require('app-builder-lib/out/codeSign/windowsCodeSign');
-  const makeappx = path.join(await getSignVendorPath(), 'windows-10', 'x64', 'makeappx.exe');
+  // The same Windows kit electron-builder packed with (electron-builder 26; 24 had getSignVendorPath instead).
+  const { getWindowsKitsBundle } = require('app-builder-lib/out/toolsets/windows');
+  const { Arch } = require('builder-util');
+  const makeappx = path.join((await getWindowsKitsBundle({ winCodeSign: null, arch: Arch.x64 })).kit, 'makeappx.exe');
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'sg-appx-'));
   try {
     execFileSync(makeappx, ['unpack', '/p', appxPath, '/d', work, '/o', '/l'], { stdio: 'pipe' });

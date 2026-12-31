@@ -168,9 +168,9 @@ function fakeClipboard(initial = '') {
   const calls = [];
   return {
     calls,
-    writeText(v) { calls.push(['write', v]); text = v; },
-    readText() { calls.push(['read']); return text; },
-    clear() { calls.push(['clear']); text = ''; },
+    async writeText(v) { calls.push(['write', v]); text = v; },
+    async readText() { calls.push(['read']); return text; },
+    async clear() { calls.push(['clear']); text = ''; },
     set(v) { text = v; },
     get() { return text; }
   };
@@ -181,15 +181,15 @@ function fakeTimers() {
     timers,
     setTimer(fn, ms) { const t = { fn, ms, cancelled: false, unref() { this.unrefd = true; } }; timers.push(t); return t; },
     clearTimer(t) { if (t) t.cancelled = true; },
-    runAll() { for (const t of timers.splice(0)) if (!t.cancelled) t.fn(); }
+    async runAll() { for (const t of timers.splice(0)) if (!t.cancelled) await t.fn(); }
   };
 }
 
-test('the clipboard is cleared after 2 minutes when it still holds the copied list', () => {
+test('the clipboard is cleared after 2 minutes when it still holds the copied list', async () => {
   const cb = fakeClipboard('old');
   const tm = fakeTimers();
   const guard = exp.createClipboardGuard({ clipboard: cb, setTimer: tm.setTimer, clearTimer: tm.clearTimer });
-  const r = guard.write('http://a.example:1');
+  const r = await guard.write('http://a.example:1');
   assert.equal(r.clearAfterMs, 120000);
   assert.equal(exp.CLEAR_AFTER_MS, 120000);
   assert.equal(cb.get(), 'http://a.example:1');
@@ -197,51 +197,51 @@ test('the clipboard is cleared after 2 minutes when it still holds the copied li
   assert.equal(tm.timers[0].ms, 120000);
   assert.equal(tm.timers[0].unrefd, true, 'the timer does not keep the app alive');
   assert.equal(guard.hasPending(), true);
-  tm.runAll();
+  await tm.runAll();
   assert.equal(cb.get(), '');
   assert.equal(guard.hasPending(), false);
 });
 
-test('the clipboard is left alone when the user copied something else since', () => {
+test('the clipboard is left alone when the user copied something else since', async () => {
   const cb = fakeClipboard();
   const tm = fakeTimers();
   const guard = exp.createClipboardGuard({ clipboard: cb, setTimer: tm.setTimer, clearTimer: tm.clearTimer });
-  guard.write('http://a.example:1');
+  await guard.write('http://a.example:1');
   cb.set('something the user copied');
-  tm.runAll();
+  await tm.runAll();
   assert.equal(cb.get(), 'something the user copied');
   assert.ok(!cb.calls.some((c) => c[0] === 'clear'));
 });
 
-test('Windows line ends still count as the same text', () => {
+test('Windows line ends still count as the same text', async () => {
   const cb = fakeClipboard();
   const tm = fakeTimers();
   const guard = exp.createClipboardGuard({ clipboard: cb, setTimer: tm.setTimer, clearTimer: tm.clearTimer });
-  guard.write('http://a.example:1\nhttp://b.example:2');
+  await guard.write('http://a.example:1\nhttp://b.example:2');
   cb.set('http://a.example:1\r\nhttp://b.example:2');
-  tm.runAll();
+  await tm.runAll();
   assert.equal(cb.get(), '');
 });
 
-test('a second copy replaces the first one\'s pending clear', () => {
+test('a second copy replaces the first one\'s pending clear', async () => {
   const cb = fakeClipboard();
   const tm = fakeTimers();
   const guard = exp.createClipboardGuard({ clipboard: cb, setTimer: tm.setTimer, clearTimer: tm.clearTimer });
-  guard.write('first');
+  await guard.write('first');
   const first = tm.timers[0];
-  guard.write('second');
+  await guard.write('second');
   assert.equal(first.cancelled, true);
-  tm.runAll();
+  await tm.runAll();
   assert.equal(cb.get(), '');
   assert.deepEqual(cb.calls.filter((c) => c[0] === 'clear').length, 1);
 });
 
-test('a clipboard that cannot be read is not cleared, and a missing clipboard is an error', () => {
+test('a clipboard that cannot be read is not cleared, and a missing clipboard is an error', async () => {
   const cb = fakeClipboard();
-  cb.readText = () => { throw new Error('busy'); };
+  cb.readText = async () => { throw new Error('busy'); };
   const tm = fakeTimers();
-  exp.createClipboardGuard({ clipboard: cb, setTimer: tm.setTimer, clearTimer: tm.clearTimer }).write('x');
-  assert.doesNotThrow(() => tm.runAll());
+  await exp.createClipboardGuard({ clipboard: cb, setTimer: tm.setTimer, clearTimer: tm.clearTimer }).write('x');
+  await assert.doesNotReject(tm.runAll());
   assert.equal(cb.get(), 'x');
   assert.throws(() => exp.createClipboardGuard({}), /No clipboard/);
 });

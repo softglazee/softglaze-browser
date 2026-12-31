@@ -43,6 +43,19 @@ function selectVerifiedPids(entries, rows, marker = PROFILE_ROOT_MARKER) {
   return [...new Set(keep)];
 }
 
+// lines: "<pid>\t<command line>" of running Chromes. -> the PIDs whose profile folder is inside `profileRoot`, so a
+// second installation of the app (Store and website versions, or a test build) keeps its open profiles.
+function selectOwnProfilePids(lines, profileRoot) {
+  const root = norm(profileRoot).replace(/\\+$/, '');
+  if (!root) return [];
+  const pids = [];
+  for (const line of String(lines || '').split(/\r?\n/)) {
+    const m = /^\s*(\d+)\t(.*)$/.exec(line);
+    if (m && Number(m[1]) > 0 && norm(m[2]).includes(`${root}\\`)) pids.push(Number(m[1]));
+  }
+  return [...new Set(pids)];
+}
+
 // Live process rows for the given PIDs (Windows: one CIM query; elsewhere: ps).
 function queryProcesses(pids, execFile) {
   const ids = [...new Set((pids || []).filter((n) => Number.isInteger(n) && n > 0))];
@@ -93,4 +106,4 @@ async function killTrackedOrphans({ pidFile = PID_FILE, execFile = require('node
   return { killed, skipped: entries.length - killed.length };
 }
 
-module.exports = { PID_FILE, parseTrackedPids, selectVerifiedPids, killTrackedOrphans };
+module.exports = { PID_FILE, parseTrackedPids, selectVerifiedPids, selectOwnProfilePids, killTrackedOrphans };
