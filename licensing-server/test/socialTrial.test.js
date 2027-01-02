@@ -1,6 +1,6 @@
 'use strict';
 // Social Publisher in the free trial (src/addons/service.js withTrial): signed into the trial lease for the apps that ask
-// for it (socialTrial: true), Instagram and Facebook only, ending with the trial; the connect service follows the same
+// for it (socialTrial: true), Instagram, YouTube and Facebook only, ending with the trial; the connect service follows the same
 // rule; a bought or given add-on always wins; older apps get the answers they always got.
 const H = require('./helpers/harness');
 const test = require('node:test');
@@ -42,10 +42,10 @@ const connect = (inst, platform) => call('POST', '/v1/social/connect/start', {
 });
 const endTrial = (inst) => { for (const t of db.tables.trial.filter((x) => x.installId === inst.installId)) t.endsAt = new Date(Date.now() - 1000); };
 
-test('trial lease: Social Publisher for Instagram and Facebook, ending with the trial', async () => {
+test('trial lease: Social Publisher for Instagram, YouTube and Facebook, ending with the trial', async () => {
   const { inst, start } = await trialInstall();
   const end = Math.floor(new Date(start.trialEndsAt).getTime() / 1000);
-  const expected = [{ key: 'social', maxAccounts: null, exp: end, platforms: [{ id: 'instagram', exp: end, trial: true }, { id: 'facebook', exp: end, trial: true }], trial: true }];
+  const expected = [{ key: 'social', maxAccounts: null, exp: end, platforms: [{ id: 'instagram', exp: end, trial: true }, { id: 'youtube', exp: end, trial: true }, { id: 'facebook', exp: end, trial: true }], trial: true }];
   for (const answer of [start, await license(inst)]) {
     assert.deepEqual(social(answer), expected);
     assert.deepEqual(answer.addons, expected);
@@ -104,7 +104,7 @@ test('a plan bought during the trial keeps the trial add-on until the trial ends
   await db.license.create({ data: { tenantId: T, installId: inst.installId, tier: 'pro', plan: 'pro', status: 'active', currentPeriodEnd: new Date(Date.now() + 30 * DAY) } });
   let l = await license(inst);
   assert.equal(l.type, 'paid');
-  assert.deepEqual(social(l)[0].platforms.map((p) => [p.id, p.trial]), [['instagram', true], ['facebook', true]]);
+  assert.deepEqual(social(l)[0].platforms.map((p) => [p.id, p.trial]), [['instagram', true], ['youtube', true], ['facebook', true]]);
   assert.equal(social(l)[0].exp, Math.floor(new Date(start.trialEndsAt).getTime() / 1000));
   assert.equal(social(await license(inst, {})), undefined, 'older app: the paid lease as before');
   // Then the add-on itself: paid wins.
