@@ -74,7 +74,7 @@ router.post('/', asyncHandler(async (req, res) => {
   const active = lic && lic.status === 'active' && lic.currentPeriodEnd && new Date(lic.currentPeriodEnd).getTime() > now;
   if (!active) {
     // No paid licence: a running server-side trial keeps the app licensed with a trial lease.
-    const trial = await trialLeaseFor(prisma, tenant, install, now, { socialTrial });
+    const trial = await trialLeaseFor(prisma, tenant, install, now, { socialTrial, appVersion });
     const lockReason = lockReasonFor(lic);
     const extra = app === SOCIAL_APP && lockReason !== 'revoked' ? await addonOnly(tenant, install, now) : {};
     if (trial.active) return res.json({ ...trial.active, ...extra });
@@ -90,7 +90,7 @@ router.post('/', asyncHandler(async (req, res) => {
   // bought during the trial does not take the trial's Social Publisher away before the trial's own end.
   const state = await addonState(prisma, tenant.id, install.id, now);
   const { blocked } = state;
-  const addons = socialTrial ? withTrial(state.addons, await runningTrialEnd(prisma, tenant.id, install.id, now), now) : state.addons;
+  const addons = socialTrial ? withTrial(state.addons, await runningTrialEnd(prisma, tenant.id, install.id, now), now, { appVersion }) : state.addons;
   const lease = issueLease(tenant, lic, now, { mid: install.machineHash, unlimitedSeats: await seatsUnlimited(prisma, tenant.id, lic, now), addons });
   res.json({
     lease: lease.token, exp: lease.exp, tier: lease.tier, currentPeriodEnd: lic.currentPeriodEnd, type: 'paid',

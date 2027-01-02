@@ -26,7 +26,7 @@ let n = 0;
 const ip = () => ({ 'x-forwarded-for': `11.${n}.1.1` });
 const ids = (i) => ({ tenantId: T, installId: i.installId, installSecret: i.installSecret, machineHash: i.machineHash });
 const startTrial = (i, email, extra = {}) => call('POST', '/v1/trial/start', { body: { ...ids(i), email, ...extra }, headers: ip() });
-async function trialInstall(extra = { socialTrial: true }) {
+async function trialInstall(extra = { socialTrial: true, appVersion: '1.1.1' }) {
   n += 1;
   const inst = await H.newInstall(T, `trial-social-${n}`);
   const email = `trial-social-${n}@example.com`;
@@ -35,7 +35,7 @@ async function trialInstall(extra = { socialTrial: true }) {
   assert.equal(r.status, 200, r.text);
   return { inst, email, start: r.json };
 }
-const license = async (inst, extra = { socialTrial: true }) => (await call('POST', '/v1/license', { body: { ...ids(inst), ...extra } })).json;
+const license = async (inst, extra = { socialTrial: true, appVersion: '1.1.1' }) => (await call('POST', '/v1/license', { body: { ...ids(inst), ...extra } })).json;
 const social = (answer) => (answer.lease ? H.decodeLease(answer.lease).payload.addons : undefined);
 const connect = (inst, platform) => call('POST', '/v1/social/connect/start', {
   body: { ...ids(inst), platform, codeChallenge: crypto.randomBytes(32).toString('base64url'), appState: crypto.randomBytes(18).toString('base64url'), appRedirect: 'http://127.0.0.1:41000/callback' }
@@ -52,6 +52,19 @@ test('trial lease: Social Publisher for Instagram, YouTube and Facebook, ending 
     assert.equal(answer.type, 'trial');
     assert.ok(H.leaseVerifies(answer.lease, tenant.publicKeyPem));
   }
+});
+
+test('an app older than 1.1.1 has no YouTube key, so its trial leaves YouTube out', async () => {
+  const old = { socialTrial: true, appVersion: '1.1.0' };
+  const { inst, start } = await trialInstall(old);
+  for (const answer of [start, await license(inst, old), await license(inst, { socialTrial: true })]) assert.deepEqual(social(answer)[0].platforms.map((p) => p.id), ['instagram', 'facebook']);
+  // The same install after its update.
+  assert.deepEqual(social(await license(inst))[0].platforms.map((p) => p.id), ['instagram', 'youtube', 'facebook']);
+  // What was paid for stays, whatever the version.
+  const addon = db.tables.addon.find((a) => a.tenantId === T && a.key === 'social-youtube');
+  await grantAddonTerm(T, { installId: inst.installId, addon, providerRef: 'cs_yt_old' }, db);
+  const yt = social(await license(inst, old))[0].platforms.find((p) => p.id === 'youtube');
+  assert.ok(yt && !yt.trial);
 });
 
 test('an app that does not ask gets the trial answer it always got', async () => {

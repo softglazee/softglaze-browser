@@ -25,10 +25,10 @@ const emailKeyHash = (emailKey) => hmacHex('trial-email-v1', emailKey);
 // socialTrial: the app can show and end the Social Publisher trial (it sends socialTrial: true; 1.1.0 and newer). Only
 // then is the add-on signed into the trial lease, ending with the trial, next to anything bought or given. Without it the
 // answer is exactly the one older apps have always had. -> { addons, blocked }
-async function trialSocial(db, tenant, install, trial, now, socialTrial) {
+async function trialSocial(db, tenant, install, trial, now, socialTrial, appVersion) {
   if (!socialTrial) return { addons: [], blocked: null };
   const state = await addonState(db, tenant.id, install.id, now);
-  return { addons: withTrial(state.addons, ms(trial.endsAt), now), blocked: state.blocked };
+  return { addons: withTrial(state.addons, ms(trial.endsAt), now, { appVersion }), blocked: state.blocked };
 }
 
 function trialLeaseBody(tenant, install, trial, email, now, { addons = [], blocked = null } = {}) {
@@ -53,7 +53,7 @@ function used(reason) {
 
 // install: authenticated and machine-checked (install.machineHash is this machine).
 // ctx: { ip, ipHash, ipCounts (bool: public address), now, settings }
-async function startTrial(db, tenant, install, { email, socialTrial = false }, { ipHash = null, ipCounts = false, now = Date.now(), settings }) {
+async function startTrial(db, tenant, install, { email, socialTrial = false, appVersion }, { ipHash = null, ipCounts = false, now = Date.now(), settings }) {
   const tenantId = tenant.id;
   const parsed = parseEmail(email);
   if (!parsed) return { status: 400, body: { error: 'invalid_email', message: 'That email address does not look right.' } };
@@ -86,7 +86,7 @@ async function startTrial(db, tenant, install, { email, socialTrial = false }, {
   const mine = await db.trial.findFirst({ where: { tenantId, installId: install.id, machineLock: mh, emailLock: ekh }, orderBy: { startedAt: 'desc' } });
   if (mine && ms(mine.endsAt) > now) {
     await logAttempt(db, tenantId, install.id, 'repeat', ipHash, now);
-    return { status: 200, body: trialLeaseBody(tenant, install, mine, customer && customer.email, now, await trialSocial(db, tenant, install, mine, now, socialTrial)) };
+    return { status: 200, body: trialLeaseBody(tenant, install, mine, customer && customer.email, now, await trialSocial(db, tenant, install, mine, now, socialTrial, appVersion)) };
   }
 
   if (await db.trial.findFirst({ where: { tenantId, machineLock: mh } })) {
@@ -126,17 +126,17 @@ async function startTrial(db, tenant, install, { email, socialTrial = false }, {
   await logAttempt(db, tenantId, install.id, 'granted', ipHash, now);
   await addEvent(db, tenantId, install.customerId, 'trial_started', { trialId: trial.id, installId: install.id, endsAt: trial.endsAt }, new Date(now));
   await recomputeCustomer(db, tenantId, install.customerId, { now, graceDays: settings.billing.renewalGraceDays });
-  return { status: 200, body: trialLeaseBody(tenant, install, trial, customer && customer.email, now, await trialSocial(db, tenant, install, trial, now, socialTrial)) };
+  return { status: 200, body: trialLeaseBody(tenant, install, trial, customer && customer.email, now, await trialSocial(db, tenant, install, trial, now, socialTrial, appVersion)) };
 }
 
 // For POST /v1/license: the running trial of this install, as a lease body; else null.
 // { lease: null } callers also get trialEndsAt of the last trial (ended).
-async function trialLeaseFor(db, tenant, install, now = Date.now(), { socialTrial = false } = {}) {
+async function trialLeaseFor(db, tenant, install, now = Date.now(), { socialTrial = false, appVersion } = {}) {
   const trial = await db.trial.findFirst({ where: { tenantId: tenant.id, installId: install.id }, orderBy: { startedAt: 'desc' } });
   if (!trial) return { active: null, last: null };
   if (ms(trial.endsAt) <= now) return { active: null, last: trial };
   const customer = trial.customerId ? await db.customer.findUnique({ where: { id: trial.customerId } }) : null;
-  return { active: trialLeaseBody(tenant, install, trial, customer && customer.email, now, await trialSocial(db, tenant, install, trial, now, socialTrial)), last: trial };
+  return { active: trialLeaseBody(tenant, install, trial, customer && customer.email, now, await trialSocial(db, tenant, install, trial, now, socialTrial, appVersion)), last: trial };
 }
 
 module.exports = { startTrial, trialLeaseFor, emailKeyHash };

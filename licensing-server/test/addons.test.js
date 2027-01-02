@@ -32,8 +32,18 @@ async function pay(ref) {
   return call('POST', '/v1/webhooks/stripe/tenant1', { body: { id: `evt_${ref}`, type: 'checkout.session.completed', data: { object: { id: ref, mode: 'payment', payment_status: 'paid', metadata: {} } } } });
 }
 
+test('offers: YouTube only for apps that carry its key (1.1.1 and newer); an app without a version counts as old', async () => {
+  const keys = async (v) => (await call('GET', `/v1/addons/public?tenantId=tenant1${v === undefined ? '' : `&appVersion=${encodeURIComponent(v)}`}`)).json.map((a) => a.key);
+  for (const v of [undefined, '', '1.1.0', '1.0.46', '0.9.9', 'x', '1.1']) {
+    const k = await keys(v);
+    assert.ok(k.includes('social-instagram') && k.includes('social-facebook'), String(v));
+    assert.ok(!k.some((x) => /youtube|bundle/.test(x)), String(v));
+  }
+  for (const v of ['1.1.1', '1.1.10', '1.2.0', '2.0.0', '1.1.1-beta.1']) assert.ok((await keys(v)).includes('social-youtube-yearly'), v);
+});
+
 test('offers: active add-ons with price, accounts and interval; the admin price change shows at once', async () => {
-  const r = await call('GET', '/v1/addons/public?tenantId=tenant1');
+  const r = await call('GET', '/v1/addons/public?tenantId=tenant1&appVersion=1.1.1');
   assert.equal(r.status, 200);
   assert.deepEqual(r.json.map((a) => a.key), [
     'social-bundle', 'social-bundle-yearly', 'social-tiktok', 'social-tiktok-yearly', 'social-instagram', 'social-instagram-yearly', 'social-youtube', 'social-youtube-yearly',
@@ -51,10 +61,10 @@ test('offers: active add-ons with price, accounts and interval; the admin price 
   const p = await admin('PATCH', '/addons/social-bundle', { body: { amount: 2500 } });
   assert.equal(p.status, 200);
   assert.deepEqual(p.json.changed, ['amount']);
-  assert.equal((await call('GET', '/v1/addons/public?tenantId=tenant1')).json[0].amount, 2500);
+  assert.equal((await call('GET', '/v1/addons/public?tenantId=tenant1&appVersion=1.1.1')).json[0].amount, 2500);
   await admin('PATCH', '/addons/social-bundle', { body: { amount: 500 } });
   await admin('PATCH', '/addons/social-x', { body: { active: false } });
-  assert.ok(!(await call('GET', '/v1/addons/public?tenantId=tenant1')).json.some((a) => a.key === 'social-x'));
+  assert.ok(!(await call('GET', '/v1/addons/public?tenantId=tenant1&appVersion=1.1.1')).json.some((a) => a.key === 'social-x'));
   await admin('PATCH', '/addons/social-x', { body: { active: true } });
   assert.equal((await admin('PATCH', '/addons/social-tiktok', { body: { amount: -1 } })).status, 400);
   assert.equal((await admin('PATCH', '/addons/social-tiktok', { body: { platforms: ['myspace'] } })).status, 400);

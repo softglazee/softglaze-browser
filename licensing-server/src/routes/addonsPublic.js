@@ -1,6 +1,7 @@
 'use strict';
-// GET /v1/addons/public?tenantId=...[&kind=social] (no auth) -> the active add-on offers, by sortOrder then price:
+// GET /v1/addons/public?tenantId=...[&kind=social][&appVersion=1.1.1] (no auth) -> the active add-on offers, by sortOrder then price:
 // [{ key, kind, name, maxAccounts (null = unlimited), amount, amountDecimal, currency, interval, months }]
+// appVersion: YouTube is offered only to apps that can use it (addons/appGate.js); without it, it is left out.
 // amount is in minor units (cents): 1900 = US$19.00. Same conventions as GET /v1/plans/public: CORS open, cached
 // 60 s in the server and for browsers/CDNs. Prices are admin data (PATCH /v1/admin/addons/:key); the app never
 // hard-codes them. Buy one with POST /v1/checkout { tenantId, addonKey, installId, provider }.
@@ -12,6 +13,7 @@ const express = require('express');
 const prisma = require('../db');
 const asyncHandler = require('../middleware/asyncHandler');
 const { getPublicAddons, moveToAccount } = require('../addons/service');
+const { offersFor } = require('../addons/appGate');
 const { authenticateInstall } = require('../installAuth');
 const { checkMachine } = require('../machineBinding');
 
@@ -31,7 +33,7 @@ router.get('/public', asyncHandler(async (req, res) => {
   if (!tenant || tenant.status !== 'active') return res.status(404).json({ error: 'unknown_tenant', message: 'Unknown tenant.' });
   res.set('Cache-Control', 'public, max-age=60');
   const kind = typeof req.query.kind === 'string' ? req.query.kind.trim().toLowerCase() : '';
-  const items = await getPublicAddons(prisma, tenant.id, Date.now());
+  const items = offersFor(await getPublicAddons(prisma, tenant.id, Date.now()), req.query.appVersion);
   res.json(kind ? items.filter((a) => a.kind === kind) : items);
 }));
 
