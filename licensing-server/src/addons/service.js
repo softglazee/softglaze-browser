@@ -24,9 +24,9 @@ const SOCIAL_APP = 'social';
 const SOCIAL_APP_PLATFORMS = Object.freeze(['instagram', 'facebook']);
 const sellsInSocialApp = (a) => (cleanPlatforms(a && a.platforms) || PLATFORMS).every((p) => SOCIAL_APP_PLATFORMS.includes(p));
 
-// The free trial of the browser includes Social Publisher on these platforms: the ones open to customers today. TikTok,
-// YouTube and the rest join only when their own approvals allow it.
-const TRIAL_PLATFORMS = Object.freeze(['instagram', 'facebook']);
+// The free trial of the browser includes Social Publisher on these platforms: the ones open to customers today
+// (YouTube since Google's approval of 2 Jan 2027). TikTok and the rest join only when their own approvals allow it.
+const TRIAL_PLATFORMS = Object.freeze(['instagram', 'youtube', 'facebook']);
 
 // Starting prices (US$ cents), owner decision 15 Dec 2026: each platform $1.00 a month or $10.00 a year, unlimited
 // accounts for now (maxAccounts stays so size tiers can come back); the all-in-one bundle is the six minus $1:
