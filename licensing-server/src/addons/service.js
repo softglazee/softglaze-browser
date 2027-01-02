@@ -18,6 +18,8 @@ const cache = new Map();
 // The platforms an add-on can unlock. Order = the order the app lists them.
 const PLATFORMS = Object.freeze(['tiktok', 'instagram', 'youtube', 'facebook', 'x', 'linkedin']);
 
+const { appSupports } = require('./appGate');
+
 // The separate desktop app (SoftGlaze Social Publisher) names itself with `app: 'social'`. It needs no Pro plan, and sells
 // only add-ons for the platforms that are open in it (src/main/edition.js of the app has the same list).
 const SOCIAL_APP = 'social';
@@ -358,15 +360,17 @@ async function runningTrialEnd(db, tenantId, installId, now = Date.now()) {
 // Adds the trial to a lease claim. A bought (or given) platform always wins: it is never marked as trial, and never ends
 // before what was paid for. A platform only the trial covers carries `trial: true` and ends with the trial; the entry is
 // marked too when nothing else is in it. Apps that do not know the marks ignore them.
-function withTrial(addons, trialEndMs, now = Date.now()) {
+// appVersion: platforms this app is too old for (appGate.js) stay out of its trial.
+function withTrial(addons, trialEndMs, now = Date.now(), { appVersion } = {}) {
   if (!trialEndMs || trialEndMs <= now) return addons;
   const end = Math.floor(trialEndMs / 1000);
+  const inTrial = (id) => TRIAL_PLATFORMS.includes(id) && appSupports(id, appVersion);
   const paid = addons.find((a) => a.key === 'social');
   const have = new Map((paid ? paid.platforms : []).map((p) => [p.id, p]));
-  const platforms = PLATFORMS.filter((id) => have.has(id) || TRIAL_PLATFORMS.includes(id)).map((id) => {
+  const platforms = PLATFORMS.filter((id) => have.has(id) || inTrial(id)).map((id) => {
     const p = have.get(id);
     if (!p) return { id, exp: end, trial: true };
-    return TRIAL_PLATFORMS.includes(id) ? { ...p, exp: Math.max(p.exp, end) } : p;
+    return inTrial(id) ? { ...p, exp: Math.max(p.exp, end) } : p;
   });
   const entry = { key: 'social', maxAccounts: null, exp: Math.max(...platforms.map((p) => p.exp)), platforms, ...(paid ? {} : { trial: true }) };
   return [...addons.filter((a) => a.key !== 'social'), entry];

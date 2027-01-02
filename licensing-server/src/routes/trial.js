@@ -18,8 +18,8 @@ const router = express.Router();
 router.post('/start', asyncHandler(async (req, res) => {
   const ctx = await installRequest(req, res, { requireMachine: true });
   if (!ctx) return;
-  const { email, socialTrial } = req.body || {};
-  const { status, body } = await startTrial(prisma, ctx.tenant, ctx.install, { email, socialTrial: socialTrial === true }, {
+  const { email, socialTrial, appVersion } = req.body || {};
+  const { status, body } = await startTrial(prisma, ctx.tenant, ctx.install, { email, socialTrial: socialTrial === true, appVersion }, {
     ipHash: ctx.ipHash, ipCounts: ctx.ipCounts, settings: ctx.settings
   });
   res.status(status).json(body);
