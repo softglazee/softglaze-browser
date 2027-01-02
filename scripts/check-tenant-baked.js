@@ -56,4 +56,13 @@ if (/PRIVATE KEY/.test(String(cfg.publicKeyPem))) {
   process.exit(1);
 }
 
+// Release builds set SG_REQUIRE_YOUTUBE_KEY=1: YouTube is offered to customers, so its key must be in the build.
+if (String(process.env.SG_REQUIRE_YOUTUBE_KEY || '') === '1' && !(cfg.googleYoutubeClientId && cfg.googleYoutubeClientSecret)) {
+  console.error(
+    '\ncheck-tenant-baked: the YouTube key is not in this build, so customers could not connect YouTube.'
+    + '\nSet the SG_GOOGLE_YT_CLIENT_ID and SG_GOOGLE_YT_CLIENT_SECRET secrets (scripts/google-client.js).\n'
+  );
+  process.exit(1);
+}
+
 console.log(`check-tenant-baked: tenant ${cfg.tenantId} @ ${cfg.apiBaseUrl}`);

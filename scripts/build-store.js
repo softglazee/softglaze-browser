@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 
+const { googleClient, describeGoogleClient } = require('./google-client');
 const ROOT = path.join(__dirname, '..');
 const TENANT_TARGET = path.join(ROOT, 'src', 'main', 'tenant.config.json');
 const OUT_DIR = path.join(ROOT, 'dist_store');
@@ -70,10 +71,13 @@ function bakeTenant() {
   if (Array.isArray(cfg.checkoutProviders) && cfg.checkoutProviders.length) baked.checkoutProviders = cfg.checkoutProviders;
   // The Store product this package belongs to (rating + Store links); omitted = the default listing.
   if (storeProductId) baked.storeProductId = storeProductId;
+  // SoftGlaze's Google client, so customers connect YouTube without a key of their own.
+  Object.assign(baked, googleClient(cfg));
   fs.writeFileSync(TENANT_TARGET, JSON.stringify(baked, null, 2) + '\n');
   console.log(`Baked tenant ${cfg.tenantId} (${cfg.apiBaseUrl}) into src/main/tenant.config.json`
     + (baked.checkoutProviders ? `, checkout: ${baked.checkoutProviders.join(', ')}` : ', no checkout providers')
     + (baked.storeProductId ? `, Store product ${baked.storeProductId}` : ''));
+  console.log(describeGoogleClient(baked));
 }
 
 function newestAppx() {

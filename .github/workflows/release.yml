@@ -81,12 +81,18 @@ jobs:
         shell: bash
         env:
           TENANT_JSON: ${{ secrets.SG_TENANT_CONFIG_JSON }}
+          # SoftGlaze's Google client for the YouTube connect, and the project Google verified on 2 Jan 2027.
+          SG_GOOGLE_YT_CLIENT_ID: ${{ secrets.SG_GOOGLE_YT_CLIENT_ID }}
+          SG_GOOGLE_YT_CLIENT_SECRET: ${{ secrets.SG_GOOGLE_YT_CLIENT_SECRET }}
+          SG_GOOGLE_YT_PROJECT: '116569915829'
         run: |
           printf '%s' "$TENANT_JSON" > "$RUNNER_TEMP/tenant.config.json"
           node scripts/build-tenant.js "$RUNNER_TEMP/tenant.config.json" --bake-only
           rm -f "$RUNNER_TEMP/tenant.config.json"
 
       - name: Check the build is licensed (or an explicit base build)
+        env:
+          SG_REQUIRE_YOUTUBE_KEY: '1'
         run: node scripts/check-tenant-baked.js
 
       - name: Build renderer
