@@ -26,6 +26,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Electron 45 downloads itself on first use. The tests start in parallel and would all download at once,
+      # into the same folder ("File exists", macOS build of 2 Jan 2027), so it is fetched here, one time.
+      - name: Fetch Electron once
+        run: node node_modules/electron/install.js
+
       - name: Check for undeclared dependencies
         run: npm run check:deps
 
